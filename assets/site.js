@@ -167,6 +167,18 @@ menuButton?.addEventListener("click", () => {
 });
 
 document.querySelectorAll("[data-prompt-builder]").forEach(form => {
+  form.querySelector("[data-fill-example]")?.addEventListener("click", () => {
+    form.querySelectorAll("[data-example]").forEach(field => {
+      field.value = field.dataset.example;
+    });
+    const output = document.getElementById(form.dataset.output);
+    if (output) output.textContent = "";
+    const copyButton = document.querySelector(`[data-copy-target="${form.dataset.output}"]`);
+    const copyStatus = document.getElementById(copyButton?.dataset.copyStatus || "");
+    if (copyStatus) copyStatus.textContent = "";
+    const status = form.querySelector("[data-form-status]");
+    if (status) status.textContent = "已帶入範例，可先修改再產生提示詞。";
+  });
   form.addEventListener("submit", event => {
     event.preventDefault();
     const fields = [...form.querySelectorAll("[data-prompt-label]")];
