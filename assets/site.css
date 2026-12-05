@@ -96,3 +96,11 @@
 .civics-question-grid p{margin:7px 0 0;color:#5d6a60;font-size:.86rem;line-height:1.65}
 @media(max-width:680px){.civics-embed{height:76vh;min-height:560px}.civics-work-heading{align-items:flex-start;flex-direction:column}.civics-question-grid{grid-template-columns:1fr}}
 @media(max-width:560px){.civics-embed{height:72vh;min-height:500px}.civics-work-heading h2{font-size:1.38rem}.civics-credit{font-size:.78rem}}
+
+.rgb-compare figure { margin: 0; min-width: 0; }
+.rgb-compare img { display:block; width:100%; height:auto; border-radius:.65rem; margin-block:.65rem; }
+.workflow-flow { display:flex; flex-wrap:wrap; gap:.55rem 2rem; padding-inline-start:1.5rem; }
+.workflow-flow li { padding:.3rem .25rem; }
+.web-lab-stage { background:#1b3e33; color:white; }
+.web-lab-stage h3 { color:white; font-size:clamp(1.45rem,5vw,2.15rem); }
+#web-lab input, #web-lab select { max-width:100%; font:inherit; padding:.35rem; }

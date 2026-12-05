@@ -50,6 +50,35 @@ if (lessonNav && lessonIndex >= 0) {
 }
 
 const menuButton = document.querySelector("#menu-toggle");
+
+const webLab = document.querySelector("#web-lab");
+if (webLab) {
+  const controls = ["text", "style", "action", "preview", "title", "button", "result"];
+  const [textInput, styleInput, actionInput, preview, title, button, result] =
+    controls.map(name => document.getElementById("lab-" + name));
+  let revealed = false;
+  let count = 0;
+  textInput.addEventListener("input", () => {
+    title.textContent = textInput.value.trim() || "觀察色光混合";
+  });
+  styleInput.addEventListener("change", () => {
+    preview.classList.toggle("web-lab-stage", styleInput.value === "stage");
+  });
+  actionInput.addEventListener("change", () => {
+    revealed = false;
+    count = 0;
+    result.textContent = "試著按一下。";
+  });
+  button.addEventListener("click", () => {
+    if (actionInput.value === "count") {
+      count += 1;
+      result.textContent = "你已記錄 " + count + " 次觀察。";
+    } else {
+      revealed = !revealed;
+      result.textContent = revealed ? "等量的紅光與綠光疊加，看起來是黃光。" : "解說已收起。";
+    }
+  });
+}
 if (window.matchMedia("(max-width: 820px)").matches) {
   document.body.classList.add("sidebar-collapsed");
   menuButton?.setAttribute("aria-expanded", "false");

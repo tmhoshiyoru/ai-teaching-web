@@ -23,6 +23,13 @@
 <section class="content-section"><h2>一個按鈕的三種工作</h2><p>「顯示解說」按鈕：HTML 建立按鈕與答案區；CSS 讓它清楚易讀；JavaScript 在按下時顯示答案。</p><div class="code-window"><span class="code-tag">&lt;button&gt;</span>顯示解說<span class="code-tag">&lt;/button&gt;</span>　<span class="code-attr">→ HTML：按鈕結構</span><br><span class="code-tag">button { background: #39795d; }</span>　<span class="code-attr">→ CSS：按鈕樣式</span><br><span class="code-tag">button.onclick = showExplanation</span>　<span class="code-attr">→ JavaScript：互動回應</span></div></section>
 <section class="content-section"><h2>前端與後端：工作場景不同</h2><div class="scale-note"><article class="scale-box front"><h3>前端：學生看見、操作的部分</h3><p>在瀏覽器裡呈現教材並回應操作。互動圖解、小遊戲、步驟探索，多半可以先從前端開始。</p></article><article class="scale-box back"><h3>後端：網站背後的資料與服務</h3><p>處理登入、多人共用資料、權限、長期保存與資料庫。不是每份互動教材都需要後端。</p></article></div><div class="soft-callout" style="margin-top:15px"><strong>先從前端教材開始。</strong>這類教材在瀏覽器中呈現內容並回應操作。若要保存作答、多人共用資料或管理登入，再進一步了解後端服務。</div></section>
 <section class="content-section"><h2>和 AI 說清楚要改哪裡</h2><ol class="number-list"><li><strong>外觀問題</strong><span>「請把操作面板移到右側，手機版改成上下排列。」</span></li><li><strong>互動問題</strong><span>「按下開始後粒子沒有移動，請檢查事件和狀態更新。」</span></li><li><strong>內容問題</strong><span>「這段解說把自轉與公轉混在一起，請依我提供的原理拆開說明。」</span></li></ol></section>
+
+<section class="content-section"><h2>動手改同一張教學卡</h2><p>試著一次只改一項，再按卡片裡的按鈕。三個設定都不需要輸入程式碼。</p>
+<div class="card-grid" id="web-lab"><div class="info-card">
+<p><label for="lab-text"><strong>HTML｜改卡片標題</strong></label><br><input id="lab-text" type="text" value="觀察色光混合" maxlength="40"></p>
+<p><label for="lab-style"><strong>CSS｜改呈現方式</strong></label><br><select id="lab-style"><option value="standard">一般閱讀</option><option value="stage">投影強調</option></select></p>
+<p><label for="lab-action"><strong>JavaScript｜改按鈕反應</strong></label><br><select id="lab-action"><option value="answer">顯示或收起解說</option><option value="count">累計觀察次數</option></select></p>
+</div><article class="info-card web-lab-preview" id="lab-preview"><h3 id="lab-title">觀察色光混合</h3><button class="button button-secondary" id="lab-button" type="button">操作看看</button><p id="lab-result" aria-live="polite">試著按一下。</p></article></div></section>
 <nav class="lesson-nav"><a href="design.html"><small>上一站</small>教學需求設計</a><a class="next" href="interaction-design.html"><small>下一站</small>互動與遊戲式學習</a></nav>
 <footer class="site-footer"><span>AI 教學網頁 · 認識網頁元素</span><a href="extensions.html">進階延伸與工具</a></footer>
 </div></main></body></html>
