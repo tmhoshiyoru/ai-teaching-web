@@ -104,3 +104,8 @@
 .web-lab-stage { background:#1b3e33; color:white; }
 .web-lab-stage h3 { color:white; font-size:clamp(1.45rem,5vw,2.15rem); }
 #web-lab input, #web-lab select { max-width:100%; font:inherit; padding:.35rem; }
+.route-section { scroll-margin-top: 100px; }
+.route-group { margin-block: 1.25rem; }
+.route-group h3 { margin-block: 0 .55rem; }
+.route-group .route-grid { padding:0; margin:0; list-style:none; }
+.route-group .route-card { height:100%; min-height:104px; }

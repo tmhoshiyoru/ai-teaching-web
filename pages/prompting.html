@@ -15,9 +15,9 @@
 <div class="sidebar-footer">教師研習教材<br><span>設計、製作、發布</span></div>
 </aside>
 <main class="main-area" id="main-content">
-<header class="topbar"><button class="menu-toggle" id="menu-toggle" type="button" aria-label="收合或展開課程導覽" aria-expanded="true"><span></span><span></span><span></span></button><div class="breadcrumb"><span>製作教材</span><b>/</b><strong>和 AI 對話與修正</strong></div></header>
+<header class="topbar"><button class="menu-toggle" id="menu-toggle" type="button" aria-label="收合或展開課程導覽" aria-expanded="true"><span></span><span></span><span></span></button><div class="breadcrumb"><span>動手製作教材</span><b>/</b><strong>和 AI 對話與修正</strong></div></header>
 <div class="page-wrap">
-<header class="page-intro"><p class="eyebrow"><span></span>04｜和 AI 一起製作</p><h1>把需求說清楚，<br>再一輪一輪修正。</h1><p>和 AI 合作時，先說清楚課堂情境、學生要學什麼，以及操作後要看到什麼。完成一個階段就先預覽；發現問題，再把實際狀況告訴 AI。</p></header>
+<header class="page-intro"><p class="eyebrow"><span></span>和 AI 一起製作</p><h1>把需求說清楚，<br>再一輪一輪修正。</h1><p>和 AI 合作時，先說清楚課堂情境、學生要學什麼，以及操作後要看到什麼。完成一個階段就先預覽；發現問題，再把實際狀況告訴 AI。</p></header>
 
 <section class="content-section"><h2>不要一開始就說「幫我做一個遊戲」</h2><p>這句話沒有交代學生要學什麼、操作後要看到什麼，也沒有提供學科正確內容。AI 可能做出熱鬧畫面，卻沒有回應教學需求。</p><div class="steps"><article class="step-card"><span class="step-num">01</span><div><h3>先請 AI 提出互動構想</h3><p>提供教學需求卡，請 AI 說明幾種方式的學習價值，暫時不要產生程式碼。</p></div></article><article class="step-card"><span class="step-num">02</span><div><h3>挑一種並補上教學細節</h3><p>選好互動方式後，補上正確原理、用語、情境，以及學生操作後應看到的變化。</p></div></article><article class="step-card"><span class="step-num">03</span><div><h3>產生第一版並預覽</h3><p>告訴 AI 畫面需要哪些區塊、學生如何操作、手機上如何呈現，再請它先做出一個可測試的版本。</p></div></article><article class="step-card"><span class="step-num">04</span><div><h3>根據觀察逐項修改</h3><p>告訴 AI 你做了什麼、原本預期什麼、實際看到什麼，再請它針對這個問題修改。</p></div></article></div></section>
 <section class="content-section"><h2>開始製作時，可以這樣交代</h2><p>先把方括號換成自己的資料。要求單一 HTML 檔是為了方便保存和重用；若作品需要外部服務或大型函式庫，就要另外說明。</p><textarea class="prompt-result" id="build-prompt" readonly aria-label="網頁製作提示詞範本">請根據以下教學企劃製作一份互動教學網頁。
@@ -45,6 +45,6 @@
 <figure class="info-card"><h3>改造前｜Gemini 原稿</h3><img src="../assets/learning/rgb-original.png" alt="Gemini 原稿同時呈現光束圖、混色色塊、數值及控制面板" loading="lazy"><figcaption><a href="../assets/learning/rgb-gemini-original.html">開啟 Gemini 原稿</a></figcaption></figure>
 <figure class="info-card"><h3>改造後｜投影版</h3><img src="../assets/learning/rgb-projector.png" alt="投影版在上方放大黃色混色色塊與 RGB 數字，滑桿移到下方" loading="lazy"><figcaption><a href="rgb-classroom.html">開啟版面改造示範</a></figcaption></figure>
 </div><ul class="number-list"><li><strong>移除初始畫面的干擾</strong><span>「把光束圖、HEX 和補充說明收進可展開區。」投影講解時先集中看混色，需要追問原理再展開。</span></li><li><strong>放大上方結果</strong><span>「放大混色色塊和 RGB 讀值。」最後一排也容易看出顏色與數字的變化。</span></li><li><strong>操作區排到結果下方</strong><span>「結果、滑桿、補充內容依序排列；保留所有原有操作。」手機往下讀的順序一致。</span></li></ul><p>如果學習目標是觀察光束重疊的位置，原稿同時顯示光束圖與結果就更合適。請依這堂課要看的現象決定版面。</p></section>
-<nav class="lesson-nav"><a href="interaction-design.html"><small>上一站</small>互動與遊戲式學習</a><a class="next" href="reuse.html"><small>下一站</small>測試、保存與重用</a></nav>
+<nav class="lesson-nav" aria-label="課程前後站"><a href="interaction-design.html"><small>上一站</small>互動與遊戲式學習</a><a class="next" href="practice.html"><small>下一站</small>入門實作</a></nav>
 <footer class="site-footer"><span>AI 教學網頁 · 和 AI 對話與修正</span><a href="extensions.html">進階延伸與工具</a></footer>
 </div></main></body></html>

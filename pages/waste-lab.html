@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>垃圾分類挑戰｜入門實作</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f7f2;color:#24392d;font:1.05rem/1.65 system-ui,sans-serif}
+main{width:min(100%,58rem);margin:auto;padding:clamp(16px,4vw,40px)}h1,h2,h3{line-height:1.3;margin:.55em 0}a{color:#245f46}
+fieldset{border:1px solid #b6c9b8;border-radius:14px;margin:1rem 0;padding:1rem;min-width:0}legend{font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.75rem}
+.card{background:#fffdf8;border:1px solid #a7bcaa;border-radius:16px;padding:.9rem;overflow-wrap:anywhere}
+button,input,select{font:inherit;max-width:100%}button{padding:.55em .75em;border:1px solid #4e735c;border-radius:10px;background:#f1f7ef;color:#24392d;cursor:pointer}
+button[aria-pressed=true],.drop-active{outline:3px solid #35674b;background:#dceee0}button:disabled{opacity:.65;cursor:default}
+label{display:block}input,select{display:block;width:100%;padding:.4em;margin-top:.3rem}p{margin:.65em 0}
+.feedback{background:#e9f3e7;border-radius:12px;padding:1rem;margin:1rem 0;min-height:4rem}
+.price{display:block;font-size:1.45rem}.best{border:2px solid #35674b}.muted{color:#485e4f}
+</style></head><body><main><a href="practice.html">返回入門實作</a>
+<h1>垃圾分類挑戰</h1>
+<p>桌上剩下幾樣午餐後要收拾的物品。把物品拖進分類區，或先點一張物品卡，再點分類。</p>
+<fieldset><legend>桌上的物品</legend><div class="grid" id="items"></div></fieldset>
+<fieldset><legend>要放到哪裡？</legend><div class="grid" id="bins"></div></fieldset>
+<p id="feedback" class="feedback" role="status">先選一件物品，觀察它的材質和使用狀態。</p>
+<button id="reset" type="button">重新開始</button>
+<p class="muted">本練習只選分類較明確的物品。實際排出方式、分類桶名稱和收運時間可能因地區而異，請依學校或當地清潔隊公告。<a href="https://recycle.moenv.gov.tw/Services/QA">環境部資源回收問答</a></p>
+</main><script>
+const items = [
+  {name:'倒空洗淨的飲料寶特瓶', bin:'資源回收', reason:'寶特瓶是可回收的塑膠容器。倒空與清理可以減少內容物污染其他回收物。'},
+  {name:'倒空的鋁製汽水罐', bin:'資源回收', reason:'飲料鋁罐是可再利用的金屬容器。先把剩下的飲料倒掉。'},
+  {name:'乾淨乾燥的舊報紙', bin:'資源回收', reason:'乾燥的報紙可作為廢紙回收，實際排出時與瓶罐分開。'},
+  {name:'用過的衛生紙', bin:'一般垃圾', reason:'用過的衛生紙依一般垃圾處理，不能與乾淨廢紙一起回收。'}
+];
+const itemArea=document.querySelector('#items');
+const binArea=document.querySelector('#bins');
+const feedback=document.querySelector('#feedback');
+const done=new Set();
+let selected=null;
+const choices=['資源回收','一般垃圾'];
+const buttons=[];
+function select(index){
+  if(done.has(index)) return;
+  selected=index;
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+  feedback.textContent='已選：'+items[index].name+'。接著選擇分類。';
+}
+function sort(index,bin){
+  if(index===null||!items[index]||done.has(index)){
+    feedback.textContent='請先選一件還沒分類的物品。';
+    return;
+  }
+  const item=items[index];
+  if(item.bin!==bin){
+    feedback.textContent='再試一次。「'+item.name+'」應放在'+item.bin+'。'+item.reason;
+    return;
+  }
+  done.add(index);selected=null;
+  const button=buttons[index];
+  button.disabled=true;button.draggable=false;button.setAttribute('aria-pressed','false');
+  button.textContent=item.name+'（已分類）';
+  feedback.textContent='放對了！'+item.reason+(done.size===items.length?' 全部物品都分類完成，可以重來再想一次理由。':'');
+}
+items.forEach((item,index)=>{
+ const b=document.createElement('button');b.type='button';b.textContent=item.name;b.draggable=true;b.setAttribute('aria-pressed','false');
+ b.addEventListener('click',()=>select(index));
+ b.addEventListener('dragstart',e=>{select(index);e.dataTransfer.setData('text/plain',String(index));});
+ buttons.push(b);itemArea.append(b);
+});
+for(const bin of choices){
+ const b=document.createElement('button');b.type='button';b.textContent=bin;
+ b.addEventListener('click',()=>sort(selected,bin));
+ b.addEventListener('dragover',e=>{if(selected!==null){e.preventDefault();b.classList.add('drop-active');}});
+ b.addEventListener('dragleave',()=>b.classList.remove('drop-active'));
+ b.addEventListener('drop',e=>{e.preventDefault();b.classList.remove('drop-active');if(selected!==null)sort(selected,bin);});
+ binArea.append(b);
+}
+document.querySelector('#reset').addEventListener('click',()=>{
+ done.clear();selected=null;
+ buttons.forEach((b,i)=>{b.disabled=false;b.draggable=true;b.textContent=items[i].name;b.setAttribute('aria-pressed','false');});
+ feedback.textContent='先選一件物品，觀察它的材質和使用狀態。';
+});
+</script></body></html>

@@ -1,22 +1,101 @@
 const navGroups = [
-  { label: "先整理教學", items: [
-    ["design", "教學需求設計", "⌕", "pages/design.html"],
-    ["web-basics", "認識網頁元素", "⌘", "pages/web-basics.html"],
-    ["interaction-design", "互動與遊戲式學習", "◉", "pages/interaction-design.html"]
-  ]},
-  { label: "製作並發布", items: [
-    ["prompting", "和 AI 對話與修正", "✎", "pages/prompting.html"],
-    ["practice", "入門實作", "▷", "pages/practice.html"],
-    ["reuse", "測試、保存與重用", "▱", "pages/reuse.html"],
-    ["google-sites", "發布到 Google Sites", "↗", "pages/google-sites.html"],
-  ]},
-  { label: "作品與延伸", items: [
-    ["showcase", "示範作品區", "▣", "pages/showcase.html"],
-    ["student-work", "學生作品", "▤", "pages/student-work.html"],
-    ["my-workflow", "我的 AI 協作開發經驗", "✦", "pages/my-workflow.html"],
-    ["extensions", "進階應用與 AI 工具", "✦", "pages/extensions.html"],
-    ["github", "GitHub 備援教材", "⌘", "pages/github.html"]
-  ]}
+  {
+    "label": "打開想像",
+    "items": [
+      [
+        "showcase",
+        "示範作品區",
+        "▣",
+        "pages/showcase.html"
+      ],
+      [
+        "student-work",
+        "學生作品",
+        "▤",
+        "pages/student-work.html"
+      ]
+    ]
+  },
+  {
+    "label": "認識網頁與教學設計",
+    "items": [
+      [
+        "web-basics",
+        "認識網頁元素",
+        "⌘",
+        "pages/web-basics.html"
+      ],
+      [
+        "design",
+        "教學需求設計",
+        "⌕",
+        "pages/design.html"
+      ],
+      [
+        "interaction-design",
+        "互動與遊戲式學習",
+        "◉",
+        "pages/interaction-design.html"
+      ]
+    ]
+  },
+  {
+    "label": "動手製作教材",
+    "items": [
+      [
+        "prompting",
+        "和 AI 對話與修正",
+        "✎",
+        "pages/prompting.html"
+      ],
+      [
+        "practice",
+        "入門實作",
+        "▷",
+        "pages/practice.html"
+      ]
+    ]
+  },
+  {
+    "label": "讓教材走進課堂",
+    "items": [
+      [
+        "reuse",
+        "測試、保存與重用",
+        "▱",
+        "pages/reuse.html"
+      ],
+      [
+        "google-sites",
+        "發布到 Google Sites",
+        "↗",
+        "pages/google-sites.html"
+      ],
+      [
+        "github",
+        "GitHub 備援教材",
+        "⌘",
+        "pages/github.html"
+      ]
+    ]
+  },
+  {
+    "label": "經驗分享與延伸",
+    "items": [
+      [
+        "my-workflow",
+        "我的 AI 協作開發經驗",
+        "✦",
+        "pages/my-workflow.html"
+      ],
+      [
+        "extensions",
+        "進階應用與 AI 工具",
+        "＋",
+        "pages/extensions.html"
+      ]
+    ]
+  }
 ];
 
 const nav = document.querySelector("#site-nav");
@@ -30,23 +109,14 @@ if (nav) {
   if (currentPage === "home") nav.querySelector('[data-page-link="home"]').setAttribute("aria-current", "page");
 }
 
-const lessonOrder = [
-  ["design", "教學需求設計", "pages/design.html"],
-  ["web-basics", "認識網頁元素", "pages/web-basics.html"],
-  ["interaction-design", "互動與遊戲式學習", "pages/interaction-design.html"],
-  ["prompting", "和 AI 對話與修正", "pages/prompting.html"],
-  ["practice", "入門實作", "pages/practice.html"],
-  ["reuse", "測試、保存與重用", "pages/reuse.html"],
-  ["google-sites", "發布到 Google Sites", "pages/google-sites.html"],
-  ["showcase", "示範作品區", "pages/showcase.html"]
-];
+const lessonOrder = navGroups.flatMap(group => group.items.map(([id, label, , href]) => [id, label, href]));
 const lessonIndex = lessonOrder.findIndex(([id]) => id === currentPage);
 const lessonNav = document.querySelector(".lesson-nav");
 if (lessonNav && lessonIndex >= 0) {
   const previous = lessonIndex > 0 ? lessonOrder[lessonIndex - 1] : ["home", "課程首頁", "index.html"];
   const next = lessonOrder[lessonIndex + 1];
   const lessonHref = entry => entry[0] === "home" ? "../index.html" : entry[2].replace(/^pages\//, "");
-  lessonNav.innerHTML = `<a href="${lessonHref(previous)}"><small>上一站</small>${previous[1]}</a>${next ? `<a class="next" href="${lessonHref(next)}"><small>下一站</small>${next[1]}</a>` : `<a class="next" href="extensions.html"><small>延伸閱讀</small>進階應用與工具</a>`}`;
+  lessonNav.innerHTML = `<a href="${lessonHref(previous)}"><small>上一站</small>${previous[1]}</a>${next ? `<a class="next" href="${lessonHref(next)}"><small>下一站</small>${next[1]}</a>` : `<a class="next" href="../index.html"><small>完成課程</small>回課程首頁</a>`}`;
 }
 
 const menuButton = document.querySelector("#menu-toggle");
