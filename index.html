@@ -4,10 +4,86 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#eef5ed">
-  <meta name="description" content="從真實教學需求出發，和 AI 一起設計互動教材、保存程式並發布到網路。">
-  <title>AI 教學網頁｜互動教材設計與發布</title>
+  <meta name="description" content="即使沒有程式設計基礎，也能運用 AI，將抽象的學科知識轉化成學生可以操作、觀察與探索的互動教材。">
+  <title>0 基礎架網頁：AI 程式設計的教與學</title>
   <link rel="stylesheet" href="assets/site.css">
   <script src="assets/site.js" defer></script>
+  <style>
+    .workshop-opening {
+      padding: clamp(23px, 4.7vw, 56px);
+      border: 1.5px solid #b7cfba;
+      border-radius: var(--radius);
+      background: var(--mint);
+    }
+    .workshop-opening h1 {
+      margin: 0;
+      color: var(--green-deep);
+      font-size: clamp(1rem, 2.05vw, 1.45rem);
+      font-weight: 600;
+      line-height: 1.5;
+    }
+    .workshop-slogan {
+      margin: .45em 0 .3em;
+      color: var(--ink);
+      font-size: clamp(2rem, 4.4vw, 3.6rem);
+      line-height: 1.26;
+      text-wrap: balance;
+    }
+    .workshop-intro, .workshop-principle {
+      max-width: 36em;
+      margin: 0 0 1em;
+      font-size: 1.12rem;
+      line-height: 1.7;
+    }
+    .workshop-principle {
+      padding-inline-start: .85em;
+      border-inline-start: 3px solid var(--green);
+    }
+    .workshop-principle strong { color: var(--green-deep); }
+    .workshop-outcomes {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .workshop-outcomes li {
+      padding: 16px;
+      border: 1px solid #c5d6c6;
+      border-radius: 14px;
+      background: var(--white);
+    }
+    .workshop-outcomes h3 {
+      margin: 0 0 .25em;
+      color: var(--green-deep);
+      font-size: 1.12rem;
+    }
+    .workshop-outcomes p { margin: 0; line-height: 1.55; }
+    .route-section .route-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .route-section .route-card {
+      min-height: 0;
+      flex-direction: row;
+      align-items: center;
+      gap: .55em;
+      padding: .65em .8em;
+    }
+    .route-section .route-card strong { font-size: 1rem; }
+    .route-section .route-icon {
+      flex: 0 0 32px;
+      width: 32px;
+      height: 32px;
+      margin: 0;
+      font-size: 1.05rem;
+    }
+    @media (max-width: 760px) {
+      .route-section .route-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 530px) {
+      .workshop-outcomes, .route-section .route-grid { grid-template-columns: 1fr; }
+      .workshop-intro, .workshop-principle { font-size: 1.04rem; }
+    }
+  </style>
 </head>
 <body data-page="home">
   <a class="skip-link" href="#main-content">跳到主要內容</a>
@@ -26,53 +102,68 @@
     <header class="topbar">
       <button class="menu-toggle" id="menu-toggle" type="button" aria-label="收合或展開課程導覽" aria-expanded="true"><span></span><span></span><span></span></button>
       <div class="breadcrumb"><span>AI 教學網頁</span><b>/</b><strong>課程首頁</strong></div>
-      
     </header>
 
     <div class="page-wrap">
-      <section class="home-hero">
-        <div class="hero-copy">
-          <p class="eyebrow"><span></span>教師研習教材｜從課堂問題開始</p>
-          <h1>把難懂的概念，<br><em>做成能親手探索的教材。</em></h1>
-          <p class="hero-lead">從教學目標、互動設計到 Google Sites 發布，一步步完成一份學生能操作的網頁教材。程式原稿也會保存下來，方便你改成下一個單元。</p>
-          <div class="hero-actions"><a class="button button-primary" href="pages/showcase.html">從示範作品開始</a><a class="button button-secondary" href="#course-route">查看學習路徑</a></div>
-          <div class="hero-principle"><span class="principle-icon">✳</span><span><strong>不用靠分數，也能投入探索</strong><small>動手試一試，看見變化，再想想背後的原因。</small></span></div>
-        </div>
-        <div class="hero-art" aria-label="互動教材的概念插畫">
-          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-          <div class="earth"><span class="earth-continent continent-a"></span><span class="earth-continent continent-b"></span><span class="earth-line"></span><i class="wind wind-a"></i><i class="wind wind-b"></i><i class="wind wind-c"></i></div>
-          <div class="float-card float-card-top"><span class="mini-label">課堂概念</span><strong>一個想讓學生<br>看懂的概念</strong></div>
-          <div class="float-card float-card-bottom"><span class="mini-pulse"></span><span>操作 → 觀察 → 理解</span></div>
-          <span class="sparkle sparkle-a">✳</span><span class="sparkle sparkle-b">✦</span>
-        </div>
+      <section class="workshop-opening" aria-labelledby="workshop-title">
+        <h1 id="workshop-title">0 基礎架網頁：AI 程式設計的教與學</h1>
+        <p class="workshop-slogan">讓知識，變得可以動手玩。</p>
+        <p class="workshop-intro">即使沒有程式設計基礎，也能運用 AI，將抽象的學科知識轉化成學生可以操作、觀察與探索的互動教材。</p>
+        <p class="workshop-principle"><strong>核心理念</strong><br>從教學問題出發，以學科專業為核心，讓 AI 成為實現教學創意的工具。</p>
+        <a class="button button-primary" href="pages/showcase.html">從示範作品開始</a>
       </section>
 
-      <section class="section-block route-section" id="course-route"><div class="section-heading"><div><h2>學習路徑</h2><p>從看作品開始，依序做出一份能分享給學生的教材。</p></div></div><section class="route-group"><h3>打開想像</h3><ol class="route-grid"><li><a class="route-card" href="pages/showcase.html"><span class="route-icon" aria-hidden="true">▣</span><strong>示範作品區</strong></a></li><li><a class="route-card" href="pages/student-work.html"><span class="route-icon" aria-hidden="true">▤</span><strong>學生作品</strong></a></li></ol></section>
-<section class="route-group"><h3>認識網頁與教學設計</h3><ol class="route-grid"><li><a class="route-card" href="pages/web-basics.html"><span class="route-icon" aria-hidden="true">⌘</span><strong>認識網頁元素</strong></a></li><li><a class="route-card" href="pages/design.html"><span class="route-icon" aria-hidden="true">⌕</span><strong>教學需求設計</strong></a></li><li><a class="route-card" href="pages/interaction-design.html"><span class="route-icon" aria-hidden="true">◉</span><strong>互動與遊戲式學習</strong></a></li></ol></section>
-<section class="route-group"><h3>動手製作教材</h3><ol class="route-grid"><li><a class="route-card" href="pages/prompting.html"><span class="route-icon" aria-hidden="true">✎</span><strong>和 AI 對話與修正</strong></a></li><li><a class="route-card" href="pages/practice.html"><span class="route-icon" aria-hidden="true">▷</span><strong>入門實作</strong></a></li></ol></section>
-<section class="route-group"><h3>讓教材走進課堂</h3><ol class="route-grid"><li><a class="route-card" href="pages/reuse.html"><span class="route-icon" aria-hidden="true">▱</span><strong>測試、保存與重用</strong></a></li><li><a class="route-card" href="pages/google-sites.html"><span class="route-icon" aria-hidden="true">↗</span><strong>發布到 Google Sites</strong></a></li><li><a class="route-card" href="pages/github.html"><span class="route-icon" aria-hidden="true">⌘</span><strong>GitHub 備援教材</strong></a></li></ol></section>
-<section class="route-group"><h3>經驗分享與延伸</h3><ol class="route-grid"><li><a class="route-card" href="pages/my-workflow.html"><span class="route-icon" aria-hidden="true">✦</span><strong>我的 AI 協作開發經驗</strong></a></li><li><a class="route-card" href="pages/extensions.html"><span class="route-icon" aria-hidden="true">＋</span><strong>進階應用與 AI 工具</strong></a></li></ol></section></section>
-
-      <section class="section-block two-column-section">
-        <article class="idea-panel">
-          <p class="eyebrow"><span></span>設計前想一想</p><h2>先想清楚要教什麼，<br>再決定網頁怎麼呈現。</h2>
-          <p>互動不是替題目加上遊戲外觀。學生操作之後，應該能觀察到變化、比較不同結果，並從解說中理解背後的概念。</p>
-          <a class="text-link" href="pages/interaction-design.html">看看互動設計的思考方式 <span>›</span></a>
-        </article>
-        <article class="quick-start-panel">
-          <span class="quick-stamp">從這裡開始</span><h3>還沒有選好題目嗎？</h3><p>想想最近哪個單元最需要操作或圖解：概念太抽象、學生常混淆，或某段流程只靠講解不容易懂。</p><a class="button button-outline" href="pages/design.html">整理一個課堂問題</a>
-        </article>
+      <section class="section-block" aria-labelledby="outcomes-title">
+        <div class="section-heading"><h2 id="outcomes-title">學習成果</h2></div>
+        <ul class="workshop-outcomes">
+          <li><h3>設計教材</h3><p>從一個教學問題出發，設計能幫助學生理解的互動。</p></li>
+          <li><h3>AI 製作</h3><p>用 Gemini Canvas 生成並修改一頁互動教材。</p></li>
+          <li><h3>發布分享</h3><p>將教材發布成學生可以直接開啟的網址。</p></li>
+        </ul>
       </section>
 
-      <section class="section-block showcase-teaser">
-        <div class="section-heading"><div><p class="eyebrow"><span></span>作品示範</p><h2>看看互動教材可以怎麼做</h2></div><a class="text-link" href="pages/showcase.html">看看示範作品 <span>›</span></a></div>
-        <div class="showcase-preview">
-          <div class="preview-visual"><div class="preview-globe"><span></span><i class="preview-flow flow-1"></i><i class="preview-flow flow-2"></i><i class="preview-flow flow-3"></i></div><span class="preview-chip">示範構想</span></div>
-          <div class="preview-copy"><span class="tag tag-green">地球科學 · 互動探索</span><h3>行星風系：調整地球，觀察空氣流動</h3><p>學生可以調整地球傾角、自轉和公轉，觀察日照與氣流的變化。打開示範作品區，就可以親手試試。</p><a class="text-link" href="pages/showcase.html">開啟示範作品 <span>›</span></a></div>
-        </div>
+      <section class="section-block route-section" id="course-route" aria-labelledby="route-title">
+        <div class="section-heading"><h2 id="route-title">課程路徑</h2></div>
+        <section class="route-group">
+          <h3>打開想像</h3>
+          <ol class="route-grid">
+            <li><a class="route-card" href="pages/showcase.html"><span class="route-icon" aria-hidden="true">▣</span><strong>示範作品區</strong></a></li>
+            <li><a class="route-card" href="pages/student-work.html"><span class="route-icon" aria-hidden="true">▤</span><strong>學生作品</strong></a></li>
+          </ol>
+        </section>
+        <section class="route-group">
+          <h3>認識網頁與教學設計</h3>
+          <ol class="route-grid">
+            <li><a class="route-card" href="pages/web-basics.html"><span class="route-icon" aria-hidden="true">⌘</span><strong>認識網頁元素</strong></a></li>
+            <li><a class="route-card" href="pages/design.html"><span class="route-icon" aria-hidden="true">⌕</span><strong>教學需求設計</strong></a></li>
+            <li><a class="route-card" href="pages/interaction-design.html"><span class="route-icon" aria-hidden="true">◉</span><strong>互動與遊戲式學習</strong></a></li>
+          </ol>
+        </section>
+        <section class="route-group">
+          <h3>動手製作教材</h3>
+          <ol class="route-grid">
+            <li><a class="route-card" href="pages/prompting.html"><span class="route-icon" aria-hidden="true">✎</span><strong>和 AI 對話與修正</strong></a></li>
+            <li><a class="route-card" href="pages/practice.html"><span class="route-icon" aria-hidden="true">▷</span><strong>入門實作</strong></a></li>
+          </ol>
+        </section>
+        <section class="route-group">
+          <h3>讓教材走進課堂</h3>
+          <ol class="route-grid">
+            <li><a class="route-card" href="pages/reuse.html"><span class="route-icon" aria-hidden="true">▱</span><strong>測試、保存與重用</strong></a></li>
+            <li><a class="route-card" href="pages/google-sites.html"><span class="route-icon" aria-hidden="true">↗</span><strong>發布到 Google Sites</strong></a></li>
+            <li><a class="route-card" href="pages/github.html"><span class="route-icon" aria-hidden="true">⌘</span><strong>GitHub 備援教材</strong></a></li>
+          </ol>
+        </section>
+        <section class="route-group">
+          <h3>經驗分享與延伸</h3>
+          <ol class="route-grid">
+            <li><a class="route-card" href="pages/my-workflow.html"><span class="route-icon" aria-hidden="true">✦</span><strong>我的 AI 協作開發經驗</strong></a></li>
+            <li><a class="route-card" href="pages/extensions.html"><span class="route-icon" aria-hidden="true">＋</span><strong>進階應用與 AI 工具</strong></a></li>
+          </ol>
+        </section>
       </section>
 
-      <footer class="site-footer"><span>AI 教學網頁 · 課程首頁</span><a href="pages/extensions.html">進階延伸與工具</a></footer>
+      <footer class="site-footer"><span>AI 教學網頁 · 課程首頁</span></footer>
     </div>
   </main>
 </body>
