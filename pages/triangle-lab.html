@@ -1,4 +1,27 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>三角形內角和</title><style>body{margin:0;background:#f8f7f2;color:#24392d;font:1.1rem/1.65 system-ui,sans-serif}main{max-width:44rem;margin:auto;padding:1rem}svg{width:100%;max-height:300px;background:#fff;border-radius:1rem}#vertex{touch-action:none;cursor:grab}label{display:block;margin:.6rem 0}input{width:min(70%,20rem);accent-color:#337757}button{padding:.45rem .8rem;font:inherit;color:inherit}a{color:#245f46}#result{font-weight:bold}</style><main><a href="practice.html">返回入門實作</a><h1>三角形內角和</h1><p>拖曳上方頂點，或用滑桿改變它的位置。觀察三個角如何變化。</p>
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>三角形內角和</title>
+<link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="16x16" href="../assets/brand/favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/brand/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="../assets/brand/favicon-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../assets/brand/apple-touch-icon.png">
+<link rel="canonical" href="https://tmhoshiyoru.github.io/ai-teaching-web/pages/triangle-lab.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:site_name" content="0 基礎架網頁：AI 程式設計的教與學">
+<meta property="og:title" content="三角形內角和">
+<meta property="og:description" content="即使沒有程式設計基礎，也能運用 AI，將抽象的學科知識轉化成學生可以操作、觀察與探索的互動教材。">
+<meta property="og:url" content="https://tmhoshiyoru.github.io/ai-teaching-web/pages/triangle-lab.html">
+<meta property="og:image" content="https://tmhoshiyoru.github.io/ai-teaching-web/assets/brand/workshop-share.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="HK 水墨星芒標誌與研習主題：0 基礎架網頁：AI 程式設計的教與學">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="三角形內角和">
+<meta name="twitter:description" content="即使沒有程式設計基礎，也能運用 AI，將抽象的學科知識轉化成學生可以操作、觀察與探索的互動教材。">
+<meta name="twitter:image" content="https://tmhoshiyoru.github.io/ai-teaching-web/assets/brand/workshop-share.png">
+<meta name="twitter:image:alt" content="HK 水墨星芒標誌與研習主題：0 基礎架網頁：AI 程式設計的教與學">
+<style>body{margin:0;background:#f8f7f2;color:#24392d;font:1.1rem/1.65 system-ui,sans-serif}main{max-width:44rem;margin:auto;padding:1rem}svg{width:100%;max-height:300px;background:#fff;border-radius:1rem}#vertex{touch-action:none;cursor:grab}label{display:block;margin:.6rem 0}input{width:min(70%,20rem);accent-color:#337757}button{padding:.45rem .8rem;font:inherit;color:inherit}a{color:#245f46}#result{font-weight:bold}</style><main><a href="practice.html">返回入門實作</a><h1>三角形內角和</h1><p>拖曳上方頂點，或用滑桿改變它的位置。觀察三個角如何變化。</p>
 <svg viewBox="0 0 320 220" aria-label="可調整的三角形" id="plot"><polygon id="triangle" fill="#d9eddf" stroke="#337757" stroke-width="3"/><circle id="vertex" r="10" fill="#337757"/><text x="18" y="205">A</text><text x="279" y="205">B</text><text id="c-label">C</text></svg>
 <p id="result" aria-live="polite"></p>
 <label>頂點左右 <input id="x" type="range" min="45" max="275" value="145"></label>
