@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 250" width="440" height="250" font-family="system-ui, 'Noto Sans TC', 'Microsoft JhengHei', sans-serif">
+  <defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse"><path d="M0 0 7 3.5 0 7z" fill="#3b785c"/></marker></defs>
+  <rect x="1" y="1" width="438" height="248" rx="15" fill="#fcfaf3" stroke="#d3d6c9" stroke-width="2"/>
+  <g stroke="#355b4a" stroke-width="2" fill="#e8f1e8" stroke-linejoin="round">
+    <rect x="29" y="31" width="48" height="32" rx="4"/><path d="M36 49h34m-46 18h58l-4 5H28z"/>
+    <rect x="43" y="101" width="22" height="37" rx="4"/><path d="M49 132h10"/>
+    <rect x="26" y="166" width="55" height="32" rx="4" fill="#f0dece"/><path d="M53.5 198v6m-12 0h24"/>
+  </g>
+  <g fill="#304b3b" font-size="13" font-weight="700" text-anchor="middle">
+    <text x="53" y="88">學生電腦</text><text x="53" y="154">學生手機</text><text x="53" y="222">教師查看</text>
+  </g>
+  <g stroke="#3b785c" fill="none" stroke-width="2.2" marker-end="url(#arrow)" marker-start="url(#arrow)">
+    <path d="M88 51h24q12 0 12 12v22q0 11 12 11h13"/><path d="M80 121h69"/><path d="M89 182h22q13 0 13-13v-12q0-11 12-11h13"/><path d="M272 121h41"/>
+  </g>
+  <rect x="158" y="74" width="106" height="95" rx="12" fill="#e4efe3" stroke="#7ca58b" stroke-width="2"/>
+  <g fill="none" stroke="#316b50" stroke-width="2">
+    <rect x="191" y="86" width="40" height="13" rx="3"/><rect x="191" y="102" width="40" height="13" rx="3"/><path d="M196 93h4m-4 16h4"/>
+  </g>
+  <text x="211" y="139" text-anchor="middle" font-size="17" font-weight="700" fill="#285641">後端服務</text>
+  <text x="211" y="155" text-anchor="middle" font-size="12" fill="#40574d">驗證身分與權限</text>
+  <g fill="#f0dece" stroke="#89664a" stroke-width="2">
+    <path d="M325 98v45c0 16 75 16 75 0V98z"/><ellipse cx="362.5" cy="98" rx="37.5" ry="12"/>
+    <path d="M325 121c0 16 75 16 75 0" fill="none"/>
+  </g>
+  <text x="362" y="178" text-anchor="middle" font-size="16" font-weight="700" fill="#5d422e">共用資料庫</text>
+  <text x="362" y="196" text-anchor="middle" font-size="13" fill="#5d422e">讀取與儲存作答</text>
+</svg>

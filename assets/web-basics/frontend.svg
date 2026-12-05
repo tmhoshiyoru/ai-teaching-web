@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 250" width="440" height="250" font-family="system-ui, 'Noto Sans TC', 'Microsoft JhengHei', sans-serif">
+  <defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse"><path d="M0 0 7 3.5 0 7z" fill="#3b785c"/></marker></defs>
+  <rect x="1" y="1" width="438" height="248" rx="15" fill="#fcfaf3" stroke="#d3d6c9" stroke-width="2"/>
+  <rect x="22" y="34" width="396" height="180" rx="12" fill="#ffffff" stroke="#7ca58b" stroke-width="2"/>
+  <path d="M22 62H418" stroke="#a3bbaa" stroke-width="2"/>
+  <g fill="#66a085"><circle cx="37" cy="48" r="3"/><circle cx="48" cy="48" r="3"/><circle cx="59" cy="48" r="3"/></g>
+  <text x="220" y="54" text-anchor="middle" font-size="16" font-weight="700" fill="#285641">同一個瀏覽器</text>
+  <g fill="#e4efe3" stroke="#a2bfa9">
+    <circle cx="92" cy="119" r="33"/><circle cx="220" cy="119" r="33"/><circle cx="348" cy="119" r="33"/>
+  </g>
+  <g fill="none" stroke="#316b50" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m83 105 2 26 6-6 6 11 5-3-6-11 9-2z"/>
+    <rect x="208" y="103" width="24" height="32" rx="4"/>
+    <path d="M213 111h14m-14 7h2m6 0h2m-10 7h2m6 0h2"/>
+    <path d="m334 119 9 9 17-19"/>
+  </g>
+  <g stroke="#3b785c" stroke-width="2.4" marker-end="url(#arrow)">
+    <path d="M135 119h37"/><path d="M263 119h37"/>
+  </g>
+  <g text-anchor="middle" font-size="16" fill="#254b3a" font-weight="700">
+    <text x="92" y="178">點按優惠</text><text x="220" y="178">計算金額</text><text x="348" y="178">顯示結果</text>
+  </g>
+  <text x="220" y="236" text-anchor="middle" fill="#4b6255" font-size="15">單一 HTML 檔即可完成</text>
+</svg>

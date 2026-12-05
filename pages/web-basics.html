@@ -27,6 +27,17 @@
 <meta name="twitter:description" content="即使沒有程式設計基礎，也能運用 AI，將抽象的學科知識轉化成學生可以操作、觀察與探索的互動教材。">
 <meta name="twitter:image" content="https://tmhoshiyoru.github.io/ai-teaching-web/assets/brand/workshop-share.png">
 <meta name="twitter:image:alt" content="HK 水墨星芒標誌與研習主題：0 基礎架網頁：AI 程式設計的教與學">
+<style>
+  .web-diagrams { display:grid; gap:16px; margin:16px 0; }
+  .web-diagrams figure { margin:0; min-width:0; }
+  .web-diagrams h3 { margin:0 0 .4rem; color:var(--green-deep); }
+  .web-diagrams img { display:block; width:100%; max-width:530px; height:auto; }
+  .web-diagrams figcaption { margin:.45rem 0 0; color:var(--ink-soft); line-height:1.5; }
+  @media (min-width:1340px) {
+    .web-layers { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .web-architecture { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  }
+</style>
 </head>
 <body data-page="web-basics">
 <a class="skip-link" href="#main-content">跳到主要內容</a>
@@ -43,17 +54,17 @@
 <header class="page-intro"><h1>認識網頁元素</h1></header>
 
 <section class="content-section">
-  <h2>網頁由哪些技術組成？</h2>
-  <div class="web-stack">
-    <article class="stack-card"><h3>HTML：內容與結構</h3><p>放入標題、段落、圖片或按鈕，並組織它們的順序。</p></article>
-    <article class="stack-card"><h3>CSS：外觀與版面</h3><p>設定文字大小、顏色、間距，安排內容在畫面上的位置。</p></article>
-    <article class="stack-card"><h3>JavaScript：互動與行為</h3><p>決定點按按鈕或改變輸入後，網頁要怎麼回應。</p></article>
+  <h2>同一份教材，三種網頁技術</h2>
+  <p>買兩件同款商品，每件 100 元。在全單八折與第二件半價中選一種，哪個比較省？</p>
+  <div class="web-diagrams web-layers">
+    <figure><h3>HTML｜內容與結構</h3><img src="../assets/web-basics/html.svg" width="350" height="238" alt="未美化的網頁從上到下顯示購物優惠標題、買兩件每件 100 元的文字和灰色比較按鈕。"><figcaption>先放入標題、條件與按鈕。</figcaption></figure>
+    <figure><h3>CSS｜外觀與版面</h3><img src="../assets/web-basics/css.svg" width="350" height="238" alt="同一張優惠卡加入淺綠底、深綠圓角按鈕、放大的標題及留白，內容與順序保持一致。"><figcaption>用字級、顏色與間距整理畫面。</figcaption></figure>
+    <figure><h3>JavaScript｜互動與行為</h3><img src="../assets/web-basics/javascript.svg" width="350" height="238" alt="點擊顯示比較結果後，全單八折為 160 元，第二件半價為 150 元，第二件半價少付 10 元。"><figcaption>點按後計算並顯示金額與差額。</figcaption></figure>
   </div>
 </section>
 
 <section class="content-section">
-  <h2>同一份教材，三種網頁技術</h2>
-  <p>你要買兩件同款商品，每件 100 元，原價共 200 元。店家提供「全單八折」與「第二件半價」，兩種優惠只能擇一。先猜哪個省得多，再用教學卡查看結果。</p>
+  <h2>換你試試這張優惠卡</h2>
   <p>試著修改設定，觀察教材預覽有什麼變化。</p>
   <div class="card-grid" id="web-lab">
     <div class="info-card">
@@ -68,16 +79,15 @@
       <div id="lab-result" aria-live="polite"></div>
     </article>
   </div>
-  <p>改標題，卡片上的文字會換掉；換主題，文字大小和顏色會變；改顯示方式，同樣的金額會一次出現，或分兩次看到。</p>
 </section>
 
 <section class="content-section">
   <h2>前端與後端有什麼差別？</h2>
-  <div class="scale-note">
-    <article class="scale-box front"><h3>前端：在瀏覽器顯示與操作</h3><p>剛才的卡片能在你的瀏覽器裡顯示商品、計算優惠和比較差額。這些操作用單一 HTML 檔即可完成。</p></article>
-    <article class="scale-box back"><h3>後端或外部服務：處理共用資料</h3><p>如果希望學生登入後換一台電腦還能接著做，或讓教師集中查看全班作答，通常需要後端或外部服務來辨識帳號與保存紀錄。</p></article>
+  <div class="web-diagrams web-architecture">
+    <figure><h3>純前端｜瀏覽器內完成</h3><img src="../assets/web-basics/frontend.svg" width="440" height="250" alt="同一個瀏覽器內，學生點按優惠，瀏覽器計算金額並顯示結果。這三步用單一 HTML 檔就能完成。"><figcaption>購物優惠卡直接在瀏覽器計算並顯示結果。</figcaption></figure>
+    <figure><h3>前後端｜跨裝置共用作答</h3><img src="../assets/web-basics/backend.svg" width="440" height="250" alt="學生的電腦與手機透過後端服務讀取與儲存作答。後端驗證身分和權限，再讀寫共用資料庫，教師也透過後端查看學生作答。"><figcaption>學生能換裝置接續作答，教師可查看集中保存的紀錄。</figcaption></figure>
   </div>
-  <p>本次研習聚焦前端教材，先完成一份能在瀏覽器直接操作和分享的教學網頁。</p>
+  <p class="soft-callout"><strong>本次研習以純前端教材為主。</strong>先做出一份能在瀏覽器直接操作的互動教材。</p>
 </section>
 
 <nav class="lesson-nav" aria-label="課程前後站"><a href="student-work.html"><small>上一站</small>學生作品</a><a class="next" href="design.html"><small>下一站</small>教學需求設計</a></nav>
