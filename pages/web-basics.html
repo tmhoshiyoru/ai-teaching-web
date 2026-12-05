@@ -17,19 +17,45 @@
 <main class="main-area" id="main-content">
 <header class="topbar"><button class="menu-toggle" id="menu-toggle" type="button" aria-label="收合或展開課程導覽" aria-expanded="true"><span></span><span></span><span></span></button><div class="breadcrumb"><span>認識網頁與教學設計</span><b>/</b><strong>認識網頁元素</strong></div></header>
 <div class="page-wrap">
-<header class="page-intro"><p class="eyebrow"><span></span>認識網頁結構</p><h1>先看懂網頁的<br>基本分工。</h1><p>先把網頁拆成幾個部分來看。知道每一部分負責什麼，之後比較能跟 AI 說清楚需求，也能判斷問題出在內容、外觀還是互動。</p></header>
+<header class="page-intro"><h1>認識網頁元素</h1></header>
 
-<section class="content-section"><h2>把網頁想成一個教室展板</h2><div class="web-stack"><article class="stack-card"><span class="stack-code">01 / 頁面結構</span><h3>HTML：內容與結構</h3><p>標題、段落、圖片、按鈕等元素。它決定頁面上有哪些內容。</p></article><article class="stack-card"><span class="stack-code">02 / 視覺樣式</span><h3>CSS：視覺呈現</h3><p>字型、顏色、間距、版面和手機適應。它決定內容的字型、顏色和排列方式。</p></article><article class="stack-card"><span class="stack-code">03 / 互動行為</span><h3>JavaScript：互動行為</h3><p>點選、拖曳、調整數值、顯示回饋或更新圖表。它決定學生操作後會看到什麼。</p></article></div></section>
-<section class="content-section"><h2>一個按鈕的三種工作</h2><p>「顯示解說」按鈕：HTML 建立按鈕與答案區；CSS 讓它清楚易讀；JavaScript 在按下時顯示答案。</p><div class="code-window"><span class="code-tag">&lt;button&gt;</span>顯示解說<span class="code-tag">&lt;/button&gt;</span>　<span class="code-attr">→ HTML：按鈕結構</span><br><span class="code-tag">button { background: #39795d; }</span>　<span class="code-attr">→ CSS：按鈕樣式</span><br><span class="code-tag">button.onclick = showExplanation</span>　<span class="code-attr">→ JavaScript：互動回應</span></div></section>
-<section class="content-section"><h2>前端與後端：工作場景不同</h2><div class="scale-note"><article class="scale-box front"><h3>前端：學生看見、操作的部分</h3><p>在瀏覽器裡呈現教材並回應操作。互動圖解、小遊戲、步驟探索，多半可以先從前端開始。</p></article><article class="scale-box back"><h3>後端：網站背後的資料與服務</h3><p>處理登入、多人共用資料、權限、長期保存與資料庫。不是每份互動教材都需要後端。</p></article></div><div class="soft-callout" style="margin-top:15px"><strong>先從前端教材開始。</strong>這類教材在瀏覽器中呈現內容並回應操作。若要保存作答、多人共用資料或管理登入，再進一步了解後端服務。</div></section>
-<section class="content-section"><h2>和 AI 說清楚要改哪裡</h2><ol class="number-list"><li><strong>外觀問題</strong><span>「請把操作面板移到右側，手機版改成上下排列。」</span></li><li><strong>互動問題</strong><span>「按下開始後粒子沒有移動，請檢查事件和狀態更新。」</span></li><li><strong>內容問題</strong><span>「這段解說把自轉與公轉混在一起，請依我提供的原理拆開說明。」</span></li></ol></section>
+<section class="content-section">
+  <h2>網頁由哪些技術組成？</h2>
+  <div class="web-stack">
+    <article class="stack-card"><h3>HTML：內容與結構</h3><p>放入標題、段落、圖片或按鈕，並組織它們的順序。</p></article>
+    <article class="stack-card"><h3>CSS：外觀與版面</h3><p>設定文字大小、顏色、間距，安排內容在畫面上的位置。</p></article>
+    <article class="stack-card"><h3>JavaScript：互動與行為</h3><p>決定點按按鈕或改變輸入後，網頁要怎麼回應。</p></article>
+  </div>
+</section>
 
-<section class="content-section"><h2>動手改同一張教學卡</h2><p>試著一次只改一項，再按卡片裡的按鈕。三個設定都不需要輸入程式碼。</p>
-<div class="card-grid" id="web-lab"><div class="info-card">
-<p><label for="lab-text"><strong>HTML｜改卡片標題</strong></label><br><input id="lab-text" type="text" value="觀察色光混合" maxlength="40"></p>
-<p><label for="lab-style"><strong>CSS｜改呈現方式</strong></label><br><select id="lab-style"><option value="standard">一般閱讀</option><option value="stage">投影強調</option></select></p>
-<p><label for="lab-action"><strong>JavaScript｜改按鈕反應</strong></label><br><select id="lab-action"><option value="answer">顯示或收起解說</option><option value="count">累計觀察次數</option></select></p>
-</div><article class="info-card web-lab-preview" id="lab-preview"><h3 id="lab-title">觀察色光混合</h3><button class="button button-secondary" id="lab-button" type="button">操作看看</button><p id="lab-result" aria-live="polite">試著按一下。</p></article></div></section>
+<section class="content-section">
+  <h2>同一份教材，三種網頁技術</h2>
+  <p>你要買兩件同款商品，每件 100 元，原價共 200 元。店家提供「全單八折」與「第二件半價」，兩種優惠只能擇一。先猜哪個省得多，再用教學卡查看結果。</p>
+  <div class="card-grid" id="web-lab">
+    <div class="info-card">
+      <p><label for="lab-text"><strong>HTML｜改卡片標題</strong></label><br><input id="lab-text" type="text" value="哪個優惠比較划算？" maxlength="40"></p>
+      <p><label for="lab-style"><strong>CSS｜改文字大小與主題</strong></label><br><select id="lab-style"><option value="standard">一般字級、淺色主題</option><option value="stage">放大文字、深綠主題</option></select></p>
+      <p><label for="lab-action"><strong>JavaScript｜改結果出現的方式</strong></label><br><select id="lab-action"><option value="together">一次顯示兩個結果</option><option value="step">每按一次顯示一個結果</option></select></p>
+    </div>
+    <article class="info-card web-lab-preview" id="lab-preview">
+      <h3 id="lab-title">哪個優惠比較划算？</h3>
+      <p>買兩件，每件 100 元。</p>
+      <button class="button button-secondary" id="lab-button" type="button">顯示比較結果</button>
+      <div id="lab-result" aria-live="polite"></div>
+    </article>
+  </div>
+  <p>改標題，卡片上的文字會換掉；換主題，文字大小和顏色會變；改顯示方式，同樣的金額會一次出現，或分兩次看到。</p>
+</section>
+
+<section class="content-section">
+  <h2>前端與後端有什麼差別？</h2>
+  <div class="scale-note">
+    <article class="scale-box front"><h3>前端：在瀏覽器顯示與操作</h3><p>剛才的卡片能在你的瀏覽器裡顯示商品、計算優惠和比較差額。這些操作用單一 HTML 檔即可完成。</p></article>
+    <article class="scale-box back"><h3>後端或外部服務：處理共用資料</h3><p>如果希望學生登入後換一台電腦還能接著做，或讓教師集中查看全班作答，通常需要後端或外部服務來辨識帳號與保存紀錄。</p></article>
+  </div>
+  <p>本次研習聚焦前端教材，先完成一份能在瀏覽器直接操作和分享的教學網頁。</p>
+</section>
+
 <nav class="lesson-nav" aria-label="課程前後站"><a href="student-work.html"><small>上一站</small>學生作品</a><a class="next" href="design.html"><small>下一站</small>教學需求設計</a></nav>
 <footer class="site-footer"><span>AI 教學網頁 · 認識網頁元素</span><a href="extensions.html">進階延伸與工具</a></footer>
 </div></main></body></html>

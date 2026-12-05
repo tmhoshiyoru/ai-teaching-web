@@ -126,27 +126,35 @@ if (webLab) {
   const controls = ["text", "style", "action", "preview", "title", "button", "result"];
   const [textInput, styleInput, actionInput, preview, title, button, result] =
     controls.map(name => document.getElementById("lab-" + name));
-  let revealed = false;
-  let count = 0;
+  const offers = ["全單八折：200 × 0.8 ＝ 160 元", "第二件半價：100 ＋ 50 ＝ 150 元"];
+  const conclusion = "第二件半價少付 10 元。";
+  let shown = 0;
   textInput.addEventListener("input", () => {
-    title.textContent = textInput.value.trim() || "觀察色光混合";
+    title.textContent = textInput.value.trim() || textInput.defaultValue;
   });
   styleInput.addEventListener("change", () => {
     preview.classList.toggle("web-lab-stage", styleInput.value === "stage");
   });
+  function renderOffers() {
+    const lines = offers.slice(0, shown);
+    if (shown === offers.length) lines.push(conclusion);
+    result.replaceChildren(...lines.map(line => {
+      const paragraph = document.createElement("p");
+      paragraph.textContent = line;
+      return paragraph;
+    }));
+    button.textContent = shown === offers.length ? "收起結果"
+      : actionInput.value === "together" ? "顯示比較結果"
+      : shown ? "顯示第二件半價" : "顯示全單八折";
+  }
   actionInput.addEventListener("change", () => {
-    revealed = false;
-    count = 0;
-    result.textContent = "試著按一下。";
+    shown = 0;
+    renderOffers();
   });
   button.addEventListener("click", () => {
-    if (actionInput.value === "count") {
-      count += 1;
-      result.textContent = "你已記錄 " + count + " 次觀察。";
-    } else {
-      revealed = !revealed;
-      result.textContent = revealed ? "等量的紅光與綠光疊加，看起來是黃光。" : "解說已收起。";
-    }
+    shown = shown === offers.length ? 0
+      : actionInput.value === "step" ? shown + 1 : offers.length;
+    renderOffers();
   });
 }
 if (window.matchMedia("(max-width: 820px)").matches) {
