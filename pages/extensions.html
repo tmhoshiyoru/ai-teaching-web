@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="進階應用與工具｜AI 教學網頁"><title>進階應用與工具｜AI 教學網頁</title>
+<meta name="description" content="從收集學生作答、製作更複雜的互動教材與長期經營教學網站三種需求，挑選研習後的延伸學習路線。"><title>研習後的延伸學習指南｜AI 教學網頁</title>
 <link rel="stylesheet" href="../assets/site.css"><script src="../assets/site.js" defer></script>
 
 <link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="zh_TW">
 <meta property="og:site_name" content="0 基礎架網頁：AI 程式設計的教與學">
-<meta property="og:title" content="進階應用與工具｜AI 教學網頁">
+<meta property="og:title" content="研習後的延伸學習指南｜AI 教學網頁">
 <meta property="og:description" content="即使沒有程式設計基礎，也能運用 AI，將抽象的學科知識轉化成學生可以操作、觀察與探索的互動教材。">
 <meta property="og:url" content="https://tmhoshiyoru.github.io/ai-teaching-web/pages/extensions.html">
 <meta property="og:image" content="https://tmhoshiyoru.github.io/ai-teaching-web/assets/brand/workshop-share.png">
@@ -23,10 +23,17 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="HK 水墨星芒標誌與研習主題：0 基礎架網頁：AI 程式設計的教與學">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="進階應用與工具｜AI 教學網頁">
+<meta name="twitter:title" content="研習後的延伸學習指南｜AI 教學網頁">
 <meta name="twitter:description" content="即使沒有程式設計基礎，也能運用 AI，將抽象的學科知識轉化成學生可以操作、觀察與探索的互動教材。">
 <meta name="twitter:image" content="https://tmhoshiyoru.github.io/ai-teaching-web/assets/brand/workshop-share.png">
 <meta name="twitter:image:alt" content="HK 水墨星芒標誌與研習主題：0 基礎架網頁：AI 程式設計的教與學">
+<style>
+.extension-cards { grid-template-columns:1fr; }
+.extension-cards h2 { font-size:1.27rem; }
+@media (min-width:1200px) {
+  .extension-cards { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+</style>
 </head>
 <body data-page="extensions">
 <a class="skip-link" href="#main-content">跳到主要內容</a>
@@ -40,11 +47,40 @@
 <main class="main-area" id="main-content">
 <header class="topbar"><button class="menu-toggle" id="menu-toggle" type="button" aria-label="收合或展開課程導覽" aria-expanded="true"><span></span><span></span><span></span></button><div class="breadcrumb"><span>經驗分享與延伸</span><b>/</b><strong>進階應用與工具</strong></div></header>
 <div class="page-wrap">
-<header class="page-intro"><p class="eyebrow"><span></span>延伸應用</p><h1>教材做好之後，<br>還能連結哪些課堂工具？</h1><p>互動教材發布後，還可以連結表單與試算表，收集學生回覆。AI Studio、Codex 和 Claude Code 則是進一步開發時可以認識的工具。</p></header>
+<header class="page-intro">
+  <h1>研習後的延伸學習指南</h1>
+  <p>做完第一份教材後，回到自己的課堂想一想。從眼前的需求選一條路，有需要時再回來參考。</p>
+</header>
 
-<section class="content-section"><h2>用表單和試算表延伸教材</h2><div class="card-grid"><article class="info-card"><span class="card-kicker">GOOGLE FORMS</span><h3>收集回覆或作業</h3><p>把表單放進 Google Sites，學生就能回覆問題或交作業。教師可在試算表查看整理後的回覆。</p></article><article class="info-card"><span class="card-kicker">GOOGLE SHEETS</span><h3>整理資料與觀察結果</h3><p>可以彙整表單回覆，找出學生常遇到的困難。分享前先確認誰能看到資料，只收集教學需要的內容。</p></article><article class="info-card"><span class="card-kicker">資料管理</span><h3>整理作業與學習資料</h3><p>若要讓網頁保存作答或整理作業，先確認資料放在哪裡、誰能查看，以及何時刪除。</p></article><article class="info-card"><span class="card-kicker">什麼時候需要延伸</span><h3>先問教學上是否必要</h3><p>若只要呈現概念與提供互動，前端網頁就可能足夠；資料收集需要額外規劃。</p></article></div><div class="soft-callout" style="margin-top:16px"><strong>涉及學生資料時先規劃權限與保存方式。</strong>不要把學生個資交給不必要的第三方服務，也不要把 API 金鑰放在公開前端程式裡。</div></section>
-<section class="content-section"><h2>不同 AI 工具，適合不同工作方式</h2><p>以下整理幾種延伸工具。功能和登入條件會變，使用前請先確認目前的介面與學校帳號規定。</p><div class="table-wrap"><table class="comparison"><thead><tr><th>工具</th><th>可能適合</th><th>使用時要留意</th></tr></thead><tbody><tr><td>Gemini Canvas</td><td>可以用對話製作、預覽和修改教材，也能配合 Google Sites 發布。</td><td>確認原始碼如何保存、如何加入既有課程網站，以及分享權限。</td></tr><tr><td>Google AI Studio</td><td>想探索更完整的 AI 應用或網站專案時，作為瀏覽器內的進階選項。</td><td>AI Studio 可以製作較完整的網站專案；若使用 API 或雲端發布，還需要處理額外設定。第一次做教材時，可以先從 Gemini Canvas 開始。</td></tr><tr><td>Codex、Claude Code</td><td>想在本機專案中持續修改多個檔案、發展較大型作品時了解其工作方式。</td><td>Codex 和 Claude Code 可以協助處理多個程式檔，但需要安裝或設定開發環境；想深入修改作品時，再參考這些工具。</td></tr></tbody></table></div></section>
-<section class="content-section"><h2>進階路線如何選</h2><ol class="number-list"><li><strong>先把一份教材做好</strong><span>想想目前的互動是否已經幫學生理解概念。</span></li><li><strong>需要收集或保存資料嗎？</strong><span>要收作業、保存紀錄或登入時，才研究表單、試算表或資料庫。</span></li><li><strong>再選需要的工具</strong><span>比較學習成本、學校帳號能否使用，以及日後由誰維護。</span></li></ol></section>
+<section class="content-section" aria-label="延伸學習的三種需求">
+  <div class="card-grid extension-cards">
+    <article class="info-card">
+      <h2>想收集學生的作答</h2>
+      <p>課後小測或學習回饋可用 <strong>Google Forms</strong> 收集作答，再連到 <strong>Google Sheets</strong> 整理回覆，找出學生容易卡關的地方。</p>
+      <p><strong>留意資料權限。</strong>只收集教學所需的個資，分別檢查誰能填表、誰能查看試算表。把原始回覆留在受限的空間，也先想好何時刪除。</p>
+      <a class="text-link" href="https://support.google.com/docs/answer/139706?hl=zh-Hant">查看表單回覆與試算表的官方說明 ↗</a>
+    </article>
+
+    <article class="info-card">
+      <h2>想製作更複雜的互動教材</h2>
+      <p>想試做能在使用時呼叫 AI 的教材，可以探索 <strong>Google AI Studio</strong>。若教材已拆成多個檔案，需要持續修改與測試，可以選用 <strong>Codex</strong> 或 <strong>Claude Code</strong>。</p>
+      <p><strong>留意 API 金鑰。</strong>先確認服務的存取權限與費用，用虛構資料測試。需要金鑰時，存放在伺服器的秘密設定中，避免放進公開 HTML、JavaScript 或儲存庫。</p>
+      <a class="text-link" href="https://ai.google.dev/gemini-api/docs/aistudio-build-mode?hl=zh-tw">查看 Google AI Studio 開發說明 ↗</a>
+    </article>
+
+    <article class="info-card">
+      <h2>想建立自己的長期教學網站</h2>
+      <p>教材逐漸變多時，可以把它們編成課程與單元，留下每次改版的紀錄，再用 <strong>GitHub Pages</strong> 對外發布。</p>
+      <p><strong>留意公開範圍。</strong>發布前確認教材與素材可公開，將學生回覆及其他私人資料放在獨立的受限空間。</p>
+      <ul>
+        <li><a href="my-workflow.html">我的 AI 協作開發經驗</a></li>
+        <li><a href="github.html">GitHub Pages 發布教學</a></li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+<p class="content-section soft-callout"><strong>從一個教學問題開始，讓 AI 幫你實現下一個教學構想</strong></p>
 <nav class="lesson-nav" aria-label="課程前後站"><a href="my-workflow.html"><small>上一站</small>我的 AI 協作開發經驗</a><a class="next" href="../index.html"><small>完成課程</small>回課程首頁</a></nav>
-<footer class="site-footer"><span>AI 教學網頁 · 進階應用與工具</span><a href="extensions.html">進階延伸與工具</a></footer>
+<footer class="site-footer"><span>AI 教學網頁 · 進階應用與工具</span></footer>
 </div></main></body></html>
