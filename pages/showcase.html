@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="跨科互動教材示範：數學畢氏定理、公民行政法與地球科學行星風系"><title>示範作品區｜AI 教學網頁</title>
-<link rel="stylesheet" href="../assets/site.css?v=civics-local-copy-20261202"><script src="../assets/site.js" defer></script><script src="../assets/earth-texture-data.js" defer></script><script src="../assets/planetary-winds.js?v=thumbnail-capture-on-hidden-tab-20261202" defer></script><script src="../assets/pythagorean-flow.js?v=crisp-shared-water-fixed-axis-20261202" defer></script>
+<link rel="stylesheet" href="../assets/site.css?v=civics-local-copy-20261202"><script src="../assets/site.js" defer></script><script src="../assets/pythagorean-flow.js?v=crisp-shared-water-fixed-axis-20261202" defer></script>
+<script src="../assets/showcase-tabs.js" defer></script>
 </head>
 <body data-page="showcase">
 <a class="skip-link" href="#main-content">跳到主要內容</a>
@@ -22,7 +23,7 @@
 <div class="showcase-tab-strip" role="tablist" aria-label="科目作品">
 <button class="showcase-tab" id="tab-pythagorean" type="button" role="tab" aria-selected="true" aria-controls="panel-pythagorean"><span class="showcase-tab-title"><span class="tab-led"></span><span><b>數學</b><strong>畢氏定理</strong></span></span><svg class="showcase-tab-thumbnail math-tab-thumbnail" viewBox="0 0 170 148" role="img" aria-label="直角三角形兩股的正方形水流向斜邊正方形"><path d="M57 92H112L57 42Z" fill="#f9f8ef" stroke="#315644" stroke-width="2"/><path d="M57 92H112V147H57Z" fill="#78c7dc" stroke="#315644" stroke-width="2"/><path d="M57 92V42H7V92Z" fill="#78c7dc" stroke="#315644" stroke-width="2"/><path d="M57 42L112 92L152 37L97 -13Z" fill="#f9f8ef" stroke="#315644" stroke-width="2"/><path d="M82 99Q105 101 110 90M48 68Q53 66 58 67" fill="none" stroke="#39795d" stroke-width="3" stroke-linecap="round"/></svg></button>
 <button class="showcase-tab" id="tab-civics" type="button" role="tab" aria-selected="false" aria-controls="panel-civics"><span class="showcase-tab-title"><span class="tab-led"></span><span><b>公民</b><strong>行政法與原則正義</strong></span></span><span class="civics-thumbnail" aria-hidden="true" style="display:grid;place-items:center;color:white">第七份公文</span></button>
-<button class="showcase-tab" id="tab-earth-winds" type="button" role="tab" aria-selected="false" aria-controls="panel-earth-winds"><span class="showcase-tab-title"><span class="tab-led"></span><span><b>地球科學</b><strong>行星風系</strong></span></span><img class="showcase-tab-thumbnail" id="earth-preview" src="../assets/earth-preview.svg" alt="行星風系互動模型縮圖：星空中的地球、日照直射點、壓力帶與風向"></button>
+<button class="showcase-tab" id="tab-earth-winds" type="button" role="tab" aria-selected="false" aria-controls="panel-earth-winds"><span class="showcase-tab-title"><span class="tab-led"></span><span><b>地球科學</b><strong>行星風系</strong></span></span><img class="showcase-tab-thumbnail" src="../assets/planetary-winds-preview.png" alt="地球日夜交界、太陽直射點與風帶"></button>
 </div>
 <div class="showcase-tab-panel" id="panel-pythagorean" role="tabpanel" aria-labelledby="tab-pythagorean">
 <div class="content-section">
@@ -47,25 +48,16 @@
 <section class="content-section tab-learning-notes"><h2>可以延伸討論</h2><div class="civics-question-grid"><article><strong>政府為什麼能這樣做？</strong><p>涉及限制人民權利時，應該先找到什麼授權依據？</p></article><article><strong>相同事件，處理是否一致？</strong><p>若對相似情況採取不同處置，哪些差異可能構成正當理由？</p></article><article><strong>手段和目的相稱嗎？</strong><p>除了能達成目的，是否還有侵害較小的做法？</p></article><article><strong>決定改變時怎麼辦？</strong><p>人民已依政府先前決定安排生活，政府改變作法時應考量什麼？</p></article></div></section>
 </div>
 <div class="showcase-tab-panel" id="panel-earth-winds" role="tabpanel" aria-labelledby="tab-earth-winds" hidden>
-<div class="content-section" id="earth-interactive-demo">
-<div class="planet-lab">
-  <div class="planet-heading"><div><span class="showcase-status">互動概念模型</span><h2 id="wind-title">操作地球，觀察空氣流動</h2><p>亮色水平光線標出太陽直射方向；啟動公轉，觀察光束上下平移與直射點的季節變化。拖曳地球也可以轉動視角。</p></div><div class="model-note">理想化示意<br>不是即時天氣預報</div></div>
-  <div class="planet-layout">
-    <div class="planet-stage"><canvas id="earth-canvas" role="img" aria-label="星空中的 NASA Blue Marble 地球，顯示太陽直射光、地軸傾角、壓力帶與理想化風向"></canvas><div class="globe-caption"><span><i class="legend-high"></i>高壓下沉</span><span><i class="legend-low"></i>低壓上升</span><span><i class="legend-wind"></i>地面風向</span></div><p class="canvas-hint">拖曳地球旋轉視角</p></div>
-    <div class="planet-controls">
-      <fieldset class="control-block"><legend>地軸傾角 <output id="tilt-value" for="tilt-control">23.5°</output></legend><input id="tilt-control" type="range" min="0" max="45" step="0.5" value="23.5"><div class="range-ends"><span>0° 垂直</span><span>45° 傾斜較大</span></div><p>滑動時，地球本體、地圖與地軸會一起傾斜。比較季節差異，請把公轉位置移到夏至或冬至。</p></fieldset>
-      <div class="toggle-row"><div><strong>地球自轉</strong><small>地圖持續轉動；風帶與箭頭固定在可見球面。關閉時改看簡化的南北向氣流。</small></div><label class="switch"><input id="spin-control" type="checkbox" checked><span aria-hidden="true"></span><b class="sr-only">啟動地球自轉</b></label></div>
-      <div class="toggle-row"><div><strong>地球公轉</strong><small>啟動後觀察日照和風帶隨季節移動</small></div><label class="switch"><input id="orbit-control" type="checkbox"><span aria-hidden="true"></span><b class="sr-only">啟動地球公轉</b></label></div>
-      <fieldset class="control-block"><legend>公轉位置 <output id="orbit-value" for="orbit-control">春分附近</output></legend><input id="orbit-position" type="range" min="0" max="360" step="1" value="0"><div class="orbit-season-markers" aria-hidden="true"><span class="orbit-start">春分</span><span style="--position:25%">夏至</span><span style="--position:50%">秋分</span><span style="--position:75%">冬至</span><span class="orbit-end">春分</span></div><p>啟動後完整觀察一圈，回到春分時暫停；也可直接拖曳到夏至、冬至，比較不同傾角。</p></fieldset>
-      <button class="button button-secondary reset-earth" id="reset-earth" type="button">回到初始視角</button>
-    </div>
-  </div>
-  <div class="observation-note" aria-live="polite"><span class="observation-icon">看</span><p id="observation-text">目前傾角約 23.5°、自轉開啟。觀察中低緯度的風帶方向，再關閉自轉比較。</p></div>
-  <p class="earth-credit">地球底圖：NASA Earth Observatory「Blue Marble: Next Generation」January global composite。底圖是衛星資料合成影像。<a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/" target="_blank" rel="noopener">查看 NASA 資料來源 ↗</a></p>
-</div>
-</div>
-<section class="content-section tab-learning-notes"><h2>操作時可以留意</h2><div class="process-strip"><div class="process-item"><strong>關閉自轉</strong><span>看地面風由高緯度往赤道流動。</span></div><div class="process-item"><strong>開啟自轉</strong><span>看風向轉為沿緯線偏轉，形成不同風帶。</span></div><div class="process-item"><strong>比較 0° 與 45°</strong><span>把公轉位置停在夏至或冬至，看風帶南北移動幅度。</span></div><div class="process-item"><strong>啟動公轉</strong><span>看受光區和風帶如何隨季節往南北移動。</span></div></div><p class="model-limit">模型說明：畫面以理想化的全球環流概念呈現緯向風帶與日照變化，未計算真實氣壓、地形、海陸分布及天氣系統。它適合用來觀察變因與方向，不代表實際風速或逐日天氣。風帶概念可對照<a href="https://www.noaa.gov/jetstream/global/global-atmospheric-circulations" target="_blank" rel="noopener">美國國家海洋暨大氣總署（NOAA）的全球大氣環流說明 ↗</a>。</p></section>
-<section class="content-section tab-learning-notes"><h2>作品如何支持學習</h2><div class="process-strip"><div class="process-item"><strong>學習目標</strong><span>理解地球條件與日照、風帶的關係。</span></div><div class="process-item"><strong>操作方式</strong><span>調整傾角、自轉與公轉。</span></div><div class="process-item"><strong>可見變化</strong><span>日照位置和氣流方向隨條件改變。</span></div><div class="process-item"><strong>學科回饋</strong><span>透過比較，討論模型能說明與不能說明的部分。</span></div></div></section>
+<section class="content-section" id="earth-interactive-demo">
+<p>切換季節或播放公轉，觀察直射點、晨昏線及極晝、極夜。再對照地球表面與南北剖面，看風帶與氣流如何隨季節移動。</p>
+<p><a href="planetary-winds/index.html" target="_blank" rel="noopener">在新分頁開啟行星風系探索器 ↗</a></p>
+<iframe id="planetary-winds-frame" data-src="planetary-winds/index.html" title="行星風系探索器" style="display:block;width:100%;height:640px;border:0;border-radius:16px"></iframe>
+</section>
+<section class="content-section tab-learning-notes"><h2>操作時可以留意</h2><div class="process-strip">
+<div class="process-item"><strong>比較夏至與冬至</strong><span>觀察直射點移向哪個半球，兩極的日照有何不同。</span></div>
+<div class="process-item"><strong>調整地軸傾角</strong><span>把公轉停在夏至，比較傾角 0°、23.5° 與 45° 的日照差異。</span></div>
+<div class="process-item"><strong>切換環流模式</strong><span>對照三胞環流與假想不自轉的單一環流，看看南北剖面的差異。</span></div>
+</div></section>
 </div>
 </section>
 <nav class="lesson-nav" aria-label="課程前後站"><a href="../index.html"><small>上一站</small>課程首頁</a><a class="next" href="student-work.html"><small>下一站</small>學生作品</a></nav>

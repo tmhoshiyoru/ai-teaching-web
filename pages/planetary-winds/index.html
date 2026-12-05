@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>行星風系探索器</title>
+<link rel="stylesheet" href="winds.css">
+</head>
+<body>
+<main class="winds-app" id="winds-app">
+  <header class="winds-head">
+    <p class="eyebrow">地球科學・互動模型（理想化全球環流）</p>
+    <h1>行星風系探索器</h1>
+    <p>太陽光固定從左方照來，地軸在太空中永遠指向同一方向。轉動公轉位置，觀察直射點、晨昏線、極晝與極夜怎麼自然出現，再看氣壓帶與風帶如何跟著移動。</p>
+  </header>
+
+  <section class="stage-col">
+    <div class="stage" id="stage">
+      <canvas id="globe-gl" aria-hidden="true"></canvas>
+      <canvas id="overlay" role="img" aria-label="側視地球：太陽在左方，顯示晨昏線、直射點、氣壓帶與地面風向"></canvas>
+      <p class="hint">左右拖曳：轉動地球　上下拖曳：改變觀察仰角</p>
+    </div>
+    <div class="aux">
+      <figure class="aux-card"><canvas id="orbit-canvas" aria-label="從北方俯視公轉軌道"></canvas><figcaption>從北方俯視公轉：地軸在太空中指向不變</figcaption></figure>
+      <figure class="aux-card aux-wide"><canvas id="section-canvas" aria-label="南北剖面的大氣環流"></canvas><figcaption>南北剖面：地面風與空氣上升、下沉</figcaption></figure>
+    </div>
+    <p class="note" id="note" aria-live="polite"></p>
+  </section>
+
+  <aside class="controls" aria-label="模型控制">
+    <div class="block">
+      <label class="lab" for="tilt">地軸傾角 <output id="tilt-out">23.5°</output></label>
+      <input id="tilt" type="range" min="0" max="45" step="0.5" value="23.5">
+      <div class="ends"><span>0°</span><span>地球 23.5°</span><span>45°</span></div>
+    </div>
+    <div class="block">
+      <div class="lab">公轉 <output id="orbit-out">春分</output></div>
+      <div class="row">
+        <button type="button" class="btn" id="orbit-play" aria-pressed="false">▶ 播放公轉</button>
+        <label class="mini">速度
+          <select id="orbit-speed"><option value="30">慢（一年 30 秒）</option><option value="15" selected>中（一年 15 秒）</option><option value="7.5">快（一年 7.5 秒）</option></select>
+        </label>
+      </div>
+      <input id="orbit" type="range" min="0" max="360" step="1" value="0" aria-label="公轉位置（度）">
+      <small>季節以北半球為準</small>
+      <div class="seasons" role="group" aria-label="切換季節（以北半球為準）">
+        <button type="button" data-l="0">春分</button><button type="button" data-l="90">夏至</button><button type="button" data-l="180">秋分</button><button type="button" data-l="270">冬至</button>
+      </div>
+    </div>
+    <div class="block">
+      <div class="lab">自轉動畫</div>
+      <div class="row"><button type="button" class="btn" id="spin-play" aria-pressed="true">⏸ 暫停自轉</button><small>不影響公轉與季節</small></div>
+    </div>
+    <div class="block">
+      <div class="lab">環流模式</div>
+      <div class="seg" role="radiogroup" aria-label="環流模式">
+        <label><input type="radio" name="mode" value="three" checked> 三胞環流（地球有自轉）</label>
+        <label><input type="radio" name="mode" value="one"> 假想不自轉（單一環流）</label>
+      </div>
+      <label class="check"><input type="checkbox" id="lag" checked> 風帶季節移動延遲約 1 個月</label>
+    </div>
+    <button type="button" class="btn btn-reset" id="reset">↺ 全部重設</button>
+    <p class="limit">理想化模型：假設地表海陸均勻，不含季風、噴流與天氣系統；箭頭只表示方向，不代表風速。</p>
+    <p class="credit">地球影像：NASA Earth Observatory「Blue Marble: Next Generation」（1 月合成影像）。<a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/" target="_blank" rel="noopener">NASA 影像來源 ↗</a></p>
+  </aside>
+</main>
+<script src="earth-texture-2048.js"></script>
+<script src="winds.js"></script>
+<script>
+  if (window.parent !== window) {
+    const app = document.querySelector('#winds-app');
+    app.classList.add('winds-embedded');
+    new ResizeObserver(() => {
+      window.parent.postMessage({ planetaryWindsHeight: Math.ceil(app.getBoundingClientRect().height) }, '*');
+    }).observe(app);
+  }
+</script>
+</body>
+</html>
