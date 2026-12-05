@@ -4,6 +4,11 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="GitHub 備援教材｜AI 教學網頁"><title>GitHub 備援教材｜AI 教學網頁</title>
 <link rel="stylesheet" href="../assets/site.css"><script src="../assets/site.js" defer></script>
+<style>
+.github-step-image { margin: 1rem 0; max-width: 760px; }
+.github-step-image img { display: block; max-width: 100%; height: auto; }
+.github-step-image figcaption { margin-top: .5rem; }
+</style>
 </head>
 <body data-page="github">
 <a class="skip-link" href="#main-content">跳到主要內容</a>
@@ -17,9 +22,31 @@
 <main class="main-area" id="main-content">
 <header class="topbar"><button class="menu-toggle" id="menu-toggle" type="button" aria-label="收合或展開課程導覽" aria-expanded="true"><span></span><span></span><span></span></button><div class="breadcrumb"><span>讓教材走進課堂</span><b>/</b><strong>GitHub 備援教材</strong></div></header>
 <div class="page-wrap">
-<header class="page-intro"><p class="eyebrow"><span></span>備用發布方式｜GitHub</p><h1>無法使用 Google Sites 時，<br>還有另一條發布路線。</h1><p>GitHub 是 Google Sites 之外的發布備案。下面帶你從整理檔案、上傳到取得網站網址。GitHub 介面可能更新，操作時請對照目前畫面。</p></header>
+<header class="page-intro"><p class="eyebrow"><span></span>備用發布方式｜GitHub Pages</p><h1>沒有 Google Sites 發布權限？<br>用 GitHub Pages 分享教材</h1><p>如果學校帳號無法透過 Google Sites 發布教材，可以用 GitHub Pages 取得學生能直接開啟的網址。以下步驟都在瀏覽器完成。</p></header>
 
-<section class="content-section"><h2>準備一份可以公開的教材</h2><p>先把本機驗收通過的 HTML 複製一份並命名為 <code>index.html</code>，確認副檔名沒有變成 <code>.html.txt</code>。只整理要公開的檔案，移除學生資料、金鑰和沒有公開授權的素材。</p></section><section class="content-section"><h2>用網頁介面上傳並開啟 Pages</h2><ol><li>到 <a href="https://github.com/">GitHub</a> 註冊或登入，完成信箱驗證。右上角「＋」→ New repository。</li><li>輸入儲存庫名稱，例如 <code>rgb-lesson</code>。選 Public，可勾 Add a README file 建立初始分支，然後按 Create repository。免費方案使用公開儲存庫發布時，檔案也能被他人看到。</li><li>在儲存庫選 Add file → Upload files，把 <code>index.html</code> 拖到上傳區，確認它在儲存庫最上層，按 Commit changes。</li><li>進 Settings → Pages；Source 選 Deploy from a branch，Branch 選實際上傳的分支（通常是 main），資料夾選 /(root)，按 Save。</li><li>等部署完成，回 Settings → Pages 按 Visit site，或從該處複製網站網址。用無痕視窗開啟並操作一次。</li></ol><p><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site">GitHub 官方發布來源說明</a></p></section><section class="content-section"><h2>更新教材與排除常見錯誤</h2><ol><li>更新時在同一分支、同一位置重新上傳同名的 index.html，確認提交後到 Actions 查看部署結果，再用原網址重新整理。</li><li>遇到 404，檢查是否開啟 Pages 網址、部署是否完成、入口檔是否為小寫 index.html，以及分支與資料夾選擇。</li><li>圖片或樣式不見時，檢查檔案是否一併上傳、大小寫是否一致，以及連結是否使用相對路徑。更新後仍顯示舊版時，可從無痕視窗再開一次。</li></ol></section>
+<section class="content-section" aria-labelledby="github-account"><h2 id="github-account">1. 建立帳號與公開儲存庫</h2>
+<ol><li>到 <a href="https://github.com/signup">GitHub 註冊</a>並完成電子郵件驗證。已有帳號可直接登入。</li><li>按右上角的「＋」→ <strong>New repository</strong>（新增儲存庫）。</li><li>在 <strong>Repository name</strong> 填入英文名稱，例如 <code>rgb-lesson</code>。選 <strong>Public</strong>，開啟 <strong>Add README</strong> 以建立初始分支，再按 <strong>Create repository</strong>。</li></ol>
+<p>儲存庫就像放教材的資料夾。選公開後，任何人都能看到裡面的檔案。只上傳可公開的教材與素材。</p>
+<figure class="github-step-image"><img src="https://docs.github.com/assets/cb-29762/images/help/repository/repo-create-global-nav-update.png" alt="GitHub 右上角加號選單，標示 New repository"><figcaption>從右上角的「＋」選 New repository。<a href="https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site">畫面來源：GitHub Docs</a></figcaption></figure></section>
+
+<section class="content-section" aria-labelledby="github-upload"><h2 id="github-upload">2. 將教材命名為 index.html 並上傳</h2>
+<ol><li>將通過本機測試的 HTML 複製一份，命名為 <code>index.html</code>。確認完整檔名沒有多出 <code>.txt</code>。</li><li>在儲存庫的 <strong>Code</strong> 頁面選 <strong>Add file → Upload files</strong>，把 <code>index.html</code> 拖入上傳區。</li><li>填寫變更說明，例如「上傳第一份教材」，直接提交到 <strong>main</strong>，按 <strong>Commit changes</strong>。回到 Code，確認 <code>index.html</code> 和 README 位於同一層。</li></ol>
+<figure class="github-step-image"><img src="https://docs.github.com/assets/cb-54037/images/help/repository/upload-files-button.png" alt="儲存庫檔案清單上方標示 Add file 按鈕"><figcaption>在檔案清單上方開啟 Add file，選 Upload files。<a href="https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository">畫面來源：GitHub Docs</a></figcaption></figure></section>
+
+<section class="content-section" aria-labelledby="github-source"><h2 id="github-source">3. 在 Settings → Pages 設定發布來源</h2>
+<ol><li>進入儲存庫的 <strong>Settings</strong>，從左側選 <strong>Pages</strong>。窄視窗可先從儲存庫分頁的溢出選單找 Settings。</li><li>在 <strong>Build and deployment</strong> 區塊，將 <strong>Source</strong> 設為 <strong>Deploy from a branch</strong>。</li><li>在 <strong>Branch</strong> 選 <strong>main</strong>，資料夾選 <strong>/(root)</strong>，按 <strong>Save</strong>。如果上傳時用的是其他分支，這裡也要選同一個分支。</li></ol>
+<figure class="github-step-image"><img src="https://docs.github.com/assets/cb-24510/images/help/pages/publishing-source-folder-drop-down.png" alt="Pages 設定的 Build and deployment 區塊，標示資料夾選單中的 /(root)"><figcaption>選擇上傳教材的分支與 /(root)，再按 Save。<a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site">畫面來源：GitHub Docs</a></figcaption></figure></section>
+
+<section class="content-section" aria-labelledby="github-url"><h2 id="github-url">4. 取得學生要用的網址</h2>
+<p>等候部署完成，再回到 <strong>Settings → Pages</strong>，按 <strong>Visit site</strong>。複製開啟後的網址，通常長得像 <code>https://你的帳號.github.io/rgb-lesson/</code>。在無痕視窗貼上並操作一次，再把網址交給學生。</p>
+<figure class="github-step-image"><img src="https://docs.github.com/assets/cb-81119/images/help/pages/click-pages-url-to-preview.png" alt="GitHub Pages 發布成功的網址與 Visit site 按鈕"><figcaption>發布完成後，從 Visit site 開啟學生會看到的畫面。<a href="https://docs.github.com/en/pages/setting-up-a-github-pages-site-with-jekyll/creating-a-github-pages-site-with-jekyll#creating-your-site">畫面來源：GitHub Docs</a></figcaption></figure></section>
+
+<section class="content-section" aria-labelledby="github-update"><h2 id="github-update">5. 更新教材並確認結果</h2>
+<ol><li>先在電腦上測試新版，並保留一份舊版備份。</li><li>回到同一個儲存庫的 <strong>Code</strong> 頁面。在原本的分支與資料夾，依步驟 2 重新上傳同名的 <code>index.html</code>，再按 <strong>Commit changes</strong>。</li><li>在 <strong>Actions</strong> 等到最新的 Pages 部署出現綠色勾勾。再用無痕視窗開啟原本的網站網址，確認你修改的內容及互動都已上線。</li></ol></section>
+
+<section class="content-section" aria-labelledby="github-fix"><h2 id="github-fix">6. 網址或資源打不開時</h2>
+<ul><li><strong>出現 404</strong>。先從 Settings → Pages 的 Visit site 重新取得網址。若仍打不開，到 Actions 查看部署是否完成，再核對 Pages 選的分支和資料夾。</li><li><strong>首頁沒出現</strong>。在 Code 頁面確認入口檔是小寫的 <code>index.html</code>，檔名結尾沒有 <code>.txt</code>，且檔案就在發布資料夾的最上層。</li><li><strong>頁面開得了，圖片或樣式沒出現</strong>。確認相關檔案已一起上傳，資料夾結構與檔名大小寫一致。以 <code>images/photo.png</code> 這樣的相對路徑引用圖片，讓路徑從教材所在位置開始找。</li></ul>
+<p><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/troubleshooting-404-errors-for-github-pages-sites">GitHub Pages 官方 404 排除說明</a></p></section>
 <nav class="lesson-nav" aria-label="課程前後站"><a href="google-sites.html"><small>上一站</small>發布到 Google Sites</a><a class="next" href="my-workflow.html"><small>下一站</small>我的 AI 協作開發經驗</a></nav>
 <footer class="site-footer"><span>AI 教學網頁 · GitHub 備援教材</span><a href="extensions.html">進階延伸與工具</a></footer>
 </div></main></body></html>
