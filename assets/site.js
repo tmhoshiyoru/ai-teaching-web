@@ -172,7 +172,7 @@ document.querySelectorAll("[data-prompt-builder]").forEach(form => {
     event.preventDefault();
     const fields = [...form.querySelectorAll("[data-prompt-label]")];
     const answers = fields.map(field => [field.dataset.promptLabel, field.value.trim() || "（請補上）"]);
-    const prompt = `請先根據以下教學需求，提出 3 種不同的互動教材構想。先不要撰寫程式碼。每種構想請說明：學生要做什麼、操作後會看到什麼變化、這個變化如何幫助理解知識，以及可能的學科正確性風險。請避免把分數、排行榜或裝飾性遊戲元素當成主要動機。\n\n${answers.map(([label, value]) => `${label}：${value}`).join("\n")}`;
+    const prompt = `請先根據以下教學需求，提出 3 種不同的互動教材構想。先不要撰寫程式碼。每種構想請說明：學生要做什麼、操作後會看到什麼變化、這個變化如何幫助理解知識，以及可能的學科正確性風險。請避免把分數、排行榜或裝飾性遊戲元素當成主要動機。\n\n${answers.map(([label, value]) => `${label}：${value}`).join("\n")}\n\nAI 僅作為開發工具。教材執行時不得呼叫 Gemini 或其他生成式 AI 服務，不得要求 API 金鑰，不得依賴 Canvas 專屬執行環境。下載完整 HTML 後，應能在一般瀏覽器直接操作。`;
     const output = document.getElementById(form.dataset.output);
     if (output) output.textContent = prompt;
     const status = form.querySelector("[data-form-status]");

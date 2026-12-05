@@ -47,7 +47,7 @@
   <p>不必一開始就想好整個網頁長什麼樣子。先讓 AI 理解你的教學需求，一起討論幾種可能的做法。</p>
   <p>先把<a href="design.html">教學需求表單</a>整理出的構想提示詞貼給 AI。以購物優惠為例，你可以請它比較「調整購買件數看金額」與「在預算內選方案」兩種做法，看看哪一種符合你想教的內容。</p>
   <p>選定一種做法後，再使用下方的製作提示詞，把方括號換成自己的教學需求。若要做購物優惠教材，就把「每兩件有一件半價、落單原價」寫進正確規則。</p>
-  <textarea class="prompt-result" id="build-prompt" readonly aria-label="網頁製作提示詞範本">請根據以下教學企劃製作一份互動教學網頁。
+  <textarea class="prompt-result" id="build-prompt" aria-label="網頁製作提示詞範本，可直接編輯">請根據以下教學企劃製作一份互動教學網頁。
 
 【學科與單元】［填寫］
 【聚焦概念】［一個概念］
@@ -63,13 +63,15 @@
 3. 使用繁體中文，字級清楚，手機也能操作。
 4. 先產生一個可預覽版本，不添加未要求的功能。
 5. 將 HTML、CSS、JavaScript 放在單一 HTML 檔，並註明可修改的教材內容。
-6. 說明互動如何對應學習目標，以及哪些內容仍需教師核對。</textarea><div class="prompt-tools"><button class="button button-primary" type="button" data-copy-target="build-prompt" data-copy-status="build-copy-status">複製製作提示詞</button><span class="form-status" id="build-copy-status" aria-live="polite"></span><a class="text-link" href="https://gemini.google.com/" target="_blank" rel="noreferrer">開啟 Gemini <span>↗</span></a></div>
+6. 說明互動如何對應學習目標，以及哪些內容仍需教師核對。
+
+AI 僅作為開發工具。教材執行時不得呼叫 Gemini 或其他生成式 AI 服務，不得要求 API 金鑰，不得依賴 Canvas 專屬執行環境。下載完整 HTML 後，應能在一般瀏覽器直接操作。</textarea><div class="prompt-tools"><button class="button button-primary" type="button" data-copy-target="build-prompt" data-copy-status="build-copy-status">複製製作提示詞</button><span class="form-status" id="build-copy-status" aria-live="polite"></span><a class="text-link" href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">開啟 Gemini<span class="outbound-icon" aria-hidden="true"> ↗</span></a></div>
 </section>
 
 <section class="content-section">
   <h2>02｜用 Gemini Canvas 做出第一版</h2>
   <ol>
-    <li>開啟 <a href="https://gemini.google.com/">Gemini</a>。</li>
+    <li>開啟 <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">Gemini<span class="outbound-icon" aria-hidden="true"> ↗</span></a>。</li>
     <li>在輸入框旁點「上傳與工具」，展開「更多工具」，選「Canvas」。</li>
     <li>貼上剛整理的製作提示詞並送出。</li>
     <li>等作品生成後，選「預覽」，動手操作第一版。</li>
@@ -82,7 +84,7 @@
 
 <section class="content-section">
   <h2>03｜做出來了，不代表符合需求</h2>
-  <p>先按實際使用方式試一次。告訴 AI 你怎麼操作、預期看到什麼、實際碰到什麼，以及這次要改哪一部分。</p>
+  <figure class="lesson-diagram"><img src="../assets/lesson-diagrams/prompt-feedback.svg" width="520" height="180" alt="描述修正需求的四個資訊。操作情境：購買件數改成三件。預期結果：金額重新計算。實際問題：仍顯示舊金額。修改需求：讓件數變更時更新金額。"></figure>
   <ul class="number-list">
     <li><strong>內容</strong><span>「第二件半價不是全部商品打五折，請依每兩件優惠一次的規則計算。」</span></li>
     <li><strong>外觀</strong><span>「我想讓學生先看見實付金額，請放大結果區，保留其他功能。」</span></li>
@@ -95,10 +97,10 @@
   <p>以色光混合教材為例，假設我們要在教室投影，哪些資訊應該優先讓學生看到？</p>
   <p>畫面上的 HEX 是十六進位色碼，用來表示網頁上的顏色。</p>
   <div class="card-grid rgb-compare">
-<figure class="info-card"><h3>改造前｜Gemini 原稿</h3><img src="../assets/learning/rgb-original.png" alt="Gemini 原稿同時呈現光束圖、混色色塊、數值及控制面板" loading="lazy"><figcaption><a href="../assets/learning/rgb-gemini-original.html">開啟 Gemini 原稿</a></figcaption></figure>
-<figure class="info-card"><h3>改造後｜投影版</h3><img src="../assets/learning/rgb-projector.png" alt="投影版在上方放大黃色混色色塊與 RGB 數字，滑桿移到下方" loading="lazy"><figcaption><a href="rgb-classroom.html">開啟版面改造示範</a></figcaption></figure>
+<figure class="info-card"><h3>改造前｜Gemini 原稿</h3><img src="../assets/learning/rgb-original-yellow.png" alt="Gemini 原稿同時呈現光束圖、混色色塊、數值及控制面板" loading="lazy"><figcaption><a href="../assets/learning/rgb-gemini-original.html" target="_blank" rel="noopener noreferrer">開啟 Gemini 原稿<span class="outbound-icon" aria-hidden="true"> ↗</span></a></figcaption></figure>
+<figure class="info-card"><h3>改造後｜投影版</h3><img src="../assets/learning/rgb-projector-yellow.png" alt="投影版在上方放大黃色混色色塊與 RGB 數字，滑桿移到下方" loading="lazy"><figcaption><a href="rgb-classroom.html" target="_blank" rel="noopener noreferrer">開啟版面改造示範<span class="outbound-icon" aria-hidden="true"> ↗</span></a></figcaption></figure>
 </div>
-  <p>兩張都是設定黃光後的實際畫面。投影版以 Gemini 原稿為底稿調整版面。</p>
+  <p>兩張皆以相同視窗尺寸，從頁首擷取黃光 RGB(255, 255, 0) 的畫面。</p>
   <ul class="number-list">
     <li><strong>放大結果</strong><span>投影講解時，把混色色塊和 RGB 數字放大，坐在後排也容易看到變化。</span></li>
     <li><strong>收起暫時用不到的資訊</strong><span>先收起光束圖、HEX 與補充說明，需要解釋時再展開。</span></li>
@@ -106,7 +108,9 @@
   </ul>
   <p>如果這堂課要觀察光束重疊的位置，就讓投影圖和結果同時留在畫面上。版面該保留多少資訊，要看學生此刻需要觀察什麼。</p>
   <p>你可以手繪「結果、操作、說明」三個方框，或提供有權使用的參考圖片，指出想參考的排列、比例或字級。也可以直接用文字說：「上方放結果，中間放滑桿，說明收在最下方。」</p>
-  <textarea class="prompt-result" id="reduce-prompt" readonly aria-label="提示詞">請以現有 HTML 為底稿，只調整版面。讓混色色塊與 RGB 數字成為畫面主角，控制區保留三個滑桿及原有按鈕。把投影圖、HEX 與補充說明收到下方可展開的區域，移除重複的小標與介紹句。保留原本的互動功能與按鈕行為，手機版依序顯示結果、控制、補充資訊。回傳完整單一 HTML。</textarea><button class="button button-secondary" type="button" data-copy-target="reduce-prompt" data-copy-status="reduce-prompt-status">複製提示詞</button><p id="reduce-prompt-status" role="status"></p>
+  <textarea class="prompt-result" id="reduce-prompt" readonly aria-label="提示詞">請以現有 HTML 為底稿，只調整版面。讓混色色塊與 RGB 數字成為畫面主角，控制區保留三個滑桿及原有按鈕。把投影圖、HEX 與補充說明收到下方可展開的區域，移除重複的小標與介紹句。保留原本的互動功能與按鈕行為，手機版依序顯示結果、控制、補充資訊。回傳完整單一 HTML。
+
+AI 僅作為開發工具。教材執行時不得呼叫 Gemini 或其他生成式 AI 服務，不得要求 API 金鑰，不得依賴 Canvas 專屬執行環境。下載完整 HTML 後，應能在一般瀏覽器直接操作。</textarea><button class="button button-secondary" type="button" data-copy-target="reduce-prompt" data-copy-status="reduce-prompt-status">複製提示詞</button><p id="reduce-prompt-status" role="status"></p>
 </section>
 
 <section class="content-section">

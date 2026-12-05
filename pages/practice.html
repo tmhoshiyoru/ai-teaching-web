@@ -73,7 +73,7 @@
 <section class="content-section" id="practice-common" hidden>
   <h2>用 Gemini Canvas 做自己的版本</h2>
   <ol>
-    <li>開啟 <a href="https://gemini.google.com/">Gemini</a>，在輸入框旁選「上傳與工具」→「更多工具」→「Canvas」。</li>
+    <li>開啟 <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">Gemini<span class="outbound-icon" aria-hidden="true"> ↗</span></a>，在輸入框旁選「上傳與工具」→「更多工具」→「Canvas」。</li>
     <li>複製所選題目的提示詞，貼到對話框並送出。若用自己的題目，先把範本欄位換成你的教學需求。</li>
     <li>生成後點「預覽」，照題目的驗收步驟試一次。要調整畫面或功能，回到同一個對話交代。</li>
   </ol>
@@ -82,9 +82,11 @@
   <h2 id="lesson-title-F" tabindex="-1">哪個優惠比較划算？</h2>
   <ol>
     <li><strong>這份教材想讓學生學會什麼？</strong><p>能依照價格、件數和預算，選出合適的優惠。</p></li>
-    <li><strong>開啟成品並操作看看</strong><p>先把件數從兩件改成三件，比較第二件半價的計算方式。 <a href="discount-lab.html" target="_blank" rel="noopener">開啟成品（另開分頁）</a></p></li>
+    <li><strong>開啟成品並操作看看</strong><p>先把件數從兩件改成三件，比較第二件半價的計算方式。 <a href="discount-lab.html" target="_blank" rel="noopener noreferrer">開啟成品<span class="outbound-icon" aria-hidden="true"> ↗</span></a></p></li>
     <li><strong>複製提示詞，使用 Gemini Canvas 生成自己的版本</strong>
-      <textarea class="prompt-result" id="practice-F" aria-label="哪個優惠比較划算？提示詞" readonly>請製作「哪個優惠比較划算？」單檔 HTML 教材。可輸入同款商品的單價、件數、預算。各自比較全單八折、每兩件有一件半價且落單原價、原價小計滿 300 元折 80 元一次。優惠不疊加。顯示各方案實付、與最低價差額、剩餘或超出預算，正確顯示並列，先猜最便宜的方式再比較。金額保留到分。 使用台灣繁體中文，CSS 和 JavaScript 都內嵌，不使用外部服務。請輸出完整可獨立使用的 HTML。</textarea><button class="button button-secondary" type="button" data-copy-target="practice-F" data-copy-status="practice-status-F">複製提示詞</button><p id="practice-status-F" role="status"></p>
+      <textarea class="prompt-result" id="practice-F" aria-label="哪個優惠比較划算？提示詞" readonly>請製作「哪個優惠比較划算？」單檔 HTML 教材。可輸入同款商品的單價、件數、預算。各自比較全單八折、每兩件有一件半價且落單原價、原價小計滿 300 元折 80 元一次。優惠不疊加。顯示各方案實付、與最低價差額、剩餘或超出預算，正確顯示並列，先猜最便宜的方式再比較。金額保留到分。 使用台灣繁體中文，CSS 和 JavaScript 都內嵌，不使用外部服務。請輸出完整可獨立使用的 HTML。
+
+AI 僅作為開發工具。教材執行時不得呼叫 Gemini 或其他生成式 AI 服務，不得要求 API 金鑰，不得依賴 Canvas 專屬執行環境。下載完整 HTML 後，應能在一般瀏覽器直接操作。</textarea><button class="button button-secondary" type="button" data-copy-target="practice-F" data-copy-status="practice-status-F">複製提示詞</button><p id="practice-status-F" role="status"></p>
     </li>
     <li><strong>試著改變一個功能或畫面</strong><p>請 Gemini 新增一個按鈕，快速比較購買兩件與三件時的優惠金額。</p></li>
     <li><strong>確認操作與結果</strong><p>每件 120 元、買 3 件、預算 300 元時，三種方案依序付 288、300、280 元。第二件半價只折一件，滿額折抵方案還剩 20 元。</p></li>
@@ -95,9 +97,11 @@
   <h2 id="lesson-title-E" tabindex="-1">垃圾分類挑戰</h2>
   <ol>
     <li><strong>這份教材想讓學生學會什麼？</strong><p>能依物品的材質與使用狀態，說明分類理由。</p></li>
-    <li><strong>開啟成品並操作看看</strong><p>先點物品再選分類，或用滑鼠拖曳，看看分錯時的回饋。 <a href="waste-lab.html" target="_blank" rel="noopener">開啟成品（另開分頁）</a></p></li>
+    <li><strong>開啟成品並操作看看</strong><p>先點物品再選分類，或用滑鼠拖曳，看看分錯時的回饋。 <a href="waste-lab.html" target="_blank" rel="noopener noreferrer">開啟成品<span class="outbound-icon" aria-hidden="true"> ↗</span></a></p></li>
     <li><strong>複製提示詞，使用 Gemini Canvas 生成自己的版本</strong>
-      <textarea class="prompt-result" id="practice-E" aria-label="垃圾分類挑戰提示詞" readonly>請製作「垃圾分類挑戰」單檔 HTML 教材。物品使用倒空洗淨的寶特瓶、倒空鋁罐、乾淨乾燥的報紙、用過的衛生紙。前 3 件是資源回收，最後 1 件是一般垃圾。支援拖曳，也能先點物品再點分類。給明確原因，選錯可以重試，加入重新開始。手機版可全程點選。不計分。提醒實際排出以當地規定為準。 使用台灣繁體中文，CSS 和 JavaScript 都內嵌，不使用外部服務。請輸出完整可獨立使用的 HTML。</textarea><button class="button button-secondary" type="button" data-copy-target="practice-E" data-copy-status="practice-status-E">複製提示詞</button><p id="practice-status-E" role="status"></p>
+      <textarea class="prompt-result" id="practice-E" aria-label="垃圾分類挑戰提示詞" readonly>請製作「垃圾分類挑戰」單檔 HTML 教材。物品使用倒空洗淨的寶特瓶、倒空鋁罐、乾淨乾燥的報紙、用過的衛生紙。前 3 件是資源回收，最後 1 件是一般垃圾。支援拖曳，也能先點物品再點分類。給明確原因，選錯可以重試，加入重新開始。手機版可全程點選。不計分。提醒實際排出以當地規定為準。 使用台灣繁體中文，CSS 和 JavaScript 都內嵌，不使用外部服務。請輸出完整可獨立使用的 HTML。
+
+AI 僅作為開發工具。教材執行時不得呼叫 Gemini 或其他生成式 AI 服務，不得要求 API 金鑰，不得依賴 Canvas 專屬執行環境。下載完整 HTML 後，應能在一般瀏覽器直接操作。</textarea><button class="button button-secondary" type="button" data-copy-target="practice-E" data-copy-status="practice-status-E">複製提示詞</button><p id="practice-status-E" role="status"></p>
     </li>
     <li><strong>試著改變一個功能或畫面</strong><p>依學校或當地規定替換一件物品，請 Gemini 同時更新分類和理由。</p></li>
     <li><strong>確認操作與結果</strong><p>把乾淨寶特瓶放進一般垃圾，應出現正確分類及理由，且可以改投。再用點選完成衛生紙分類，最後按重新開始。</p></li>
@@ -108,9 +112,11 @@
   <h2 id="lesson-title-0" tabindex="-1">RGB 色光混合</h2>
   <ol>
     <li><strong>這份教材想讓學生學會什麼？</strong><p>能用紅、綠、藍三種色光的強度，解釋混合結果。</p></li>
-    <li><strong>開啟成品並操作看看</strong><p>拖動三個滑桿，觀察色塊與 RGB 數值。 <a href="../assets/learning/rgb-gemini-original.html" target="_blank" rel="noopener">開啟成品（另開分頁）</a></p></li>
+    <li><strong>開啟成品並操作看看</strong><p>拖動三個滑桿，觀察色塊與 RGB 數值。 <a href="../assets/learning/rgb-gemini-original.html" target="_blank" rel="noopener noreferrer">開啟成品<span class="outbound-icon" aria-hidden="true"> ↗</span></a></p></li>
     <li><strong>複製提示詞，使用 Gemini Canvas 生成自己的版本</strong>
-      <textarea class="prompt-result" id="practice-0" aria-label="RGB 色光混合提示詞" readonly>請製作台灣繁體中文互動教學網頁。用紅、綠、藍三個 0 至 255 滑桿調整色光，使色塊與 RGB 數值即時更新。加入重設到 RGB(0,0,0) 的按鈕。 請交付可直接開啟的完整單一 HTML，包含內嵌 CSS 與 JavaScript，不使用外部資源、API 或後端。</textarea><button class="button button-secondary" type="button" data-copy-target="practice-0" data-copy-status="practice-status-0">複製提示詞</button><p id="practice-status-0" role="status"></p>
+      <textarea class="prompt-result" id="practice-0" aria-label="RGB 色光混合提示詞" readonly>請製作台灣繁體中文互動教學網頁。用紅、綠、藍三個 0 至 255 滑桿調整色光，使色塊與 RGB 數值即時更新。加入重設到 RGB(0,0,0) 的按鈕。 請交付可直接開啟的完整單一 HTML，包含內嵌 CSS 與 JavaScript，不使用外部資源、API 或後端。
+
+AI 僅作為開發工具。教材執行時不得呼叫 Gemini 或其他生成式 AI 服務，不得要求 API 金鑰，不得依賴 Canvas 專屬執行環境。下載完整 HTML 後，應能在一般瀏覽器直接操作。</textarea><button class="button button-secondary" type="button" data-copy-target="practice-0" data-copy-status="practice-status-0">複製提示詞</button><p id="practice-status-0" role="status"></p>
     </li>
     <li><strong>試著改變一個功能或畫面</strong><p>請 Gemini 新增「一鍵試黃光」按鈕，保留滑桿與重設。</p></li>
     <li><strong>確認操作與結果</strong><p>紅、綠各調到 255、藍調到 0，色塊應呈黃色，數值是 RGB(255, 255, 0)。重設應回到 RGB(0, 0, 0)。</p></li>
@@ -121,9 +127,11 @@
   <h2 id="lesson-title-1" tabindex="-1">三角形內角和</h2>
   <ol>
     <li><strong>這份教材想讓學生學會什麼？</strong><p>能從不同形狀的三角形觀察到，各角會改變，內角和仍是 180°。</p></li>
-    <li><strong>開啟成品並操作看看</strong><p>拖動頂點或調整滑桿，比較改動前後的角度。 <a href="triangle-lab.html" target="_blank" rel="noopener">開啟成品（另開分頁）</a></p></li>
+    <li><strong>開啟成品並操作看看</strong><p>拖動頂點或調整滑桿，比較改動前後的角度。 <a href="triangle-lab.html" target="_blank" rel="noopener noreferrer">開啟成品<span class="outbound-icon" aria-hidden="true"> ↗</span></a></p></li>
     <li><strong>複製提示詞，使用 Gemini Canvas 生成自己的版本</strong>
-      <textarea class="prompt-result" id="practice-1" aria-label="三角形內角和提示詞" readonly>請製作台灣繁體中文互動教學網頁。畫一個三角形，學生可拖曳頂點或使用對應滑桿改變形狀。即時標示三個內角及總和，避免共線，顯示數值的四捨五入規則。附重設。 請交付可直接開啟的完整單一 HTML，包含內嵌 CSS 與 JavaScript，不使用外部資源、API 或後端。</textarea><button class="button button-secondary" type="button" data-copy-target="practice-1" data-copy-status="practice-status-1">複製提示詞</button><p id="practice-status-1" role="status"></p>
+      <textarea class="prompt-result" id="practice-1" aria-label="三角形內角和提示詞" readonly>請製作台灣繁體中文互動教學網頁。畫一個三角形，學生可拖曳頂點或使用對應滑桿改變形狀。即時標示三個內角及總和，避免共線，顯示數值的四捨五入規則。附重設。 請交付可直接開啟的完整單一 HTML，包含內嵌 CSS 與 JavaScript，不使用外部資源、API 或後端。
+
+AI 僅作為開發工具。教材執行時不得呼叫 Gemini 或其他生成式 AI 服務，不得要求 API 金鑰，不得依賴 Canvas 專屬執行環境。下載完整 HTML 後，應能在一般瀏覽器直接操作。</textarea><button class="button button-secondary" type="button" data-copy-target="practice-1" data-copy-status="practice-status-1">複製提示詞</button><p id="practice-status-1" role="status"></p>
     </li>
     <li><strong>試著改變一個功能或畫面</strong><p>請 Gemini 放大內角和的數字，保留拖曳及滑桿操作。</p></li>
     <li><strong>確認操作與結果</strong><p>試幾種高矮不同的三角形，檢查角度有更新、總和仍為 180°，並測一次重設。個別角度的顯示值可能有四捨五入誤差。</p></li>
@@ -134,9 +142,11 @@
   <h2 id="lesson-title-2" tabindex="-1">供需曲線模擬</h2>
   <ol>
     <li><strong>這份教材想讓學生學會什麼？</strong><p>能在供給不變的模型裡，說明需求提高時均衡價格與數量怎麼變。</p></li>
-    <li><strong>開啟成品並操作看看</strong><p>提高需求截距，觀察兩條線的交點怎麼移動。 <a href="market-lab.html" target="_blank" rel="noopener">開啟成品（另開分頁）</a></p></li>
+    <li><strong>開啟成品並操作看看</strong><p>提高需求截距，觀察兩條線的交點怎麼移動。 <a href="market-lab.html" target="_blank" rel="noopener noreferrer">開啟成品<span class="outbound-icon" aria-hidden="true"> ↗</span></a></p></li>
     <li><strong>複製提示詞，使用 Gemini Canvas 生成自己的版本</strong>
-      <textarea class="prompt-result" id="practice-2" aria-label="供需曲線模擬提示詞" readonly>請製作台灣繁體中文互動教學網頁。以橫軸數量、縱軸價格畫線性供需曲線。用滑桿改變需求截距，供給不變，標出並即時更新均衡價格和數量。附重設。 請交付可直接開啟的完整單一 HTML，包含內嵌 CSS 與 JavaScript，不使用外部資源、API 或後端。</textarea><button class="button button-secondary" type="button" data-copy-target="practice-2" data-copy-status="practice-status-2">複製提示詞</button><p id="practice-status-2" role="status"></p>
+      <textarea class="prompt-result" id="practice-2" aria-label="供需曲線模擬提示詞" readonly>請製作台灣繁體中文互動教學網頁。以橫軸數量、縱軸價格畫線性供需曲線。用滑桿改變需求截距，供給不變，標出並即時更新均衡價格和數量。附重設。 請交付可直接開啟的完整單一 HTML，包含內嵌 CSS 與 JavaScript，不使用外部資源、API 或後端。
+
+AI 僅作為開發工具。教材執行時不得呼叫 Gemini 或其他生成式 AI 服務，不得要求 API 金鑰，不得依賴 Canvas 專屬執行環境。下載完整 HTML 後，應能在一般瀏覽器直接操作。</textarea><button class="button button-secondary" type="button" data-copy-target="practice-2" data-copy-status="practice-status-2">複製提示詞</button><p id="practice-status-2" role="status"></p>
     </li>
     <li><strong>試著改變一個功能或畫面</strong><p>請 Gemini 新增「記錄目前結果」按鈕，讓學生把兩次調整的需求截距、均衡價格與均衡數量記下來並排比較。</p></li>
     <li><strong>確認操作與結果</strong><p>把需求截距從 50 改成 70，均衡價格應從 30 變成 40，數量從 40 變成 60。標記要落在兩條曲線的交點。</p></li>
@@ -149,7 +159,9 @@
     <li><strong>這份教材想讓學生學會什麼？</strong><p>寫下一項學生操作後應能理解或做到的事。</p></li>
     <li><strong>先整理自己的構想</strong><p>先想好學生要按、拖曳或調整什麼，以及操作後該看見什麼。 <a href="design.html">到「教學需求設計」產生構想提示詞</a></p></li>
     <li><strong>複製提示詞，使用 Gemini Canvas 生成自己的版本</strong>
-      <textarea class="prompt-result" id="practice-3" aria-label="自訂學科教材提示詞" readonly>請製作台灣繁體中文互動教學網頁。我的教學目標是【填一項】。學生操作【填一種】後會看到【填一個可觀察的結果】。請先說明學科假設與如何檢查結果，再做成互動。 請交付可直接開啟的完整單一 HTML，包含內嵌 CSS 與 JavaScript，不使用外部資源、API 或後端。</textarea><button class="button button-secondary" type="button" data-copy-target="practice-3" data-copy-status="practice-status-3">複製提示詞</button><p id="practice-status-3" role="status"></p>
+      <textarea class="prompt-result" id="practice-3" aria-label="自訂學科教材提示詞" readonly>請製作台灣繁體中文互動教學網頁。我的教學目標是【填一項】。學生操作【填一種】後會看到【填一個可觀察的結果】。請先說明學科假設與如何檢查結果，再做成互動。 請交付可直接開啟的完整單一 HTML，包含內嵌 CSS 與 JavaScript，不使用外部資源、API 或後端。
+
+AI 僅作為開發工具。教材執行時不得呼叫 Gemini 或其他生成式 AI 服務，不得要求 API 金鑰，不得依賴 Canvas 專屬執行環境。下載完整 HTML 後，應能在一般瀏覽器直接操作。</textarea><button class="button button-secondary" type="button" data-copy-target="practice-3" data-copy-status="practice-status-3">複製提示詞</button><p id="practice-status-3" role="status"></p>
     </li>
     <li><strong>試著改變一個功能或畫面</strong><p>第一版能操作後，再請 Gemini 調整一項畫面或功能。</p></li>
     <li><strong>確認操作與結果</strong><p>至少試一個一般情況和一個邊界情況，比對畫面與學科原理。有重設功能就一起測試。</p></li>

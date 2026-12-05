@@ -83,12 +83,31 @@
     </ol>
   </details>
   <p>本次研習的教材把畫面和互動都放在同一份 HTML 裡。離線也能操作，就可以關掉 Gemini，只用瀏覽器開這份檔案。</p>
+  <h3>為什麼有些網頁下載後還是需要網路？</h3>
+  <figure class="lesson-diagram"><img src="../assets/lesson-diagrams/resource-dependencies.svg" width="520" height="250" alt="已下載的 HTML 仍可能連到網路上的圖片、字型與 CSS 或 JavaScript 函式庫。網路中斷時，這些外部資源可能無法載入。"></figure>
+  <p>因此，即使已下載 HTML，仍可能遇到：</p>
+  <ul>
+    <li>圖片或字型沒有顯示。</li>
+    <li>圖表或 3D 模型無法載入。</li>
+    <li>部分按鈕或互動功能失效。</li>
+  </ul>
+  <p>這不一定代表教材本身壞掉了。先重新連上網路並整理頁面，觀察功能是否恢復。</p>
+  <p>如果教材預計在網路不穩定的教室使用，可以請 AI 檢查外部資源依賴，並嘗試改成可離線使用的版本。</p>
+  <textarea class="prompt-result" id="offline-resources-prompt" readonly aria-label="檢查外部資源與離線使用的提示詞">請檢查這份 HTML 是否依賴網路上的圖片、字型、CSS 或 JavaScript 函式庫。如果有，請告訴我哪些功能需要連網，並在不影響原有教材功能的前提下，盡可能改為可獨立離線使用的版本。若無法改為單一 HTML，請提供完整所需檔案與開啟方式。
+
+AI 僅作為開發工具。教材執行時不得呼叫 Gemini 或其他生成式 AI 服務，不得要求 API 金鑰，不得依賴 Canvas 專屬執行環境。下載完整 HTML 後，應能在一般瀏覽器直接操作。</textarea>
+  <button class="button button-secondary" type="button" data-copy-target="offline-resources-prompt" data-copy-status="offline-resources-status">複製離線檢查提示詞</button>
+  <p id="offline-resources-status" role="status"></p>
+  <p>外部函式庫可能只負責繪圖或 3D 顯示。是否需要離線使用，取決於教室網路與教材需求。</p>
 </section>
 
 <section class="content-section">
   <h2>如果下載的網頁不能使用</h2>
+  <p>若下載後跳出「請輸入 API 金鑰」、只在 Canvas 能操作，或按鈕需要 AI 回覆才有結果，先用一般瀏覽器開啟 HTML 並重試。請 AI 找出連線或 Canvas 專屬功能，把教材的計算、判斷和回饋改用網頁內的 JavaScript 實作，再下載驗證。</p>
   <p>有時下載的網頁雖然能開啟，按鈕卻沒有反應。回到原本的對話，請 Gemini 重新提供整份檔案，再下載並重做同一個操作測試。</p>
-  <textarea class="prompt-result" id="recover-prompt" readonly aria-label="重新輸出完整 HTML 的提示詞">我下載的 HTML 檔案無法正常操作。請在 Canvas 重新輸出一份從 &lt;!DOCTYPE html&gt; 到 &lt;/html&gt; 的完整單檔，CSS 與 JavaScript 全部內嵌，不要用省略標記或只輸出差異。保留目前的教材內容、畫面及所有互動，不使用外部資源或 API，讓我下載後能獨立開啟並操作。</textarea>
+  <textarea class="prompt-result" id="recover-prompt" readonly aria-label="重新輸出完整 HTML 的提示詞">我下載的 HTML 檔案無法正常操作。請在 Canvas 重新輸出一份從 &lt;!DOCTYPE html&gt; 到 &lt;/html&gt; 的完整單檔，CSS 與 JavaScript 全部內嵌，不要用省略標記或只輸出差異。保留目前的教材內容、畫面及所有互動，不使用外部資源或 API，讓我下載後能獨立開啟並操作。
+
+AI 僅作為開發工具。教材執行時不得呼叫 Gemini 或其他生成式 AI 服務，不得要求 API 金鑰，不得依賴 Canvas 專屬執行環境。下載完整 HTML 後，應能在一般瀏覽器直接操作。</textarea>
   <button class="button button-secondary" type="button" data-copy-target="recover-prompt" data-copy-status="recover-prompt-status">複製自救提示詞</button>
   <p id="recover-prompt-status" role="status"></p>
 </section>
@@ -103,10 +122,12 @@
     <figure class="info-card"><h3>原本的 RGB 教材</h3><img src="../assets/learning/rgb-original.png" alt="原版 RGB 教材的畫面，包含滑桿、光束與混色數值" loading="lazy"><figcaption>用三個滑桿混色，查看數值並重設。<a href="../assets/learning/rgb-gemini-original.html" download="rgb-v1.html">下載原版 HTML</a></figcaption></figure>
     <figure class="info-card"><h3>接續修改後</h3><img src="../assets/learning/sites-rgb-student.png" alt="學生開啟修改後的色光混合教材，右側有「純藍光實驗」按鈕" loading="lazy"><figcaption>換了標題，新增「純藍光實驗」按鈕，保留原先功能。<a href="../assets/learning/rgb-gemini-reused.html" download="rgb-v2.html">下載重用版 HTML</a></figcaption></figure>
   </div>
-  <textarea class="prompt-result" id="reuse-prompt" readonly aria-label="接續修改原稿的提示詞">請在 Canvas 重用我提供的完整 HTML，將標題改成「色光混合：先試黃光」，並新增「純藍光實驗」按鈕，將 RGB 設為 (0, 0, 255)。保留三個滑桿、色塊、數值與重設。請輸出完整單檔，禁止省略任何原始碼。</textarea>
+  <textarea class="prompt-result" id="reuse-prompt" readonly aria-label="接續修改原稿的提示詞">請在 Canvas 重用我提供的完整 HTML，將標題改成「色光混合：先試黃光」，並新增「純藍光實驗」按鈕，將 RGB 設為 (0, 0, 255)。保留三個滑桿、色塊、數值與重設。請輸出完整單檔，禁止省略任何原始碼。
+
+AI 僅作為開發工具。教材執行時不得呼叫 Gemini 或其他生成式 AI 服務，不得要求 API 金鑰，不得依賴 Canvas 專屬執行環境。下載完整 HTML 後，應能在一般瀏覽器直接操作。</textarea>
   <button class="button button-secondary" type="button" data-copy-target="reuse-prompt" data-copy-status="reuse-prompt-status">複製重用提示詞</button>
   <p id="reuse-prompt-status" role="status"></p>
-  <p>先把可用原稿命名為 <code>rgb-v1.html</code>。修改後另存成 <code>rgb-v2.html</code> 再測試，兩份分開保留，需要時就能回到可用的舊版。</p>
+  <figure class="lesson-diagram"><img src="../assets/lesson-diagrams/keep-versions.svg" width="520" height="214" alt="下載可用原稿並保存為 rgb-v1.html，將原稿交給原本或新對話接續修改，再另存 rgb-v2.html。保留最初可用的版本，測試新版。"></figure>
   <p>把 HTML 檔案保存下來，就不必每次都從零開始。下次上課前想調整內容、新增功能，甚至改成另一個單元，都可以從這份教材繼續發展。</p>
 </section>
 

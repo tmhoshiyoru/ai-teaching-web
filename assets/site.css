@@ -110,3 +110,11 @@
 .route-group h3 { margin-block: 0 .55rem; }
 .route-group .route-grid { padding:0; margin:0; list-style:none; }
 .route-group .route-card { height:100%; min-height:104px; }
+
+textarea.prompt-result { display:block; box-sizing:border-box; width:100%; max-width:100%; min-height:11rem; resize:vertical; white-space:pre-wrap; overflow-wrap:anywhere; }
+#build-prompt { min-height:22rem; }
+.outbound-icon { display:inline-block; margin-inline-start:.16em; font-weight:600; }
+
+.lesson-diagram { margin:1rem 0; }
+.lesson-diagram img { display:block; width:100%; height:auto; max-width:760px; }
+@media (max-width:600px) { .brief-form .form-actions { flex-wrap:wrap; } .brief-form .form-actions .form-status { flex-basis:100%; } }
