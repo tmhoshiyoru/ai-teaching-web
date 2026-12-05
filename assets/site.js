@@ -5,13 +5,11 @@ const navGroups = [
       [
         "showcase",
         "示範作品區",
-        "▣",
         "pages/showcase.html"
       ],
       [
         "student-work",
         "學生作品",
-        "▤",
         "pages/student-work.html"
       ]
     ]
@@ -22,19 +20,16 @@ const navGroups = [
       [
         "web-basics",
         "認識網頁元素",
-        "⌘",
         "pages/web-basics.html"
       ],
       [
         "design",
         "教學需求設計",
-        "⌕",
         "pages/design.html"
       ],
       [
         "interaction-design",
         "互動與遊戲式學習",
-        "◉",
         "pages/interaction-design.html"
       ]
     ]
@@ -45,13 +40,11 @@ const navGroups = [
       [
         "prompting",
         "和 AI 對話與修正",
-        "✎",
         "pages/prompting.html"
       ],
       [
         "practice",
         "入門實作",
-        "▷",
         "pages/practice.html"
       ]
     ]
@@ -62,19 +55,16 @@ const navGroups = [
       [
         "reuse",
         "測試、保存與重用",
-        "▱",
         "pages/reuse.html"
       ],
       [
         "google-sites",
         "發布到 Google Sites",
-        "↗",
         "pages/google-sites.html"
       ],
       [
         "github",
         "GitHub 備援教材",
-        "⌘",
         "pages/github.html"
       ]
     ]
@@ -85,13 +75,11 @@ const navGroups = [
       [
         "my-workflow",
         "我的 AI 協作開發經驗",
-        "✦",
         "pages/my-workflow.html"
       ],
       [
         "extensions",
         "進階應用與 AI 工具",
-        "＋",
         "pages/extensions.html"
       ]
     ]
@@ -101,15 +89,16 @@ const navGroups = [
 const nav = document.querySelector("#site-nav");
 const currentPage = document.body.dataset.page || "home";
 const pagePrefix = currentPage === "home" ? "" : "../";
-const homeItem = `<a class="nav-link" href="${pagePrefix}index.html" data-page-link="home"><span class="nav-icon">⌂</span><span>課程首頁</span></a>`;
+const navIcon = id => `<span class="nav-icon" aria-hidden="true"><img src="${pagePrefix}assets/nav-icons/${id}.svg" width="22" height="22" alt=""></span>`;
+const homeItem = `<a class="nav-link" href="${pagePrefix}index.html" data-page-link="home">${navIcon("home")}<span>課程首頁</span></a>`;
 if (nav) {
-  nav.innerHTML = homeItem + navGroups.map(group => `<div class="nav-group-label">${group.label}</div>${group.items.map(([id, label, icon, href]) => `<a class="nav-link" href="${pagePrefix}${href}" data-page-link="${id}"><span class="nav-icon">${icon}</span><span>${label}</span></a>`).join("")}`).join("");
+  nav.innerHTML = homeItem + navGroups.map(group => `<div class="nav-group-label">${group.label}</div>${group.items.map(([id, label, href]) => `<a class="nav-link" href="${pagePrefix}${href}" data-page-link="${id}">${navIcon(id)}<span>${label}</span></a>`).join("")}`).join("");
   const currentLink = nav.querySelector(`[data-page-link="${currentPage}"]`);
   if (currentLink) currentLink.setAttribute("aria-current", "page");
   if (currentPage === "home") nav.querySelector('[data-page-link="home"]').setAttribute("aria-current", "page");
 }
 
-const lessonOrder = navGroups.flatMap(group => group.items.map(([id, label, , href]) => [id, label, href]));
+const lessonOrder = navGroups.flatMap(group => group.items);
 const lessonIndex = lessonOrder.findIndex(([id]) => id === currentPage);
 const lessonNav = document.querySelector(".lesson-nav");
 if (lessonNav && lessonIndex >= 0) {
