@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 214" width="420" height="214" font-family="system-ui,'Noto Sans TC','Microsoft JhengHei',sans-serif">
+ <defs><marker id="a" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 7 3.5 0 7Z" fill="#39795d"/></marker></defs>
+ <rect x="1" y="1" width="418" height="212" rx="14" fill="#fcfaf3" stroke="#d3ded1" stroke-width="2"/>
+ <ellipse cx="210" cy="108" rx="153" ry="70" fill="none" stroke="#719181" stroke-width="2.6" stroke-dasharray="9 7"/><circle cx="187" cy="108" r="40" fill="#e5ad5f" stroke="#c88b45" stroke-width="2"/><circle cx="187" cy="108" r="48" fill="none" stroke="#efcca2" stroke-width="2"/><circle cx="324" cy="62" r="26" fill="#a9d5d7" stroke="#548981" stroke-width="2"/><path d="m314 40 12 9-4 7 13 5-3 9-12 8-8-12-8-4 1-13z" fill="#6b9e72"/><path d="M75 125q3 15 19 24" fill="none" stroke="#39795d" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#a)"/>
+</svg>

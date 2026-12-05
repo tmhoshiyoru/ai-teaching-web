@@ -27,6 +27,15 @@
 <meta name="twitter:description" content="即使沒有程式設計基礎，也能運用 AI，將抽象的學科知識轉化成學生可以操作、觀察與探索的互動教材。">
 <meta name="twitter:image" content="https://tmhoshiyoru.github.io/ai-teaching-web/assets/brand/workshop-share.png">
 <meta name="twitter:image:alt" content="HK 水墨星芒標誌與研習主題：0 基礎架網頁：AI 程式設計的教與學">
+<style>
+.design-situations { display:grid; gap:16px; margin:16px 0; }
+.design-situations figure { margin:0; padding:12px; border:1px solid #cbd5c8; border-radius:16px; background:var(--white); }
+.design-situations img { display:block; width:100%; height:auto; }
+.design-situations figcaption { padding:.65rem .25rem .25rem; }
+.design-situations h3 { margin:0 0 .2em; color:var(--green-deep); }
+.design-situations p { margin:0; color:var(--ink-soft); }
+@media (min-width:740px) { .design-situations { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+</style>
 </head>
 <body data-page="design">
 <a class="skip-link" href="#main-content">跳到主要內容</a>
@@ -47,12 +56,17 @@
 
 <section class="content-section">
   <h2>什麼內容適合做成互動教材？</h2>
-  <figure class="lesson-diagram"><img src="../assets/lesson-diagrams/design-situations.svg" width="520" height="330" alt="適合互動化的四種情境：不易直接觀察，如地球公轉；概念容易混淆，如垃圾分類；條件改變就有差異，如購買數量與優惠金額；需要推理與判斷，如用線索判斷歷史事件。"></figure>
+  <div class="design-situations">
+    <figure><img src="../assets/lesson-diagrams/situation-orbit.svg" width="420" height="214" alt="太陽位於軌道內，藍綠色地球沿虛線公轉軌道運行。"><figcaption><h3>不易直接觀察</h3><p>例如地球公轉、分子運動。</p></figcaption></figure>
+    <figure><img src="../assets/lesson-diagrams/situation-sorting.svg" width="420" height="214" alt="空寶特瓶朝向資源回收桶，用過的紙團朝向一般垃圾桶。"><figcaption><h3>容易混淆的概念</h3><p>例如寶特瓶與用過衛生紙的分類。</p></figcaption></figure>
+    <figure><img src="../assets/lesson-diagrams/situation-conditions.svg" width="420" height="214" alt="滑桿改變購買件數，折線圖上對應的實付金額也跟著變化。"><figcaption><h3>條件改變，結果跟著變</h3><p>例如購買件數影響優惠金額。</p></figcaption></figure>
+    <figure><img src="../assets/lesson-diagrams/situation-evidence.svg" width="420" height="214" alt="放大鏡放大兩份文件上的關鍵證據。"><figcaption><h3>需要推理與判斷</h3><p>例如根據卷宗線索判斷案件。</p></figcaption></figure>
+  </div>
 </section>
 
 <section class="content-section">
   <h2>以購物優惠為例</h2>
-  <figure class="lesson-diagram"><img src="../assets/lesson-diagrams/design-path.svg" width="520" height="180" alt="以購物優惠為例。教學問題：學生容易只看折扣。學習目標：依價格與件數比較實付金額。互動構想：調整單價及購買件數。"></figure>
+  <figure class="lesson-diagram"><img src="../assets/lesson-diagrams/design-path.svg" width="520" height="220" alt="以購物優惠為例。教學問題：學生容易只看折扣。學習目標：依價格與件數比較實付金額。互動構想：調整單價及購買件數。"></figure>
   <p class="soft-callout"><strong>先決定要讓學生學會什麼，再決定網頁要做什麼。</strong></p>
 </section>
 
