@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>投影版對照｜光學實驗室：RGB 色光三原色混合互動教材</title>
+  <style>
+    /* =========================================
+       全域變數與基礎設定 (Design Tokens & Reset)
+       ========================================= */
+    :root {
+      --bg-app: #0f172a;
+      --bg-panel: #1e293b;
+      --bg-card: #0b1120;
+      --border-subtle: rgba(148, 163, 184, 0.18);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-red: #ef4444;
+      --accent-green: #22c55e;
+      --accent-blue: #3b82f6;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* =========================================
+       頁首導覽區 (Header)
+       ========================================= */
+    header {
+      background: rgba(15, 23, 42, 0.9);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 1rem 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .badge {
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      letter-spacing: 0.05em;
+    }
+
+    h1 {
+      font-size: clamp(1.15rem, 2.5vw, 1.5rem);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .subtitle {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    /* =========================================
+       主要實驗室版面 (Main Grid Layout)
+       ========================================= */
+    main {
+      flex: 1;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 860px) {
+      main {
+        grid-template-columns: 1.15fr 0.85fr;
+        align-items: start;
+      }
+    }
+
+    .panel {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .panel-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* =========================================
+       左側：混色實驗顯示區 (Visual Lab)
+       ========================================= */
+    .visual-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* 加法混色三光束投影模擬視窗 */
+    .projection-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      min-height: 240px;
+      background-color: #000000;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.9);
+    }
+
+    .projection-label {
+      position: absolute;
+      top: 0.75rem;
+      left: 0.85rem;
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.65);
+      background: rgba(15, 23, 42, 0.75);
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .beam-canvas {
+      position: relative;
+      width: 240px;
+      height: 220px;
+    }
+
+    .light-circle {
+      position: absolute;
+      width: 136px;
+      height: 136px;
+      border-radius: 50%;
+      /* 使用 screen 混合模式精確模擬真實色光加法疊加 */
+      mix-blend-mode: screen;
+      transition: background-color 0.05s linear, box-shadow 0.05s linear;
+    }
+
+    #beam-red {
+      top: 10px;
+      left: 52px;
+      background-color: rgb(0, 0, 0);
+    }
+
+    #beam-green {
+      bottom: 12px;
+      left: 14px;
+      background-color: rgb(0, 0, 0);
+    }
+
+    #beam-blue {
+      bottom: 12px;
+      right: 14px;
+      background-color: rgb(0, 0, 0);
+    }
+
+    /* 綜合混色色塊與即時數值儀表板 */
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    @media (min-width: 480px) {
+      .result-grid {
+        grid-template-columns: 1.1fr 0.9fr;
+      }
+    }
+
+    .swatch-card {
+      position: relative;
+      min-height: 145px;
+      border-radius: var(--radius-md);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      background-color: rgb(0, 0, 0);
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1rem;
+      transition: background-color 0.05s linear, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .swatch-tag {
+      font-size: 0.78rem;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+
+    .swatch-name {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .readout-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+
+    .readout-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .readout-label {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .readout-value {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #f8fafc;
+      background: rgba(30, 41, 59, 0.65);
+      padding: 0.35rem 0.65rem;
+      border-radius: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+    }
+
+    /* =========================================
+       右側：控制面板與教學卡片 (Controls & Info)
+       採用淺米白背景與深色文字設計，提升操作區辨識度
+       ========================================= */
+    .control-panel {
+      background-color: #faf7f0;
+      border: 1px solid #e6dfd1;
+      color: #1e293b;
+    }
+
+    .control-panel .panel-header {
+      border-bottom: 1px solid #e2d9c8;
+    }
+
+    .control-panel .panel-title {
+      color: #0f172a;
+    }
+
+    .control-panel .panel-subtitle {
+      color: #57534e;
+    }
+
+    .controls-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .slider-group {
+      background-color: #ffffff;
+      border: 1px solid #e5dec9;
+      border-radius: var(--radius-md);
+      padding: 1rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .slider-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .channel-title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: #1e293b;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-red { background-color: var(--accent-red); box-shadow: 0 0 6px rgba(239, 68, 68, 0.5); }
+    .dot-green { background-color: var(--accent-green); box-shadow: 0 0 6px rgba(34, 197, 94, 0.5); }
+    .dot-blue { background-color: var(--accent-blue); box-shadow: 0 0 6px rgba(59, 130, 246, 0.5); }
+
+    .value-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: monospace;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #0f172a;
+      background: #f3efe6;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      border: 1px solid #dcd3c1;
+    }
+
+    .percent-text {
+      font-size: 0.78rem;
+      color: #57534e;
+      font-weight: 500;
+    }
+
+    /* 自訂跨瀏覽器無障礙滑桿樣式 */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+      border: 1px solid rgba(15, 23, 42, 0.2);
+    }
+
+    #slider-r {
+      background: linear-gradient(to right, #1e293b, #ff0000);
+    }
+
+    #slider-g {
+      background: linear-gradient(to right, #1e293b, #00ff00);
+    }
+
+    #slider-b {
+      background: linear-gradient(to right, #1e293b, #0000ff);
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #1e293b;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover,
+    input[type="range"]:focus::-webkit-slider-thumb {
+      transform: scale(1.12);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #1e293b;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .range-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: #64748b;
+      font-family: monospace;
+    }
+
+    /* 快捷實驗操作按鈕區（一鍵試黃光、關閉藍光與重設） */
+    .quick-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+    }
+
+    .btn-yellow-highlight {
+      padding: 0.8rem 0.9rem;
+      border-radius: var(--radius-md);
+      border: 2px solid #eab308;
+      background: linear-gradient(135deg, #fef08a, #fde047);
+      color: #422006;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      box-shadow: 0 4px 10px rgba(234, 179, 8, 0.25);
+      transition: all 0.16s ease;
+    }
+
+    .btn-yellow-highlight:hover {
+      background: linear-gradient(135deg, #fde047, #facc15);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(234, 179, 8, 0.35);
+    }
+
+    .btn-yellow-highlight:active {
+      transform: translateY(0);
+    }
+
+    .btn-cut-blue {
+      padding: 0.8rem 0.9rem;
+      border-radius: var(--radius-md);
+      border: 1.5px solid #93c5fd;
+      background-color: #eff6ff;
+      color: #1e40af;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      transition: all 0.16s ease;
+    }
+
+    .btn-cut-blue:hover {
+      background-color: #dbeafe;
+      border-color: #3b82f6;
+      transform: translateY(-1px);
+    }
+
+    .btn-cut-blue:active {
+      transform: translateY(0);
+    }
+
+    .action-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .btn-reset {
+      width: 100%;
+      padding: 0.8rem 1.25rem;
+      border-radius: var(--radius-md);
+      border: 1px solid #cbd5e1;
+      background-color: #1e293b;
+      color: #ffffff;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: all 0.18s ease;
+    }
+
+    .btn-reset:hover {
+      background-color: #dc2626;
+      border-color: #dc2626;
+      transform: translateY(-1px);
+    }
+
+    .btn-reset:active {
+      transform: translateY(0);
+    }
+
+    /* 快速教學預設按鈕 */
+    .presets-section {
+      padding-top: 0.35rem;
+      border-top: 1px dashed #d6cebe;
+    }
+
+    .presets-title {
+      font-size: 0.82rem;
+      color: #57534e;
+      margin-bottom: 0.55rem;
+      font-weight: 700;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+    }
+
+    .btn-preset {
+      padding: 0.55rem 0.5rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid #dcd3c1;
+      background-color: #ffffff;
+      color: #1e293b;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-preset:hover {
+      background-color: #f3efe6;
+      border-color: #a89f8d;
+      transform: translateY(-1px);
+    }
+
+    .preset-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1px solid rgba(15, 23, 42, 0.35);
+      flex-shrink: 0;
+    }
+
+    /* 國高中自然科學重點提示卡 */
+    .science-note {
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.28);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.1rem;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+    }
+
+    .science-note h2 {
+      font-size: 0.92rem;
+      color: #93c5fd;
+      margin-bottom: 0.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .science-note ul {
+      padding-left: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.25rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-subtle);
+      margin-top: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頁首標題 -->
+  <header>
+    <div class="header-container">
+      <div class="title-group">
+        <span class="badge">國高中自然科學・光學</span>
+        <h1>RGB 色光三原色混合互動教材</h1>
+      </div>
+      <div class="subtitle">加法混色原理（Additive Color Mixing）即時實驗室</div>
+    </div>
+  </header>
+
+  <!-- 主要雙欄互動區 -->
+  <main>
+    <!-- 左側：混色視覺實驗區 -->
+    <section class="panel" aria-label="混色結果與光束投影區">
+      <div class="panel-header">
+        <div class="panel-title">
+          <span>🔦</span>
+          <span>混色色塊與光束疊加觀察</span>
+        </div>
+        <span style="font-size: 0.8rem; color: var(--text-secondary);">暗室環境模擬</span>
+      </div>
+
+      <div class="visual-stage">
+        <!-- 三色光束重疊投影模擬 -->
+        <div class="projection-box" role="img" aria-label="紅綠藍三原色光束疊加投影模擬">
+          <span class="projection-label">三光束加法疊加區（Screen 混色）</span>
+          <div class="beam-canvas">
+            <div id="beam-red" class="light-circle"></div>
+            <div id="beam-green" class="light-circle"></div>
+            <div id="beam-blue" class="light-circle"></div>
+          </div>
+        </div>
+
+        <!-- 混色色塊與 RGB 數值顯示 -->
+        <div class="result-grid">
+          <div id="mixed-swatch" class="swatch-card">
+            <span class="swatch-tag">最終混合色光預覽</span>
+            <div>
+              <div id="color-desc" class="swatch-name">無色光（全暗）</div>
+              <div id="color-formula" style="font-size: 0.78rem; opacity: 0.85; margin-top: 2px;">黑（無光線射入眼睛）</div>
+            </div>
+          </div>
+
+          <div class="readout-card">
+            <div class="readout-row">
+              <span class="readout-label">RGB 數值（0–255）</span>
+              <div id="rgb-text" class="readout-value" aria-live="polite">RGB(0, 0, 0)</div>
+            </div>
+            <div class="readout-row">
+              <span class="readout-label">HEX 網頁色碼</span>
+              <div id="hex-text" class="readout-value">#000000</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 課堂知識補充 -->
+        <div class="science-note">
+          <h2>💡 觀念小百科：為什麼色光越混越亮？</h2>
+          <ul>
+            <li><strong>光的三原色</strong>為<strong>紅光 (R)</strong>、<strong>綠光 (G)</strong>、<strong>藍光 (B)</strong>，屬於「加法混色」。</li>
+            <li>等量兩兩混合會產生二次色光：<strong>紅+綠＝黃光</strong>、<strong>綠+藍＝青光</strong>、<strong>紅+藍＝洋紅光</strong>。</li>
+            <li>當三原色光都調至最大強度 <code>255</code> 時，疊加結果為<strong>白光 RGB(255, 255, 255)</strong>。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右側：三原色光強度控制面板（淺米白背景、深色文字） -->
+    <section class="panel control-panel" aria-label="RGB 光源強度控制器">
+      <div class="panel-header">
+        <div class="panel-title">
+          <span>🎛️</span>
+          <span>光源強度控制（0 – 255）</span>
+        </div>
+        <span class="panel-subtitle" style="font-size: 0.8rem;">拖曳滑桿即時調光</span>
+      </div>
+
+      <div class="controls-stack">
+        <!-- 紅光 R 控制 -->
+        <div class="slider-group">
+          <div class="slider-header">
+            <label for="slider-r" class="channel-title">
+              <span class="dot dot-red"></span>
+              <span>紅光 Red (R)</span>
+            </label>
+            <div class="value-pill">
+              <span id="val-r">0</span>
+              <span id="pct-r" class="percent-text">(0%)</span>
+            </div>
+          </div>
+          <input type="range" id="slider-r" min="0" max="255" value="0" aria-label="紅光強度數值 0 到 255">
+          <div class="range-ticks">
+            <span>0 (關閉)</span>
+            <span>128</span>
+            <span>255 (最強)</span>
+          </div>
+        </div>
+
+        <!-- 綠光 G 控制 -->
+        <div class="slider-group">
+          <div class="slider-header">
+            <label for="slider-g" class="channel-title">
+              <span class="dot dot-green"></span>
+              <span>綠光 Green (G)</span>
+            </label>
+            <div class="value-pill">
+              <span id="val-g">0</span>
+              <span id="pct-g" class="percent-text">(0%)</span>
+            </div>
+          </div>
+          <input type="range" id="slider-g" min="0" max="255" value="0" aria-label="綠光強度數值 0 到 255">
+          <div class="range-ticks">
+            <span>0 (關閉)</span>
+            <span>128</span>
+            <span>255 (最強)</span>
+          </div>
+        </div>
+
+        <!-- 藍光 B 控制 -->
+        <div class="slider-group">
+          <div class="slider-header">
+            <label for="slider-b" class="channel-title">
+              <span class="dot dot-blue"></span>
+              <span>藍光 Blue (B)</span>
+            </label>
+            <div class="value-pill">
+              <span id="val-b">0</span>
+              <span id="pct-b" class="percent-text">(0%)</span>
+            </div>
+          </div>
+          <input type="range" id="slider-b" min="0" max="255" value="0" aria-label="藍光強度數值 0 到 255">
+          <div class="range-ticks">
+            <span>0 (關閉)</span>
+            <span>128</span>
+            <span>255 (最強)</span>
+          </div>
+        </div>
+
+        <!-- 重點實驗操作：一鍵試黃光 & 關閉藍光 -->
+        <div class="quick-actions">
+          <button type="button" id="btn-try-yellow" class="btn-yellow-highlight" title="將紅光與綠光設為 255，藍光設為 0">
+            <span>✨</span>
+            <span>一鍵試黃光</span>
+          </button>
+          <button type="button" id="btn-cut-blue" class="btn-cut-blue" title="保留目前紅光與綠光數值，僅將藍光歸零">
+            <span>🚫</span>
+            <span>關閉藍光</span>
+          </button>
+        </div>
+
+        <!-- 重設按鈕 -->
+        <div class="action-bar">
+          <button type="button" id="btn-reset" class="btn-reset">
+            <span>↺</span>
+            <span>重設光源：回到 RGB(0, 0, 0)</span>
+          </button>
+        </div>
+
+        <!-- 課堂快速實驗按鈕 -->
+        <div class="presets-section">
+          <div class="presets-title">🧪 其他常見色光快速測試：</div>
+          <div class="preset-grid">
+            <button type="button" class="btn-preset" data-r="0" data-g="255" data-b="255">
+              <span class="preset-dot" style="background:#00ffff;"></span>青光 (G+B)
+            </button>
+            <button type="button" class="btn-preset" data-r="255" data-g="0" data-b="255">
+              <span class="preset-dot" style="background:#ff00ff;"></span>洋紅 (R+B)
+            </button>
+            <button type="button" class="btn-preset" data-r="255" data-g="255" data-b="255">
+              <span class="preset-dot" style="background:#ffffff;"></span>白光 (全開)
+            </button>
+            <button type="button" class="btn-preset" data-r="255" data-g="0" data-b="0">
+              <span class="preset-dot" style="background:#ff0000;"></span>純紅光 (R)
+            </button>
+            <button type="button" class="btn-preset" data-r="0" data-g="255" data-b="0">
+              <span class="preset-dot" style="background:#00ff00;"></span>純綠光 (G)
+            </button>
+            <button type="button" class="btn-preset" data-r="0" data-g="0" data-b="255">
+              <span class="preset-dot" style="background:#0000ff;"></span>純藍光 (B)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    國高中自然與生活科技教學輔助工具・純本地執行無外部相依
+  </footer>
+
+  <script>
+    /**
+     * RGB 色光混合互動教材邏輯（完整獨立版）
+     * 負責監聽滑桿變化、更新混色色塊、光束投影、RGB/HEX 數值與自動對比文字色彩
+     */
+    (function () {
+      'use strict';
+
+      // 取得 DOM 元素參考
+      const sliderR = document.getElementById('slider-r');
+      const sliderG = document.getElementById('slider-g');
+      const sliderB = document.getElementById('slider-b');
+
+      const valR = document.getElementById('val-r');
+      const valG = document.getElementById('val-g');
+      const valB = document.getElementById('val-b');
+
+      const pctR = document.getElementById('pct-r');
+      const pctG = document.getElementById('pct-g');
+      const pctB = document.getElementById('pct-b');
+
+      const beamRed = document.getElementById('beam-red');
+      const beamGreen = document.getElementById('beam-green');
+      const beamBlue = document.getElementById('beam-blue');
+
+      const mixedSwatch = document.getElementById('mixed-swatch');
+      const colorDesc = document.getElementById('color-desc');
+      const colorFormula = document.getElementById('color-formula');
+      const rgbText = document.getElementById('rgb-text');
+      const hexText = document.getElementById('hex-text');
+
+      const btnTryYellow = document.getElementById('btn-try-yellow');
+      const btnCutBlue = document.getElementById('btn-cut-blue');
+      const btnReset = document.getElementById('btn-reset');
+      const presetButtons = document.querySelectorAll('.btn-preset');
+
+      /**
+       * 將 0–255 整數轉換為兩位數大寫十六進位字串
+       */
+      function toHex(num) {
+        const clamped = Math.max(0, Math.min(255, Math.round(num)));
+        return clamped.toString(16).padStart(2, '0').toUpperCase();
+      }
+
+      /**
+       * 根據 R, G, B 數值判斷目前色光的光學名稱與組成說明
+       */
+      function getOpticalColorInfo(r, g, b) {
+        if (r === 0 && g === 0 && b === 0) {
+          return { name: '無色光（全暗）', formula: '黑（無光線射入眼睛）' };
+        }
+        if (r === 255 && g === 255 && b === 255) {
+          return { name: '白光（全光譜疊加）', formula: '紅光 + 綠光 + 藍光（等量最強）' };
+        }
+        if (r === g && g === b) {
+          return { name: '中性灰白光', formula: '三原色光等比例混合' };
+        }
+        if (r > 0 && g === 0 && b === 0) {
+          return { name: '單色紅光（原色光）', formula: '僅開啟紅光 Red' };
+        }
+        if (r === 0 && g > 0 && b === 0) {
+          return { name: '單色綠光（原色光）', formula: '僅開啟綠光 Green' };
+        }
+        if (r === 0 && g === 0 && b > 0) {
+          return { name: '單色藍光（原色光）', formula: '僅開啟藍光 Blue' };
+        }
+        if (r > 180 && g > 180 && b < 60 && Math.abs(r - g) < 50) {
+          return { name: '黃光（二次色光）', formula: '紅光 (R) + 綠光 (G) 疊加' };
+        }
+        if (r < 60 && g > 180 && b > 180 && Math.abs(g - b) < 50) {
+          return { name: '青光（二次色光）', formula: '綠光 (G) + 藍光 (B) 疊加' };
+        }
+        if (r > 180 && g < 60 && b > 180 && Math.abs(r - b) < 50) {
+          return { name: '洋紅光（二次色光）', formula: '紅光 (R) + 藍光 (B) 疊加' };
+        }
+        if (r > g && r > b && g > 40 && b < 80) {
+          return { name: '偏橙黃色光', formula: '較強紅光 + 適量綠光' };
+        }
+        if (b > r && b > g && (r > 60 || g > 60)) {
+          return { name: '偏藍紫色光', formula: '以藍光為主的混合色光' };
+        }
+        if (g > r && g > b) {
+          return { name: '偏青綠色光', formula: '以綠光為主的混合色光' };
+        }
+        return { name: '自訂混合色光', formula: '三原色光依不同比例疊加' };
+      }
+
+      /**
+       * 讀取目前三個滑桿數值並同步更新畫面上所有視覺元素
+       */
+      function updateColorMixer() {
+        const r = parseInt(sliderR.value, 10) || 0;
+        const g = parseInt(sliderG.value, 10) || 0;
+        const b = parseInt(sliderB.value, 10) || 0;
+
+        // 1. 更新數值標籤與百分比
+        valR.textContent = r;
+        valG.textContent = g;
+        valB.textContent = b;
+
+        pctR.textContent = '(' + Math.round((r / 255) * 100) + '%)';
+        pctG.textContent = '(' + Math.round((g / 255) * 100) + '%)';
+        pctB.textContent = '(' + Math.round((b / 255) * 100) + '%)';
+
+        // 2. 更新暗室模擬的三個獨立色光光圈與光暈
+        beamRed.style.backgroundColor = 'rgb(' + r + ', 0, 0)';
+        beamRed.style.boxShadow = r > 0 ? '0 0 ' + Math.round(r / 6) + 'px rgba(' + r + ', 0, 0, 0.75)' : 'none';
+
+        beamGreen.style.backgroundColor = 'rgb(0, ' + g + ', 0)';
+        beamGreen.style.boxShadow = g > 0 ? '0 0 ' + Math.round(g / 6) + 'px rgba(0, ' + g + ', 0, 0.75)' : 'none';
+
+        beamBlue.style.backgroundColor = 'rgb(0, 0, ' + b + ')';
+        beamBlue.style.boxShadow = b > 0 ? '0 0 ' + Math.round(b / 6) + 'px rgba(0, 0, ' + b + ', 0.75)' : 'none';
+
+        // 3. 更新綜合混色色塊背景色
+        const rgbString = 'rgb(' + r + ', ' + g + ', ' + b + ')';
+        mixedSwatch.style.backgroundColor = rgbString;
+
+        // 4. 計算相對視覺亮度，自動切換預覽卡片文字為深色或淺色以確保清晰可讀
+        const perceivedBrightness = r * 0.299 + g * 0.587 + b * 0.114;
+        if (perceivedBrightness > 145) {
+          mixedSwatch.style.color = '#0f172a';
+          mixedSwatch.style.borderColor = 'rgba(15, 23, 42, 0.35)';
+        } else {
+          mixedSwatch.style.color = '#f8fafc';
+          mixedSwatch.style.borderColor = 'rgba(255, 255, 255, 0.25)';
+        }
+
+        // 5. 更新色光名稱、組成說明、RGB 與 HEX 色碼
+        const info = getOpticalColorInfo(r, g, b);
+        colorDesc.textContent = info.name;
+        colorFormula.textContent = info.formula;
+
+        rgbText.textContent = 'RGB(' + r + ', ' + g + ', ' + b + ')';
+        hexText.textContent = '#' + toHex(r) + toHex(g) + toHex(b);
+      }
+
+      /**
+       * 以程式設定 RGB 三原色強度並立即同步介面
+       */
+      function setRGB(r, g, b) {
+        sliderR.value = Math.max(0, Math.min(255, r));
+        sliderG.value = Math.max(0, Math.min(255, g));
+        sliderB.value = Math.max(0, Math.min(255, b));
+        updateColorMixer();
+      }
+
+      // 綁定滑桿即時輸入事件（支援滑鼠拖曳、鍵盤方向鍵與觸控操作）
+      sliderR.addEventListener('input', updateColorMixer);
+      sliderG.addEventListener('input', updateColorMixer);
+      sliderB.addEventListener('input', updateColorMixer);
+
+      // 綁定「一鍵試黃光」按鈕：設定 R=255, G=255, B=0
+      btnTryYellow.addEventListener('click', function () {
+        setRGB(255, 255, 0);
+      });
+
+      // 綁定「關閉藍光」按鈕：僅將藍色改為 0，保留目前紅、綠數值
+      btnCutBlue.addEventListener('click', function () {
+        const currentR = parseInt(sliderR.value, 10) || 0;
+        const currentG = parseInt(sliderG.value, 10) || 0;
+        setRGB(currentR, currentG, 0);
+      });
+
+      // 綁定重設按鈕：回到 RGB(0, 0, 0)
+      btnReset.addEventListener('click', function () {
+        setRGB(0, 0, 0);
+      });
+
+      // 綁定其他常見色光快速測試按鈕
+      presetButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const targetR = parseInt(btn.getAttribute('data-r'), 10) || 0;
+          const targetG = parseInt(btn.getAttribute('data-g'), 10) || 0;
+          const targetB = parseInt(btn.getAttribute('data-b'), 10) || 0;
+          setRGB(targetR, targetG, targetB);
+        });
+      });
+
+      // 頁面載入完成後執行初始狀態渲染（RGB(0, 0, 0)）
+      updateColorMixer();
+    })();
+  </script>
+<style>
+.projector main { display:flex; flex-direction:column; max-width:820px; }
+.projector main > * { width:100%; }
+.projector .swatch-card { min-height:220px; }
+.projector #rgb-text { font-size:clamp(1.2rem,4vw,2rem); }
+.projector .controls-stack { gap:.75rem; }
+.projector details { padding:1rem; border:1px solid #334155; border-radius:.8rem; }
+.projector summary { cursor:pointer; margin-bottom:.75rem; }
+</style>
+<script>
+const main = document.querySelector('main');
+const stage = document.querySelector('.visual-stage');
+const details = document.createElement('details');
+const summary = document.createElement('summary');
+summary.textContent = '展開光束投影、色碼與課堂補充';
+details.append(summary);
+const readout = document.querySelector('#hex-text').closest('.readout-row');
+details.append(document.querySelector('.projection-box'), readout, stage.querySelector('.science-note'));
+main.append(details);
+document.body.classList.add('projector');
+</script>
+</body>
+</html>

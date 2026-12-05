@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="和 AI 對話與修正｜AI 教學網頁"><title>和 AI 對話與修正｜AI 教學網頁</title>
+<link rel="stylesheet" href="../assets/site.css"><script src="../assets/site.js" defer></script>
+</head>
+<body data-page="prompting">
+<a class="skip-link" href="#main-content">跳到主要內容</a>
+<aside class="sidebar" id="sidebar" aria-label="課程導覽">
+<a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>AI 教學網頁</strong><small>TEACHER DESIGN LAB</small></span></a>
+<div class="nav-caption"><strong>課程地圖</strong><span>從課堂上的問題開始，做好教材再分享給學生</span></div>
+<nav class="site-nav" id="site-nav" aria-label="主要導覽"></nav>
+<div class="sidebar-note"><span class="note-dot"></span><div><strong>閱讀方式</strong><p>依序往下看，或從左側選單挑選單元。</p></div></div>
+<div class="sidebar-footer">教師研習教材<br><span>設計、製作、發布</span></div>
+</aside>
+<main class="main-area" id="main-content">
+<header class="topbar"><button class="menu-toggle" id="menu-toggle" type="button" aria-label="收合或展開課程導覽" aria-expanded="true"><span></span><span></span><span></span></button><div class="breadcrumb"><span>製作教材</span><b>/</b><strong>和 AI 對話與修正</strong></div></header>
+<div class="page-wrap">
+<header class="page-intro"><p class="eyebrow"><span></span>04｜和 AI 一起製作</p><h1>把需求說清楚，<br>再一輪一輪修正。</h1><p>和 AI 合作時，先說清楚課堂情境、學生要學什麼，以及操作後要看到什麼。完成一個階段就先預覽；發現問題，再把實際狀況告訴 AI。</p></header>
+
+<section class="content-section"><h2>不要一開始就說「幫我做一個遊戲」</h2><p>這句話沒有交代學生要學什麼、操作後要看到什麼，也沒有提供學科正確內容。AI 可能做出熱鬧畫面，卻沒有回應教學需求。</p><div class="steps"><article class="step-card"><span class="step-num">01</span><div><h3>先請 AI 提出互動構想</h3><p>提供教學需求卡，請 AI 說明幾種方式的學習價值，暫時不要產生程式碼。</p></div></article><article class="step-card"><span class="step-num">02</span><div><h3>挑一種並補上教學細節</h3><p>選好互動方式後，補上正確原理、用語、情境，以及學生操作後應看到的變化。</p></div></article><article class="step-card"><span class="step-num">03</span><div><h3>產生第一版並預覽</h3><p>告訴 AI 畫面需要哪些區塊、學生如何操作、手機上如何呈現，再請它先做出一個可測試的版本。</p></div></article><article class="step-card"><span class="step-num">04</span><div><h3>根據觀察逐項修改</h3><p>告訴 AI 你做了什麼、原本預期什麼、實際看到什麼，再請它針對這個問題修改。</p></div></article></div></section>
+<section class="content-section"><h2>開始製作時，可以這樣交代</h2><p>先把方括號換成自己的資料。要求單一 HTML 檔是為了方便保存和重用；若作品需要外部服務或大型函式庫，就要另外說明。</p><textarea class="prompt-result" id="build-prompt" readonly aria-label="網頁製作提示詞範本">請根據以下教學企劃製作一份互動教學網頁。
+
+【學科與單元】［填寫］
+【聚焦概念】［一個概念］
+【學生容易卡關之處】［課堂觀察］
+【學習目標】學生操作後應能［可觀察的理解或行動］
+【主要互動】［調整條件／組合建構／情境探索］
+【操作後要看見的變化】［畫面或內容如何改變］
+【學科正確內容】［貼上教師確認過的原理或資料］
+
+請遵守：
+1. 互動必須服務學習目標，不要讓分數、排行或等級成為核心。
+2. 操作後提供能解釋知識變化的回饋，並允許再次嘗試。
+3. 使用繁體中文，字級清楚，手機也能操作。
+4. 先產生一個可預覽版本，不添加未要求的功能。
+5. 將 HTML、CSS、JavaScript 放在單一 HTML 檔，並註明可修改的教材內容。
+6. 說明互動如何對應學習目標，以及哪些內容仍需教師核對。</textarea><div class="prompt-tools"><button class="button button-primary" type="button" data-copy-target="build-prompt" data-copy-status="build-copy-status">複製製作提示詞</button><span class="form-status" id="build-copy-status" aria-live="polite"></span><a class="text-link" href="https://gemini.google.com/" target="_blank" rel="noreferrer">開啟 Gemini <span>↗</span></a></div></section>
+<section class="content-section"><h2>修正時，提供可觀察資訊</h2><div class="card-grid"><article class="info-card"><span class="card-kicker">太籠統</span><h3>「不好看，改漂亮一點。」</h3><p>AI 不知道要改哪裡，可能順手更動原本正常的互動。</p></article><article class="info-card"><span class="card-kicker">可以這樣說</span><h3>指出問題與限制</h3><p>「說明文字太小，請調整到 18px，保留標題層級，其他互動不要更動。」</p></article><article class="info-card"><span class="card-kicker">太籠統</span><h3>「功能壞掉，重做一次。」</h3><p>問題條件不清楚，整頁重寫也可能帶入新的錯誤。</p></article><article class="info-card"><span class="card-kicker">可以這樣說</span><h3>描述操作和實際結果</h3><p>「按重設後控制值歸零，但箭頭沒更新。請檢查重設事件是否重新計算箭頭。」</p></article></div></section>
+<section class="content-section soft-callout"><strong>每次改完都重新操作。</strong>看起來正常不等於互動正確；試試不同條件、手機畫面和錯誤操作，再決定是否分享給學生。</section>
+<section class="content-section"><h2>在 Gemini Canvas 做出第一版</h2><ol><li>打開 <a href="https://gemini.google.com/">Gemini</a>。在輸入框旁開啟「上傳與工具」→「更多工具」→「Canvas」。</li><li>從<a href="practice.html">入門實作</a>選一題，把提示詞貼進 Canvas 並送出。等生成完成，再選「預覽」。</li><li>先操作一遍，記下想修的畫面位置和實際反應。回到同一對話，一次交代一項外觀或互動修改，再回預覽比對。</li></ol></section><section class="content-section"><h2>先決定學生第一眼看什麼</h2><p>演示色光時，混色結果是主角。投影講解可把色塊放大，控制項放在旁邊；學生用手機操作時，可把結果放在滑桿上方，減少來回捲動。閱讀卷宗一類教材則可能需要情境與證物，應依學習任務決定哪些資訊留下。</p><p>用紙筆畫框，把「結果、操作、說明」寫在各框。也可以附一張有權使用的參考圖，並說清楚要參考的是比例、排列還是字級。沒有圖時，用自然語言交代從上到下的閱讀順序。</p></section><section class="content-section"><h2>用減法提示詞做版面對照</h2><p>兩版都能操作。請用同一組 RGB 值，觀察哪一版適合課堂投影，哪一版更適合學生自己閱讀光束與色碼。</p><div class="card-grid"><article class="info-card"><h3>改造前｜Gemini 原稿</h3><p>光束投影、混色色塊、RGB、HEX 和補充說明並列。</p><a href="../docs/AIW-002/rgb-gemini-regenerated.html">操作原稿</a></article><article class="info-card"><h3>改造後｜投影用示意版本</h3><p>先看放大的色塊和 RGB，再操作三個滑桿。補充資訊收在下方，操作按鈕保留。</p><a href="rgb-classroom.html">操作版面改造示範</a></article></div><textarea class="prompt-result" id="reduce-prompt" readonly aria-label="提示詞">請以現有 HTML 為底稿，只調整版面。讓混色色塊與 RGB 數字成為畫面主角，控制區保留三個滑桿及原有按鈕。把投影圖、HEX 與補充說明收到下方可展開的區域，移除重複的小標與介紹句。保留所有原有 ID、按鈕與互動行為，手機版依序顯示結果、控制、補充資訊。回傳完整單一 HTML。</textarea><button class="button button-secondary" type="button" data-copy-target="reduce-prompt" data-copy-status="reduce-prompt-status">複製提示詞</button><p id="reduce-prompt-status" role="status"></p></section>
+<nav class="lesson-nav"><a href="interaction-design.html"><small>上一站</small>互動與遊戲式學習</a><a class="next" href="reuse.html"><small>下一站</small>測試、保存與重用</a></nav>
+<footer class="site-footer"><span>AI 教學網頁 · 和 AI 對話與修正</span><a href="extensions.html">進階延伸與工具</a></footer>
+</div></main></body></html>

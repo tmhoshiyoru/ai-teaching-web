@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="教學需求設計｜AI 教學網頁"><title>教學需求設計｜AI 教學網頁</title>
+<link rel="stylesheet" href="../assets/site.css"><script src="../assets/site.js" defer></script>
+</head>
+<body data-page="design">
+<a class="skip-link" href="#main-content">跳到主要內容</a>
+<aside class="sidebar" id="sidebar" aria-label="課程導覽">
+<a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>AI 教學網頁</strong><small>TEACHER DESIGN LAB</small></span></a>
+<div class="nav-caption"><strong>課程地圖</strong><span>從課堂上的問題開始，做好教材再分享給學生</span></div>
+<nav class="site-nav" id="site-nav" aria-label="主要導覽"></nav>
+<div class="sidebar-note"><span class="note-dot"></span><div><strong>閱讀方式</strong><p>依序往下看，或從左側選單挑選單元。</p></div></div>
+<div class="sidebar-footer">教師研習教材<br><span>設計、製作、發布</span></div>
+</aside>
+<main class="main-area" id="main-content">
+<header class="topbar"><button class="menu-toggle" id="menu-toggle" type="button" aria-label="收合或展開課程導覽" aria-expanded="true"><span></span><span></span><span></span></button><div class="breadcrumb"><span>開始設計</span><b>/</b><strong>教學需求設計</strong></div></header>
+<div class="page-wrap">
+<header class="page-intro"><p class="eyebrow"><span></span>01｜先整理教學需求</p><h1>先找到想改善的<br>教學時刻。</h1><p>你最清楚要教什麼，也最知道學生會在哪裡卡住。先把這些情況寫下來，之後再請 AI 幫你想互動方式。學科內容是否正確，最後仍由你判斷。</p></header>
+
+<section class="content-section"><div class="lead-card"><p><strong>先挑一個值得學生親手觀察的概念。</strong>它可能很抽象、容易混淆，或有一段變化過程不容易只靠講解說清楚。</p></div></section>
+<section class="content-section"><h2>想想課堂上哪裡最需要多一點操作</h2><div class="card-grid"><article class="info-card"><span class="card-kicker">概念理解</span><h3>概念看不見</h3><p>過程太快、太慢、太微觀，或涉及難以直接觀察的關係。</p></article><article class="info-card"><span class="card-kicker">概念辨析</span><h3>學生容易混淆</h3><p>學生會背名詞，卻不容易比較差異、辨認條件或說明關係。</p></article><article class="info-card"><span class="card-kicker">推理判斷</span><h3>需要判斷與推理</h3><p>學生必須使用學科知識解讀證據、預測結果或修正想法。</p></article><article class="info-card"><span class="card-kicker">操作流程</span><h3>流程需要親手探索</h3><p>學生若能調整條件、排列步驟或觀察變化，可能比只看文字更能掌握原理。</p></article></div></section>
+<section class="content-section"><h2>先把課堂問題整理好</h2><p>可以帶自己的課堂內容來做；還沒選好時，就先從上面的情境挑一個。填寫時不要放入學生姓名或其他個人資料。</p>
+<form class="brief-form" data-prompt-builder data-output="idea-prompt"><label>學科與單元<input data-prompt-label="學科與單元" placeholder="例如：地球科學・大氣環流"></label><label>這次聚焦哪個概念<input data-prompt-label="聚焦概念" placeholder="例如：地球自轉如何影響氣流方向"></label><label class="full">學生目前容易卡在哪裡<textarea data-prompt-label="學生容易卡關之處" placeholder="描述課堂觀察，不必寫成考題"></textarea></label><label class="full">學生完成後應該能理解或做到什麼<textarea data-prompt-label="預期學習成果" placeholder="寫成可觀察的理解或行動"></textarea></label><label class="full">哪些知識、限制或用語必須正確保留？<textarea data-prompt-label="教師提供的正確內容與限制" placeholder="列出原理、課綱用語或不可簡化錯誤之處"></textarea></label><div class="form-actions"><button class="button button-primary" type="submit">請 Gemini 提出互動構想</button><span class="form-status" data-form-status aria-live="polite"></span></div></form><div class="prompt-result" id="idea-prompt" aria-live="polite"></div><div class="prompt-tools"><button class="button button-secondary" type="button" data-copy-target="idea-prompt" data-copy-status="idea-copy-status">複製提示詞</button><a class="text-link" href="https://gemini.google.com/" target="_blank" rel="noreferrer">開啟 Gemini <span>↗</span></a><span class="form-status" id="idea-copy-status" aria-live="polite"></span></div></section>
+<section class="content-section soft-callout"><strong>教材內容由你把關。</strong>AI 產生的說明、圖示和回饋，請再對照你熟悉的教材確認。</section>
+<nav class="lesson-nav"><a href="../index.html"><small>回首頁</small>課程首頁</a><a class="next" href="web-basics.html"><small>下一站</small>認識網頁元素</a></nav>
+<footer class="site-footer"><span>AI 教學網頁 · 教學需求設計</span><a href="extensions.html">進階延伸與工具</a></footer>
+</div></main></body></html>

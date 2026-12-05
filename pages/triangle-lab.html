@@ -1,0 +1,30 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>三角形內角和</title><style>body{margin:0;background:#f8f7f2;color:#24392d;font:1.1rem/1.65 system-ui,sans-serif}main{max-width:44rem;margin:auto;padding:1rem}svg{width:100%;max-height:300px;background:#fff;border-radius:1rem}#vertex{touch-action:none;cursor:grab}label{display:block;margin:.6rem 0}input{width:min(70%,20rem);accent-color:#337757}button{padding:.45rem .8rem;font:inherit;color:inherit}a{color:#245f46}#result{font-weight:bold}</style><main><a href="practice.html">返回入門實作</a><h1>三角形內角和</h1><p>拖曳上方頂點，或用滑桿改變它的位置。觀察三個角如何變化。</p>
+<svg viewBox="0 0 320 220" aria-label="可調整的三角形" id="plot"><polygon id="triangle" fill="#d9eddf" stroke="#337757" stroke-width="3"/><circle id="vertex" r="10" fill="#337757"/><text x="18" y="205">A</text><text x="279" y="205">B</text><text id="c-label">C</text></svg>
+<p id="result" aria-live="polite"></p>
+<label>頂點左右 <input id="x" type="range" min="45" max="275" value="145"></label>
+<label>頂點高度 <input id="height" type="range" min="35" max="150" value="110"></label><button id="reset">重設</button>
+<p>個別角度四捨五入至小數一位；總和由未四捨五入的角度計算。</p>
+<script>
+const el = id => document.getElementById(id);
+const [x, height, plot] = ['x','height','plot'].map(el);
+function angle(a,b,c) {
+  const u=[b[0]-a[0],b[1]-a[1]], v=[c[0]-a[0],c[1]-a[1]];
+  return Math.atan2(Math.abs(u[0]*v[1]-u[1]*v[0]),u[0]*v[0]+u[1]*v[1])*180/Math.PI;
+}
+function draw() {
+  const a=[30,180], b=[290,180], c=[+x.value,180-height.value];
+  el('triangle').setAttribute('points',[a,b,c].join(' '));
+  el('vertex').setAttribute('cx',c[0]); el('vertex').setAttribute('cy',c[1]);
+  el('c-label').setAttribute('x',c[0]+14); el('c-label').setAttribute('y',c[1]+5);
+  const values=[angle(a,b,c),angle(b,a,c),angle(c,a,b)];
+  el('result').textContent=values.map((n,i)=>'ABC'[i]+' '+n.toFixed(1)+'°').join('　')+'　合計 '+values.reduce((sum,n)=>sum+n,0).toFixed(1)+'°';
+}
+function move(e) {
+  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(plot.getScreenCTM().inverse());
+  x.value=Math.round(p.x); height.value=Math.round(180-p.y); draw();
+}
+el('vertex').addEventListener('pointerdown', e=>{plot.setPointerCapture(e.pointerId);move(e);});
+plot.addEventListener('pointermove', e=>{if(plot.hasPointerCapture(e.pointerId))move(e);});
+x.addEventListener('input',draw); height.addEventListener('input',draw);
+el('reset').addEventListener('click',()=>{x.value=145;height.value=110;draw();});draw();
+</script></main></html>

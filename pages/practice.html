@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="入門實作｜AI 教學網頁"><title>入門實作｜AI 教學網頁</title>
+<link rel="stylesheet" href="../assets/site.css"><script src="../assets/site.js" defer></script>
+</head>
+<body data-page="practice">
+<a class="skip-link" href="#main-content">跳到主要內容</a>
+<aside class="sidebar" id="sidebar" aria-label="課程導覽">
+<a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>AI 教學網頁</strong><small>TEACHER DESIGN LAB</small></span></a>
+<div class="nav-caption"><strong>課程地圖</strong><span>從課堂上的問題開始，做好教材再分享給學生</span></div>
+<nav class="site-nav" id="site-nav" aria-label="主要導覽"></nav>
+<div class="sidebar-note"><span class="note-dot"></span><div><strong>閱讀方式</strong><p>依序往下看，或從左側選單挑選單元。</p></div></div>
+<div class="sidebar-footer">教師研習教材<br><span>設計、製作、發布</span></div>
+</aside>
+<main class="main-area" id="main-content">
+<header class="topbar"><button class="menu-toggle" id="menu-toggle" type="button" aria-label="收合或展開課程導覽" aria-expanded="true"><span></span><span></span><span></span></button><div class="breadcrumb"><span>製作教材</span><b>/</b><strong>入門實作</strong></div></header>
+<div class="page-wrap">
+<header class="page-intro"><h1>選一份教材開始做</h1><p>三個練習擇一即可，也可以帶自己的學科題目。先操作範例，再用提示詞讓 Gemini 做出自己的第一版。</p></header>
+<section class="content-section"><h2>A．RGB 色光混合</h2><p><a href="../docs/AIW-002/rgb-gemini-regenerated.html">開啟可操作範例</a></p><ol><li>在 Gemini 選 Canvas，貼上下方提示詞。</li><li>預覽第一版，照這個方式測試：先拖滑桿，再試紅光與綠光都到 255、藍光為 0，檢查是否顯示黃光。最後按重設。</li><li>若結果不同，把操作與預期值貼回同一對話，請 Gemini 修正並重測。</li></ol><textarea class="prompt-result" id="practice-0" aria-label="RGB 色光混合提示詞" readonly>請製作台灣繁體中文互動教學網頁。用紅、綠、藍三個 0 至 255 滑桿調整色光，使色塊與 RGB 數值即時更新。加入重設到 RGB(0,0,0) 的按鈕。 請交付可直接開啟的完整單一 HTML，包含內嵌 CSS 與 JavaScript，不使用外部資源、API 或後端。</textarea><button class="button button-secondary" type="button" data-copy-target="practice-0" data-copy-status="practice-status-0">複製提示詞</button><p id="practice-status-0" role="status"></p></section><section class="content-section"><h2>B．三角形內角和</h2><p><a href="triangle-lab.html">開啟可操作範例</a></p><ol><li>在 Gemini 選 Canvas，貼上下方提示詞。</li><li>預覽第一版，照這個方式測試：改變頂點，觀察個別角度怎麼變，再比較總和。數值例子可支持觀察，幾何證明仍可回到平行線與同位角。</li><li>若結果不同，把操作與預期值貼回同一對話，請 Gemini 修正並重測。</li></ol><textarea class="prompt-result" id="practice-1" aria-label="三角形內角和提示詞" readonly>請製作台灣繁體中文互動教學網頁。畫一個三角形，學生可拖曳頂點或使用對應滑桿改變形狀。即時標示三個內角及總和，避免共線，顯示數值的四捨五入規則。附重設。 請交付可直接開啟的完整單一 HTML，包含內嵌 CSS 與 JavaScript，不使用外部資源、API 或後端。</textarea><button class="button button-secondary" type="button" data-copy-target="practice-1" data-copy-status="practice-status-1">複製提示詞</button><p id="practice-status-1" role="status"></p></section><section class="content-section"><h2>C．供需曲線模擬</h2><p><a href="market-lab.html">開啟可操作範例</a></p><ol><li>在 Gemini 選 Canvas，貼上下方提示詞。</li><li>預覽第一版，照這個方式測試：先固定供給，提高需求，觀察均衡價格和交易量是否同時提高。說明這是其他條件固定的簡化模型。</li><li>若結果不同，把操作與預期值貼回同一對話，請 Gemini 修正並重測。</li></ol><textarea class="prompt-result" id="practice-2" aria-label="供需曲線模擬提示詞" readonly>請製作台灣繁體中文互動教學網頁。以橫軸數量、縱軸價格畫線性供需曲線。用滑桿改變需求截距，供給不變，標出並即時更新均衡價格和數量。附重設。 請交付可直接開啟的完整單一 HTML，包含內嵌 CSS 與 JavaScript，不使用外部資源、API 或後端。</textarea><button class="button button-secondary" type="button" data-copy-target="practice-2" data-copy-status="practice-status-2">複製提示詞</button><p id="practice-status-2" role="status"></p></section><section class="content-section"><h2>D．自訂學科教材</h2><ol><li>在 Gemini 選 Canvas，貼上下方提示詞。</li><li>預覽第一版，照這個方式測試：挑一個小概念，用生活例子交代操作與預期變化。先做一個互動，測過再決定是否加第二個。</li><li>若結果不同，把操作與預期值貼回同一對話，請 Gemini 修正並重測。</li></ol><textarea class="prompt-result" id="practice-3" aria-label="自訂學科教材提示詞" readonly>請製作台灣繁體中文互動教學網頁。我的教學目標是【填一項】。學生操作【填一種】後會看到【填一個可觀察的結果】。請先說明學科假設與如何檢查結果，再做成互動。 請交付可直接開啟的完整單一 HTML，包含內嵌 CSS 與 JavaScript，不使用外部資源、API 或後端。</textarea><button class="button button-secondary" type="button" data-copy-target="practice-3" data-copy-status="practice-status-3">複製提示詞</button><p id="practice-status-3" role="status"></p></section><nav class="lesson-nav"><a href="reuse.html">下一步：測試、保存與重用</a></nav>
+<footer class="site-footer"><span>AI 教學網頁 · 入門實作</span><a href="../index.html">課程首頁</a></footer>
+</div></main></body></html>

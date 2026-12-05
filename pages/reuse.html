@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="測試、保存與重用｜AI 教學網頁"><title>測試、保存與重用｜AI 教學網頁</title>
+<link rel="stylesheet" href="../assets/site.css"><script src="../assets/site.js" defer></script>
+</head>
+<body data-page="reuse">
+<a class="skip-link" href="#main-content">跳到主要內容</a>
+<aside class="sidebar" id="sidebar" aria-label="課程導覽">
+<a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>AI 教學網頁</strong><small>TEACHER DESIGN LAB</small></span></a>
+<div class="nav-caption"><strong>課程地圖</strong><span>從課堂上的問題開始，做好教材再分享給學生</span></div>
+<nav class="site-nav" id="site-nav" aria-label="主要導覽"></nav>
+<div class="sidebar-note"><span class="note-dot"></span><div><strong>閱讀方式</strong><p>依序往下看，或從左側選單挑選單元。</p></div></div>
+<div class="sidebar-footer">教師研習教材<br><span>設計、製作、發布</span></div>
+</aside>
+<main class="main-area" id="main-content">
+<header class="topbar"><button class="menu-toggle" id="menu-toggle" type="button" aria-label="收合或展開課程導覽" aria-expanded="true"><span></span><span></span><span></span></button><div class="breadcrumb"><span>製作教材</span><b>/</b><strong>測試、保存與重用</strong></div></header>
+<div class="page-wrap">
+<header class="page-intro"><p class="eyebrow"><span></span>05｜測試並保存作品</p><h1>做完第一份，<br>要能接著做下一份。</h1><p>能預覽不等於適合教學。把操作、內容和裝置逐一檢查，再保留可編輯的程式原稿，下一次就能從既有成果出發。</p></header>
+
+<section class="content-section"><h2>先當一次學生，完整走過教材</h2><div class="checklist"><label><input type="checkbox">不用聽講解也看得懂第一步要做什麼。</label><label><input type="checkbox">按鈕、滑桿、拖曳和重設功能都實際測過。</label><label><input type="checkbox">操作後的畫面變化和學科原理相符。</label><label><input type="checkbox">手機窄螢幕上，文字與控制項仍清楚。</label><label><input type="checkbox">沒有把學生個資或 API 金鑰放進程式。</label><label><input type="checkbox">錯誤操作時有提示，或能回到初始狀態。</label></div></section>
+<section class="content-section"><h2>分清楚「可使用」與「可編輯」</h2><div class="card-grid"><article class="info-card"><span class="card-kicker">發布網址</span><h3>給學生使用</h3><p>網址方便開啟和操作，不一定能直接改成下一個單元。</p></article><article class="info-card"><span class="card-kicker">程式原稿</span><h3>留給自己修改</h3><p>保存完整 HTML、CSS、JavaScript 或專案檔。下一次複製一份，再替換教材內容。</p></article></div><div class="soft-callout" style="margin-top:15px"><strong>建議：</strong>每份教材保留原始檔並清楚命名；新單元複製原稿，不覆蓋已發布版本。</div></section>
+<section class="content-section"><h2>同一個課程網站，容納多份教材</h2><div class="steps"><article class="step-card"><span class="step-num">01</span><div><h3>建立一個課程入口</h3><p>首頁說明課程內容，導覽列放單元或主題；不必每個遊戲都重新建立一個獨立網站。</p></div></article><article class="step-card"><span class="step-num">02</span><div><h3>每份教材放在自己的頁面</h3><p>新增單元頁、使用清楚標題，讓學生在同一個入口網站找到不同活動。</p></div></article><article class="step-card"><span class="step-num">03</span><div><h3>保存原稿，再複製修改</h3><p>新單元先替換內容，再檢查互動規則和回饋是否仍適合新的學科概念。</p></div></article><article class="step-card"><span class="step-num">04</span><div><h3>重新發布並測試學生視角</h3><p>確認頁面可從課程導覽進入，分享權限也對學生開放。</p></div></article></div></section>
+<section class="content-section"><h2>請 AI 留下清楚的修改位置</h2><p>請 AI 註明哪些文字、資料或參數可以安全替換。日後更新教材時，不必重新猜程式用途。</p><div class="code-window"><span class="code-tag">// 教師可替換：學科概念資料</span><br><span class="code-attr">const lessonContent = {</span><br>&nbsp; title: "教材標題",<br>&nbsp; explanation: "經教師確認的說明文字",<br>&nbsp; examples: ["例子一", "例子二"]<br><span class="code-attr">};</span></div></section>
+<section class="content-section"><h2>下載完整 HTML，離開 Gemini 也能操作</h2><ol><li>在 Canvas 選「程式碼」，按「匯出」→「下載程式碼」。如果回覆只有程式碼區塊，可用「複製代碼」，用純文字編輯器另存成 UTF-8 的 .html 檔。</li><li>用 Chrome 按 Ctrl+O 開啟本機檔，確認網址列顯示檔案。移動滑桿、按預設及重設。</li><li>要檢查離線使用時，按 F12 → Network（網路），勾選 Disable cache，下拉選 Offline，保持工具面板開啟並重新整理。操作完成後切回 No throttling、取消停用快取。</li><li>將通過測試的檔案另存為可辨識的版本，例如 rgb-v1.html。下一次修改先複製一份。</li></ol></section><section class="content-section"><h2>下載後只看得到畫面，按鈕沒反應</h2><p>實測曾遇過匯出的程式只有前半段，留下 <code>existing code</code> 省略標記。用下面的提示詞請 Gemini 重新輸出，再下載、開啟與操作。若仍失敗，可退回上一份可用版本，或開新對話重新生成。</p><textarea class="prompt-result" id="recover-prompt" readonly aria-label="提示詞">剛才下載的 HTML 含有 existing code 省略標記，且沒有完整 JavaScript。請在 Canvas 重新輸出一份從 &lt;!DOCTYPE html&gt; 到 &lt;/html&gt; 的完整單檔，CSS 與 JavaScript 全部內嵌，不要用省略標記或只輸出差異。保留目前畫面及所有互動，不使用外部資源或 API，讓我可以下載後直接開啟。</textarea><button class="button button-secondary" type="button" data-copy-target="recover-prompt" data-copy-status="recover-prompt-status">複製提示詞</button><p id="recover-prompt-status" role="status"></p></section><section class="content-section"><h2>用新對話接手上一份原稿</h2><p>在新 Gemini 對話上傳 HTML，或貼上完整程式碼。附上希望保留的功能與一項可以驗收的新需求。拿到新版後，用同樣的方式下載並比較兩版。</p><textarea class="prompt-result" id="reuse-prompt" readonly aria-label="提示詞">請重用我提供的完整 HTML。將標題改成「色光混合：先試黃光」，新增「純藍光實驗」按鈕，把 RGB 設為 (0, 0, 255)。保留滑桿、色塊、數值與重設。請輸出完整單檔，禁止省略任何原始碼。</textarea><button class="button button-secondary" type="button" data-copy-target="reuse-prompt" data-copy-status="reuse-prompt-status">複製提示詞</button><p id="reuse-prompt-status" role="status"></p></section>
+<nav class="lesson-nav"><a href="prompting.html"><small>上一站</small>和 AI 對話與修正</a><a class="next" href="google-sites.html"><small>下一站</small>發布到 Google Sites</a></nav>
+<footer class="site-footer"><span>AI 教學網頁 · 測試、保存與重用</span><a href="extensions.html">進階延伸與工具</a></footer>
+</div></main></body></html>

@@ -1,0 +1,96 @@
+const navGroups = [
+  { label: "先整理教學", items: [
+    ["design", "教學需求設計", "⌕", "pages/design.html"],
+    ["web-basics", "認識網頁元素", "⌘", "pages/web-basics.html"],
+    ["interaction-design", "互動與遊戲式學習", "◉", "pages/interaction-design.html"]
+  ]},
+  { label: "製作並發布", items: [
+    ["prompting", "和 AI 對話與修正", "✎", "pages/prompting.html"],
+    ["practice", "入門實作", "▷", "pages/practice.html"],
+    ["reuse", "測試、保存與重用", "▱", "pages/reuse.html"],
+    ["google-sites", "發布到 Google Sites", "↗", "pages/google-sites.html"],
+  ]},
+  { label: "作品與延伸", items: [
+    ["showcase", "示範作品區", "▣", "pages/showcase.html"],
+    ["student-work", "學生作品", "▤", "pages/student-work.html"],
+    ["my-workflow", "我的 AI 協作開發經驗", "✦", "pages/my-workflow.html"],
+    ["extensions", "進階應用與 AI 工具", "✦", "pages/extensions.html"],
+    ["github", "GitHub 備援教材", "⌘", "pages/github.html"]
+  ]}
+];
+
+const nav = document.querySelector("#site-nav");
+const currentPage = document.body.dataset.page || "home";
+const pagePrefix = currentPage === "home" ? "" : "../";
+const homeItem = `<a class="nav-link" href="${pagePrefix}index.html" data-page-link="home"><span class="nav-icon">⌂</span><span>課程首頁</span></a>`;
+if (nav) {
+  nav.innerHTML = homeItem + navGroups.map(group => `<div class="nav-group-label">${group.label}</div>${group.items.map(([id, label, icon, href]) => `<a class="nav-link" href="${pagePrefix}${href}" data-page-link="${id}"><span class="nav-icon">${icon}</span><span>${label}</span></a>`).join("")}`).join("");
+  const currentLink = nav.querySelector(`[data-page-link="${currentPage}"]`);
+  if (currentLink) currentLink.setAttribute("aria-current", "page");
+  if (currentPage === "home") nav.querySelector('[data-page-link="home"]').setAttribute("aria-current", "page");
+}
+
+const lessonOrder = [
+  ["design", "教學需求設計", "pages/design.html"],
+  ["web-basics", "認識網頁元素", "pages/web-basics.html"],
+  ["interaction-design", "互動與遊戲式學習", "pages/interaction-design.html"],
+  ["prompting", "和 AI 對話與修正", "pages/prompting.html"],
+  ["practice", "入門實作", "pages/practice.html"],
+  ["reuse", "測試、保存與重用", "pages/reuse.html"],
+  ["google-sites", "發布到 Google Sites", "pages/google-sites.html"],
+  ["showcase", "示範作品區", "pages/showcase.html"]
+];
+const lessonIndex = lessonOrder.findIndex(([id]) => id === currentPage);
+const lessonNav = document.querySelector(".lesson-nav");
+if (lessonNav && lessonIndex >= 0) {
+  const previous = lessonIndex > 0 ? lessonOrder[lessonIndex - 1] : ["home", "課程首頁", "index.html"];
+  const next = lessonOrder[lessonIndex + 1];
+  const lessonHref = entry => entry[0] === "home" ? "../index.html" : entry[2].replace(/^pages\//, "");
+  lessonNav.innerHTML = `<a href="${lessonHref(previous)}"><small>上一站</small>${previous[1]}</a>${next ? `<a class="next" href="${lessonHref(next)}"><small>下一站</small>${next[1]}</a>` : `<a class="next" href="extensions.html"><small>延伸閱讀</small>進階應用與工具</a>`}`;
+}
+
+const menuButton = document.querySelector("#menu-toggle");
+if (window.matchMedia("(max-width: 820px)").matches) {
+  document.body.classList.add("sidebar-collapsed");
+  menuButton?.setAttribute("aria-expanded", "false");
+}
+menuButton?.addEventListener("click", () => {
+  const collapsed = document.body.classList.toggle("sidebar-collapsed");
+  menuButton.setAttribute("aria-expanded", String(!collapsed));
+});
+
+document.querySelectorAll("[data-prompt-builder]").forEach(form => {
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const fields = [...form.querySelectorAll("[data-prompt-label]")];
+    const answers = fields.map(field => [field.dataset.promptLabel, field.value.trim() || "（請補上）"]);
+    const prompt = `請先根據以下教學需求，提出 3 種不同的互動教材構想。先不要撰寫程式碼。每種構想請說明：學生要做什麼、操作後會看到什麼變化、這個變化如何幫助理解知識，以及可能的學科正確性風險。請避免把分數、排行榜或裝飾性遊戲元素當成主要動機。\n\n${answers.map(([label, value]) => `${label}：${value}`).join("\n")}`;
+    const output = document.getElementById(form.dataset.output);
+    if (output) output.textContent = prompt;
+    const status = form.querySelector("[data-form-status]");
+    if (status) status.textContent = "整理好了，複製後貼到 Gemini，先請它提構想。";
+  });
+});
+
+document.querySelectorAll("[data-copy-target]").forEach(button => {
+  button.addEventListener("click", async () => {
+    const target = document.getElementById(button.dataset.copyTarget);
+    const status = document.getElementById(button.dataset.copyStatus || "");
+    if (!target) return;
+    const value = "value" in target ? target.value : target.textContent;
+    try {
+      await navigator.clipboard.writeText(value);
+      if (status) status.textContent = "已複製，可以貼到 Gemini。";
+    } catch {
+      target.focus();
+      if (target.select) target.select();
+      else {
+        const range = document.createRange();
+        range.selectNodeContents(target);
+        window.getSelection()?.removeAllRanges();
+        window.getSelection()?.addRange(range);
+      }
+      if (status) status.textContent = "請按 Ctrl+C 複製選取內容。";
+    }
+  });
+});

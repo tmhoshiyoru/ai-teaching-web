@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="認識網頁元素｜AI 教學網頁"><title>認識網頁元素｜AI 教學網頁</title>
+<link rel="stylesheet" href="../assets/site.css"><script src="../assets/site.js" defer></script>
+</head>
+<body data-page="web-basics">
+<a class="skip-link" href="#main-content">跳到主要內容</a>
+<aside class="sidebar" id="sidebar" aria-label="課程導覽">
+<a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>AI 教學網頁</strong><small>TEACHER DESIGN LAB</small></span></a>
+<div class="nav-caption"><strong>課程地圖</strong><span>從課堂上的問題開始，做好教材再分享給學生</span></div>
+<nav class="site-nav" id="site-nav" aria-label="主要導覽"></nav>
+<div class="sidebar-note"><span class="note-dot"></span><div><strong>閱讀方式</strong><p>依序往下看，或從左側選單挑選單元。</p></div></div>
+<div class="sidebar-footer">教師研習教材<br><span>設計、製作、發布</span></div>
+</aside>
+<main class="main-area" id="main-content">
+<header class="topbar"><button class="menu-toggle" id="menu-toggle" type="button" aria-label="收合或展開課程導覽" aria-expanded="true"><span></span><span></span><span></span></button><div class="breadcrumb"><span>製作教材</span><b>/</b><strong>認識網頁元素</strong></div></header>
+<div class="page-wrap">
+<header class="page-intro"><p class="eyebrow"><span></span>02｜認識網頁結構</p><h1>先看懂網頁的<br>基本分工。</h1><p>先把網頁拆成幾個部分來看。知道每一部分負責什麼，之後比較能跟 AI 說清楚需求，也能判斷問題出在內容、外觀還是互動。</p></header>
+
+<section class="content-section"><h2>把網頁想成一個教室展板</h2><div class="web-stack"><article class="stack-card"><span class="stack-code">01 / 頁面結構</span><h3>HTML：內容與結構</h3><p>標題、段落、圖片、按鈕等元素。它決定頁面上有哪些內容。</p></article><article class="stack-card"><span class="stack-code">02 / 視覺樣式</span><h3>CSS：視覺呈現</h3><p>字型、顏色、間距、版面和手機適應。它決定內容的字型、顏色和排列方式。</p></article><article class="stack-card"><span class="stack-code">03 / 互動行為</span><h3>JavaScript：互動行為</h3><p>點選、拖曳、調整數值、顯示回饋或更新圖表。它決定學生操作後會看到什麼。</p></article></div></section>
+<section class="content-section"><h2>一個按鈕的三種工作</h2><p>「顯示解說」按鈕：HTML 建立按鈕與答案區；CSS 讓它清楚易讀；JavaScript 在按下時顯示答案。</p><div class="code-window"><span class="code-tag">&lt;button&gt;</span>顯示解說<span class="code-tag">&lt;/button&gt;</span>　<span class="code-attr">→ HTML：按鈕結構</span><br><span class="code-tag">button { background: #39795d; }</span>　<span class="code-attr">→ CSS：按鈕樣式</span><br><span class="code-tag">button.onclick = showExplanation</span>　<span class="code-attr">→ JavaScript：互動回應</span></div></section>
+<section class="content-section"><h2>前端與後端：工作場景不同</h2><div class="scale-note"><article class="scale-box front"><h3>前端：學生看見、操作的部分</h3><p>在瀏覽器裡呈現教材並回應操作。互動圖解、小遊戲、步驟探索，多半可以先從前端開始。</p></article><article class="scale-box back"><h3>後端：網站背後的資料與服務</h3><p>處理登入、多人共用資料、權限、長期保存與資料庫。不是每份互動教材都需要後端。</p></article></div><div class="soft-callout" style="margin-top:15px"><strong>先從前端教材開始。</strong>這類教材在瀏覽器中呈現內容並回應操作。若要保存作答、多人共用資料或管理登入，再進一步了解後端服務。</div></section>
+<section class="content-section"><h2>和 AI 說清楚要改哪裡</h2><ol class="number-list"><li><strong>外觀問題</strong><span>「請把操作面板移到右側，手機版改成上下排列。」</span></li><li><strong>互動問題</strong><span>「按下開始後粒子沒有移動，請檢查事件和狀態更新。」</span></li><li><strong>內容問題</strong><span>「這段解說把自轉與公轉混在一起，請依我提供的原理拆開說明。」</span></li></ol></section>
+<nav class="lesson-nav"><a href="design.html"><small>上一站</small>教學需求設計</a><a class="next" href="interaction-design.html"><small>下一站</small>互動與遊戲式學習</a></nav>
+<footer class="site-footer"><span>AI 教學網頁 · 認識網頁元素</span><a href="extensions.html">進階延伸與工具</a></footer>
+</div></main></body></html>

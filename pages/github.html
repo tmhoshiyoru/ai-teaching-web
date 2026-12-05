@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="GitHub 備援教材｜AI 教學網頁"><title>GitHub 備援教材｜AI 教學網頁</title>
+<link rel="stylesheet" href="../assets/site.css"><script src="../assets/site.js" defer></script>
+</head>
+<body data-page="github">
+<a class="skip-link" href="#main-content">跳到主要內容</a>
+<aside class="sidebar" id="sidebar" aria-label="課程導覽">
+<a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>AI 教學網頁</strong><small>TEACHER DESIGN LAB</small></span></a>
+<div class="nav-caption"><strong>課程地圖</strong><span>從課堂上的問題開始，做好教材再分享給學生</span></div>
+<nav class="site-nav" id="site-nav" aria-label="主要導覽"></nav>
+<div class="sidebar-note"><span class="note-dot"></span><div><strong>閱讀方式</strong><p>依序往下看，或從左側選單挑選單元。</p></div></div>
+<div class="sidebar-footer">教師研習教材<br><span>設計、製作、發布</span></div>
+</aside>
+<main class="main-area" id="main-content">
+<header class="topbar"><button class="menu-toggle" id="menu-toggle" type="button" aria-label="收合或展開課程導覽" aria-expanded="true"><span></span><span></span><span></span></button><div class="breadcrumb"><span>發布與延伸</span><b>/</b><strong>GitHub 備援教材</strong></div></header>
+<div class="page-wrap">
+<header class="page-intro"><p class="eyebrow"><span></span>備用發布方式｜GitHub</p><h1>無法使用 Google Sites 時，<br>還有另一條發布路線。</h1><p>GitHub 是 Google Sites 之外的發布備案。下面帶你從整理檔案、上傳到取得網站網址。GitHub 介面可能更新，操作時請對照目前畫面。</p></header>
+
+<section class="content-section"><h2>準備一份可以公開的教材</h2><p>先把本機驗收通過的 HTML 複製一份並命名為 <code>index.html</code>，確認副檔名沒有變成 <code>.html.txt</code>。只整理要公開的檔案，移除學生資料、金鑰和沒有公開授權的素材。</p></section><section class="content-section"><h2>用網頁介面上傳並開啟 Pages</h2><ol><li>到 <a href="https://github.com/">GitHub</a> 註冊或登入，完成信箱驗證。右上角「＋」→ New repository。</li><li>輸入儲存庫名稱，例如 <code>rgb-lesson</code>。選 Public，可勾 Add a README file 建立初始分支，然後按 Create repository。免費方案使用公開儲存庫發布時，檔案也能被他人看到。</li><li>在儲存庫選 Add file → Upload files，把 <code>index.html</code> 拖到上傳區，確認它在儲存庫最上層，按 Commit changes。</li><li>進 Settings → Pages；Source 選 Deploy from a branch，Branch 選實際上傳的分支（通常是 main），資料夾選 /(root)，按 Save。</li><li>等部署完成，回 Settings → Pages 按 Visit site，或從該處複製網站網址。用無痕視窗開啟並操作一次。</li></ol><p><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site">GitHub 官方發布來源說明</a></p></section><section class="content-section"><h2>更新教材與排除常見錯誤</h2><ol><li>更新時在同一分支、同一位置重新上傳同名的 index.html，確認提交後到 Actions 查看部署結果，再用原網址重新整理。</li><li>遇到 404，檢查是否開啟 Pages 網址、部署是否完成、入口檔是否為小寫 index.html，以及分支與資料夾選擇。</li><li>圖片或樣式不見時，檢查檔案是否一併上傳、大小寫是否一致，以及連結是否使用相對路徑。更新後仍顯示舊版時，可從無痕視窗再開一次。</li></ol></section>
+<nav class="lesson-nav"><a href="google-sites.html"><small>主要方式</small>發布到 Google Sites</a><a class="next" href="extensions.html"><small>延伸閱讀</small>進階應用與工具</a></nav>
+<footer class="site-footer"><span>AI 教學網頁 · GitHub 備援教材</span><a href="extensions.html">進階延伸與工具</a></footer>
+</div></main></body></html>
