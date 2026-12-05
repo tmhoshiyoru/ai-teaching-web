@@ -61,7 +61,7 @@
     <li><strong>下載完整 HTML。</strong> 在 Gemini Canvas 選「程式碼」，再點「匯出」→「下載程式碼」。如果「匯出」還不能按，先等生成完成。</li>
     <li><strong>放進容易找到的資料夾。</strong> 例如在「文件」建立「網頁教材」。若檔案直接進入「下載」，把下載的 <code>.html</code> 檔移到這個資料夾。</li>
     <li><strong>用 Chrome 或 Edge 開啟。</strong> 按 <kbd>Ctrl</kbd>＋<kbd>O</kbd> 選 HTML 檔，或在檔案上按右鍵，選「開啟檔案」並指定瀏覽器。網址列應顯示「檔案」或以 <code>file:///</code> 開頭。</li>
-    <li><strong>離線重新整理並試用。</strong> 暫時離線後重新整頁載入，再測按鈕、滑桿和重設。完成後記得恢復網路設定。</li>
+    <li><strong>暫時關閉網路，再重新整理。</strong> 開著本機教材，暫時關閉 Wi-Fi。若使用有線網路，也先中斷有線連線。回到瀏覽器重新整理，再試教材的按鈕、滑桿或重設功能。測完後恢復網路連線。</li>
   </ol>
   <div class="card-grid">
     <figure class="info-card" style="margin-inline:0">
@@ -74,7 +74,7 @@
     </figure>
   </div>
   <details>
-    <summary>只讓測試分頁離線（Chrome）</summary>
+    <summary>進階補充：只讓測試分頁離線（Chrome 開發者工具）</summary>
     <ol>
       <li>在本機教材分頁按 <kbd>F12</kbd>，點「Network（網路）」。</li>
       <li>勾選「Disable cache（停用快取）」，在旁邊的下拉選單選「Offline（離線）」。</li>
@@ -87,7 +87,7 @@
 
 <section class="content-section">
   <h2>如果下載的網頁不能使用</h2>
-  <p>AIW-002 曾遇到檔案能開啟、按鈕卻沒有反應。回到原本的對話，請 Gemini 重新提供整份檔案，再下載並重做同一個操作測試。</p>
+  <p>有時下載的網頁雖然能開啟，按鈕卻沒有反應。回到原本的對話，請 Gemini 重新提供整份檔案，再下載並重做同一個操作測試。</p>
   <textarea class="prompt-result" id="recover-prompt" readonly aria-label="重新輸出完整 HTML 的提示詞">我下載的 HTML 檔案無法正常操作。請在 Canvas 重新輸出一份從 &lt;!DOCTYPE html&gt; 到 &lt;/html&gt; 的完整單檔，CSS 與 JavaScript 全部內嵌，不要用省略標記或只輸出差異。保留目前的教材內容、畫面及所有互動，不使用外部資源或 API，讓我下載後能獨立開啟並操作。</textarea>
   <button class="button button-secondary" type="button" data-copy-target="recover-prompt" data-copy-status="recover-prompt-status">複製自救提示詞</button>
   <p id="recover-prompt-status" role="status"></p>
@@ -101,7 +101,7 @@
   </ul>
   <div class="card-grid rgb-compare">
     <figure class="info-card"><h3>原本的 RGB 教材</h3><img src="../assets/learning/rgb-original.png" alt="原版 RGB 教材的畫面，包含滑桿、光束與混色數值" loading="lazy"><figcaption>用三個滑桿混色，查看數值並重設。<a href="../assets/learning/rgb-gemini-original.html" download="rgb-v1.html">下載原版 HTML</a></figcaption></figure>
-    <figure class="info-card"><h3>接續修改後</h3><img src="../assets/learning/sites-rgb-student.png" alt="AIW-002 重用版的學生視角，右側有純藍光實驗按鈕" loading="lazy"><figcaption>換了標題，新增「純藍光實驗」按鈕，保留原先功能。<a href="../assets/learning/rgb-gemini-reused.html" download="rgb-v2.html">下載重用版 HTML</a></figcaption></figure>
+    <figure class="info-card"><h3>接續修改後</h3><img src="../assets/learning/sites-rgb-student.png" alt="學生開啟修改後的色光混合教材，右側有「純藍光實驗」按鈕" loading="lazy"><figcaption>換了標題，新增「純藍光實驗」按鈕，保留原先功能。<a href="../assets/learning/rgb-gemini-reused.html" download="rgb-v2.html">下載重用版 HTML</a></figcaption></figure>
   </div>
   <textarea class="prompt-result" id="reuse-prompt" readonly aria-label="接續修改原稿的提示詞">請在 Canvas 重用我提供的完整 HTML，將標題改成「色光混合：先試黃光」，並新增「純藍光實驗」按鈕，將 RGB 設為 (0, 0, 255)。保留三個滑桿、色塊、數值與重設。請輸出完整單檔，禁止省略任何原始碼。</textarea>
   <button class="button button-secondary" type="button" data-copy-target="reuse-prompt" data-copy-status="reuse-prompt-status">複製重用提示詞</button>

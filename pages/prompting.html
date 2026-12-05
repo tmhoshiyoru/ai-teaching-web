@@ -92,6 +92,8 @@
 
 <section class="content-section">
   <h2>04｜別讓每份教材都長得一樣</h2>
+  <p>以色光混合教材為例，假設我們要在教室投影，哪些資訊應該優先讓學生看到？</p>
+  <p>畫面上的 HEX 是十六進位色碼，用來表示網頁上的顏色。</p>
   <div class="card-grid rgb-compare">
 <figure class="info-card"><h3>改造前｜Gemini 原稿</h3><img src="../assets/learning/rgb-original.png" alt="Gemini 原稿同時呈現光束圖、混色色塊、數值及控制面板" loading="lazy"><figcaption><a href="../assets/learning/rgb-gemini-original.html">開啟 Gemini 原稿</a></figcaption></figure>
 <figure class="info-card"><h3>改造後｜投影版</h3><img src="../assets/learning/rgb-projector.png" alt="投影版在上方放大黃色混色色塊與 RGB 數字，滑桿移到下方" loading="lazy"><figcaption><a href="rgb-classroom.html">開啟版面改造示範</a></figcaption></figure>
@@ -104,7 +106,7 @@
   </ul>
   <p>如果這堂課要觀察光束重疊的位置，就讓投影圖和結果同時留在畫面上。版面該保留多少資訊，要看學生此刻需要觀察什麼。</p>
   <p>你可以手繪「結果、操作、說明」三個方框，或提供有權使用的參考圖片，指出想參考的排列、比例或字級。也可以直接用文字說：「上方放結果，中間放滑桿，說明收在最下方。」</p>
-  <textarea class="prompt-result" id="reduce-prompt" readonly aria-label="提示詞">請以現有 HTML 為底稿，只調整版面。讓混色色塊與 RGB 數字成為畫面主角，控制區保留三個滑桿及原有按鈕。把投影圖、HEX 與補充說明收到下方可展開的區域，移除重複的小標與介紹句。保留所有原有 ID、按鈕與互動行為，手機版依序顯示結果、控制、補充資訊。回傳完整單一 HTML。</textarea><button class="button button-secondary" type="button" data-copy-target="reduce-prompt" data-copy-status="reduce-prompt-status">複製提示詞</button><p id="reduce-prompt-status" role="status"></p>
+  <textarea class="prompt-result" id="reduce-prompt" readonly aria-label="提示詞">請以現有 HTML 為底稿，只調整版面。讓混色色塊與 RGB 數字成為畫面主角，控制區保留三個滑桿及原有按鈕。把投影圖、HEX 與補充說明收到下方可展開的區域，移除重複的小標與介紹句。保留原本的互動功能與按鈕行為，手機版依序顯示結果、控制、補充資訊。回傳完整單一 HTML。</textarea><button class="button button-secondary" type="button" data-copy-target="reduce-prompt" data-copy-status="reduce-prompt-status">複製提示詞</button><p id="reduce-prompt-status" role="status"></p>
 </section>
 
 <section class="content-section">
