@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>畢氏定理探索館</title>
+<link rel="stylesheet" href="explorer.css">
+<link rel="icon" href="../../favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="16x16" href="../../assets/brand/favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/brand/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="../../assets/brand/favicon-48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../assets/brand/apple-touch-icon.png">
+<link rel="canonical" href="https://tmhoshiyoru.github.io/ai-teaching-web/pages/pythagorean/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:site_name" content="0 基礎架網頁：AI 程式設計的教與學">
+<meta property="og:title" content="畢氏定理探索館">
+<meta property="og:description" content="即使沒有程式設計基礎，也能運用 AI，將抽象的學科知識轉化成學生可以操作、觀察與探索的互動教材。">
+<meta property="og:url" content="https://tmhoshiyoru.github.io/ai-teaching-web/pages/pythagorean/">
+<meta property="og:image" content="https://tmhoshiyoru.github.io/ai-teaching-web/assets/brand/workshop-share.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="HK 水墨星芒標誌與研習主題：0 基礎架網頁：AI 程式設計的教與學">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="畢氏定理探索館">
+<meta name="twitter:description" content="即使沒有程式設計基礎，也能運用 AI，將抽象的學科知識轉化成學生可以操作、觀察與探索的互動教材。">
+<meta name="twitter:image" content="https://tmhoshiyoru.github.io/ai-teaching-web/assets/brand/workshop-share.png">
+<meta name="twitter:image:alt" content="HK 水墨星芒標誌與研習主題：0 基礎架網頁：AI 程式設計的教與學">
+</head>
+<body>
+<main class="explorer">
+  <header class="ex-head">
+    <p class="eyebrow">數學・互動探索</p>
+    <h1>畢氏定理探索館</h1>
+    <p>在直角三角形中，a、b 是形成直角的兩股，c 是直角對面的斜邊。先用水流觀察 a² + b² = c²，再用面積重排和相似三角形分別證明。</p>
+  </header>
+
+  <div class="ex-tabs" role="tablist" aria-label="切換單元">
+    <button role="tab" id="tab-fluid" aria-controls="panel-fluid" aria-selected="true"><span class="kind kind-exp">直觀演示</span><b>水流實驗</b></button>
+    <button role="tab" id="tab-rearrange" aria-controls="panel-rearrange" aria-selected="false" tabindex="-1"><span class="kind kind-proof">數學證明</span><b>面積重排</b></button>
+    <button role="tab" id="tab-similar" aria-controls="panel-similar" aria-selected="false" tabindex="-1"><span class="kind kind-proof">數學證明</span><b>相似三角形</b></button>
+  </div>
+
+  <!-- 水流實驗 -->
+  <section class="ex-panel" id="panel-fluid" role="tabpanel" aria-labelledby="tab-fluid" data-fluid-root>
+    <p class="guide"><b>觀察</b>兩個小正方形裡的水，能不能剛好裝滿斜邊上的正方形。<span class="guide-note">這是直觀演示，看到的是「現象」；為什麼一定成立，請看另外兩個證明。</span></p>
+    <div class="fluid-layout">
+      <aside class="fluid-side">
+        <h2>選擇三角形</h2>
+        <div class="triple-list" data-fluid="triples" aria-label="選擇畢氏三角形"></div>
+        <ol class="steps" data-fluid="steps">
+          <li>開啟水閘，讓兩個小正方形的水流出</li>
+          <li>按「倒向斜邊」或拖曳旋轉容器</li>
+          <li>觀察斜邊上的正方形是否剛好裝滿</li>
+        </ol>
+      </aside>
+      <div class="fluid-main">
+        <div class="toolbar">
+          <button type="button" class="btn btn-primary" data-fluid="gate" aria-pressed="false">開啟水閘</button>
+          <button type="button" class="btn" data-fluid="tip">倒向斜邊</button>
+          <button type="button" class="btn" data-fluid="reset">↺ 重設</button>
+          <output data-fluid="angle" aria-label="容器旋轉角度">0°</output>
+        </div>
+        <div class="stage fluid-stage">
+          <canvas data-fluid-canvas aria-label="三邊各接一個正方形的直角三角形水槽，可拖曳旋轉"></canvas>
+          <p class="hint">拖曳畫面可旋轉容器</p>
+          <pre class="debug" data-fluid="stats"></pre>
+        </div>
+        <p class="note" data-fluid="note" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 面積重排 -->
+  <section class="ex-panel" id="panel-rearrange" role="tabpanel" aria-labelledby="tab-rearrange" hidden data-rearrange-root>
+    <p class="guide"><b>觀察</b>同樣四個直角三角形，換一種排法，剩下的空白會變成什麼？<span class="guide-note">拖曳三角形，或按「播放重排」。</span></p>
+    <div class="proof-layout">
+      <div class="proof-main">
+        <div class="toolbar">
+          <button type="button" class="btn btn-primary" data-ra="play">▶ 播放重排</button>
+          <button type="button" class="btn" data-ra="reset">↺ 重設</button>
+          <label class="shape-ctl"><span>三角形形狀</span><input type="range" data-ra="ratio" min="4" max="16" step="1" value="6" aria-label="直角邊 a 的長度（a + b = 10）"></label>
+          <output class="shape-out" data-ra="ratio-out"></output>
+        </div>
+        <div class="stage proof-stage"><canvas data-ra-canvas aria-label="邊長 a + b 的正方形框內，四個全等直角三角形，可拖曳"></canvas></div>
+      </div>
+      <aside class="proof-side">
+        <ol class="proof-steps" data-ra="steps">
+          <li>觀察空白</li><li>重新排列</li><li>比較空白</li><li>得到結論</li>
+        </ol>
+        <p class="proof-caption" data-ra="caption" aria-live="polite"></p>
+        <button type="button" class="btn btn-primary" data-ra="next">看答案</button>
+        <div class="equation" data-ra="eq" hidden></div>
+        <p class="legend"><span class="sw sw-a"></span>a²　<span class="sw sw-b"></span>b²　<span class="sw sw-c"></span>c²</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 相似三角形 -->
+  <section class="ex-panel" id="panel-similar" role="tabpanel" aria-labelledby="tab-similar" hidden data-similar-root>
+    <p class="guide"><b>觀察</b>作一條高，大三角形就分成兩個和它「形狀相同」的小三角形。<span class="guide-note">按「下一步」一步一步看；拖曳 C 點可以改變形狀。</span></p>
+    <div class="proof-layout">
+      <div class="proof-main">
+        <div class="toolbar">
+          <button type="button" class="btn" data-sim="prev">◀ 上一步</button>
+          <button type="button" class="btn btn-primary" data-sim="next">下一步 ▶</button>
+          <button type="button" class="btn" data-sim="reset">↺ 重設</button>
+          <label class="shape-ctl"><span>形狀</span><input type="range" data-sim="shape" min="15" max="75" step="1" value="37" aria-label="∠A 的角度"></label>
+          <output class="shape-out" data-sim="shape-out"></output>
+        </div>
+        <div class="stage proof-stage"><canvas data-sim-canvas aria-label="直角三角形 ABC 與斜邊上的高 CD"></canvas></div>
+      </div>
+      <aside class="proof-side">
+        <ol class="proof-steps sim-steps" data-sim="steps"></ol>
+        <p class="proof-caption" data-sim="caption" aria-live="polite"></p>
+        <div class="equation" data-sim="eq" hidden></div>
+      </aside>
+    </div>
+  </section>
+</main>
+<script src="fluid.js"></script>
+<script src="rearrange.js"></script>
+<script src="similar.js"></script>
+<script src="explorer.js"></script>
+<script>
+  if (window.parent !== window) {
+    const explorer = document.querySelector('.explorer');
+    explorer.classList.add('explorer-embedded');
+    new ResizeObserver(() => {
+      window.parent.postMessage({ pythagoreanHeight: Math.ceil(explorer.getBoundingClientRect().height) }, '*');
+    }).observe(explorer);
+  }
+</script>
+</body>
+</html>

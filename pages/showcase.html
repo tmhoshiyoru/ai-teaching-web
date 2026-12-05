@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="跨科互動教材示範：數學畢氏定理、公民行政法與地球科學行星風系"><title>示範作品區｜AI 教學網頁</title>
-<link rel="stylesheet" href="../assets/site.css?v=civics-local-copy-20261202"><script src="../assets/site.js" defer></script><script src="../assets/pythagorean-flow.js?v=crisp-shared-water-fixed-axis-20261202" defer></script>
-<script src="../assets/showcase-tabs.js" defer></script>
+<link rel="stylesheet" href="../assets/site.css?v=civics-local-copy-20261202"><script src="../assets/site.js" defer></script>
+<script src="../assets/showcase-tabs.js?v=math-explorer" defer></script>
 
 <link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="16x16" href="../assets/brand/favicon-16.png">
@@ -44,22 +44,21 @@
 <header class="page-intro"><p class="eyebrow"><span></span>作品與教學設計</p><h1>看看不同科目的教材，<br>怎麼讓學生動手探索。</h1><p>選擇作品頁籤，先看縮圖；頁籤內容上方是互動教材，下方整理觀察重點與教學設計。</p></header>
 <section class="showcase-browser" aria-label="示範作品">
 <div class="showcase-tab-strip" role="tablist" aria-label="科目作品">
-<button class="showcase-tab" id="tab-pythagorean" type="button" role="tab" aria-selected="true" aria-controls="panel-pythagorean"><span class="showcase-tab-title"><span class="tab-led"></span><span><b>數學</b><strong>畢氏定理</strong></span></span><svg class="showcase-tab-thumbnail math-tab-thumbnail" viewBox="0 0 170 148" role="img" aria-label="直角三角形兩股的正方形水流向斜邊正方形"><path d="M57 92H112L57 42Z" fill="#f9f8ef" stroke="#315644" stroke-width="2"/><path d="M57 92H112V147H57Z" fill="#78c7dc" stroke="#315644" stroke-width="2"/><path d="M57 92V42H7V92Z" fill="#78c7dc" stroke="#315644" stroke-width="2"/><path d="M57 42L112 92L152 37L97 -13Z" fill="#f9f8ef" stroke="#315644" stroke-width="2"/><path d="M82 99Q105 101 110 90M48 68Q53 66 58 67" fill="none" stroke="#39795d" stroke-width="3" stroke-linecap="round"/></svg></button>
+<button class="showcase-tab" id="tab-pythagorean" type="button" role="tab" aria-selected="true" aria-controls="panel-pythagorean"><span class="showcase-tab-title"><span class="tab-led"></span><span><b>數學</b><strong>畢氏定理</strong></span></span><img class="showcase-tab-thumbnail" src="../assets/pythagorean-preview.png" alt="水閘打開後，水從兩股上的小正方形流入斜邊上的大正方形"></button>
 <button class="showcase-tab" id="tab-civics" type="button" role="tab" aria-selected="false" aria-controls="panel-civics"><span class="showcase-tab-title"><span class="tab-led"></span><span><b>公民</b><strong>行政法與原則正義</strong></span></span><img class="showcase-tab-thumbnail" src="../assets/civics-seventh-dossier-preview.png" alt="第七份公文原作首頁的調查卷宗"></button>
 <button class="showcase-tab" id="tab-earth-winds" type="button" role="tab" aria-selected="false" aria-controls="panel-earth-winds"><span class="showcase-tab-title"><span class="tab-led"></span><span><b>地球科學</b><strong>行星風系</strong></span></span><img class="showcase-tab-thumbnail" src="../assets/planetary-winds-preview.png" alt="地球日夜交界、太陽直射點與風帶"></button>
 </div>
 <div class="showcase-tab-panel" id="panel-pythagorean" role="tabpanel" aria-labelledby="tab-pythagorean">
-<div class="content-section">
-<div class="planet-lab pythagorean-lab">
-<div class="planet-heading"><div><span class="showcase-status">互動概念模型</span><h2>讓水流出兩個小正方形，填滿大正方形</h2><p>選擇一組畢氏三角形，打開水閘，再拖曳畫面空白處旋轉整個容器。觀察水如何受重力影響，流向較低的位置。</p></div></div>
-<div class="pythagorean-workspace">
-<aside class="triple-picker" aria-label="選擇畢氏三角形"><h3>選擇三角形</h3><p>常見整數邊長</p><button type="button" class="triple-choice is-selected" data-a="3" data-b="4" data-c="5"><strong>3・4・5</strong><small>直角三角形</small></button><button type="button" class="triple-choice" data-a="5" data-b="12" data-c="13"><strong>5・12・13</strong><small>直角三角形</small></button><button type="button" class="triple-choice" data-a="8" data-b="15" data-c="17"><strong>8・15・17</strong><small>直角三角形</small></button><button type="button" class="triple-choice" data-a="7" data-b="24" data-c="25"><strong>7・24・25</strong><small>直角三角形</small></button></aside>
-<div class="fluid-demo"><div class="fluid-toolbar"><button class="button button-secondary" id="water-gates" type="button" aria-pressed="false">開啟水閘</button><button class="button button-secondary" id="reset-pythagorean" type="button">重設</button><output id="triangle-angle-value">0°</output></div><div class="planet-stage pythagorean-stage"><canvas id="pythagorean-canvas" aria-label="三邊有正方形的畢氏三角形水槽，可拖曳旋轉"></canvas><div class="canvas-hint">拖曳空白處旋轉容器</div></div><div class="observation-note pythagorean-observation" aria-live="polite"><span class="observation-icon">看</span><p id="pythagorean-observation">先選一組邊長，觀察兩個短邊正方形的水量。</p></div></div>
-</div>
-</div>
-</div>
-<section class="content-section tab-learning-notes"><h2>操作時可以留意</h2><div class="process-strip"><div class="process-item"><strong>選擇三角形</strong><span>從左側挑選國高中常見的整數邊長。</span></div><div class="process-item"><strong>開啟水閘</strong><span>兩個短邊正方形的水會進入共同容器。</span></div><div class="process-item"><strong>拖曳空白處</strong><span>旋轉整個容器，觀察液面如何隨重力改變。</span></div><div class="process-item"><strong>觀察水量</strong><span>比較斜邊正方形與兩個短邊正方形的面積。</span></div></div></section>
-<section class="content-section tab-learning-notes"><h2>作品如何支持學習</h2><div class="process-strip"><div class="process-item"><strong>學習目標</strong><span>理解直角三角形兩股平方和等於斜邊平方。</span></div><div class="process-item"><strong>操作方式</strong><span>控制閘門並旋轉三角形容器。</span></div><div class="process-item"><strong>可見變化</strong><span>兩份水量合流，填入斜邊上的正方形。</span></div><div class="process-item"><strong>學科回饋</strong><span>以面積與水量守恆連結代數關係。</span></div></div></section>
+<section class="content-section" aria-label="畢氏定理探索館">
+<p>在直角三角形中，a、b 是兩股，c 是斜邊。水流實驗讓你觀察三個正方形的面積關係，面積重排與相似三角形則各自說明這個關係為何成立。</p>
+<p><a href="pythagorean/index.html" target="_blank" rel="noopener">在新分頁開啟畢氏定理探索館 ↗</a></p>
+<iframe id="pythagorean-frame" src="pythagorean/index.html" title="畢氏定理探索館" style="display:block;width:100%;height:900px;border:0;border-radius:16px"></iframe>
+</section>
+<section class="content-section tab-learning-notes"><h2>三種探索方式</h2><div class="process-strip">
+<div class="process-item"><strong>水流實驗｜直觀演示</strong><span>打開水閘，再按「倒向斜邊」或拖曳旋轉容器，觀察兩個小正方形的水能否裝滿大正方形。</span></div>
+<div class="process-item"><strong>面積重排｜數學證明</strong><span>重排四個全等直角三角形。比較同一個外框內剩餘的空白面積，說明為何 a² + b² = c²。</span></div>
+<div class="process-item"><strong>相似三角形｜數學證明</strong><span>從直角頂點向斜邊作高，依序找出相似三角形。利用對應邊成比例，推得兩股平方和等於斜邊平方。</span></div>
+</div></section>
 </div>
 <div class="showcase-tab-panel" id="panel-civics" role="tabpanel" aria-labelledby="tab-civics" hidden>
 <section class="content-section civics-work" aria-labelledby="civics-work-title">
