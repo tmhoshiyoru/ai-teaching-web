@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>防詐特攻隊 | 互動防詐教學與闖關訓練營</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts Noto Sans TC -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- 引入 FontAwesome 圖示 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        cyber: {
+                            dark: '#0f172a',
+                            card: '#1e293b',
+                            accent: '#38bdf8',
+                            danger: '#f43f5e',
+                            safe: '#10b981',
+                            warn: '#f59e0b'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-sky-500 selection:text-white">
+
+    <!-- 頂部導覽列 -->
+    <header class="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md border-b border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('learn')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
+                    <i class="fa-solid fa-shield-halved text-white text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg sm:text-xl tracking-wide text-white">防詐特攻隊</h1>
+                    <p class="text-[11px] text-sky-400 hidden sm:block">CYBER SHIELD ACADEMY</p>
+                </div>
+            </div>
+
+            <!-- 導覽切換按鈕 -->
+            <nav class="flex space-x-2 bg-slate-800/80 p-1 rounded-xl border border-slate-700">
+                <button id="nav-learn" onclick="switchTab('learn')" class="px-3 sm:px-4 py-1.5 rounded-lg text-sm font-medium transition-all bg-sky-500 text-white shadow">
+                    <i class="fa-solid fa-book-open mr-1.5"></i>防詐情報局
+                </button>
+                <button id="nav-game" onclick="switchTab('game')" class="px-3 sm:px-4 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-300 hover:text-white">
+                    <i class="fa-solid fa-gamepad mr-1.5"></i>實戰闖關
+                </button>
+            </nav>
+
+            <!-- 165 緊急求助按鈕 -->
+            <button onclick="openModal('hotline-modal')" class="hidden md:flex items-center space-x-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 px-3 py-1.5 rounded-xl text-sm font-medium transition">
+                <i class="fa-solid fa-phone-volume animate-pulse"></i>
+                <span>165 反詐騙</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
+
+        <!-- ==================== 區塊 1：防詐知識教學 (情報局) ==================== -->
+        <section id="section-learn" class="space-y-10 transition-opacity duration-300">
+            <!-- Hero Banner -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 border border-slate-800 p-6 sm:p-10 shadow-2xl">
+                <div class="relative z-10 max-w-2xl space-y-4">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30">
+                        <i class="fa-solid fa-radar mr-2"></i>2026 最新防詐實戰指南
+                    </span>
+                    <h2 class="text-2xl sm:text-4xl font-black text-white leading-tight">
+                        識破數位陷阱，<br class="sm:hidden">守護你的數位資產
+                    </h2>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        詐騙集團善用「心理急迫感」與「偽裝技術」。在進入實戰模擬前，先掌握兩大高發詐騙手法的關鍵破綻！
+                    </p>
+                    <div class="pt-2 flex flex-wrap gap-3">
+                        <button onclick="switchTab('game')" class="px-6 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold shadow-lg shadow-sky-500/25 transition transform hover:-translate-y-0.5 flex items-center">
+                            <span>立即開始實戰闖關</span>
+                            <i class="fa-solid fa-arrow-right ml-2"></i>
+                        </button>
+                        <a href="#knowledge-cards" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-medium border border-slate-700 transition">
+                            先看防詐秘笈
+                        </a>
+                    </div>
+                </div>
+                <!-- 裝飾背景圖示 -->
+                <i class="fa-solid fa-user-secret absolute -right-6 -bottom-8 text-[180px] text-white/5 pointer-events-none"></i>
+            </div>
+
+            <!-- 兩大核心主題教學卡片 -->
+            <div id="knowledge-cards" class="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+                
+                <!-- 主題一：網路釣魚 -->
+                <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 flex flex-col justify-between shadow-xl hover:border-sky-500/40 transition">
+                    <div class="space-y-5">
+                        <div class="flex items-center justify-between">
+                            <div class="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-2xl">
+                                <i class="fa-solid fa-fish-fins"></i>
+                            </div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-amber-400 bg-amber-500/10 px-3 py-1 rounded-full">手法 01</span>
+                        </div>
+                        <h3 class="text-2xl font-bold text-white">網路釣魚 (Phishing)</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            假冒銀行、電商、物流或政府機構（如罰單、水電費催繳），透過簡訊或 Email 誘導點擊惡意連結，騙取帳號密碼、信用卡號或 OTP 驗證碼。
+                        </p>
+
+                        <!-- 破綻檢查清單 -->
+                        <div class="bg-slate-950/60 rounded-2xl p-4 space-y-3 border border-slate-800/80">
+                            <h4 class="text-sm font-bold text-sky-400 flex items-center">
+                                <i class="fa-solid fa-magnifying-glass mr-2"></i>三大識別破綻：
+                            </h4>
+                            <ul class="space-y-2.5 text-sm text-slate-300">
+                                <li class="flex items-start">
+                                    <i class="fa-solid fa-triangle-exclamation text-amber-400 mt-1 mr-2.5"></i>
+                                    <span><strong>網址藏貓膩：</strong>使用縮網址（bit.ly）或拼字微調的假網域（例如將 <code class="text-sky-300">gov.tw</code> 偽裝成 <code class="text-rose-400">gov-tw.vip</code>）。</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fa-solid fa-triangle-exclamation text-amber-400 mt-1 mr-2.5"></i>
+                                    <span><strong>製造恐慌與急迫：</strong>「帳戶異常將於2小時後凍結」、「罰單今日到期」、「包裹無法投遞」。</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fa-solid fa-triangle-exclamation text-amber-400 mt-1 mr-2.5"></i>
+                                    <span><strong>索取敏感個資：</strong>要求輸入信用卡安全碼(CVV)或「簡訊動態密碼(OTP)」來解除設定。</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- 互動小工具：網址照妖鏡 -->
+                    <div class="mt-6 pt-5 border-t border-slate-800">
+                        <p class="text-xs font-bold text-slate-400 mb-2"><i class="fa-solid fa-wand-magic-sparkles text-sky-400 mr-1"></i>點擊測試：哪一個才是真正的政府/官方網址？</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="url-quiz-box">
+                            <button onclick="checkUrlDemo(this, false)" class="text-left px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-300 border border-slate-700 transition">
+                                https://mvdis-gov.tw.top/pay
+                            </button>
+                            <button onclick="checkUrlDemo(this, true)" class="text-left px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-300 border border-slate-700 transition">
+                                https://www.mvdis.gov.tw/
+                            </button>
+                        </div>
+                        <p id="url-demo-feedback" class="text-xs mt-2 hidden"></p>
+                    </div>
+                </div>
+
+                <!-- 主題二：親友借錢詐騙 -->
+                <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 flex flex-col justify-between shadow-xl hover:border-sky-500/40 transition">
+                    <div class="space-y-5">
+                        <div class="flex items-center justify-between">
+                            <div class="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400 text-2xl">
+                                <i class="fa-solid fa-comments-dollar"></i>
+                            </div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-rose-400 bg-rose-500/10 px-3 py-1 rounded-full">手法 02</span>
+                        </div>
+                        <h3 class="text-2xl font-bold text-white">猜猜我是誰 / 親友借錢</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            盜用親友的 LINE / IG 帳號，或換上大頭貼假裝換新號碼，先熱情寒暄降低戒心，隨後以「急用週轉、醫院手術、幫代匯款」為由要求轉帳。
+                        </p>
+
+                        <!-- 破綻檢查清單 -->
+                        <div class="bg-slate-950/60 rounded-2xl p-4 space-y-3 border border-slate-800/80">
+                            <h4 class="text-sm font-bold text-sky-400 flex items-center">
+                                <i class="fa-solid fa-magnifying-glass mr-2"></i>三大識別破綻：
+                            </h4>
+                            <ul class="space-y-2.5 text-sm text-slate-300">
+                                <li class="flex items-start">
+                                    <i class="fa-solid fa-circle-exclamation text-rose-400 mt-1 mr-2.5"></i>
+                                    <span><strong>拒絕語音或視訊通話：</strong>常推託「在開會、在醫院不方便講電話、麥克風壞掉」，只用文字溝通（慎防 AI 變聲短通話）。</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fa-solid fa-circle-exclamation text-rose-400 mt-1 mr-2.5"></i>
+                                    <span><strong>匯款戶名不符：</strong>要求匯入的銀行帳戶「不是親友本人姓名」，藉口「這是廠商帳戶、朋友帳戶」。</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fa-solid fa-circle-exclamation text-rose-400 mt-1 mr-2.5"></i>
+                                    <span><strong>語氣異常與時間壓力：</strong>平日不常聯絡突然借錢，並強調「3點半銀行關門前一定要匯，明天馬上還」。</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- 防禦黃金口訣 -->
+                    <div class="mt-6 pt-5 border-t border-slate-800">
+                        <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-3.5 flex items-center space-x-3">
+                            <div class="w-10 h-10 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0">
+                                <i class="fa-solid fa-shield-check text-lg"></i>
+                            </div>
+                            <div>
+                                <h5 class="text-sm font-bold text-emerald-300">防詐黃金法則：一聽、二掛、三查證</h5>
+                                <p class="text-xs text-slate-300 mt-0.5">主動撥打對方「原本儲存的手機號碼」或詢問只有兩人才知道的「通關密語」！</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 底部行動呼籲 -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center space-x-4">
+                    <div class="w-12 h-12 rounded-full bg-sky-500/20 text-sky-400 flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-white">準備好接受實戰考驗了嗎？</h4>
+                        <p class="text-sm text-slate-400">共有 5 道擬真情境關卡，測試你的防詐敏銳度！</p>
+                    </div>
+                </div>
+                <button onclick="switchTab('game')" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-white font-bold shadow-lg transition">
+                    進入闖關挑戰 <i class="fa-solid fa-play ml-1.5"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== 區塊 2：互動闖關模擬器 ==================== -->
+        <section id="section-game" class="hidden space-y-6">
+            
+            <!-- 關卡頂部狀態列 -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:px-6 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center space-x-3">
+                    <span class="px-3 py-1 rounded-lg bg-sky-500/20 text-sky-400 font-bold text-sm" id="stage-badge">
+                        關卡 1 / 5
+                    </span>
+                    <h2 class="font-bold text-white text-base sm:text-lg" id="stage-category">情境載入中...</h2>
+                </div>
+
+                <!-- 進度條與分數 -->
+                <div class="flex items-center space-x-4 w-full sm:w-auto justify-between sm:justify-end">
+                    <div class="flex items-center space-x-2">
+                        <span class="text-xs text-slate-400">防詐積分</span>
+                        <span id="score-display" class="text-lg font-black text-amber-400">0</span>
+                    </div>
+                    <div class="w-32 sm:w-40 h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-indigo-500 transition-all duration-500" style="width: 20%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 遊戲主舞台 (模擬手機介面 + 決策互動區) -->
+            <div id="game-arena" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- 左側/上方：擬真手機訊息畫面 (7欄) -->
+                <div class="lg:col-span-7 flex justify-center">
+                    <div class="w-full max-w-md bg-slate-900 border-4 border-slate-800 rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col">
+                        <!-- 手機頂部狀態列 -->
+                        <div class="bg-slate-950 px-6 py-2.5 flex items-center justify-between text-xs text-slate-400">
+                            <span id="phone-time" class="font-semibold">20:28</span>
+                            <div class="w-20 h-4 bg-slate-900 rounded-full"></div>
+                            <div class="flex items-center space-x-1.5">
+                                <i class="fa-solid fa-signal"></i>
+                                <i class="fa-solid fa-wifi"></i>
+                                <i class="fa-solid fa-battery-three-quarters"></i>
+                            </div>
+                        </div>
+
+                        <!-- App 標頭 (動態切換 LINE / SMS / Email 樣式) -->
+                        <div id="app-header" class="bg-slate-800 px-4 py-3 flex items-center space-x-3 border-b border-slate-700">
+                            <div id="sender-avatar" class="w-10 h-10 rounded-full bg-emerald-600 flex items-center justify-center text-white font-bold shrink-0">
+                                <i class="fa-solid fa-user"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center space-x-1.5">
+                                    <h3 id="sender-name" class="font-bold text-white text-sm truncate">發送者名稱</h3>
+                                    <span id="sender-tag" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300">未認證</span>
+                                </div>
+                                <p id="sender-sub" class="text-xs text-slate-400 truncate">發送來源資訊</p>
+                            </div>
+                            <button onclick="toggleClueHint()" class="text-xs bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 px-2.5 py-1.5 rounded-lg border border-amber-500/30 transition" title="查看放大鏡提示">
+                                <i class="fa-solid fa-magnifying-glass"></i> 線索
+                            </button>
+                        </div>
+
+                        <!-- 訊息內容區 -->
+                        <div id="message-body" class="p-4 sm:p-5 bg-slate-950/90 min-h-[280px] max-h-[380px] overflow-y-auto space-y-3 flex flex-col">
+                            <!-- 動態產生對話氣泡或簡訊卡片 -->
+                        </div>
+
+                        <!-- 放大鏡線索提示列 (預設隱藏) -->
+                        <div id="clue-banner" class="hidden bg-amber-500/15 border-t border-amber-500/30 px-4 py-2.5 text-xs text-amber-200 flex items-start space-x-2">
+                            <i class="fa-solid fa-lightbulb text-amber-400 mt-0.5"></i>
+                            <span id="clue-text">提示內容</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右側/下方：玩家行動決策區 (5欄) -->
+                <div class="lg:col-span-5 space-y-5">
+                    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl space-y-5">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-sky-400">你的判斷與行動</span>
+                            <h3 id="question-prompt" class="text-lg sm:text-xl font-bold text-white mt-1 leading-snug">
+                                收到這則訊息時，你該怎麼做？
+                            </h3>
+                        </div>
+
+                        <!-- 選項按鈕容器 -->
+                        <div id="options-container" class="space-y-3">
+                            <!-- 動態產生選項按鈕 -->
+                        </div>
+
+                        <!-- 回饋解析區 (作答後顯示) -->
+                        <div id="feedback-box" class="hidden rounded-2xl p-4 border transition-all space-y-3">
+                            <div class="flex items-center space-x-2">
+                                <i id="feedback-icon" class="text-xl"></i>
+                                <h4 id="feedback-title" class="font-bold text-base">結果標題</h4>
+                            </div>
+                            <p id="feedback-desc" class="text-sm text-slate-200 leading-relaxed"></p>
+                            <div class="bg-slate-950/50 rounded-xl p-3 text-xs text-slate-300 border border-slate-800">
+                                <strong class="text-sky-400"><i class="fa-solid fa-key mr-1"></i>防詐關鍵點：</strong>
+                                <span id="feedback-keypoint"></span>
+                            </div>
+                            <button id="next-stage-btn" onclick="nextStage()" class="w-full py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold transition shadow-lg">
+                                下一關 <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 闖關結算畫面 (完成所有關卡後顯示) -->
+            <div id="result-screen" class="hidden bg-slate-900 border border-slate-800 rounded-3xl p-8 sm:p-12 text-center max-w-2xl mx-auto shadow-2xl space-y-6">
+                <div id="result-badge-icon" class="w-24 h-24 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 mx-auto flex items-center justify-center text-slate-950 text-4xl shadow-xl shadow-amber-500/20">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <div class="space-y-2">
+                    <span class="text-xs font-bold uppercase tracking-widest text-sky-400">訓練評估報告</span>
+                    <h2 id="result-rank" class="text-2xl sm:text-3xl font-black text-white">防詐神探大師</h2>
+                    <p class="text-slate-400 text-sm">你的最終防詐防禦力得分</p>
+                    <div class="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-emerald-400 py-2">
+                        <span id="final-score">100</span> <span class="text-lg text-slate-400 font-normal">/ 100 分</span>
+                    </div>
+                </div>
+
+                <p id="result-comment" class="text-slate-300 text-sm sm:text-base bg-slate-950/60 p-4 rounded-2xl border border-slate-800 leading-relaxed">
+                    評語載入中...
+                </p>
+
+                <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+                    <button onclick="restartGame()" class="px-6 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold transition">
+                        <i class="fa-solid fa-rotate-right mr-1.5"></i>重新挑戰關卡
+                    </button>
+                    <button onclick="switchTab('learn')" class="px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-medium border border-slate-700 transition">
+                        <i class="fa-solid fa-book-open mr-1.5"></i>複習防詐情報
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="border-t border-slate-800/80 bg-slate-950 py-6 mt-12">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-3">
+            <p>© 2026 防詐特攻隊 Cyber Shield Academy. 提升全民識詐免疫力。</p>
+            <div class="flex items-center space-x-4">
+                <span>遇可疑訊息請撥打 <strong class="text-rose-400">165</strong> 反詐騙諮詢專線</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 165 緊急求助 Modal (取代 alert) -->
+    <div id="hotline-modal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2 text-rose-400">
+                    <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+                    <h3 class="font-bold text-lg text-white">疑似遭遇詐騙怎麼辦？</h3>
+                </div>
+                <button onclick="closeModal('hotline-modal')" class="text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="space-y-3 text-sm text-slate-300">
+                <p>若你在現實生活中剛點擊可疑連結、輸入信用卡號，或已轉帳給可疑對象，請立即採取以下步驟：</p>
+                <ol class="list-decimal list-inside space-y-2 bg-slate-950 p-4 rounded-2xl border border-slate-800">
+                    <li><strong>立即撥打 165 反詐騙專線</strong>，通報並啟動圈存止付機制。</li>
+                    <li>若輸入銀行帳密或卡號，<strong>馬上致電發卡銀行客服</strong>辦理停卡與變更密碼。</li>
+                    <li>保留所有<strong>對話紀錄、匯款明細與對方帳號</strong>，前往鄰近派出所報案。</li>
+                </ol>
+            </div>
+            <button onclick="closeModal('hotline-modal')" class="w-full py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-bold transition">
+                我知道了
+            </button>
+        </div>
+    </div>
+
+    <!-- JavaScript 邏輯控制 -->
+    <script>
+        // 闖關關卡資料庫 (涵蓋網路釣魚與親友借錢)
+        const stages = [
+            {
+                id: 1,
+                category: "網路釣魚：假冒物流與帳單簡訊",
+                type: "sms",
+                time: "14:15",
+                senderName: "+886 912-345-678",
+                senderTag: "簡訊 SMS",
+                senderSub: "未知手機門號發送",
+                avatarBg: "bg-amber-600",
+                avatarIcon: "fa-solid fa-comment-sms",
+                clue: "觀察發送者號碼（一般個人手機門號）以及網址結尾的網域！",
+                messages: [
+                    {
+                        sender: "other",
+                        text: "【中華郵政通知】您的包裹因地址不詳無法投遞，已退回集散中心。請於今日 23:59 前點擊下方連結核對地址並補繳 15 元重新配送費，逾期將銷毀：\nhttps://post-tw-delivery.vip/track"
+                    }
+                ],
+                prompt: "你剛好最近有網購，看到這則簡訊該如何處理？",
+                options: [
+                    {
+                        text: "只有 15 元很便宜，趕快點進去刷卡補繳以免包裹被銷毀",
+                        isCorrect: false,
+                        feedbackTitle: "糟糕！掉入小額釣魚陷阱了！",
+                        feedbackDesc: "詐騙集團故意設定「15元」等極小金額降低你的戒心，一旦你在假網頁輸入信用卡號與簡訊 OTP 驗證碼，卡片就會立刻被盜刷數萬元！"
+                    },
+                    {
+                        text: "不點擊簡訊連結，自行開啟官方購物 App 或中華郵政官網查詢單號",
+                        isCorrect: true,
+                        feedbackTitle: "判斷精準！成功識破假物流簡訊！",
+                        feedbackDesc: "中華郵政不會用私人手機號碼發送催繳簡訊，官方網址也一定是「post.gov.tw」，絕不會出現 .vip 等奇怪網域。"
+                    },
+                    {
+                        text: "直接回覆這則簡訊，把家裡正確地址傳給對方",
+                        isCorrect: false,
+                        feedbackTitle: "危險！這會暴露你的真實個資！",
+                        feedbackDesc: "這是一組詐騙集團發送簡訊的門號，回覆不僅無法配送包裹，還會讓對方確認你的門號有人使用並取得你的住址。"
+                    }
+                ],
+                keypoint: "政府與官方機構網址必為 .gov.tw，且不會透過私人手機門號發送催繳連結。"
+            },
+            {
+                id: 2,
+                category: "親友借錢：LINE 帳號遭盜用",
+                type: "line",
+                time: "15:02",
+                senderName: "表哥 - 陳志明",
+                senderTag: "LINE 好友",
+                senderSub: "LINE 通訊軟體",
+                avatarBg: "bg-emerald-600",
+                avatarIcon: "fa-solid fa-user-tie",
+                clue: "注意看對方的「時間壓力話術」以及「拒絕通話」的藉口！",
+                messages: [
+                    { sender: "other", text: "在忙嗎？" },
+                    { sender: "me", text: "剛忙完，表哥怎麼了？" },
+                    { sender: "other", text: "我現在在客戶公司開會不能講電話，臨時要匯一筆貨款給廠商，但我的網銀今天轉帳額度滿了 😭" },
+                    { sender: "other", text: "你可以先幫我轉 3 萬元過去嗎？銀行 3 點半要關門了很急！我晚上回家馬上轉還給你，拜託幫個忙！" }
+                ],
+                prompt: "表哥語氣聽起來很急，而且3點半快到了，你應該怎麼做？",
+                options: [
+                    {
+                        text: "親表哥開口不好意思拒絕，先請他傳帳戶過來幫忙匯款",
+                        isCorrect: false,
+                        feedbackTitle: "警報！你差點把錢匯給車手了！",
+                        feedbackDesc: "「帳號被盜 + 假裝開會不能講電話 + 3點半銀行關門前急用」是親友借錢詐騙的標準三部曲！"
+                    },
+                    {
+                        text: "在 LINE 裡面問他：「你真的是表哥嗎？我們上次見面是什麼時候？」",
+                        isCorrect: false,
+                        feedbackTitle: "不夠安全！詐騙集團可能翻看聊天紀錄！",
+                        feedbackDesc: "如果對方的 LINE 帳號被盜，詐騙集團可以直接往上滑你們的歷史對話找到答案。在同一個聊天室問問題並不保險。"
+                    },
+                    {
+                        text: "直接撥打手機通訊錄裡表哥原本的電話號碼親自確認",
+                        isCorrect: true,
+                        feedbackTitle: "完美防禦！這是最標準的查證動作！",
+                        feedbackDesc: "跳脫原本的通訊軟體，改用「傳統電話」撥打對方原本的門號，能 100% 確認是不是本人。如果對方不敢接或本人說沒這回事，就是詐騙！"
+                    }
+                ],
+                keypoint: "親友傳訊借錢，務必「跳出通訊軟體」，改打原本儲存的手機號碼查證。"
+            },
+            {
+                id: 3,
+                category: "網路釣魚：假冒銀行安全升級通知",
+                type: "email",
+                time: "10:40",
+                senderName: "國泰世華網路銀行 <service@cathaybk-security.com>",
+                senderTag: "Email 郵件",
+                senderSub: "寄件者信箱異常",
+                avatarBg: "bg-indigo-600",
+                avatarIcon: "fa-solid fa-envelope",
+                clue: "仔細檢查寄件者的 Email 網域，以及它要求你輸入的資料！",
+                messages: [
+                    {
+                        sender: "other",
+                        text: "【重要安全提醒】親愛的客戶您好：\n系統偵測到您的網路銀行帳號於海外異常登入，為保障您的資產安全，系統已暫時限制轉帳功能。\n\n請於 24 小時內點擊【立即解除限制】重新驗證您的「身分證字號、網銀帳號密碼與簡訊 OTP 驗證碼」，否則帳戶將永久凍結。"
+                    }
+                ],
+                prompt: "看到帳戶可能被永久凍結的通知，正確的應對方式是？",
+                options: [
+                    {
+                        text: "檢查寄件者信箱並非銀行官方網域，直接刪除郵件並自行開啟官方銀行 App 確認",
+                        isCorrect: true,
+                        feedbackTitle: "太棒了！眼力超銳利！",
+                        feedbackDesc: "銀行官方網域不會多出「-security.com」，且銀行絕對不會透過 Email 連結要求客戶輸入網銀密碼與簡訊 OTP 驗證碼。"
+                    },
+                    {
+                        text: "點進去看看網頁長得像不像真的銀行網站，如果很像就輸入資料",
+                        isCorrect: false,
+                        feedbackTitle: "千萬別以貌取「網」！",
+                        feedbackDesc: "現在的釣魚網站都能 1:1 完美複製銀行網頁介面，光看外觀根本分不出來，一旦點進去輸入資料就中計了！"
+                    },
+                    {
+                        text: "回信給這個寄件者，要求對方提供客服電話",
+                        isCorrect: false,
+                        feedbackTitle: "不要跟詐騙信箱互動！",
+                        feedbackDesc: "回信給假信箱只會收到詐騙集團提供的「假客服電話」，正確做法是看信用卡背面的官方客服電話自行撥打。"
+                    }
+                ],
+                keypoint: "銀行絕不會在郵件或簡訊中附連結要求輸入「網銀密碼」或「OTP驗證碼」。"
+            },
+            {
+                id: 4,
+                category: "親友借錢：換新號碼與非本人帳戶",
+                type: "line",
+                time: "19:20",
+                senderName: "老爸 (新號碼)",
+                senderTag: "陌生好友邀請",
+                senderSub: "透過電話號碼加入",
+                avatarBg: "bg-sky-600",
+                avatarIcon: "fa-solid fa-user-plus",
+                clue: "注意大頭貼雖然一樣，但卻用「新號碼」加好友，且匯款戶名不是本人！",
+                messages: [
+                    { sender: "other", text: "這我新辦的 LINE，舊的手機掉在計程車上不能用了，幫我存一下" },
+                    { sender: "me", text: "爸？你手機不見喔？" },
+                    { sender: "other", text: "對啊，超麻煩的。對了，我現在在朋友店裡急著付一筆訂金 2 萬元，新手機還沒設定網銀，你先幫我轉到我朋友帳戶，明天見面拿現金給你。" },
+                    { sender: "other", text: "戶名：王大明 / 銀行代碼：822 / 帳號：901540012345" }
+                ],
+                prompt: "大頭貼確實是爸爸的照片，但要求轉帳給「王大明」，你該怎麼辦？",
+                options: [
+                    {
+                        text: "照片是爸爸沒錯，而且明天見面就會還現金，先幫他轉過去",
+                        isCorrect: false,
+                        feedbackTitle: "中計了！「猜猜我是誰」經典變形版！",
+                        feedbackDesc: "大頭貼隨便從臉書或 IG 就能下載！只要遇到「換新帳號/新號碼」加上「要求轉帳到陌生人戶頭」，99.9% 都是詐騙！"
+                    },
+                    {
+                        text: "拒絕轉帳，並直接打電話給媽媽或家裡市話、爸爸舊手機確認",
+                        isCorrect: true,
+                        feedbackTitle: "超強防詐意識！成功守住 2 萬元！",
+                        feedbackDesc: "真正親友借錢通常會匯入本人帳戶；凡是藉口「朋友帳戶、廠商帳戶」且拒絕視訊或當面確認的，一律視為詐騙！"
+                    },
+                    {
+                        text: "先轉 1,000 元測試看看對方是不是真的爸爸",
+                        isCorrect: false,
+                        feedbackTitle: "一毛錢都不該轉！",
+                        feedbackDesc: "轉 1,000 元不僅會直接損失這筆錢，還會讓詐騙集團知道你很好騙，進而編造更多理由繼續向你詐財。"
+                    }
+                ],
+                keypoint: "大頭貼可以偽造！凡遇「換新帳號」且「匯款戶名非本人」，絕對不要轉帳。"
+            },
+            {
+                id: 5,
+                category: "綜合魔王關：社群抽獎與投資釣魚",
+                type: "line",
+                time: "21:10",
+                senderName: "好友 - 林小美",
+                senderTag: "LINE 好友",
+                senderSub: "已認證帳號(?)",
+                avatarBg: "bg-purple-600",
+                avatarIcon: "fa-solid fa-gift",
+                clue: "好友突然傳來投票或抽獎連結，點進去卻要你輸入 LINE 帳密與簡訊認證碼！",
+                messages: [
+                    { sender: "other", text: "哈囉！我女兒參加寵物攝影比賽，幫我投一票好嗎？拜託拜託 🙏\nhttps://line-vote-event.com/pet/2026" },
+                    { sender: "other", text: "點進去用 LINE 登入就可以投票了，投完截圖給我，我請你喝星巴克！" }
+                ],
+                prompt: "好朋友請你幫忙小孩投票，點開連結發現需要輸入「LINE 帳號、密碼與簡訊認證碼」，你應該？",
+                options: [
+                    {
+                        text: "為了幫好朋友的忙，趕快輸入 LINE 帳密跟認證碼幫她投票",
+                        isCorrect: false,
+                        feedbackTitle: "慘了！你的 LINE 帳號被盜走了！",
+                        feedbackDesc: "這就是「第2關表哥帳號被盜」的原因！你一旦輸入帳密與簡訊認證碼，詐騙集團就會立刻登入你的 LINE，接著用你的名字去向你所有親友借錢！"
+                    },
+                    {
+                        text: "立刻關閉網頁，絕對不輸入 LINE 帳密與認證碼，並提醒小美她的帳號可能被盜了",
+                        isCorrect: true,
+                        feedbackTitle: "滿分通關！你阻斷了詐騙連鎖反應！",
+                        feedbackDesc: "正規的網頁投票絕不會要求輸入「LINE 密碼」與「簡訊認證碼」（只會透過官方授權跳轉）。不亂輸入認證碼，就能保護自己與親友圈！"
+                    },
+                    {
+                        text: "把這個投票連結轉傳到家庭群組，請大家一起幫小美投票",
+                        isCorrect: false,
+                        feedbackTitle: "母湯喔！這樣會讓全家人一起陷入危機！",
+                        feedbackDesc: "在未確認安全性前轉傳釣魚連結，會讓更多親友受害。"
+                    }
+                ],
+                keypoint: "「簡訊認證碼」等同於帳號鑰匙，任何投票、抽獎網站索取認證碼都是盜帳號釣魚！"
+            }
+        ];
+
+        // 遊戲狀態變數
+        let currentStageIndex = 0;
+        let score = 0;
+        let isAnswered = false;
+
+        // 分頁切換功能 (情報局 vs 實戰闖關)
+        function switchTab(tabName) {
+            const learnSection = document.getElementById('section-learn');
+            const gameSection = document.getElementById('section-game');
+            const navLearn = document.getElementById('nav-learn');
+            const navGame = document.getElementById('nav-game');
+
+            if (tabName === 'learn') {
+                learnSection.classList.remove('hidden');
+                gameSection.classList.add('hidden');
+                navLearn.className = "px-3 sm:px-4 py-1.5 rounded-lg text-sm font-medium transition-all bg-sky-500 text-white shadow";
+                navGame.className = "px-3 sm:px-4 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-300 hover:text-white";
+            } else {
+                learnSection.classList.add('hidden');
+                gameSection.classList.remove('hidden');
+                navGame.className = "px-3 sm:px-4 py-1.5 rounded-lg text-sm font-medium transition-all bg-sky-500 text-white shadow";
+                navLearn.className = "px-3 sm:px-4 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-300 hover:text-white";
+                
+                // 如果還沒開始或需要渲染目前關卡
+                if (currentStageIndex < stages.length) {
+                    renderStage(currentStageIndex);
+                }
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 知識區互動：網址照妖鏡測試
+        function checkUrlDemo(btn, isSafe) {
+            const feedback = document.getElementById('url-demo-feedback');
+            const buttons = document.querySelectorAll('#url-quiz-box button');
+            
+            // 重置按鈕樣式
+            buttons.forEach(b => {
+                b.classList.remove('border-emerald-500', 'bg-emerald-500/20', 'border-rose-500', 'bg-rose-500/20');
+            });
+
+            feedback.classList.remove('hidden', 'text-emerald-400', 'text-rose-400');
+            
+            if (isSafe) {
+                btn.classList.add('border-emerald-500', 'bg-emerald-500/20');
+                feedback.classList.add('text-emerald-400');
+                feedback.innerHTML = '<i class="fa-solid fa-circle-check mr-1"></i>答對了！真正的台灣政府網站結尾一定是 <strong>.gov.tw</strong>（後方直接接斜線 /）。';
+            } else {
+                btn.classList.add('border-rose-500', 'bg-rose-500/20');
+                feedback.classList.add('text-rose-400');
+                feedback.innerHTML = '<i class="fa-solid fa-circle-xmark mr-1"></i>這是假網址！它在 gov.tw 後面又加上了 <strong>.top</strong>，真正的頂級網域是 .top 而不是政府網站！';
+            }
+        }
+
+        // 渲染指定關卡
+        function renderStage(index) {
+            isAnswered = false;
+            const stage = stages[index];
+
+            // 顯示遊戲舞台，隱藏結算畫面
+            document.getElementById('game-arena').classList.remove('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+
+            // 更新頂部狀態
+            document.getElementById('stage-badge').textContent = `關卡 ${index + 1} / ${stages.length}`;
+            document.getElementById('stage-category').textContent = stage.category;
+            document.getElementById('progress-bar').style.width = `${((index + 1) / stages.length) * 100}%`;
+
+            // 更新手機介面狀態
+            document.getElementById('phone-time').textContent = stage.time;
+            document.getElementById('sender-name').textContent = stage.senderName;
+            document.getElementById('sender-tag').textContent = stage.senderTag;
+            document.getElementById('sender-sub').textContent = stage.senderSub;
+            
+            const avatar = document.getElementById('sender-avatar');
+            avatar.className = `w-10 h-10 rounded-full ${stage.avatarBg} flex items-center justify-center text-white font-bold shrink-0`;
+            avatar.innerHTML = `<i class="${stage.avatarIcon}"></i>`;
+
+            // 重置線索提示列
+            const clueBanner = document.getElementById('clue-banner');
+            clueBanner.classList.add('hidden');
+            document.getElementById('clue-text').textContent = stage.clue;
+
+            // 渲染訊息氣泡
+            const msgBody = document.getElementById('message-body');
+            msgBody.innerHTML = '';
+            stage.messages.forEach(msg => {
+                const wrapper = document.createElement('div');
+                if (msg.sender === 'me') {
+                    wrapper.className = 'flex justify-end';
+                    wrapper.innerHTML = `
+                        <div class="max-w-[80%] bg-sky-600 text-white text-sm px-4 py-2.5 rounded-2xl rounded-tr-sm shadow whitespace-pre-line leading-relaxed">
+                            ${escapeAndHighlightLinks(msg.text)}
+                        </div>
+                    `;
+                } else {
+                    wrapper.className = 'flex justify-start';
+                    wrapper.innerHTML = `
+                        <div class="max-w-[85%] bg-slate-800 border border-slate-700 text-slate-100 text-sm px-4 py-3 rounded-2xl rounded-tl-sm shadow whitespace-pre-line leading-relaxed">
+                            ${escapeAndHighlightLinks(msg.text)}
+                        </div>
+                    `;
+                }
+                msgBody.appendChild(wrapper);
+            });
+
+            // 渲染問題與選項
+            document.getElementById('question-prompt').textContent = stage.prompt;
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            stage.options.forEach((opt, optIdx) => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-left p-4 rounded-2xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700 hover:border-sky-500/50 text-sm text-slate-200 transition flex items-start space-x-3 group';
+                btn.innerHTML = `
+                    <span class="w-6 h-6 rounded-full bg-slate-700 group-hover:bg-sky-500 group-hover:text-slate-950 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 transition">
+                        ${String.fromCharCode(65 + optIdx)}
+                    </span>
+                    <span class="leading-relaxed">${opt.text}</span>
+                `;
+                btn.onclick = () => handleOptionSelect(btn, opt, stage.keypoint);
+                optionsContainer.appendChild(btn);
+            });
+
+            // 隱藏回饋區
+            document.getElementById('feedback-box').classList.add('hidden');
+        }
+
+        // 處理網址高亮顯示（防止誤點真實外部連結）
+        function escapeAndHighlightLinks(text) {
+            const urlRegex = /(https?:\/\/[^\s]+)/g;
+            return text.replace(urlRegex, '<span class="text-sky-400 underline break-all cursor-not-allowed" title="模擬測試連結，請勿點擊">$1</span>');
+        }
+
+        // 切換線索放大鏡提示
+        function toggleClueHint() {
+            const clueBanner = document.getElementById('clue-banner');
+            clueBanner.classList.toggle('hidden');
+        }
+
+        // 處理玩家選擇選項
+        function handleOptionSelect(selectedBtn, optionData, keypoint) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const allBtns = document.querySelectorAll('#options-container button');
+            allBtns.forEach(b => {
+                b.disabled = true;
+                b.classList.add('opacity-60', 'cursor-not-allowed');
+            });
+
+            selectedBtn.classList.remove('opacity-60');
+
+            const feedbackBox = document.getElementById('feedback-box');
+            const feedbackIcon = document.getElementById('feedback-icon');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackDesc = document.getElementById('feedback-desc');
+            const feedbackKeypoint = document.getElementById('feedback-keypoint');
+            const nextBtn = document.getElementById('next-stage-btn');
+
+            feedbackBox.classList.remove('hidden', 'bg-emerald-950/50', 'border-emerald-500/40', 'bg-rose-950/50', 'border-rose-500/40');
+
+            if (optionData.isCorrect) {
+                score += 20;
+                document.getElementById('score-display').textContent = score;
+                selectedBtn.classList.add('border-emerald-500', 'bg-emerald-500/20');
+                
+                feedbackBox.classList.add('bg-emerald-950/50', 'border-emerald-500/40');
+                feedbackIcon.className = 'fa-solid fa-circle-check text-emerald-400 text-xl';
+                feedbackTitle.className = 'font-bold text-base text-emerald-300';
+            } else {
+                selectedBtn.classList.add('border-rose-500', 'bg-rose-500/20');
+                
+                feedbackBox.classList.add('bg-rose-950/50', 'border-rose-500/40');
+                feedbackIcon.className = 'fa-solid fa-circle-xmark text-rose-400 text-xl';
+                feedbackTitle.className = 'font-bold text-base text-rose-300';
+            }
+
+            feedbackTitle.textContent = optionData.feedbackTitle;
+            feedbackDesc.textContent = optionData.feedbackDesc;
+            feedbackKeypoint.textContent = keypoint;
+
+            if (currentStageIndex === stages.length - 1) {
+                nextBtn.innerHTML = '查看防詐評估報告 <i class="fa-solid fa-flag-checkered ml-1"></i>';
+            } else {
+                nextBtn.innerHTML = '進入下一關 <i class="fa-solid fa-arrow-right ml-1"></i>';
+            }
+        }
+
+        // 前往下一關或顯示結算
+        function nextStage() {
+            currentStageIndex++;
+            if (currentStageIndex < stages.length) {
+                renderStage(currentStageIndex);
+            } else {
+                showResultScreen();
+            }
+        }
+
+        // 顯示結算報告
+        function showResultScreen() {
+            document.getElementById('game-arena').classList.add('hidden');
+            const resultScreen = document.getElementById('result-screen');
+            resultScreen.classList.remove('hidden');
+
+            document.getElementById('final-score').textContent = score;
+            const rankEl = document.getElementById('result-rank');
+            const commentEl = document.getElementById('result-comment');
+            const badgeIcon = document.getElementById('result-badge-icon');
+
+            if (score === 100) {
+                rankEl.textContent = "👑 S級・防詐神探大師";
+                badgeIcon.className = "w-24 h-24 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 mx-auto flex items-center justify-center text-slate-950 text-4xl shadow-xl shadow-amber-500/20";
+                badgeIcon.innerHTML = '<i class="fa-solid fa-crown"></i>';
+                commentEl.textContent = "太神啦！你完美識破了所有釣魚陷阱與親友借錢騙局！不僅能保護好自己的荷包，還能成為家人朋友的最佳防詐守門員！";
+            } else if (score >= 60) {
+                rankEl.textContent = "🛡️ A級・敏銳防禦者";
+                badgeIcon.className = "w-24 h-24 rounded-full bg-gradient-to-br from-sky-400 to-indigo-500 mx-auto flex items-center justify-center text-white text-4xl shadow-xl shadow-sky-500/20";
+                badgeIcon.innerHTML = '<i class="fa-solid fa-shield-halved"></i>';
+                commentEl.textContent = "表現不錯！你已經具備基礎的防詐警覺心，但詐騙集團的話術日新月異，建議再複習一下答錯的關卡破綻，做到滴水不漏！";
+            } else {
+                rankEl.textContent = "⚠️ C級・高風險待加強";
+                badgeIcon.className = "w-24 h-24 rounded-full bg-gradient-to-br from-rose-500 to-pink-600 mx-auto flex items-center justify-center text-white text-4xl shadow-xl shadow-rose-500/20";
+                badgeIcon.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+                commentEl.textContent = "危險！你在面對「急迫感」與「熟人請託」時容易放下戒心。請務必牢記：不點陌生連結、不給認證碼、借錢一定打電話查證！快重新挑戰一次吧！";
+            }
+        }
+
+        // 重新開始遊戲
+        function restartGame() {
+            currentStageIndex = 0;
+            score = 0;
+            document.getElementById('score-display').textContent = '0';
+            renderStage(0);
+        }
+
+        // Modal 控制
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+    </script>
+</body>
+</html>

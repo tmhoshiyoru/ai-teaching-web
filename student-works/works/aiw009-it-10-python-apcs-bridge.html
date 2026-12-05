@@ -1,0 +1,1865 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Python APCS 初級互動教學與測驗系統（C++ 銜接版）</title>
+  <style>
+    /* ==========================================
+       CSS 變數與主題設定 (Themes & CSS Variables)
+       ========================================== */
+    :root {
+      --bg-main: #0f172a;
+      --bg-panel: #1e293b;
+      --bg-card: #334155;
+      --bg-code: #090d16;
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+      --text-code: #f8fafc;
+      --syn-keyword: #f43f5e;
+      --syn-func: #38bdf8;
+      --syn-str: #4ade80;
+      --syn-num: #fbbf24;
+      --syn-comment: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --cpp-tag: #f59e0b;
+      --py-tag: #10b981;
+      --border: #475569;
+      --line-highlight: rgba(56, 189, 248, 0.2);
+      --font-size-base: 15px;
+      --radius: 10px;
+    }
+
+    /* 主題定義 - 特別修正明亮風格高對比色彩 */
+    [data-theme="light"] {
+      --bg-main: #f8fafc;
+      --bg-panel: #ffffff;
+      --bg-card: #f1f5f9;
+      --bg-code: #ffffff;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-code: #0f172a;
+      --syn-keyword: #dc2626;  /* 鮮豔深紅 (if, for, def) */
+      --syn-func: #0284c7;     /* 高對比寶藍 (print, input) */
+      --syn-str: #16a34a;      /* 深翠綠 ("字串") */
+      --syn-num: #d97706;      /* 琥珀橘 (數字) */
+      --syn-comment: #64748b;  /* 灰藍色 (註解) */
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --border: #cbd5e1;
+      --line-highlight: rgba(2, 132, 199, 0.12);
+    }
+
+    [data-theme="cyberpunk"] {
+      --bg-main: #05050d;
+      --bg-panel: #0d0d1e;
+      --bg-card: #1a1a3a;
+      --bg-code: #000005;
+      --text-main: #00ffcc;
+      --text-sub: #ff007f;
+      --text-code: #ffffff;
+      --syn-keyword: #ff007f;
+      --syn-func: #00ffcc;
+      --syn-str: #ffe600;
+      --syn-num: #ff9900;
+      --syn-comment: #7979aa;
+      --accent: #ff007f;
+      --accent-hover: #d9006c;
+      --border: #00ffcc44;
+      --line-highlight: rgba(255, 0, 127, 0.3);
+    }
+
+    [data-theme="forest"] {
+      --bg-main: #0c1c14;
+      --bg-panel: #142e21;
+      --bg-card: #1f4532;
+      --bg-code: #060e0a;
+      --text-main: #e8f5e9;
+      --text-sub: #a5d6a7;
+      --text-code: #e8f5e9;
+      --syn-keyword: #ff8a65;
+      --syn-func: #81c784;
+      --syn-str: #ffd54f;
+      --syn-num: #4dd0e1;
+      --syn-comment: #81c784aa;
+      --accent: #4caf50;
+      --accent-hover: #388e3c;
+      --border: #2e7d32;
+      --line-highlight: rgba(76, 175, 80, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, monospace, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-size: var(--font-size-base);
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    /* ==========================================
+       最上方：頂部導覽列與書籤 (Header & Bookmarks)
+       ========================================== */
+    header {
+      background-color: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+    }
+
+    .brand-title {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bookmarks-nav {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 4px 0;
+    }
+
+    .bookmark-btn {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .bookmark-btn:hover {
+      background-color: var(--accent);
+      color: #fff;
+    }
+
+    .bookmark-btn.active {
+      background-color: var(--accent);
+      color: #fff;
+      font-weight: bold;
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .gear-btn {
+      background: none;
+      border: none;
+      color: var(--text-main);
+      font-size: 1.4rem;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 50%;
+      transition: transform 0.3s;
+    }
+
+    .gear-btn:hover {
+      transform: rotate(90deg);
+      color: var(--accent);
+    }
+
+    /* ==========================================
+       主要內容區域：三欄式版面 (3-Column Layout)
+       ========================================== */
+    .main-workspace {
+      display: grid;
+      grid-template-columns: 35% 35% 30%;
+      gap: 12px;
+      padding: 15px;
+      flex: 1;
+      max-width: 1600px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    @media (max-width: 1024px) {
+      .main-workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .panel-header {
+      background-color: var(--bg-card);
+      padding: 10px 14px;
+      font-weight: bold;
+      font-size: 0.95rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .panel-body {
+      padding: 12px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    /* 左欄：範例選擇與程式碼 */
+    .sample-buttons {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sample-btn {
+      background-color: var(--bg-main);
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .sample-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: bold;
+      background-color: var(--line-highlight);
+    }
+
+    .code-container {
+      background-color: var(--bg-code);
+      border-radius: 6px;
+      font-family: 'Fira Code', 'Consolas', monospace;
+      padding: 8px 0;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+    }
+
+    .code-line {
+      display: flex;
+      padding: 3px 10px;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.15s;
+    }
+
+    .code-line:hover {
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .code-line.active {
+      background-color: var(--line-highlight);
+      border-left: 4px solid var(--accent);
+    }
+
+    .line-number {
+      color: var(--text-sub);
+      width: 30px;
+      text-align: right;
+      margin-right: 15px;
+      font-size: 0.85rem;
+      opacity: 0.85;
+    }
+
+    .line-content {
+      color: var(--text-code, var(--text-main));
+      font-size: 0.9rem;
+      white-space: pre;
+    }
+
+    /* 語法高亮輔助類別 (動態套用主題色彩) */
+    .syn-keyword { color: var(--syn-keyword, #f43f5e); font-weight: bold; }
+    .syn-func { color: var(--syn-func, #38bdf8); font-weight: bold; }
+    .syn-str { color: var(--syn-str, #4ade80); }
+    .syn-num { color: var(--syn-num, #fbbf24); font-weight: 500; }
+    .syn-comment { color: var(--syn-comment, #94a3b8); font-style: italic; }
+
+    /* ==========================================
+       中欄：程式解說與 C++ 對照
+    .explanation-title {
+      font-weight: bold;
+      color: var(--accent);
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+    }
+
+    .cpp-compare-box {
+      background-color: rgba(245, 158, 11, 0.1);
+      border: 1px dashed var(--cpp-tag);
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 10px;
+    }
+
+    .cpp-compare-title {
+      font-size: 0.85rem;
+      font-weight: bold;
+      color: var(--cpp-tag);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* 右欄：執行結果與控制 */
+    .console-box {
+      background-color: #000;
+      color: #00ff66;
+      font-family: monospace;
+      padding: 10px;
+      border-radius: 6px;
+      min-height: 120px;
+      max-height: 200px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      font-size: 0.85rem;
+      border: 1px solid #10b98144;
+    }
+
+    .run-controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .action-btn {
+      flex: 1;
+      padding: 8px;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: opacity 0.2s;
+    }
+
+    .action-btn-primary {
+      background-color: var(--py-tag);
+      color: #fff;
+    }
+
+    .action-btn-secondary {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .action-btn:hover {
+      opacity: 0.9;
+    }
+
+    .input-prompt-box {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .input-prompt-box input {
+      flex: 1;
+      background-color: var(--bg-code);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 6px 10px;
+      border-radius: 4px;
+    }
+
+    /* ==========================================
+       最下方：測驗與練習模組 (Quiz Section)
+       ========================================== */
+    .quiz-section {
+      background-color: var(--bg-panel);
+      border-top: 2px solid var(--border);
+      padding: 20px;
+      margin-top: 10px;
+    }
+
+    .quiz-container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .quiz-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .quiz-tab-btn {
+      background: none;
+      border: none;
+      color: var(--text-sub);
+      font-size: 1.05rem;
+      font-weight: bold;
+      padding: 8px 16px;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+
+    .quiz-tab-btn.active {
+      color: var(--accent);
+      background-color: var(--bg-card);
+    }
+
+    .scope-selector {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+      background-color: var(--bg-card);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+
+    .quiz-card {
+      background-color: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-top: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    @media (max-width: 640px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .option-btn {
+      background-color: var(--bg-panel);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 6px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    .option-btn:hover {
+      border-color: var(--accent);
+      background-color: var(--line-highlight);
+    }
+
+    .option-btn.correct {
+      background-color: rgba(16, 185, 129, 0.2) !important;
+      border-color: #10b981 !important;
+      color: #10b981;
+    }
+
+    .option-btn.wrong {
+      background-color: rgba(239, 68, 68, 0.2) !important;
+      border-color: #ef4444 !important;
+      color: #ef4444;
+    }
+
+    .quiz-review {
+      margin-top: 15px;
+      padding: 12px;
+      background-color: var(--bg-main);
+      border-radius: 6px;
+      display: none;
+    }
+
+    .guided-box {
+      margin-top: 12px;
+      padding: 10px;
+      background-color: rgba(56, 189, 248, 0.1);
+      border-left: 3px solid var(--accent);
+      border-radius: 4px;
+      font-size: 0.9rem;
+    }
+
+    /* ==========================================
+       設定彈出視窗 (Settings Modal)
+       ========================================== */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.6);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      width: 90%;
+      max-width: 420px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+
+    .setting-item {
+      margin-bottom: 16px;
+    }
+
+    .setting-item label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+      color: var(--text-sub);
+    }
+
+    .setting-item select, .setting-item input[type="range"] {
+      width: 100%;
+      padding: 8px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 6px;
+    }
+
+    /* ==========================================
+       操作說明引導視窗 (Onboarding Guide Modal)
+       ========================================== */
+    .guide-card {
+      max-width: 520px;
+      border: 2px solid var(--accent);
+      animation: popIn 0.28s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .guide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .guide-step-badge {
+      font-size: 0.78rem;
+      background-color: var(--line-highlight);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-weight: bold;
+    }
+
+    .guide-content {
+      min-height: 125px;
+      font-size: 0.96rem;
+      line-height: 1.65;
+      color: var(--text-main);
+      margin-bottom: 16px;
+    }
+
+    .guide-dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .guide-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: var(--border);
+      transition: all 0.25s;
+    }
+
+    .guide-dot.active {
+      width: 22px;
+      border-radius: 6px;
+      background-color: var(--accent);
+    }
+
+    .guide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .guide-nav-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .guide-btn {
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: bold;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      transition: all 0.2s;
+    }
+
+    .guide-btn-skip {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-sub);
+      padding-left: 4px;
+      padding-right: 8px;
+    }
+
+    .guide-btn-skip:hover {
+      color: var(--text-main);
+      text-decoration: underline;
+    }
+
+    .guide-btn-prev {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+    }
+
+    .guide-btn-prev:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .guide-btn-next {
+      background-color: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .guide-btn-next:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .guide-btn-finish {
+      background-color: var(--py-tag);
+      border-color: var(--py-tag);
+    }
+
+    /* 語法高亮輔助類別 */
+    .syn-keyword { color: #f43f5e; font-weight: bold; }
+    .syn-func { color: #38bdf8; }
+    .syn-str { color: #a3e635; }
+    .syn-num { color: #fbbf24; }
+    .syn-comment { color: #64748b; font-style: italic; }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================
+       頂部：書籤列表與全域控制
+       ========================================== -->
+  <header>
+    <div class="brand-title">
+      <span>🐍</span> APCS Python 銜接教室
+    </div>
+    <nav class="bookmarks-nav" id="bookmarksNav">
+      <!-- 由 JS 動態生成分類書籤 -->
+    </nav>
+    <div class="header-actions">
+      <button class="bookmark-btn" id="openGuideBtn" title="重新查看操作說明" style="font-size: 0.8rem;">📖 操作說明</button>
+      <button class="gear-btn" id="openSettingsBtn" title="設定選單">⚙️</button>
+    </div>
+  </header>
+
+  <!-- ==========================================
+       中央：三欄式學習工作區
+       ========================================== -->
+  <main class="main-workspace">
+    <!-- 左欄：程式碼與範例選擇 -->
+    <section class="panel">
+      <div class="panel-header">
+        <span>📜 程式碼範例</span>
+        <span id="currentTopicTag" style="font-size:0.75rem; background:var(--accent); color:#fff; padding:2px 8px; border-radius:12px;">輸入與輸出</span>
+      </div>
+      <div class="panel-body">
+        <div class="sample-buttons" id="sampleButtons">
+          <!-- 範例切換按鈕 -->
+        </div>
+        <div class="code-container" id="codeDisplay">
+          <!-- 程式碼逐行渲染區域 -->
+        </div>
+        <div style="margin-top: 10px; font-size: 0.75rem; color: var(--text-sub);">
+          💡 提示：點擊任何一行程式碼，即可在中間查看該行的細節與 C++ 對照說明！
+        </div>
+      </div>
+    </section>
+
+    <!-- 中欄：逐行解說與 C++ 對照 -->
+    <section class="panel">
+      <div class="panel-header">
+        <span>💡 觀念與 C++ 對照解說</span>
+      </div>
+      <div class="panel-body" id="explanationBody">
+        <div class="explanation-card">
+          <div class="explanation-title" id="expLineTitle">請點擊左側程式碼行</div>
+          <div id="expLineDesc" style="color: var(--text-main); font-size: 0.9rem;">
+            點擊程式碼任何一行，這裡將為你拆解 Python 語法邏輯！
+          </div>
+        </div>
+
+        <div class="cpp-compare-box" id="cppCompareBox">
+          <div class="cpp-compare-title">⚡ C++ 銜接快易通</div>
+          <div id="cppCompareContent" style="font-size: 0.85rem; color: var(--text-main);">
+            比較 Python 與 C++ 語法差異。
+          </div>
+        </div>
+
+        <div style="margin-top: 15px; background: var(--bg-card); padding: 10px; border-radius: 6px; font-size: 0.85rem;">
+          <div style="font-weight: bold; color: var(--accent); margin-bottom: 4px;">📌 單元重點概念：</div>
+          <div id="topicSummary">讀取重點中...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右欄：模擬執行與輸出結果 -->
+    <section class="panel">
+      <div class="panel-header">
+        <span>🖥️ 執行結果與變數狀態</span>
+      </div>
+      <div class="panel-body">
+        <div style="font-size: 0.8rem; color: var(--text-sub); margin-bottom: 4px;">標準輸出 (Console Output)：</div>
+        <div class="console-box" id="consoleOutput">> 準備執行...</div>
+
+        <div class="input-prompt-box" id="inputPromptBox" style="display: none;">
+          <input type="text" id="userInput" placeholder="請輸入資料 (input)...">
+          <button class="action-btn action-btn-primary" style="flex:none; padding:4px 12px;" id="sendInputBtn">送出</button>
+        </div>
+
+        <div class="run-controls">
+          <button class="action-btn action-btn-primary" id="runCodeBtn">▶️ 模擬執行</button>
+          <button class="action-btn action-btn-secondary" id="resetConsoleBtn">🔄 清除</button>
+        </div>
+
+        <div style="margin-top: 15px;">
+          <div style="font-size: 0.8rem; color: var(--text-sub); margin-bottom: 4px;">變數狀態監視器 (Variable Inspector)：</div>
+          <table style="width: 100%; border-collapse: collapse; font-size: 0.8rem; text-align: left;">
+            <thead>
+              <tr style="border-bottom: 1px solid var(--border); color: var(--text-sub);">
+                <th style="padding: 4px;">變數名</th>
+                <th style="padding: 4px;">型態</th>
+                <th style="padding: 4px;">數值</th>
+              </tr>
+            </thead>
+            <tbody id="variableTableBody">
+              <tr><td colspan="3" style="padding: 6px; color: var(--text-sub); text-align: center;">尚未執行程式碼</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==========================================
+       最下方：測驗與實作模組 (Quiz Panel)
+       ========================================== -->
+  <section class="quiz-section">
+    <div class="quiz-container">
+      <div class="quiz-tabs">
+        <button class="quiz-tab-btn active" id="tabComprehensionBtn" onclick="switchQuizMode('read')">📖 程式識讀測驗</button>
+        <button class="quiz-tab-btn" id="tabPracticeBtn" onclick="switchQuizMode('code')">💻 程式實作練習</button>
+      </div>
+
+      <!-- 測驗範圍篩選 -->
+      <div class="scope-selector">
+        <span style="font-weight: bold; color: var(--accent);">🎯 測驗範圍：</span>
+        <label><input type="checkbox" class="scope-checkbox" value="io" checked> 輸入與輸出</label>
+        <label><input type="checkbox" class="scope-checkbox" value="vars" checked> 變數與型態</label>
+        <label><input type="checkbox" class="scope-checkbox" value="ops" checked> 算術與邏輯</label>
+        <label><input type="checkbox" class="scope-checkbox" value="control" checked> 流程控制</label>
+        <label><input type="checkbox" class="scope-checkbox" value="structs" checked> 串列與字串</label>
+        <label><input type="checkbox" class="scope-checkbox" value="funcs" checked> 自訂函式</label>
+        <button class="action-btn action-btn-secondary" style="padding: 2px 10px; font-size: 0.8rem; margin-left: auto;" onclick="reloadQuiz()">🎲 重新抽題</button>
+      </div>
+
+      <!-- 測驗卡片展示區域 -->
+      <div class="quiz-card" id="quizCard">
+        <!-- 題型由 JS 載入 -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       彈出設定選單 (Settings Modal)
+       ========================================== -->
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+        <h3 style="color: var(--accent);">⚙️ 學習介面設定</h3>
+        <button style="background:none; border:none; color:var(--text-main); font-size:1.2rem; cursor:pointer;" id="closeSettingsBtn">✖</button>
+      </div>
+      
+      <div class="setting-item">
+        <label for="themeSelect">🎨 色彩主題 (Theme)</label>
+        <select id="themeSelect">
+          <option value="dark">暗黑科技 (Dark Default)</option>
+          <option value="light">明亮簡約 (Light Clean)</option>
+          <option value="cyberpunk">賽博朋克 (Cyberpunk Neon)</option>
+          <option value="forest">極光森林 (Forest Green)</option>
+        </select>
+      </div>
+
+      <div class="setting-item">
+        <label for="volumeRange">🔊 音效音量 (Sound Effects)</label>
+        <input type="range" id="volumeRange" min="0" max="100" value="30">
+      </div>
+
+      <div class="setting-item">
+        <label for="fontSizeSelect">🔤 文字大小 (Font Size)</label>
+        <select id="fontSizeSelect">
+          <option value="14px">標準 (Standard)</option>
+          <option value="16px">放大 (Large)</option>
+          <option value="18px">特大 (Extra Large)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       彈出操作說明引導視窗 (Onboarding Guide Modal)
+       ========================================== -->
+  <div class="modal-overlay active" id="guideModal">
+    <div class="modal-card guide-card">
+      <div class="guide-header">
+        <h3 id="guideTitle" style="color: var(--accent); font-size: 1.1rem;">👋 歡迎來到 APCS Python 銜接教室</h3>
+        <span class="guide-step-badge" id="guideStepBadge">1 / 5</span>
+      </div>
+
+      <div class="guide-content" id="guideContent">
+        <!-- 由 JS 動態填入操作說明步驟 -->
+      </div>
+
+      <div class="guide-dots" id="guideDots">
+        <!-- 進度指示點 -->
+      </div>
+
+      <div class="guide-footer">
+        <button class="guide-btn guide-btn-skip" id="guideSkipBtn">直接跳過引導</button>
+        <div class="guide-nav-group">
+          <button class="guide-btn guide-btn-prev" id="guidePrevBtn">⬅️ 上一步</button>
+          <button class="guide-btn guide-btn-next" id="guideNextBtn">下一步 ➡️</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       嵌入式核心邏輯 (JavaScript)
+       ========================================== -->
+  <script>
+    /* ==========================================
+       1. 音效生成器 (Web Audio API Synthesizer)
+       ========================================== */
+    class SoundEffects {
+      constructor() {
+        this.ctx = null;
+        this.volume = 0.3;
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioContext();
+        }
+      }
+      playClick() {
+        if (!this.ctx || this.volume === 0) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.frequency.setValueAtTime(400, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(800, this.ctx.currentTime + 0.04);
+        gain.gain.setValueAtTime(this.volume * 0.15, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.04);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(); osc.stop(this.ctx.currentTime + 0.04);
+      }
+      playSuccess() {
+        if (!this.ctx || this.volume === 0) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.frequency.setValueAtTime(523.25, now); // C5
+        osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
+        osc.frequency.setValueAtTime(783.99, now + 0.16); // G5
+        gain.gain.setValueAtTime(this.volume * 0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(); osc.stop(now + 0.3);
+      }
+      playError() {
+        if (!this.ctx || this.volume === 0) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(200, now);
+        osc.frequency.setValueAtTime(140, now + 0.1);
+        gain.gain.setValueAtTime(this.volume * 0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(); osc.stop(now + 0.25);
+      }
+    }
+    const sfx = new SoundEffects();
+
+    /* ==========================================
+       2. 教材課程資料集 (Curriculum Database)
+       ========================================== */
+    const TOPICS_DATA = [
+      {
+        id: "io",
+        title: "基本輸入與輸出",
+        summary: "Python 使用 print() 進行輸出，預設包含換行。使用 input() 讀取使用者輸入，回傳結果永遠為字串 (str)，若需進行數值計算必須轉型 (如 int(), float())。",
+        samples: [
+          {
+            name: "1. 輸出與格式化",
+            code: [
+              'print("Hello APCS!")',
+              'print("Python", "is", "fun!", sep=" ")',
+              'print("不換行輸出", end=" -> ")',
+              'print("接在同最後")'
+            ],
+            explanations: [
+              { title: "基本 print 輸出", desc: "print() 會將括號內的內容輸出至螢幕。", cpp: "相當於 C++ 的 cout << \"Hello APCS!\" << endl;" },
+              { title: "sep 多變數分隔符號", desc: "傳入多個參數時，預設用空格 (sep=\" \") 隔開。", cpp: "C++ 需寫成 cout << \"Python\" << \" \" << \"is\" ...;" },
+              { title: "end 結尾控制", desc: "指定 end=\" -> \" 讓輸出結尾不換行，而是印出指定的字串。", cpp: "C++ 不加 endl 或 \"\\n\" 即不會換行。" },
+              { title: "接續輸出結果", desc: "印在上一步沒有換行的輸出之後。", cpp: "C++ 接續 cout 輸出。" }
+            ],
+            vars: {},
+            output: "Hello APCS!\nPython is fun!\n不換行輸出 -> 接在同最後"
+          },
+          {
+            name: "2. input 與 int 轉型",
+            code: [
+              'age_str = "16"',
+              'age = int(age_str)',
+              'next_year = age + 1',
+              'print("明年年齡：", next_year)'
+            ],
+            explanations: [
+              { title: "讀取輸入字串", desc: "模擬 input() 取得的文字格式字串 \"16\"。", cpp: "C++ 讀取 string 或 char 陣列。" },
+              { title: "字串轉整數 int()", desc: "將字串 \"16\" 強制轉型為整數型態 16。", cpp: "相當於 C++ 的 stoi(age_str)。" },
+              { title: "數值加法運算", desc: "現在 age 已是數字，可以進行加法運算。", cpp: "C++ 整數加法：int next_year = age + 1;" },
+              { title: "印出結果", desc: "自動結合字串與數字輸出。", cpp: "C++ cout << \"明年年齡：\" << next_year << endl;" }
+            ],
+            vars: { age_str: '"16"', age: '16', next_year: '17' },
+            output: "明年年齡： 17"
+          },
+          {
+            name: "3. 浮點數處理 float()",
+            code: [
+              'h_str = "175.5"',
+              'height = float(h_str)',
+              'meter = height / 100',
+              'print("身高(公尺):", meter)'
+            ],
+            explanations: [
+              { title: "模擬浮點字串輸入", desc: "帶有小數點的輸入文字。", cpp: "C++ string h_str = \"175.5\";" },
+              { title: "浮點數轉型 float()", desc: "轉為雙精度實數 (float / double)。", cpp: "相當於 C++ 的 stod(h_str)。" },
+              { title: "除法計算公尺", desc: "175.5 / 100 得到小數點 1.755。", cpp: "C++ double meter = height / 100.0;" },
+              { title: "輸出浮點數", desc: "印出計算後的公尺數。", cpp: "C++ cout << \"身高(公尺):\" << meter << endl;" }
+            ],
+            vars: { h_str: '"175.5"', height: '175.5', meter: '1.755' },
+            output: "身高(公尺): 1.755"
+          }
+        ]
+      },
+      {
+        id: "vars",
+        title: "資料型別與變數",
+        summary: "Python 是動態型別語言，不需要事先宣告 int 或 double。理解指派算子 (=) 與比較算子 (==) 的極大差異是基礎關鍵！",
+        samples: [
+          {
+            name: "1. 動態變數與型態",
+            code: [
+              'x = 100',
+              'x = "變成字串了"',
+              'is_online = True',
+              'print(x, type(is_online))'
+            ],
+            explanations: [
+              { title: "變數指派 (整數)", desc: "變數 x 儲存整數 100。不需要型態宣告！", cpp: "C++ 必須寫 int x = 100; 且型態固定。" },
+              { title: "動態重新指派", desc: "Python 允許同一個變數隨時改變資料型態。", cpp: "⚠️ C++ 絕對不允許！(無法將 string 給 int 變數)" },
+              { title: "布林值 Bool", desc: "注意：True 與 False 首字必須大寫！", cpp: "C++ 使用小寫 true / false。" },
+              { title: "查看變數型態", desc: "type() 函式可得知變數當前的資料型別。", cpp: "C++ 使用 decltype 或 typeid。" }
+            ],
+            vars: { x: '"變成字串了"', is_online: 'True' },
+            output: "變成字串了 <class 'bool'>"
+          },
+          {
+            name: "2. = 與 == 的巨大差別",
+            code: [
+              'score = 85',
+              'is_passed = (score >= 60)',
+              'print("是否及格:", is_passed)',
+              'print("剛好滿分嗎:", score == 100)'
+            ],
+            explanations: [
+              { title: "指派運算子 =", desc: "= 代表「將右邊的值放入左邊變數中」。", cpp: "C++ score = 85;" },
+              { title: "比較與布林指派", desc: "(score >= 60) 計算結果為 True，並指派給 is_passed。", cpp: "C++ bool is_passed = (score >= 60);" },
+              { title: "輸出布林變數", desc: "印出判斷結果 (True/False)。", cpp: "C++ 會印出 1 (true) 或 0 (false)。" },
+              { title: "相等判斷子 ==", desc: "== 用於檢查兩邊是否相等，傳回布林值。不要混淆 =", cpp: "C++ score == 100" }
+            ],
+            vars: { score: '85', is_passed: 'True' },
+            output: "是否及格: True\n剛好滿分嗎: False"
+          },
+          {
+            name: "3. 字串與字元處理",
+            code: [
+              'msg = "APCS Test"',
+              'code_name = \'P\'',
+              'combined = msg + " - " + code_name',
+              'print(combined)'
+            ],
+            explanations: [
+              { title: "雙引號字串", desc: "Python 單引號與雙引號均代表字串 (str)。", cpp: "C++ 雙引號為 string。" },
+              { title: "單引號字串", desc: "Python 沒有獨立的 char 型態，長度為1的字串也是 str。", cpp: "⚠️ C++ 單引號 'P' 是 char，無法直接與 string 混用語法。" },
+              { title: "字串串接 +", desc: "使用 + 將多個字串黏合。", cpp: "C++ string 串接 std::string s = s1 + s2;" },
+              { title: "印出串接字串", desc: "輸出完整字串。", cpp: "C++ cout << combined;" }
+            ],
+            vars: { msg: '"APCS Test"', code_name: '"P"', combined: '"APCS Test - P"' },
+            output: "APCS Test - P"
+          }
+        ]
+      },
+      {
+        id: "ops",
+        title: "算術與邏輯運算",
+        summary: "Python 特有的整數除法 // (無條件捨去小數) 與次方 ** 運算子。邏輯運算子直接使用英文 and, or, not，比 C++ 的 &&, ||, ! 更直觀。",
+        samples: [
+          {
+            name: "1. 特殊除法與次方",
+            code: [
+              'a = 17 / 5',
+              'b = 17 // 5',
+              'c = 17 % 5',
+              'p = 2 ** 10',
+              'print(a, b, c, p)'
+            ],
+            explanations: [
+              { title: "單斜線浮點除法 /", desc: "17 / 5 會保留小數點，得到 3.4 (即使除得盡也是 float)。", cpp: "⚠️ C++ 兩整數相除 17/5 會自動截尾得 3！Python 不會！" },
+              { title: "雙斜線整數除法 //", desc: "17 // 5 為整數除法 (Floor division)，截去小數得 3。", cpp: "相當於 C++ 整數相除 17 / 5。" },
+              { title: "取餘數 %", desc: "17 除以 5 的餘數為 2。", cpp: "與 C++ 餘數運算子 % 完全相同。" },
+              { title: "次方運算子 **", desc: "2 ** 10 代表 2 的 10 次方 (1024)。非常方便！", cpp: "C++ 需引入 <cmath> 並調用 pow(2, 10)。" },
+              { title: "整頁輸出", desc: "一次印出四個變數計算結果。", cpp: "C++ cout << a << ' ' << b ...;" }
+            ],
+            vars: { a: '3.4', b: '3', c: '2', p: '1024' },
+            output: "3.4 3 2 1024"
+          },
+          {
+            name: "2. 邏輯運算子 (and, or, not)",
+            code: [
+              'score = 75',
+              'is_pass = score >= 60 and score <= 100',
+              'is_special = score < 60 or score == 100',
+              'print("通過:", is_pass, "特殊:", not is_special)'
+            ],
+            explanations: [
+              { title: "設定分數", desc: "給定基準測試數值 75。", cpp: "int score = 75;" },
+              { title: "交集 and 運算", desc: "兩邊皆為 True 結果才為 True。", cpp: "相當於 C++ 的 score >= 60 && score <= 100" },
+              { title: "聯集 or 運算", desc: "只要有一邊為 True 即為 True。", cpp: "相當於 C++ 的 score < 60 || score == 100" },
+              { title: "反轉 not 運算", desc: "not True 變成 False；not False 變成 True。", cpp: "相當於 C++ 的 ! (邏輯非/否定)" }
+            ],
+            vars: { score: '75', is_pass: 'True', is_special: 'False' },
+            output: "通過: True 特殊: True"
+          },
+          {
+            name: "3. 鏈狀比較（Python 特有快捷）",
+            code: [
+              'x = 15',
+              'valid = 10 <= x < 20',
+              'print("x 是否在 10 到 20 之間:", valid)'
+            ],
+            explanations: [
+              { title: "數值定義", desc: "定義測試值 15。", cpp: "int x = 15;" },
+              { title: "連續比較鏈", desc: "Python 支援語法糖 10 <= x < 20！自動展開為 10<=x and x<20。", cpp: "⚠️ C++ 寫 (10 <= x < 20) 會造成邏輯錯誤 (變為 (1<20)=true)！C++ 必須用 && 分開寫。" },
+              { title: "印出結果", desc: "確認連續比較邏輯有效性。", cpp: "cout << valid;" }
+            ],
+            vars: { x: '15', valid: 'True' },
+            output: "x 是否在 10 到 20 之間: True"
+          }
+        ]
+      },
+      {
+        id: "control",
+        title: "流程控制（條件判斷與迴圈）",
+        summary: "Python 使用縮排 (Tab/4個空格) 替代 C++ 的大括號 {}！條件判斷使用 elif，迴圈核心使用 range(start, stop, step)。",
+        samples: [
+          {
+            name: "1. if-elif-else 判斷",
+            code: [
+              'temp = 37.8',
+              'if temp >= 38.0:',
+              '    print("發燒！")',
+              'elif temp >= 37.5:',
+              '    print("輕微發燒")',
+              'else:',
+              '    print("體溫正常")'
+            ],
+            explanations: [
+              { title: "給定體溫", desc: "設定浮點變數 37.8。", cpp: "double temp = 37.8;" },
+              { title: "if 條件（注意冒號）", desc: "Python 條件結尾必須有冒號 :，下方程式區塊必須縮排！", cpp: "C++ if (temp >= 38.0) {" },
+              { title: "縮排區塊 1", desc: "只有當 temp >= 38.0 成立才會執行此行。", cpp: "C++ 大括號內的程式碼。" },
+              { title: "elif 級聯判斷", desc: "elif 是 else if 的縮寫，精簡且直觀。", cpp: "相當於 C++ 的 else if (temp >= 37.5) {" },
+              { title: "縮排區塊 2", desc: "符合 37.5 <= temp < 38.0 時執行。", cpp: "cout << \"輕微發燒\";" },
+              { title: "else 預設處理", desc: "以上條件皆不符合時執行此處。", cpp: "C++ else {" },
+              { title: "縮排區塊 3", desc: "體溫正常時印出。", cpp: "cout << \"體溫正常\"; }" }
+            ],
+            vars: { temp: '37.8' },
+            output: "輕微發燒"
+          },
+          {
+            name: "2. for 迴圈與 range()",
+            code: [
+              'total = 0',
+              'for i in range(1, 6):',
+              '    total = total + i',
+              'print("1到5的累加和:", total)'
+            ],
+            explanations: [
+              { title: "累加變數初始化", desc: "設定初始總和為 0。", cpp: "int total = 0;" },
+              { title: "range(1, 6) 產生序列", desc: "⚠️ 關鍵：range(1, 6) 產生 [1, 2, 3, 4, 5]，不包含結尾 6 (左閉右開)！", cpp: "相當於 C++ for (int i = 1; i < 6; i++)" },
+              { title: "迴圈內累加", desc: "逐次將 i 數值加入 total。", cpp: "total += i;" },
+              { title: "印出累加結果", desc: "迴圈結束後輸出 1+2+3+4+5 的總和 15。", cpp: "cout << \"1到5的累加和:\" << total;" }
+            ],
+            vars: { total: '15', i: '5' },
+            output: "1到5的累加和: 15"
+          },
+          {
+            name: "3. while 迴圈與 break",
+            code: [
+              'count = 1',
+              'while count <= 10:',
+              '    if count == 4:',
+              '        break',
+              '    count += 1',
+              'print("迴圈中斷時 count =", count)'
+            ],
+            explanations: [
+              { title: "計數器初值", desc: "設定 count 為 1。", cpp: "int count = 1;" },
+              { title: "while 條件判斷", desc: "當 count <= 10 時持續執行迴圈。", cpp: "while (count <= 10) {" },
+              { title: "內部條件檢測", desc: "當 count 達到 4 時符合條件。", cpp: "if (count == 4)" },
+              { title: "break 強制跳出", desc: "立即中斷並跳離整個 while 迴圈。", cpp: "與 C++ 的 break 完全一致。" },
+              { title: "遞增計數", desc: "count 每次加 1 (Python 沒有 ++ 算子，需用 += 1)。", cpp: "⚠️ C++ 可用 count++，Python 無 count++！" },
+              { title: "輸出中斷點", desc: "印出跳出迴圈時變數數值。", cpp: "cout << count;" }
+            ],
+            vars: { count: '4' },
+            output: "迴圈中斷時 count = 4"
+          }
+        ]
+      },
+      {
+        id: "structs",
+        title: "基礎資料結構（串列與字串）",
+        summary: "串列 (list) 是 Python 最強大的容器（相當於超強版 C++ vector/array）。支援負數索引與強大的切片語法 [start:stop:step]！",
+        samples: [
+          {
+            name: "1. 串列建立與切片 (Slicing)",
+            code: [
+              'nums = [10, 20, 30, 40, 50]',
+              'print("最後一個元素:", nums[-1])',
+              'sub_list = nums[1:4]',
+              'print("切片 nums[1:4]:", sub_list)'
+            ],
+            explanations: [
+              { title: "建立串列", desc: "使用方括號 [] 建立包含 5 個整數的 list。", cpp: "相當於 C++ std::vector<int> nums = {10, 20, 30, 40, 50};" },
+              { title: "負數索引", desc: "Python 支援負數索引！-1 代表倒數第一個元素 50。", cpp: "⚠️ C++ 不支援 nums[-1] (會導致記憶體越界)！" },
+              { title: "切片 Slicing [1:4]", desc: "擷取索引 1 到 3 的子串列 [20, 30, 40] (不包含 4)！", cpp: "C++ 無此原生語法，需用 vector iterator 複製。" },
+              { title: "輸出切片結果", desc: "印出新切出的串列內容。", cpp: "印出 [20, 30, 40]" }
+            ],
+            vars: { nums: '[10, 20, 30, 40, 50]', sub_list: '[20, 30, 40]' },
+            output: "最後一個元素: 50\n切片 nums[1:4]: [20, 30, 40]"
+          },
+          {
+            name: "2. 串列動態方法 (append, len)",
+            code: [
+              'scores = []',
+              'scores.append(88)',
+              'scores.append(92)',
+              'print("長度:", len(scores), "內容:", scores)'
+            ],
+            explanations: [
+              { title: "建立空串列", desc: "定義一個不含任何元素的空串列。", cpp: "std::vector<int> scores;" },
+              { title: "append() 尾端新增 1", desc: "將 88 加到串列最末端。", cpp: "相當於 C++ 的 scores.push_back(88);" },
+              { title: "append() 尾端新增 2", desc: "將 92 加到串列最末端。", cpp: "scores.push_back(92);" },
+              { title: "len() 取得長度", desc: "len(scores) 計算串列元素總數。", cpp: "相當於 C++ 的 scores.size();" }
+            ],
+            vars: { scores: '[88, 92]' },
+            output: "長度: 2 內容: [88, 92]"
+          },
+          {
+            name: "3. 字串拆解與迴圈走訪",
+            code: [
+              'text = "APCS"',
+              'for char in text:',
+              '    print(char, end="-")',
+              'print("\\n長度為:", len(text))'
+            ],
+            explanations: [
+              { title: "定義字串", desc: "設定字串 \"APCS\"。", cpp: "string text = \"APCS\";" },
+              { title: "for-in 字串逐字走訪", desc: "可以直接用 for 迴圈走訪字串中的每一個字元！", cpp: "相當於 C++ range-based for: for (char c : text)" },
+              { title: "印出字元", desc: "逐個印出字元並以短破折號隔開。", cpp: "cout << c << \"-\";" },
+              { title: "字串長度 len()", desc: "len() 同樣適用於計算字串長度。", cpp: "相當於 C++ 的 text.length() 或 text.size()" }
+            ],
+            vars: { text: '"APCS"', char: '"S"' },
+            output: "A-P-C-S-\n長度為: 4"
+          }
+        ]
+      },
+      {
+        id: "funcs",
+        title: "自訂函式 (Functions)",
+        summary: "使用 def 關鍵字宣告函式。不需要宣告傳回值型態與參數型態！使用 return 回傳結果。",
+        samples: [
+          {
+            name: "1. 基礎函式定義與回傳",
+            code: [
+              'def add(a, b):',
+              '    return a + b',
+              'ans = add(12, 25)',
+              'print("相加總和:", ans)'
+            ],
+            explanations: [
+              { title: "def 宣告函式", desc: "使用 def 開頭，參數不需要指定型態！結尾加上冒號 :。", cpp: "⚠️ C++ 需指定型態：int add(int a, int int b) {" },
+              { title: "return 回傳值", desc: "將計算結果回傳給呼叫者。", cpp: "與 C++ return 語法相同。" },
+              { title: "呼叫函式", desc: "傳入參數 12 與 25 進行計算。", cpp: "int ans = add(12, 25);" },
+              { title: "印出結果", desc: "輸出回傳值 37。", cpp: "cout << \"相加總和:\" << ans;" }
+            ],
+            vars: { ans: '37' },
+            output: "相加總和: 37"
+          },
+          {
+            name: "2. 判斷偶數函式 (Bool 回傳)",
+            code: [
+              'def is_even(n):',
+              '    return n % 2 == 0',
+              'print("8 是偶數嗎?", is_even(8))',
+              'print("7 是偶數嗎?", is_even(7))'
+            ],
+            explanations: [
+              { title: "定義判斷函式", desc: "接受數值 n 作為參數。", cpp: "bool is_even(int n) {" },
+              { title: "回傳比較布林值", desc: "n % 2 == 0 結果直接就是 True 或 False，可直接 return！", cpp: "return n % 2 == 0;" },
+              { title: "測試偶數 8", desc: "8 % 2 為 0，回傳 True。", cpp: "is_even(8) -> true" },
+              { title: "測試奇數 7", desc: "7 % 2 為 1，回傳 False。", cpp: "is_even(7) -> false" }
+            ],
+            vars: {},
+            output: "8 是偶數嗎? True\n7 是偶數嗎? False"
+          },
+          {
+            name: "3. 帶有預設值參數的函式",
+            code: [
+              'def greet(name, title="學生"):',
+              '    print("你好,", title, name)',
+              'greet("小明")',
+              'greet("王老師", "尊貴的")'
+            ],
+            explanations: [
+              { title: "預設參數宣告", desc: "title=\"學生\" 設定了預設值，若未傳入該參數將使用預設值。", cpp: "void greet(string name, string title = \"學生\")" },
+              { title: "印出問候語", desc: "格式化組合文字輸出。", cpp: "cout << \"你好, \" << title << \" \" << name;" },
+              { title: "使用預設參數呼叫", desc: "僅傳入一個參數，title 自動套用 \"學生\"。", cpp: "greet(\"小明\");" },
+              { title: "覆蓋預設參數呼叫", desc: "傳入兩個參數，以 \"尊貴的\" 覆蓋預設值。", cpp: "greet(\"王老師\", \"尊貴的\");" }
+            ],
+            vars: {},
+            output: "你好, 學生 小明\n你好, 尊貴的 王老師"
+          }
+        ]
+      }
+    ];
+
+    /* ==========================================
+       3. 測驗題庫 (Quiz Database)
+       ========================================== */
+    const QUIZ_READ_DB = [
+      {
+        scope: "io",
+        question: "執行下列 Python 程式碼後，螢幕會印出什麼？\n\na = \"5\"\nb = \"3\"\nprint(a + b)",
+        options: ["8", "53", "5 3", "程式將會報錯 (Error)"],
+        answer: 1,
+        explanation: "因為 a 與 b 皆是用雙引號包覆的「字串 (str)」，在 Python 中對字串使用加號 + 代表「字串串接」，因此 \"5\" + \"3\" 得到 \"53\"。",
+        cppNote: "在 C++ 中，std::string a = \"5\", b = \"3\"; a + b 的結果也是 \"53\"！若要計算數字加法必須先轉為 int。"
+      },
+      {
+        scope: "ops",
+        question: "執行下列程式碼後，變數 ans 的數值為何？\n\nans = 14 // 4 + 2 ** 3",
+        options: ["11", "11.5", "11.5", "9.5"],
+        answer: 0,
+        explanation: "1. 14 // 4 是整數除法，結果為 3 (截去小數)。\n2. 2 ** 3 代表 2 的 3 次方，結果為 8。\n3. 3 + 8 = 11。",
+        cppNote: "C++ 中無 ** 次方運算子，整數相除 14 / 4 也是 3。"
+      },
+      {
+        scope: "control",
+        question: "關於 Python 的 range(2, 8, 2) 產生的數值序列，下列何者正確？",
+        options: ["2, 3, 4, 5, 6, 7, 8", "2, 4, 6, 8", "2, 4, 6", "2, 5, 8"],
+        answer: 2,
+        explanation: "range(start, stop, step) 語法中，start=2, stop=8, step=2。數值從 2 開始，每次加 2，且「不包含結尾的 8」，因此序列為 2, 4, 6。",
+        cppNote: "相當於 C++ 迴圈：for (int i = 2; i < 8; i += 2)"
+      },
+      {
+        scope: "structs",
+        question: "已知 list 變數 lst = [10, 20, 30, 40, 50]，請問 lst[1:4] 的結果為何？",
+        options: ["[10, 20, 30]", "[20, 30, 40]", "[20, 30, 40, 50]", "[10, 20, 30, 40]"],
+        answer: 1,
+        explanation: "Python 切片 [start:stop] 包含 start 索引，但不包含 stop 索引 (左閉右開)。索引 1 為 20，索引 3 為 40，故切片結果為 [20, 30, 40]。",
+        cppNote: "C++ vector 沒有原生的切片語法，需建立新 vector 並由 iterator 複製。"
+      },
+      {
+        scope: "vars",
+        question: "在 Python 中，關於變數宣告與判斷，下列敘述何者錯誤？",
+        options: [
+          "Python 無需宣告變數資料型態即可直接指派",
+          "單一等號 = 代表將數值指派給變數",
+          "雙等號 == 用於比較兩數值是否相等，傳回布林值",
+          "Python 的布林值可以用小寫的 true 或 false 表示"
+        ],
+        answer: 3,
+        explanation: "Python 的布林值關鍵字必須是大寫開頭的 True 與 False！使用小寫 true/false 會導致 NameError。",
+        cppNote: "C++ 必須使用小寫的 true 與 false。"
+      },
+      {
+        scope: "funcs",
+        question: "請問下列程式碼的執行輸出結果為何？\n\ndef calc(x, y=2):\n    return x * y\n\nprint(calc(5))",
+        options: ["5", "10", "25", "語法錯誤 (少傳入參數)"],
+        answer: 1,
+        explanation: "函式 calc 中參數 y 設有預設值 2。呼叫 calc(5) 時僅傳入 x=5，y 自動帶入預設值 2，故回傳 5 * 2 = 10。",
+        cppNote: "C++ 亦支援預設參數語法：int calc(int x, int y = 2)"
+      }
+    ];
+
+    const QUIZ_PRACTICE_DB = [
+      {
+        scope: "io",
+        title: "實作 1：兩數輸入與整數除法",
+        desc: "請完成以下程式碼，讀取兩個整數 a 與 b，並印出 a 除以 b 的「整數商」與「餘數」（以空格隔開）。",
+        starterCode: "# 假設輸入為 a_str 與 b_str\na_str = \"17\"\nb_str = \"5\"\n\n# 請將字串轉換為整數，並計算整數除法商數 (q) 與餘數 (r)\na = ___ 填空 1 ___\nb = ___ 填空 2 ___\nq = ___ 填空 3 ___\nr = a % b\n\nprint(q, r)",
+        solution: "a = int(a_str)\nb = int(b_str)\nq = a // b\nr = a % b\n\nprint(q, r)",
+        hints: [
+          "提示 1：使用 int() 函式將字串轉為整數。",
+          "提示 2：Python 的整數除法 (Floor division) 算子是 // 而非單斜線 /。",
+          "提示 3：解答即為 a = int(a_str), b = int(b_str), q = a // b。"
+        ]
+      },
+      {
+        scope: "control",
+        title: "實作 2：1 到 N 的奇數總和",
+        desc: "請寫出使用 for 迴圈與 range() 算出 1 到 10 之間所有「奇數」累加總和的程式碼。",
+        starterCode: "total = 0\n# 使用 range(start, stop, step) 產生 1, 3, 5, 7, 9\nfor i in ___ 填空 1 ___:\n    total += i\n\nprint(\"奇數和:\", total)",
+        solution: "total = 0\nfor i in range(1, 11, 2):\n    total += i\n\nprint(\"奇數和:\", total)",
+        hints: [
+          "提示 1：range 的步進值 (step) 可以設定為 2 來產生奇數。",
+          "提示 2：記得 range 的 stop 值不包含在內，如果要涵蓋到 9，stop 必須設為 10 或 11。",
+          "提示 3：填空解答為 range(1, 11, 2) 或 range(1, 10, 2)。"
+        ]
+      },
+      {
+        scope: "structs",
+        title: "實作 3：串列元素的走訪與篩選",
+        desc: "已知有一個分數串列 scores = [45, 70, 82, 59, 90]，請補全程式碼，計算出及格（>=60）的人數。",
+        starterCode: "scores = [45, 70, 82, 59, 90]\ncount = 0\n\nfor s in scores:\n    if ___ 填空 1 ___:\n        count += 1\n\nprint(\"及格人數:\", count)",
+        solution: "scores = [45, 70, 82, 59, 90]\ncount = 0\n\nfor s in scores:\n    if s >= 60:\n        count += 1\n\nprint(\"及格人數:\", count)",
+        hints: [
+          "提示 1：for s in scores 迴圈中，變數 s 代表當前走訪到的分數。",
+          "提示 2：判斷是否及格條件為 s >= 60。",
+          "提示 3：完整填空即為 s >= 60。"
+        ]
+      }
+    ];
+
+    /* ==========================================
+       4. 應用程式狀態與核心邏輯 (App State & Logic)
+       ========================================== */
+    let state = {
+      currentTopicIdx: 0,
+      currentSampleIdx: 0,
+      selectedLineIdx: 0,
+      quizMode: 'read', // 'read' or 'code'
+      quizCurrentIdx: 0,
+      fontSize: '14px',
+      theme: 'dark'
+    };
+
+    // 初始化介面
+    window.addEventListener('DOMContentLoaded', () => {
+      renderBookmarks();
+      loadSample(0, 0);
+      initSettingsEvents();
+      initQuizSection();
+      initOnboardingGuide();
+    });
+
+    // 渲染書籤導覽列
+    function renderBookmarks() {
+      const nav = document.getElementById('bookmarksNav');
+      nav.innerHTML = TOPICS_DATA.map((t, idx) => `
+        <button class="bookmark-btn ${idx === 0 ? 'active' : ''}" onclick="switchTopic(${idx})">
+          ${t.title}
+        </button>
+      `).join('');
+    }
+
+    // 切換主題單元
+    function switchTopic(idx) {
+      sfx.playClick();
+      state.currentTopicIdx = idx;
+      state.currentSampleIdx = 0;
+      state.selectedLineIdx = 0;
+
+      // 更新按鈕樣式
+      document.querySelectorAll('.bookmark-btn').forEach((btn, i) => {
+        btn.classList.toggle('active', i === idx);
+      });
+
+      // 更新標籤與總結
+      const topic = TOPICS_DATA[idx];
+      document.getElementById('currentTopicTag').innerText = topic.title;
+      document.getElementById('topicSummary').innerText = topic.summary;
+
+      loadSample(idx, 0);
+    }
+
+    // 載入特定的程式碼範例
+    function loadSample(topicIdx, sampleIdx) {
+      state.currentSampleIdx = sampleIdx;
+      state.selectedLineIdx = 0;
+      const topic = TOPICS_DATA[topicIdx];
+      const sample = topic.samples[sampleIdx];
+
+      // 渲染範例切換按鈕
+      const btnsContainer = document.getElementById('sampleButtons');
+      btnsContainer.innerHTML = topic.samples.map((s, i) => `
+        <button class="sample-btn ${i === sampleIdx ? 'active' : ''}" onclick="switchSample(${i})">
+          ${s.name}
+        </button>
+      `).join('');
+
+      // 渲染程式碼
+      renderCodeLines(sample.code);
+
+      // 更新說明與 C++ 對照
+      updateExplanation(sample, 0);
+
+      // 清空 Console
+      document.getElementById('consoleOutput').innerText = "> 點擊「模擬執行」看執行結果";
+      renderVariableTable(sample.vars);
+    }
+
+    function switchSample(sampleIdx) {
+      sfx.playClick();
+      loadSample(state.currentTopicIdx, sampleIdx);
+    }
+
+    // 渲染程式碼行（帶語法高亮輔助與點擊事件）
+    function renderCodeLines(lines) {
+      const display = document.getElementById('codeDisplay');
+      display.innerHTML = lines.map((line, idx) => {
+        const highlighted = highlightPython(line);
+        return `
+          <div class="code-line ${idx === 0 ? 'active' : ''}" onclick="selectLine(${idx})">
+            <span class="line-number">${idx + 1}</span>
+            <span class="line-content">${highlighted}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 選擇特定程式碼行
+    function selectLine(lineIdx) {
+      sfx.playClick();
+      state.selectedLineIdx = lineIdx;
+      document.querySelectorAll('.code-line').forEach((el, i) => {
+        el.classList.toggle('active', i === lineIdx);
+      });
+
+      const sample = TOPICS_DATA[state.currentTopicIdx].samples[state.currentSampleIdx];
+      updateExplanation(sample, lineIdx);
+    }
+
+    // 更新說明與 C++ 對照
+    function updateExplanation(sample, lineIdx) {
+      const exp = sample.explanations[lineIdx] || { title: "程式碼解說", desc: "這是一行標準 Python 敘述。", cpp: "與 C++ 邏輯對應。" };
+      document.getElementById('expLineTitle').innerText = `第 ${lineIdx + 1} 行：${exp.title}`;
+      document.getElementById('expLineDesc').innerText = exp.desc;
+      document.getElementById('cppCompareContent').innerText = exp.cpp;
+    }
+
+    // 強化版 Python 語法高亮與 Token 隔離解析器
+    function highlightPython(code) {
+      const tokenRegex = /(#.*)|(".*?"|'.*?')|\b(def|if|elif|else|for|while|in|return|import|break|continue|and|or|not)\b|\b(print|input|int|float|str|len|range|type|append)\b|\b(\d+(?:\.\d+)?)\b/g;
+
+      return code.replace(tokenRegex, (match, comment, string, keyword, func, num) => {
+        if (comment) return `<span class="syn-comment">${escapeHtml(comment)}</span>`;
+        if (string) return `<span class="syn-str">${escapeHtml(string)}</span>`;
+        if (keyword) return `<span class="syn-keyword">${keyword}</span>`;
+        if (func) return `<span class="syn-func">${func}</span>`;
+        if (num) return `<span class="syn-num">${num}</span>`;
+        return match;
+      });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    // 變數 Inspector 表格渲染
+    function renderVariableTable(varsObj) {
+      const tbody = document.getElementById('variableTableBody');
+      const keys = Object.keys(varsObj);
+      if (keys.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="3" style="padding: 6px; color: var(--text-sub); text-align: center;">無區域變數</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = keys.map(k => {
+        const val = varsObj[k];
+        let typeStr = "int";
+        if (val.startsWith('"') || val.startsWith("'")) typeStr = "str";
+        else if (val.includes(".")) typeStr = "float";
+        else if (val === "True" || val === "False") typeStr = "bool";
+        else if (val.startsWith("[")) typeStr = "list";
+
+        return `
+          <tr style="border-bottom: 1px solid var(--border);">
+            <td style="padding: 4px; font-weight: bold; color: var(--accent);">${k}</td>
+            <td style="padding: 4px; color: var(--text-sub);">${typeStr}</td>
+            <td style="padding: 4px; font-family: monospace;">${val}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // 模擬執行按鈕事件
+    document.getElementById('runCodeBtn').addEventListener('click', () => {
+      sfx.playSuccess();
+      const sample = TOPICS_DATA[state.currentTopicIdx].samples[state.currentSampleIdx];
+      const consoleBox = document.getElementById('consoleOutput');
+      consoleBox.innerText = sample.output || "> 執行完成，無輸出。";
+      renderVariableTable(sample.vars);
+    });
+
+    document.getElementById('resetConsoleBtn').addEventListener('click', () => {
+      sfx.playClick();
+      document.getElementById('consoleOutput').innerText = "> Console 已清除";
+    });
+
+    /* ==========================================
+       5. 測驗模組 logic (Quiz Engine)
+       ========================================== */
+    function initQuizSection() {
+      reloadQuiz();
+    }
+
+    function switchQuizMode(mode) {
+      sfx.playClick();
+      state.quizMode = mode;
+      document.getElementById('tabComprehensionBtn').classList.toggle('active', mode === 'read');
+      document.getElementById('tabPracticeBtn').classList.toggle('active', mode === 'code');
+      reloadQuiz();
+    }
+
+    function getSelectedScopes() {
+      return Array.from(document.querySelectorAll('.scope-checkbox:checked')).map(cb => cb.value);
+    }
+
+    function reloadQuiz() {
+      const selectedScopes = getSelectedScopes();
+      const card = document.getElementById('quizCard');
+
+      if (state.quizMode === 'read') {
+        const filtered = QUIZ_READ_DB.filter(q => selectedScopes.includes(q.scope));
+        if (filtered.length === 0) {
+          card.innerHTML = `<div style="text-align:center; color:var(--text-sub);">請在上方勾選至少一個測驗範圍！</div>`;
+          return;
+        }
+        const q = filtered[Math.floor(Math.random() * filtered.length)];
+        renderReadQuiz(q);
+      } else {
+        const filtered = QUIZ_PRACTICE_DB.filter(q => selectedScopes.includes(q.scope));
+        if (filtered.length === 0) {
+          card.innerHTML = `<div style="text-align:center; color:var(--text-sub);">請在上方勾選至少一個測驗範圍！</div>`;
+          return;
+        }
+        const q = filtered[Math.floor(Math.random() * filtered.length)];
+        renderPracticeQuiz(q);
+      }
+    }
+
+    function renderReadQuiz(q) {
+      const card = document.getElementById('quizCard');
+      card.innerHTML = `
+        <div style="font-size:0.8rem; color:var(--accent); font-weight:bold; margin-bottom:6px;">[ 題目分類：${q.scope.toUpperCase()} ]</div>
+        <div style="font-weight:bold; font-size:1rem; white-space:pre-wrap;">${q.question}</div>
+        <div class="options-grid">
+          ${q.options.map((opt, idx) => `
+            <button class="option-btn" onclick="checkReadAnswer(${idx}, ${q.answer}, this)">
+              ${String.fromCharCode(65 + idx)}. ${opt}
+            </button>
+          `).join('')}
+        </div>
+        <div class="quiz-review" id="quizReviewBox">
+          <div style="font-weight:bold; color:var(--py-tag); margin-bottom:4px;">解析與檢討：</div>
+          <div style="font-size:0.9rem;">${q.explanation}</div>
+          <div style="font-size:0.85rem; color:var(--cpp-tag); margin-top:6px; background:rgba(245,158,11,0.1); padding:6px; border-radius:4px;">
+            ⚡ C++ 對照提醒：${q.cppNote}
+          </div>
+        </div>
+      `;
+    }
+
+    function checkReadAnswer(selectedIdx, correctIdx, btnEl) {
+      const allBtns = document.querySelectorAll('.option-btn');
+      allBtns.forEach(b => b.disabled = true);
+
+      if (selectedIdx === correctIdx) {
+        sfx.playSuccess();
+        btnEl.classList.add('correct');
+      } else {
+        sfx.playError();
+        btnEl.classList.add('wrong');
+        allBtns[correctIdx].classList.add('correct');
+      }
+      document.getElementById('quizReviewBox').style.display = 'block';
+    }
+
+    function renderPracticeQuiz(q) {
+      const card = document.getElementById('quizCard');
+      card.innerHTML = `
+        <div style="font-weight:bold; font-size:1.05rem; color:var(--accent);">${q.title}</div>
+        <div style="font-size:0.9rem; margin:8px 0; color:var(--text-main);">${q.desc}</div>
+        <textarea id="practiceCodeInput" style="width:100%; height:140px; background:var(--bg-code); color:var(--text-main); font-family:monospace; padding:10px; border-radius:6px; border:1px solid var(--border); font-size:0.9rem;">${q.starterCode}</textarea>
+        
+        <div style="display:flex; gap:10px; margin-top:10px;">
+          <button class="action-btn action-btn-primary" style="flex:none;" onclick="toggleSolution('${encodeURIComponent(q.solution)}')">👁️ 直接看解答</button>
+          <button class="action-btn action-btn-secondary" style="flex:none;" onclick="showNextHint()">💡 引導式提示</button>
+        </div>
+
+        <div id="solutionBox" style="display:none; margin-top:10px; background:var(--bg-main); padding:10px; border-radius:6px; font-family:monospace; white-space:pre-wrap; border-left:3px solid var(--py-tag);"></div>
+        <div id="hintsContainer"></div>
+      `;
+      window.currentHints = q.hints;
+      window.currentHintStep = 0;
+    }
+
+    function toggleSolution(encodedSol) {
+      sfx.playClick();
+      const sol = decodeURIComponent(encodedSol);
+      const box = document.getElementById('solutionBox');
+      if (box.style.display === 'none') {
+        box.style.display = 'block';
+        box.innerText = "【標準參考解答】\n\n" + sol;
+      } else {
+        box.style.display = 'none';
+      }
+    }
+
+    function showNextHint() {
+      sfx.playClick();
+      const hints = window.currentHints;
+      const step = window.currentHintStep;
+      if (!hints || step >= hints.length) return;
+
+      const container = document.getElementById('hintsContainer');
+      const hintDiv = document.createElement('div');
+      hintDiv.className = 'guided-box';
+      hintDiv.innerText = hints[step];
+      container.appendChild(hintDiv);
+      window.currentHintStep++;
+    }
+
+    /* ==========================================
+       6. 設定選單控制 (Settings Modal)
+       ========================================== */
+    function initSettingsEvents() {
+      const modal = document.getElementById('settingsModal');
+      document.getElementById('openSettingsBtn').addEventListener('click', () => {
+        sfx.playClick();
+        sfx.init();
+        modal.classList.add('active');
+      });
+      document.getElementById('closeSettingsBtn').addEventListener('click', () => {
+        sfx.playClick();
+        modal.classList.remove('active');
+      });
+
+      // 切換主題
+      document.getElementById('themeSelect').addEventListener('change', (e) => {
+        document.documentElement.setAttribute('data-theme', e.target.value);
+      });
+
+      // 音量調整
+      document.getElementById('volumeRange').addEventListener('input', (e) => {
+        sfx.volume = e.target.value / 100;
+      });
+
+      // 字型大小
+      document.getElementById('fontSizeSelect').addEventListener('change', (e) => {
+        document.documentElement.style.setProperty('--font-size-base', e.target.value);
+      });
+    }
+
+    /* ==========================================
+       7. 操作說明新手引導邏輯 (Onboarding Guide)
+       ========================================== */
+    const GUIDE_STEPS = [
+      {
+        title: "👋 歡迎來到 APCS Python 銜接教室",
+        content: "歡迎來到APCS Python 銜接教室！這個教室可以幫助有一定C++基礎的人更輕鬆的學習Python！<br><br>本系統專為已經學過 C++ 基本語法與迴圈的高中生設計，透過「語法對照」與「互動實作」，帶你無痛跨入 Python 與 APCS 檢定！"
+      },
+      {
+        title: "📚 步驟一：頂部單元書籤列表",
+        content: "畫面最上方的<b>「書籤列」</b>依照 APCS 初級考綱分為六大主題：<br>「輸入與輸出」、「變數與型態」、「算術與邏輯」、「流程控制」、「串列與字串」以及「自訂函式」。<br><br>點擊任意書籤，即可立即切換該單元的教學內容。"
+      },
+      {
+        title: "📜 步驟二：逐行程式與 C++ 銜接解說",
+        content: "• <b>最左側面板</b>：每個單元提供至少 3 個精選範例，點擊程式碼的<b>「任何一行」</b>都能單行追蹤！<br>• <b>中間面板</b>：會同步顯示該行程式碼的白話解析，並附上<b>「⚡ C++ 銜接快易通」</b>，提醒你 Python 與 C++ 的關鍵差異（例如縮排取代大括號、整數除法 <code>//</code> 等）。"
+      },
+      {
+        title: "🖥️ 步驟三：模擬執行與變數監視器",
+        content: "• <b>最右側面板</b>：點擊<b>「▶️ 模擬執行」</b>按鈕，即可在黑色終端機畫面中查看程式輸出結果。<br>• 下方的<b>「變數狀態監視器」</b>還會幫你列出程式執行後的變數名稱、資料型態與最終數值。"
+      },
+      {
+        title: "🎯 步驟四：課後小測驗與個人化設定",
+        content: "• <b>頁面最下方</b>：提供「📖 程式識讀測驗」與「💻 程式實作練習（含分步引導提示）」，還能自由勾選想練習的單元範圍。<br>• <b>右上角功能列</b>：點擊<b>「⚙️ 設定」</b>可切換主題配色（如明亮簡約、暗黑科技）與調整音效音量；隨時點擊<b>「📖 操作說明」</b>可再次開啟本導覽。"
+      }
+    ];
+
+    let currentGuideStep = 0;
+
+    function initOnboardingGuide() {
+      const modal = document.getElementById('guideModal');
+      const prevBtn = document.getElementById('guidePrevBtn');
+      const nextBtn = document.getElementById('guideNextBtn');
+      const skipBtn = document.getElementById('guideSkipBtn');
+      const openGuideBtn = document.getElementById('openGuideBtn');
+
+      function closeGuide(isFinished = false) {
+        sfx.init();
+        if (isFinished) {
+          sfx.playSuccess();
+        } else {
+          sfx.playClick();
+        }
+        modal.classList.remove('active');
+      }
+
+      prevBtn.addEventListener('click', () => {
+        if (currentGuideStep > 0) {
+          sfx.init();
+          sfx.playClick();
+          currentGuideStep--;
+          renderGuideStep();
+        }
+      });
+
+      nextBtn.addEventListener('click', () => {
+        if (currentGuideStep < GUIDE_STEPS.length - 1) {
+          sfx.init();
+          sfx.playClick();
+          currentGuideStep++;
+          renderGuideStep();
+        } else {
+          closeGuide(true);
+        }
+      });
+
+      skipBtn.addEventListener('click', () => {
+        closeGuide(false);
+      });
+
+      openGuideBtn.addEventListener('click', () => {
+        sfx.init();
+        sfx.playClick();
+        currentGuideStep = 0;
+        renderGuideStep();
+        modal.classList.add('active');
+      });
+
+      renderGuideStep();
+    }
+
+    function renderGuideStep() {
+      const stepData = GUIDE_STEPS[currentGuideStep];
+      const totalSteps = GUIDE_STEPS.length;
+      const isFirst = currentGuideStep === 0;
+      const isLast = currentGuideStep === totalSteps - 1;
+
+      document.getElementById('guideTitle').innerText = stepData.title;
+      document.getElementById('guideContent').innerHTML = stepData.content;
+      document.getElementById('guideStepBadge').innerText = `${currentGuideStep + 1} / ${totalSteps}`;
+
+      // 渲染進度圓點
+      const dotsContainer = document.getElementById('guideDots');
+      dotsContainer.innerHTML = GUIDE_STEPS.map((_, idx) =>
+        `<span class="guide-dot ${idx === currentGuideStep ? 'active' : ''}"></span>`
+      ).join('');
+
+      // 控制「上一步」按鈕狀態
+      const prevBtn = document.getElementById('guidePrevBtn');
+      prevBtn.disabled = isFirst;
+
+      // 控制「下一步」與最後一頁「結束引導」文字與樣式
+      const nextBtn = document.getElementById('guideNextBtn');
+      if (isLast) {
+        nextBtn.innerText = "結束引導";
+        nextBtn.classList.add('guide-btn-finish');
+      } else {
+        nextBtn.innerText = "下一步 ➡️";
+        nextBtn.classList.remove('guide-btn-finish');
+      }
+    }
+  </script>
+</body>
+</html>

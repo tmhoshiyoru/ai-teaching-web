@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高中化學｜純物質與混合物互動學習</title>
+    <style>
+        /* 全局變數與重置 */
+        :root {
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            
+            /* 分類顏色 */
+            --color-element: #3b82f6;
+            --color-compound: #10b981;
+            --color-homogeneous: #f59e0b;
+            --color-heterogeneous: #ef4444;
+            
+            --radius: 12px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        header {
+            text-align: center;
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        header h1 {
+            color: #1e3a8a;
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* 說明區塊 */
+        .instructions {
+            background-color: #eff6ff;
+            border-left: 4px solid var(--primary-color);
+            padding: 12px 16px;
+            border-radius: 4px;
+            margin-top: 12px;
+            text-align: left;
+            font-size: 0.9rem;
+            color: #1e40af;
+        }
+
+        /* 主要雙欄版面 (桌面端) */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 24px;
+        }
+
+        /* 左側操作區 */
+        .control-panel {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-pool {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-height: 300px;
+            max-height: 520px;
+            overflow-y: auto;
+            padding: 4px;
+        }
+
+        /* 物質卡片樣式 */
+        .item-card {
+            background: #f1f5f9;
+            border: 2px solid #cbd5e1;
+            padding: 12px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            touch-action: manipulation;
+        }
+
+        .item-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .item-card.selected {
+            border-color: var(--primary-color);
+            background-color: #eff6ff;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+        }
+
+        .item-card.dragging {
+            opacity: 0.5;
+            cursor: grabbing;
+        }
+
+        .item-card .formula {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            background: #e2e8f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            pointer-events: none;
+        }
+
+        /* 手機端快速選擇彈窗Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: #ffffff;
+            border-radius: var(--radius);
+            padding: 20px;
+            width: 90%;
+            max-width: 360px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            animation: modalSlideUp 0.2s ease;
+        }
+
+        @keyframes modalSlideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            text-align: center;
+            color: var(--text-main);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+        }
+
+        .modal-btn {
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: #f8fafc;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.15s;
+        }
+
+        .modal-btn:active {
+            background: #e2e8f0;
+        }
+
+        /* 按鈕組 */
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: var(--text-main);
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+
+        /* 右側結果/集線區 */
+        .display-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .classification-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            flex: 1;
+        }
+
+        .drop-zone {
+            background: var(--card-bg);
+            border: 2px dashed #cbd5e1;
+            border-radius: var(--radius);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-height: 220px;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .drop-zone.drag-over {
+            background: #eff6ff;
+            border-color: var(--primary-color);
+        }
+
+        .zone-header {
+            font-weight: 700;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .zone-element { color: var(--color-element); }
+        .zone-compound { color: var(--color-compound); }
+        .zone-homogeneous { color: var(--color-homogeneous); }
+        .zone-heterogeneous { color: var(--color-heterogeneous); }
+
+        .zone-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        /* 反饋訊息 */
+        .feedback-box {
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-weight: 500;
+            display: none;
+        }
+
+        .feedback-box.show {
+            display: block;
+        }
+
+        .feedback-box.warning {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+
+        .feedback-box.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        /* 下方原理解釋區 */
+        .theory-section {
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .theory-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .theory-card {
+            padding: 16px;
+            border-radius: 8px;
+            border-left: 4px solid;
+            background: #f8fafc;
+        }
+
+        .theory-card.element { border-color: var(--color-element); }
+        .theory-card.compound { border-color: var(--color-compound); }
+        .theory-card.homogeneous { border-color: var(--color-homogeneous); }
+        .theory-card.heterogeneous { border-color: var(--color-heterogeneous); }
+
+        .theory-card h3 {
+            font-size: 1.05rem;
+            margin-bottom: 6px;
+        }
+
+        .theory-card p {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+        }
+
+        /* 實力測驗區 */
+        .quiz-section {
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .quiz-option {
+            display: block;
+            margin: 10px 0;
+            padding: 12px 16px;
+            background: #f1f5f9;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quiz-option:hover {
+            background: #e2e8f0;
+        }
+
+        .quiz-option input {
+            margin-right: 10px;
+        }
+
+        .quiz-result {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            display: none;
+        }
+
+        /* 卡片正誤樣式標示 */
+        .item-card.correct {
+            border-color: #10b981;
+            background-color: #ecfdf5;
+        }
+
+        .item-card.incorrect {
+            border-color: #ef4444;
+            background-color: #fef2f2;
+        }
+
+        /* 響應式調整：手機版改為上下排列 */
+        @media (max-width: 850px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .classification-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .theory-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card-pool {
+                max-height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- 頁頭 -->
+    <header>
+        <h1>🧪 物質分類互動實驗室</h1>
+        <p>國高中化學概念：純物質與混合物的分類與判別</p>
+        <div class="instructions">
+            <strong>💡 操作說明：</strong>
+            請將左側的「待分類物質卡片」透過<strong>拖曳</strong>或<strong>點擊選擇目標</strong>的方式移入右側正確的分類框中。完成後點擊「檢查答案」，觀察分析與回饋！
+        </div>
+    </header>
+
+    <!-- 主互動區域 -->
+    <div class="main-layout">
+        <!-- 左側：操作設定與待分類卡片 -->
+        <div class="control-panel">
+            <div class="section-title">
+                <span>📦 待分類物質</span>
+                <span id="remaining-count" style="font-size: 0.85rem; color: var(--text-muted);">共 8 項</span>
+            </div>
+
+            <!-- 卡片集線區 -->
+            <div class="card-pool" id="card-pool" onclick="handlePoolClick(event)" ondragover="handleDragOver(event)" ondrop="handleDrop(event, 'pool')">
+                <!-- 由 JS 動態生成卡片 -->
+            </div>
+
+            <!-- 操作按鈕區 -->
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="checkAnswers()">檢查答案</button>
+                <button class="btn btn-secondary" onclick="resetApp()">重設實驗</button>
+            </div>
+        </div>
+
+        <!-- 右側：分類結果放置區 -->
+        <div class="display-panel">
+            <!-- 狀態提示 -->
+            <div id="feedback" class="feedback-box"></div>
+
+            <div class="classification-grid">
+                <!-- 1. 元素 -->
+                <div class="drop-zone" onclick="handleZoneClick(event, 'element')" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'element')">
+                    <div class="zone-header zone-element">
+                        <span>⚛️ 元素 (Element)</span>
+                    </div>
+                    <div class="zone-content" id="zone-element"></div>
+                </div>
+
+                <!-- 2. 化合物 -->
+                <div class="drop-zone" onclick="handleZoneClick(event, 'compound')" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'compound')">
+                    <div class="zone-header zone-compound">
+                        <span>🧪 化合物 (Compound)</span>
+                    </div>
+                    <div class="zone-content" id="zone-compound"></div>
+                </div>
+
+                <!-- 3. 均勻混合物 -->
+                <div class="drop-zone" onclick="handleZoneClick(event, 'homogeneous')" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'homogeneous')">
+                    <div class="zone-header zone-homogeneous">
+                        <span>🥛 均勻混合物 (Homogeneous)</span>
+                    </div>
+                    <div class="zone-content" id="zone-homogeneous"></div>
+                </div>
+
+                <!-- 4. 非均勻混合物 -->
+                <div class="drop-zone" onclick="handleZoneClick(event, 'heterogeneous')" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 'heterogeneous')">
+                    <div class="zone-header zone-heterogeneous">
+                        <span>🧋 非均勻混合物 (Heterogeneous)</span>
+                    </div>
+                    <div class="zone-content" id="zone-heterogeneous"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 手機端分類選擇彈窗 Modal -->
+    <div class="modal-overlay" id="category-modal" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-title" id="modal-item-title">選擇分類歸屬</div>
+            <button class="modal-btn zone-element" onclick="selectCategory('element')">⚛️ 元素 (Element)</button>
+            <button class="modal-btn zone-compound" onclick="selectCategory('compound')">🧪 化合物 (Compound)</button>
+            <button class="modal-btn zone-homogeneous" onclick="selectCategory('homogeneous')">🥛 均勻混合物</button>
+            <button class="modal-btn zone-heterogeneous" onclick="selectCategory('heterogeneous')">🧋 非均勻混合物</button>
+            <button class="modal-btn" style="color: var(--text-muted);" onclick="selectCategory('pool')">↩️ 放回待分類區</button>
+        </div>
+    </div>
+
+    <!-- 原理解釋區 -->
+    <div class="theory-section">
+        <div class="section-title">📘 核心化學概念解析</div>
+        <div class="theory-grid">
+            <div class="theory-card element">
+                <h3>元素 (Element)</h3>
+                <p>屬於<strong>純物質</strong>。由同種原子所組成，無法再用一般化學方法分解成更簡單的物質（例如：黃金 Au、石墨 C、氧氣 O₂）。</p>
+            </div>
+            <div class="theory-card compound">
+                <h3>化合物 (Compound)</h3>
+                <p>屬於<strong>純物質</strong>。由兩種或兩種以上的元素依固定質量比化合而成，具有固定的熔沸點（例如：純水 H₂O、食鹽 NaCl、二氧化碳 CO₂）。</p>
+            </div>
+            <div class="theory-card homogeneous">
+                <h3>均勻混合物 (溶液)</h3>
+                <p>屬於<strong>混合物</strong>。兩種以上純物質混合，外觀各處性質均一，無明顯相界面（例如：生理食鹽水、空氣、黃銅合金）。</p>
+            </div>
+            <div class="theory-card heterogeneous">
+                <h3>非均勻混合物</h3>
+                <p>屬於<strong>混合物</strong>。組成不均勻，肉眼或顯微鏡下可看出明顯相界面或不同顆粒（例如：珍珠奶茶、泥沙水、花崗岩）。</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 實力測驗與觀念釐清 -->
+    <div class="quiz-section">
+        <div class="section-title">✏️ 課本觀念隨堂小考</div>
+        <p style="margin-top: 10px;"><strong>題目：</strong>關於「24K金」與「18K金」的化學分類描述，下列何者正確？</p>
+        <div id="quiz-options">
+            <label class="quiz-option">
+                <input type="radio" name="quiz" value="A" onclick="checkQuiz('A')">
+                (A) 兩者皆為純物質中的元素。
+            </label>
+            <label class="quiz-option">
+                <input type="radio" name="quiz" value="B" onclick="checkQuiz('B')">
+                (B) 24K金為化合物，18K金為混合物。
+            </label>
+            <label class="quiz-option">
+                <input type="radio" name="quiz" value="C" onclick="checkQuiz('C')">
+                (C) 24K金為元素（純物質），18K金為合金（均勻混合物）。
+            </label>
+            <label class="quiz-option">
+                <input type="radio" name="quiz" value="D" onclick="checkQuiz('D')">
+                (D) 兩者皆有固定的熔點與沸點。
+            </label>
+        </div>
+        <div id="quiz-result" class="quiz-result"></div>
+    </div>
+</div>
+
+<script>
+    // 1. 物質資料庫定義（已移除提示詞與化學式/分類說明）
+    const itemsData = [
+        { id: '1', name: '銅線', formula: '', category: 'element' },
+        { id: '2', name: '石墨棒', formula: '', category: 'element' },
+        { id: '3', name: '純水', formula: '', category: 'compound' },
+        { id: '4', name: '二氧化碳', formula: '', category: 'compound' },
+        { id: '5', name: '生理食鹽水', formula: '', category: 'homogeneous' },
+        { id: '6', name: '空氣', formula: '', category: 'homogeneous' },
+        { id: '7', name: '珍珠奶茶', formula: '', category: 'heterogeneous' },
+        { id: '8', name: '泥沙水', formula: '', category: 'heterogeneous' }
+    ];
+
+    // 狀態記錄：卡片當前放置的位置
+    let cardState = {}; // { '1': 'pool', '2': 'element', ... }
+    let activeCardId = null; // 手機點擊選取的卡片 ID
+    let shuffledItems = []; // 隨機排序後的物質陣列
+
+    // Fisher-Yates 隨機洗牌演算法
+    function shuffleArray(array) {
+        const arr = [...array];
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    // 初始化應用
+    function initApp() {
+        cardState = {};
+        activeCardId = null;
+        // 每次初始化/重設時，將物質卡片隨機打亂順序
+        shuffledItems = shuffleArray(itemsData);
+        itemsData.forEach(item => {
+            cardState[item.id] = 'pool';
+        });
+        renderCards();
+        hideFeedback();
+    }
+
+    // 渲染卡片至對應區域
+    function renderCards() {
+        // 清空所有容器
+        document.getElementById('card-pool').innerHTML = '';
+        document.getElementById('zone-element').innerHTML = '';
+        document.getElementById('zone-compound').innerHTML = '';
+        document.getElementById('zone-homogeneous').innerHTML = '';
+        document.getElementById('zone-heterogeneous').innerHTML = '';
+
+        let poolCount = 0;
+
+        // 使用隨機打亂後的 shuffledItems 進行渲染
+        shuffledItems.forEach(item => {
+            const cardEl = createCardElement(item);
+            const targetZoneId = cardState[item.id];
+
+            if (targetZoneId === 'pool') {
+                document.getElementById('card-pool').appendChild(cardEl);
+                poolCount++;
+            } else {
+                document.getElementById(`zone-${targetZoneId}`).appendChild(cardEl);
+            }
+        });
+
+        // 更新剩餘數量標記
+        document.getElementById('remaining-count').innerText = `待分類：${poolCount} 項`;
+    }
+
+    // 建立卡片 DOM 元素
+    function createCardElement(item) {
+        const card = document.createElement('div');
+        card.className = 'item-card';
+        card.draggable = true;
+        card.id = `card-${item.id}`;
+        card.dataset.id = item.id;
+        card.innerHTML = `
+            <span><strong>${item.name}</strong></span>
+            ${item.formula ? `<span class="formula">${item.formula}</span>` : ''}
+        `;
+
+        // 點擊觸發手機選單 Modal
+        card.onclick = (e) => {
+            e.stopPropagation();
+            openModal(item);
+        };
+
+        // 拖曳事件繫結 (電腦端)
+        card.ondragstart = (e) => {
+            e.dataTransfer.setData('text/plain', item.id);
+            card.classList.add('dragging');
+        };
+
+        card.ondragend = () => {
+            card.classList.remove('dragging');
+        };
+
+        return card;
+    }
+
+    // 手機端點擊彈窗邏輯
+    function openModal(item) {
+        activeCardId = item.id;
+        document.getElementById('modal-item-title').innerText = `將「${item.name}」歸類至：`;
+        document.getElementById('category-modal').classList.add('active');
+    }
+
+    function closeModal(e) {
+        if (e) e.stopPropagation();
+        document.getElementById('category-modal').classList.remove('active');
+        activeCardId = null;
+    }
+
+    function selectCategory(targetZone) {
+        if (activeCardId) {
+            cardState[activeCardId] = targetZone;
+            renderCards();
+            clearCardValidationStyles();
+            hideFeedback();
+            closeModal();
+        }
+    }
+
+    // 拖曳 Hover 處理 (電腦端)
+    function handleDragOver(e) {
+        e.preventDefault();
+        const dropZone = e.currentTarget.classList.contains('drop-zone') ? e.currentTarget : null;
+        if (dropZone) dropZone.classList.add('drag-over');
+    }
+
+    function handleDragLeave(e) {
+        const dropZone = e.currentTarget.classList.contains('drop-zone') ? e.currentTarget : null;
+        if (dropZone) dropZone.classList.remove('drag-over');
+    }
+
+    // 放下卡片處理 (電腦端)
+    function handleDrop(e, targetZone) {
+        e.preventDefault();
+        const dropZone = e.currentTarget.classList.contains('drop-zone') ? e.currentTarget : null;
+        if (dropZone) dropZone.classList.remove('drag-over');
+
+        const itemId = e.dataTransfer.getData('text/plain');
+        if (itemId && cardState.hasOwnProperty(itemId)) {
+            cardState[itemId] = targetZone;
+            renderCards();
+            clearCardValidationStyles();
+            hideFeedback();
+        }
+    }
+
+    // 清除驗證樣式
+    function clearCardValidationStyles() {
+        document.querySelectorAll('.item-card').forEach(card => {
+            card.classList.remove('correct', 'incorrect');
+        });
+    }
+
+    // 輸入檢查與作答回饋
+    function checkAnswers() {
+        // 輸入檢查：是否還有未分類卡片
+        const unassigned = Object.values(cardState).filter(zone => zone === 'pool');
+        const feedbackEl = document.getElementById('feedback');
+
+        if (unassigned.length > 0) {
+            showFeedback(`⚠️ 還有 ${unassigned.length} 個物質尚未分類，請全部歸類後再檢查！`, 'warning');
+            return;
+        }
+
+        // 開始比對答案
+        let correctCount = 0;
+        const total = itemsData.length;
+
+        itemsData.forEach(item => {
+            const currentZone = cardState[item.id];
+            const cardEl = document.getElementById(`card-${item.id}`);
+
+            if (currentZone === item.category) {
+                correctCount++;
+                if (cardEl) cardEl.classList.add('correct');
+            } else {
+                if (cardEl) cardEl.classList.add('incorrect');
+            }
+        });
+
+        // 呈現總結回饋
+        if (correctCount === total) {
+            showFeedback(`🎉 太棒了！全對（${correctCount}/${total}）！你已精通純物質與混合物的分類原則。`, 'success');
+        } else {
+            showFeedback(`💡 分類結果：答對 ${correctCount} 項 / 共 ${total} 項。標示紅框者表示分類有誤，請再試試看！`, 'warning');
+        }
+    }
+
+    function showFeedback(text, type) {
+        const feedbackEl = document.getElementById('feedback');
+        feedbackEl.innerText = text;
+        feedbackEl.className = `feedback-box show ${type}`;
+    }
+
+    function hideFeedback() {
+        const feedbackEl = document.getElementById('feedback');
+        feedbackEl.className = 'feedback-box';
+    }
+
+    // 重設實驗
+    function resetApp() {
+        initApp();
+    }
+
+    // 課本觀念測驗檢查
+    function checkQuiz(selected) {
+        const resultEl = document.getElementById('quiz-result');
+        resultEl.style.display = 'block';
+
+        if (selected === 'C') {
+            resultEl.style.background = '#d1fae5';
+            resultEl.style.color = '#065f46';
+            resultEl.innerHTML = '<strong>✅ 正確！</strong> 24K金為 100% 純金（元素 Cu/Au 中的 Au）；18K金含有 75% 黃金與 25% 其他金屬（如銅、銀），屬於合金（均勻混合物）。';
+        } else {
+            resultEl.style.background = '#fee2e2';
+            resultEl.style.color = '#991b1b';
+            resultEl.innerHTML = '<strong>❌ 觀念有誤：</strong> 請注意 K 金代表黃金純度。24K金為純金（元素）；18K金則是金與其他金屬構成的合金，為均勻混合物。';
+        }
+    }
+
+    // 頁面載入後初始化
+    window.onload = initApp;
+</script>
+
+</body>
+</html>

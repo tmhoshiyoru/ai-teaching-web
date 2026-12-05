@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>電腦基礎｜網路與離線檔案</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter & Noto Sans TC -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #f1f5f9;
+        }
+        .file-card {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .file-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        /* Offline pulse animation */
+        @keyframes pulse-red {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        .animate-offline-pulse {
+            animation: pulse-red 2s infinite;
+        }
+        /* Custom Scrollbar */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col selection:bg-sky-500 selection:text-white">
+
+    <!-- Header & Network Status Switcher -->
+    <header id="app-header" class="bg-slate-900 text-white shadow-xl sticky top-0 z-50 transition-colors duration-500">
+        <div class="max-w-7xl mx-auto px-4 py-3.5 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+            
+            <div class="flex items-center space-x-3">
+                <div class="p-2.5 bg-white/10 rounded-xl backdrop-blur-md border border-white/20">
+                    <i id="header-icon" class="fa-solid fa-wifi text-2xl text-emerald-400"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-black tracking-tight flex items-center gap-2">
+                        電腦基礎｜網路與離線檔案
+                        <span id="network-badge" class="text-xs bg-emerald-500 text-slate-950 px-2.5 py-0.5 rounded-full font-bold transition-all">
+                            網路已連線
+                        </span>
+                    </h1>
+                    <p class="text-xs text-slate-300 font-medium">切換連線狀態 · 體驗本機檔案與網路服務的差異</p>
+                </div>
+            </div>
+
+            <!-- Network Toggle Switcher -->
+            <div class="flex items-center gap-3 bg-slate-800/90 p-2 rounded-2xl border border-slate-700/80 shadow-inner">
+                <span class="text-xs font-bold text-slate-300 ml-1">模擬連線狀態：</span>
+                
+                <button id="btn-net-online" onclick="setNetworkState(true)" class="px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all duration-300 flex items-center gap-2 bg-emerald-500 text-slate-950 shadow-md">
+                    <i class="fa-solid fa-wifi"></i> 連線 (Online)
+                </button>
+                
+                <button id="btn-net-offline" onclick="setNetworkState(false)" class="px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all duration-300 flex items-center gap-2 text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-plane"></i> 離線 (Offline)
+                </button>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- Main Content Layout -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Banner Notification when Offline -->
+        <div id="offline-banner" class="hidden bg-amber-500 text-slate-950 p-4 rounded-2xl shadow-lg border-2 border-amber-400 flex items-center justify-between animate-fade-in">
+            <div class="flex items-center gap-3">
+                <i class="fa-solid fa-triangle-exclamation text-2xl animate-bounce"></i>
+                <div>
+                    <h3 class="font-black text-sm sm:text-base">當前處於「離線／飛航模式」！</h3>
+                    <p class="text-xs text-slate-900 font-medium">試試看點擊下方的各種檔案與服務，觀察哪些還能開啟？哪些需要連線？</p>
+                </div>
+            </div>
+            <button onclick="setNetworkState(true)" class="px-3 py-1.5 bg-slate-950 text-white rounded-xl text-xs font-bold hover:bg-slate-800 transition shrink-0">
+                恢復連線
+            </button>
+        </div>
+
+        <!-- Mode Navigation Tabs -->
+        <div class="flex bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200 w-fit mx-auto sm:mx-0">
+            <button id="tab-sandbox" onclick="switchTab('sandbox')" class="px-5 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all bg-sky-600 text-white shadow">
+                <i class="fa-solid fa-laptop-code mr-1.5"></i>檔案與服務試開區
+            </button>
+            <button id="tab-learn" onclick="switchTab('learn')" class="px-5 py-2 text-xs sm:text-sm font-bold rounded-xl text-slate-600 hover:bg-slate-100 transition-all">
+                <i class="fa-solid fa-book-open mr-1.5"></i>觀念剖析與評量
+            </button>
+        </div>
+
+        <!-- ================= SANDBOX SECTION ================= -->
+        <div id="section-sandbox" class="space-y-6">
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                <!-- Left Panel: Local Files (Hard Drive) -->
+                <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="p-2 bg-blue-100 text-blue-700 rounded-xl">
+                                <i class="fa-solid fa-hard-drive text-lg"></i>
+                            </div>
+                            <div>
+                                <h2 class="font-black text-base sm:text-lg text-slate-800">本機儲存檔案 (Local Files)</h2>
+                                <p class="text-xs text-slate-400 font-medium">已儲存在電腦 C 槽或 D 槽中的檔案</p>
+                            </div>
+                        </div>
+                        <span class="text-xs bg-blue-50 text-blue-700 font-bold px-2.5 py-1 rounded-full border border-blue-200">
+                            不需要網路
+                        </span>
+                    </div>
+
+                    <!-- Local Files Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        
+                        <!-- File 1: Word Document -->
+                        <div onclick="openItem('local-doc')" class="file-card cursor-pointer p-4 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-blue-400 flex items-center gap-3">
+                            <div class="w-12 h-12 bg-blue-600 text-white rounded-xl flex items-center justify-center shrink-0 text-xl font-bold">
+                                <i class="fa-solid fa-file-word"></i>
+                            </div>
+                            <div class="overflow-hidden">
+                                <h4 class="font-bold text-sm text-slate-800 truncate">期末報告草稿.docx</h4>
+                                <span class="text-[11px] text-slate-400 font-mono">2.4 MB · 本機文件</span>
+                            </div>
+                        </div>
+
+                        <!-- File 2: Local Photo -->
+                        <div onclick="openItem('local-img')" class="file-card cursor-pointer p-4 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-blue-400 flex items-center gap-3">
+                            <div class="w-12 h-12 bg-emerald-600 text-white rounded-xl flex items-center justify-center shrink-0 text-xl font-bold">
+                                <i class="fa-solid fa-file-image"></i>
+                            </div>
+                            <div class="overflow-hidden">
+                                <h4 class="font-bold text-sm text-slate-800 truncate">校外教學照片.jpg</h4>
+                                <span class="text-[11px] text-slate-400 font-mono">4.1 MB · 本機圖片</span>
+                            </div>
+                        </div>
+
+                        <!-- File 3: Downloaded Video -->
+                        <div onclick="openItem('local-video')" class="file-card cursor-pointer p-4 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-blue-400 flex items-center gap-3">
+                            <div class="w-12 h-12 bg-purple-600 text-white rounded-xl flex items-center justify-center shrink-0 text-xl font-bold">
+                                <i class="fa-solid fa-file-video"></i>
+                            </div>
+                            <div class="overflow-hidden">
+                                <h4 class="font-bold text-sm text-slate-800 truncate">下載的教學影片.mp4</h4>
+                                <span class="text-[11px] text-slate-400 font-mono">150 MB · 本機影片</span>
+                            </div>
+                        </div>
+
+                        <!-- File 4: Text File -->
+                        <div onclick="openItem('local-txt')" class="file-card cursor-pointer p-4 rounded-2xl bg-slate-50 border border-slate-200/80 hover:border-blue-400 flex items-center gap-3">
+                            <div class="w-12 h-12 bg-slate-600 text-white rounded-xl flex items-center justify-center shrink-0 text-xl font-bold">
+                                <i class="fa-solid fa-file-lines"></i>
+                            </div>
+                            <div class="overflow-hidden">
+                                <h4 class="font-bold text-sm text-slate-800 truncate">個人備忘錄.txt</h4>
+                                <span class="text-[11px] text-slate-400 font-mono">12 KB · 本機文字</span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Right Panel: Network Services (Cloud / Web) -->
+                <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="p-2 bg-indigo-100 text-indigo-700 rounded-xl">
+                                <i class="fa-solid fa-cloud text-lg"></i>
+                            </div>
+                            <div>
+                                <h2 class="font-black text-base sm:text-lg text-slate-800">網路與雲端服務 (Online Services)</h2>
+                                <p class="text-xs text-slate-400 font-medium">位於遠端伺服器，需要傳輸資料的服務</p>
+                            </div>
+                        </div>
+                        <span id="cloud-badge" class="text-xs bg-indigo-50 text-indigo-700 font-bold px-2.5 py-1 rounded-full border border-indigo-200">
+                            需要連線 🌐
+                        </span>
+                    </div>
+
+                    <!-- Online Services Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        
+                        <!-- Service 1: Cloud Docs -->
+                        <div onclick="openItem('cloud-doc')" class="file-card cursor-pointer p-4 rounded-2xl bg-indigo-50/50 border border-indigo-100 hover:border-indigo-400 flex items-center gap-3">
+                            <div class="w-12 h-12 bg-amber-500 text-white rounded-xl flex items-center justify-center shrink-0 text-xl font-bold">
+                                <i class="fa-solid fa-users-rectangle"></i>
+                            </div>
+                            <div class="overflow-hidden">
+                                <h4 class="font-bold text-sm text-slate-800 truncate">Google 雲端共用簡報</h4>
+                                <span class="text-[11px] text-indigo-500 font-medium">線上多人共同編輯</span>
+                            </div>
+                        </div>
+
+                        <!-- Service 2: Video Streaming -->
+                        <div onclick="openItem('cloud-stream')" class="file-card cursor-pointer p-4 rounded-2xl bg-indigo-50/50 border border-indigo-100 hover:border-indigo-400 flex items-center gap-3">
+                            <div class="w-12 h-12 bg-red-600 text-white rounded-xl flex items-center justify-center shrink-0 text-xl font-bold">
+                                <i class="fa-brands fa-youtube"></i>
+                            </div>
+                            <div class="overflow-hidden">
+                                <h4 class="font-bold text-sm text-slate-800 truncate">YouTube 4K 線上影片</h4>
+                                <span class="text-[11px] text-indigo-500 font-medium">即時串流資料傳輸</span>
+                            </div>
+                        </div>
+
+                        <!-- Service 3: Web Search -->
+                        <div onclick="openItem('cloud-web')" class="file-card cursor-pointer p-4 rounded-2xl bg-indigo-50/50 border border-indigo-100 hover:border-indigo-400 flex items-center gap-3">
+                            <div class="w-12 h-12 bg-sky-500 text-white rounded-xl flex items-center justify-center shrink-0 text-xl font-bold">
+                                <i class="fa-solid fa-globe"></i>
+                            </div>
+                            <div class="overflow-hidden">
+                                <h4 class="font-bold text-sm text-slate-800 truncate">維基百科網頁搜尋</h4>
+                                <span class="text-[11px] text-indigo-500 font-medium">HTTP 網站伺服器</span>
+                            </div>
+                        </div>
+
+                        <!-- Service 4: Online Game -->
+                        <div onclick="openItem('cloud-game')" class="file-card cursor-pointer p-4 rounded-2xl bg-indigo-50/50 border border-indigo-100 hover:border-indigo-400 flex items-center gap-3">
+                            <div class="w-12 h-12 bg-emerald-500 text-white rounded-xl flex items-center justify-center shrink-0 text-xl font-bold">
+                                <i class="fa-solid fa-gamepad"></i>
+                            </div>
+                            <div class="overflow-hidden">
+                                <h4 class="font-bold text-sm text-slate-800 truncate">線上對戰遊戲</h4>
+                                <span class="text-[11px] text-indigo-500 font-medium">即時伺服器同步</span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Real-time Activity Log -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+                <h3 class="text-xs font-bold uppercase text-slate-400 tracking-wider mb-2 flex items-center gap-1.5">
+                    <i class="fa-solid fa-clock-rotate-left text-slate-500"></i> 操作測試紀錄 Log
+                </h3>
+                <div id="activity-log" class="font-mono text-xs text-slate-200 bg-slate-900 p-3 rounded-xl h-24 overflow-y-auto custom-scrollbar space-y-1">
+                    <div>[系統即時] 準備完畢。請點擊上方任意檔案或切換「網路連線／離線狀態」進行實驗。</div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ================= LEARN & QUIZ SECTION ================= -->
+        <div id="section-learn" class="hidden space-y-6">
+
+            <!-- Teacher Concept Box -->
+            <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl">
+                <h2 class="text-lg sm:text-xl font-black text-amber-300 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-graduation-cap text-2xl"></i>資深老師觀念小錦囊
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-sm">
+                    <div class="bg-white/10 border border-white/10 rounded-2xl p-4 backdrop-blur-md">
+                        <h3 class="font-bold text-sky-300 mb-2 text-base flex items-center gap-2">
+                            <i class="fa-solid fa-hard-drive"></i> 本機檔案 (Local Files)
+                        </h3>
+                        <ul class="space-y-2 text-slate-200 text-xs sm:text-sm leading-relaxed">
+                            <li>• <strong>位置：</strong>實體儲存在你手邊這台電腦的硬碟（HDD/SSD）、隨身碟或記憶卡中。</li>
+                            <li>• <strong>優點：</strong>無需任何網路，隨時隨地都可以打開讀取與修改。</li>
+                            <li>• <strong>限制：</strong>若電腦硬碟故障，資料可能遺失；其他人無法跨裝置同時編輯。</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-white/10 border border-white/10 rounded-2xl p-4 backdrop-blur-md">
+                        <h3 class="font-bold text-indigo-300 mb-2 text-base flex items-center gap-2">
+                            <i class="fa-solid fa-cloud-arrow-up"></i> 網路與雲端服務 (Cloud Services)
+                        </h3>
+                        <ul class="space-y-2 text-slate-200 text-xs sm:text-sm leading-relaxed">
+                            <li>• <strong>位置：</strong>儲存在遠在千里之外的「雲端伺服器（Server）」中。</li>
+                            <li>• <strong>優點：</strong>只要連上網路，用任何手機或電腦登入就能存取，還能多人共同編輯。</li>
+                            <li>• <strong>限制：</strong>沒有網路時（如斷網、搭飛機），就無法存取或更新內容。</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Quiz -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 max-w-3xl mx-auto">
+                <div class="flex justify-between items-center border-b border-slate-100 pb-4 mb-6">
+                    <div>
+                        <h3 class="text-lg font-black text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-circle-question text-sky-600"></i>觀念小試身手
+                        </h3>
+                        <p class="text-xs text-slate-500">測試你是否掌握了本機與網路檔案的關鍵概念！</p>
+                    </div>
+                    <div class="bg-sky-50 px-4 py-2 rounded-2xl border border-sky-100 text-center">
+                        <span class="block text-[10px] font-black uppercase text-sky-500 tracking-wider">目前得分</span>
+                        <span id="quiz-score" class="text-xl font-black text-sky-700">0</span>
+                    </div>
+                </div>
+
+                <!-- Quiz Card Container -->
+                <div id="quiz-container" class="space-y-6">
+                    <h4 id="quiz-question" class="text-base sm:text-lg font-bold text-slate-800">
+                        載入題目中...
+                    </h4>
+
+                    <div id="quiz-options" class="grid grid-cols-1 gap-3">
+                        <!-- Options dynamically generated -->
+                    </div>
+
+                    <div id="quiz-feedback" class="hidden p-4 rounded-2xl text-sm font-bold leading-relaxed">
+                        <!-- Feedback text -->
+                    </div>
+
+                    <button id="btn-next-quiz" onclick="nextQuiz()" class="hidden w-full py-3.5 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-2xl shadow-md transition flex items-center justify-center gap-2">
+                        下一題 <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- File Preview & Network Error Modal Popup -->
+    <div id="viewer-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-slate-200 transform transition-all scale-95 opacity-0 duration-200" id="modal-box">
+            
+            <!-- Modal Header -->
+            <div id="modal-header-bg" class="px-6 py-4 bg-slate-900 text-white flex justify-between items-center">
+                <div class="flex items-center gap-2.5">
+                    <i id="modal-icon" class="text-xl"></i>
+                    <h3 id="modal-title" class="font-bold text-base sm:text-lg truncate">標題</h3>
+                </div>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-white transition w-8 h-8 rounded-full flex items-center justify-center hover:bg-white/10">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Modal Content Body -->
+            <div id="modal-body" class="p-6 text-slate-700 text-sm space-y-4">
+                <!-- Content injected dynamically -->
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="bg-slate-50 px-6 py-3.5 border-t border-slate-100 flex justify-end">
+                <button onclick="closeModal()" class="px-5 py-2 bg-slate-800 text-white text-xs font-bold rounded-xl hover:bg-slate-700 transition">
+                    關閉視窗
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-400 font-medium">
+            國小/國中電腦基礎課程輔助教材 · 網路與離線檔案觀念單元
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // State Management
+        let isOnline = true;
+        let quizScore = 0;
+        let currentQuizIndex = 0;
+
+        // Quiz Questions Data
+        const quizData = [
+            {
+                question: "1. 小明搭乘飛機開啟了「飛航模式（無網路）」，以下哪件事他【依然能夠】在電腦上順利完成？",
+                options: [
+                    { text: "播放已經下載在 C 槽中的 .mp4 教學影片", correct: true, explain: "答對了！已經下載在電腦硬碟中的影片屬於本機檔案，完全不需要網路連線就能觀看。" },
+                    { text: "登入 YouTube 觀看最新上架的網路直播", correct: false, explain: "不對喔！YouTube 直播屬於線上串流服務，必須連線上網才能接收傳輸資料。" },
+                    { text: "與同學一起線上共同編輯 Google 雲端文件", correct: false, explain: "不對喔！雲端文件部位於遠端伺服器，沒有網路就無法同步與更新內容。" },
+                    { text: "開啟網頁瀏覽器搜尋維基百科的最新資料", correct: false, explain: "不對喔！網頁搜尋需要連線至網站伺服器傳輸網頁資料。" }
+                ]
+            },
+            {
+                question: "2. 為何「本機檔案」在沒有網路的時候仍然可以打開？",
+                options: [
+                    { text: "因為檔案的實體資料已經存在你手邊電腦的硬碟中", correct: true, explain: "完全正確！本機檔案的資料直接儲存在你面前電腦的儲存媒介（如 HDD 或 SSD）中。" },
+                    { text: "因為電腦會偷偷自動連接鄰居的無線網路", correct: false, explain: "不對喔！開啟飛航模式或無連線時，電腦是不會自動連網的。" },
+                    { text: "因為離線檔案會自動從空中抓取資料", correct: false, explain: "不對喔！資料必須有實體媒介，不可能憑空從空中抓取。" }
+                ]
+            },
+            {
+                question: "3. 如果你想和班上 3 位同學【同時共同編輯】同一份專題簡報，選擇哪一種方式最合適？",
+                options: [
+                    { text: "使用 Google 雲端簡報（雲端服務）", correct: true, explain: "沒錯！雲端服務的優勢就是資料存於網路伺服器，方便多人跨裝置同時連線編輯。" },
+                    { text: "存成 Word 檔保存在自己的電腦桌面（本機檔案）", correct: false, explain: "不對喔！放在你自己電腦桌面的本機檔案，其他人是無法跨電腦同時開啟與修改的。" }
+                ]
+            }
+        ];
+
+        // System Init
+        window.addEventListener('DOMContentLoaded', () => {
+            renderQuiz();
+        });
+
+        // Network Toggle Function
+        function setNetworkState(online) {
+            isOnline = online;
+            const header = document.getElementById('app-header');
+            const headerIcon = document.getElementById('header-icon');
+            const badge = document.getElementById('network-badge');
+            const btnOnline = document.getElementById('btn-net-online');
+            const btnOffline = document.getElementById('btn-net-offline');
+            const banner = document.getElementById('offline-banner');
+            const cloudBadge = document.getElementById('cloud-badge');
+
+            if (isOnline) {
+                header.className = "bg-slate-900 text-white shadow-xl sticky top-0 z-50 transition-colors duration-500";
+                headerIcon.className = "fa-solid fa-wifi text-2xl text-emerald-400";
+                badge.className = "text-xs bg-emerald-500 text-slate-950 px-2.5 py-0.5 rounded-full font-bold transition-all";
+                badge.innerText = "網路已連線";
+
+                btnOnline.className = "px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all duration-300 flex items-center gap-2 bg-emerald-500 text-slate-950 shadow-md";
+                btnOffline.className = "px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all duration-300 flex items-center gap-2 text-slate-400 hover:text-white";
+
+                banner.classList.add('hidden');
+                cloudBadge.className = "text-xs bg-indigo-50 text-indigo-700 font-bold px-2.5 py-1 rounded-full border border-indigo-200";
+                cloudBadge.innerText = "需要連線 🌐";
+
+                logActivity("🌐 網路狀態切換為：【已連線 (Online)】");
+            } else {
+                header.className = "bg-amber-950 text-white shadow-xl sticky top-0 z-50 transition-colors duration-500";
+                headerIcon.className = "fa-solid fa-plane text-2xl text-amber-400 animate-offline-pulse";
+                badge.className = "text-xs bg-amber-500 text-slate-950 px-2.5 py-0.5 rounded-full font-bold transition-all animate-pulse";
+                badge.innerText = "離線 / 飛航模式";
+
+                btnOffline.className = "px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all duration-300 flex items-center gap-2 bg-amber-500 text-slate-950 shadow-md";
+                btnOnline.className = "px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all duration-300 flex items-center gap-2 text-slate-400 hover:text-white";
+
+                banner.classList.remove('hidden');
+                cloudBadge.className = "text-xs bg-red-100 text-red-700 font-bold px-2.5 py-1 rounded-full border border-red-200 animate-pulse";
+                cloudBadge.innerText = "斷線中 ❌";
+
+                logActivity("✈️ 網路狀態切換為：【離線 / 飛航模式 (Offline)】");
+            }
+        }
+
+        // Tab Navigation
+        function switchTab(tab) {
+            const secSandbox = document.getElementById('section-sandbox');
+            const secLearn = document.getElementById('section-learn');
+            const tabSandbox = document.getElementById('tab-sandbox');
+            const tabLearn = document.getElementById('tab-learn');
+
+            if (tab === 'sandbox') {
+                secSandbox.classList.remove('hidden');
+                secLearn.classList.add('hidden');
+                tabSandbox.className = 'px-5 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all bg-sky-600 text-white shadow';
+                tabLearn.className = 'px-5 py-2 text-xs sm:text-sm font-bold rounded-xl text-slate-600 hover:bg-slate-100 transition-all';
+            } else {
+                secSandbox.classList.add('hidden');
+                secLearn.classList.remove('hidden');
+                tabLearn.className = 'px-5 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all bg-sky-600 text-white shadow';
+                tabSandbox.className = 'px-5 py-2 text-xs sm:text-sm font-bold rounded-xl text-slate-600 hover:bg-slate-100 transition-all';
+            }
+        }
+
+        // Item Opening Logic (Simulating Local Files vs Online Services)
+        function openItem(type) {
+            const modalIcon = document.getElementById('modal-icon');
+            const modalTitle = document.getElementById('modal-title');
+            const modalBody = document.getElementById('modal-body');
+            const modalHeaderBg = document.getElementById('modal-header-bg');
+
+            // 1. LOCAL FILES (Always work regardless of network state)
+            if (type.startsWith('local-')) {
+                modalHeaderBg.className = "px-6 py-4 bg-slate-900 text-white flex justify-between items-center";
+                
+                if (type === 'local-doc') {
+                    modalIcon.className = "fa-solid fa-file-word text-blue-400";
+                    modalTitle.innerText = "期末報告草稿.docx (本機文件)";
+                    modalBody.innerHTML = `
+                        <div class="p-4 bg-blue-50 border border-blue-200 rounded-2xl text-blue-900 text-xs font-medium mb-3">
+                            <i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i><strong>開啟成功！</strong> 這是儲存在您電腦 C 槽的硬碟檔案。
+                        </div>
+                        <div class="space-y-2 text-slate-600 leading-relaxed font-serif bg-slate-50 p-4 rounded-xl border border-slate-200">
+                            <h4 class="font-bold text-slate-900 text-base">專題報告：探索資訊科技的發展</h4>
+                            <p>摘要：電腦透過硬碟保存資料，即使完全切斷網際網路，我們依然可以開啟 Word 編寫這份報告...</p>
+                        </div>
+                    `;
+                    logActivity("✅ 成功開啟本機檔案 [期末報告草稿.docx]");
+                } else if (type === 'local-img') {
+                    modalIcon.className = "fa-solid fa-file-image text-emerald-400";
+                    modalTitle.innerText = "校外教學照片.jpg (本機圖片)";
+                    modalBody.innerHTML = `
+                        <div class="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl text-emerald-900 text-xs font-medium mb-3">
+                            <i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i><strong>開啟成功！</strong> 照片已成功讀取自電腦實體儲存區。
+                        </div>
+                        <div class="bg-slate-900 rounded-2xl p-8 text-center text-white space-y-3">
+                            <i class="fa-solid fa-mountain-sun text-5xl text-amber-400"></i>
+                            <p class="text-xs text-slate-300 font-mono">相片解析度: 3840 x 2160 (本機圖檔)</p>
+                        </div>
+                    `;
+                    logActivity("✅ 成功開啟本機圖片 [校外教學照片.jpg]");
+                } else if (type === 'local-video') {
+                    modalIcon.className = "fa-solid fa-file-video text-purple-400";
+                    modalTitle.innerText = "下載的教學影片.mp4 (本機影片)";
+                    modalBody.innerHTML = `
+                        <div class="p-4 bg-purple-50 border border-purple-200 rounded-2xl text-purple-900 text-xs font-medium mb-3">
+                            <i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i><strong>開啟成功！</strong> 已預先下載至電腦的影片檔可順利播放。
+                        </div>
+                        <div class="bg-slate-900 rounded-2xl p-8 text-center text-white space-y-3">
+                            <i class="fa-solid fa-circle-play text-5xl text-purple-400 animate-pulse"></i>
+                            <p class="text-xs text-slate-300">正在播放本地影片 (無需消耗任何網路流量)</p>
+                        </div>
+                    `;
+                    logActivity("✅ 成功開啟本機影片 [下載的教學影片.mp4]");
+                } else if (type === 'local-txt') {
+                    modalIcon.className = "fa-solid fa-file-lines text-slate-400";
+                    modalTitle.innerText = "個人備忘錄.txt (本機文字)";
+                    modalBody.innerHTML = `
+                        <div class="p-4 bg-slate-100 border border-slate-300 rounded-2xl text-slate-800 text-xs font-medium mb-3">
+                            <i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i><strong>開啟成功！</strong> 這是最基礎的文字純文字檔。
+                        </div>
+                        <pre class="bg-slate-900 text-emerald-400 p-4 rounded-xl font-mono text-xs leading-relaxed">
+1. 購買電腦課用品
+2. 複習資訊科技第一章
+3. 下週繳交離線檔案作業</pre>
+                    `;
+                    logActivity("✅ 成功開啟本機文字檔 [個人備忘錄.txt]");
+                }
+            } 
+            // 2. ONLINE SERVICES (Depends on network status)
+            else {
+                if (isOnline) {
+                    modalHeaderBg.className = "px-6 py-4 bg-indigo-900 text-white flex justify-between items-center";
+                    
+                    if (type === 'cloud-doc') {
+                        modalIcon.className = "fa-solid fa-users-rectangle text-amber-400";
+                        modalTitle.innerText = "Google 雲端共用簡報";
+                        modalBody.innerHTML = `
+                            <div class="p-4 bg-indigo-50 border border-indigo-200 rounded-2xl text-indigo-900 text-xs font-medium mb-3">
+                                <i class="fa-solid fa-cloud text-indigo-600 mr-1.5"></i><strong>連線成功！</strong> 正連線至 Google 遠端伺服器 (Server)。
+                            </div>
+                            <div class="border-2 border-dashed border-indigo-200 p-6 rounded-2xl bg-indigo-50/30 text-center space-y-2">
+                                <span class="px-2.5 py-1 bg-amber-400 text-slate-950 font-bold text-xs rounded-full">3位使用者線上編輯中</span>
+                                <h4 class="font-bold text-slate-800">雲端小組分工簡報</h4>
+                                <p class="text-xs text-slate-500">修改將即時備份並同步至所有人的畫面上...</p>
+                            </div>
+                        `;
+                        logActivity("🌐 成功連線並開啟 [Google 雲端共用簡報]");
+                    } else if (type === 'cloud-stream') {
+                        modalIcon.className = "fa-brands fa-youtube text-red-500";
+                        modalTitle.innerText = "YouTube 4K 線上影片";
+                        modalBody.innerHTML = `
+                            <div class="p-4 bg-red-50 border border-red-200 rounded-2xl text-red-900 text-xs font-medium mb-3">
+                                <i class="fa-solid fa-tower-cell text-red-600 mr-1.5"></i><strong>即時串流中！</strong> 數據資料正源源不絕從網路傳輸至你的電腦。
+                            </div>
+                            <div class="bg-black rounded-2xl p-8 text-center text-white space-y-3">
+                                <i class="fa-brands fa-youtube text-6xl text-red-600"></i>
+                                <p class="text-xs text-slate-300 font-mono">傳輸速率: 25 Mbps (4K UHD 串流中)</p>
+                            </div>
+                        `;
+                        logActivity("🌐 成功連線串流 [YouTube 4K 線上影片]");
+                    } else if (type === 'cloud-web') {
+                        modalIcon.className = "fa-solid fa-globe text-sky-400";
+                        modalTitle.innerText = "維基百科網頁搜尋";
+                        modalBody.innerHTML = `
+                            <div class="p-4 bg-sky-50 border border-sky-200 rounded-2xl text-sky-900 text-xs font-medium mb-3">
+                                <i class="fa-solid fa-globe text-sky-600 mr-1.5"></i><strong>HTTP 200 OK！</strong> 網頁資料已從遠端 HTTP 伺服器載入。
+                            </div>
+                            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 text-xs text-slate-700 leading-relaxed space-y-2">
+                                <h4 class="font-bold text-slate-900 border-b pb-1">網際網路 (Internet) 條目簡介</h4>
+                                <p>網際網路是全球性的電腦網路系統，透過一組標準的通訊協定互相通訊...</p>
+                            </div>
+                        `;
+                        logActivity("🌐 成功載入網頁 [維基百科搜尋]");
+                    } else if (type === 'cloud-game') {
+                        modalIcon.className = "fa-solid fa-gamepad text-emerald-400";
+                        modalTitle.innerText = "線上對戰遊戲";
+                        modalBody.innerHTML = `
+                            <div class="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl text-emerald-900 text-xs font-medium mb-3">
+                                <i class="fa-solid fa-bolt text-emerald-600 mr-1.5"></i><strong>伺服器連線成功！</strong> 延遲 (Ping): 18 ms
+                            </div>
+                            <div class="bg-slate-900 rounded-2xl p-6 text-center text-white space-y-2">
+                                <div class="text-xl font-black text-emerald-400">Match Found! 玩家已配對</div>
+                                <p class="text-xs text-slate-400">正在與來自全球的線上玩家即時對戰...</p>
+                            </div>
+                        `;
+                        logActivity("🌐 成功連線遊戲伺服器 [線上對戰遊戲]");
+                    }
+                } 
+                // OFFLINE ERROR STATE
+                else {
+                    modalHeaderBg.className = "px-6 py-4 bg-red-950 text-white flex justify-between items-center";
+                    modalIcon.className = "fa-solid fa-wifi text-red-400 animate-pulse";
+                    modalTitle.innerText = "連線失敗 (ERR_INTERNET_DISCONNECTED)";
+                    modalBody.innerHTML = `
+                        <div class="p-4 bg-red-50 border border-red-200 rounded-2xl text-red-900 text-xs font-medium space-y-1">
+                            <div class="font-bold text-sm text-red-700 flex items-center gap-1.5">
+                                <i class="fa-solid fa-triangle-exclamation"></i> 無法存取該服務！
+                            </div>
+                            <p>這是一項「雲端網路服務」，需要連結網際網路傳輸遠端資料才能運作。</p>
+                        </div>
+
+                        <div class="bg-slate-100 rounded-2xl p-5 border border-slate-200 text-xs space-y-2">
+                            <h4 class="font-bold text-slate-800 flex items-center gap-2">
+                                <i class="fa-solid fa-lightbulb text-amber-500"></i> 資深老師觀念解密：
+                            </h4>
+                            <p class="text-slate-600 leading-relaxed">
+                                由於你目前開啟了「離線 / 飛航模式」，電腦無法連上網際網路上的遠端伺服器，因此無法取得或修改雲端資料。
+                            </p>
+                        </div>
+                    `;
+                    logActivity(`❌ 連線失敗！離線狀態下無法開啟網路服務 [${type}]`);
+                }
+            }
+
+            openModal();
+        }
+
+        // Log Function
+        function logActivity(message) {
+            const logBox = document.getElementById('activity-log');
+            const newLog = document.createElement('div');
+            const time = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+            newLog.innerText = `[${time}] ${message}`;
+            logBox.prepend(newLog);
+        }
+
+        // Modal Open/Close Logic
+        function openModal() {
+            const modal = document.getElementById('viewer-modal');
+            const modalBox = document.getElementById('modal-box');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modalBox.classList.remove('scale-95', 'opacity-0');
+                modalBox.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('viewer-modal');
+            const modalBox = document.getElementById('modal-box');
+            modalBox.classList.remove('scale-100', 'opacity-100');
+            modalBox.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 200);
+        }
+
+        // Quiz Logic
+        function renderQuiz() {
+            const quiz = quizData[currentQuizIndex];
+            document.getElementById('quiz-question').innerText = quiz.question;
+            
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+            
+            const feedback = document.getElementById('quiz-feedback');
+            feedback.className = "hidden p-4 rounded-2xl text-sm font-bold leading-relaxed";
+            document.getElementById('btn-next-quiz').classList.add('hidden');
+
+            quiz.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 rounded-2xl border border-slate-200 hover:border-sky-500 hover:bg-sky-50/50 transition flex items-center justify-between text-xs sm:text-sm font-medium text-slate-700";
+                btn.innerHTML = `<span>${opt.text}</span> <i class="fa-regular fa-circle text-slate-300"></i>`;
+                btn.onclick = () => selectOption(idx);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectOption(selectedIndex) {
+            const quiz = quizData[currentQuizIndex];
+            const selectedOpt = quiz.options[selectedIndex];
+            const optionsBtns = document.getElementById('quiz-options').children;
+            const feedback = document.getElementById('quiz-feedback');
+
+            // Disable all buttons
+            for (let btn of optionsBtns) {
+                btn.disabled = true;
+                btn.classList.add('cursor-not-allowed', 'opacity-60');
+            }
+
+            if (selectedOpt.correct) {
+                quizScore += 100;
+                document.getElementById('quiz-score').innerText = quizScore;
+                optionsBtns[selectedIndex].className = "w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 font-bold text-xs sm:text-sm flex items-center justify-between";
+                optionsBtns[selectedIndex].innerHTML += ` <i class="fa-solid fa-circle-check text-emerald-600 text-lg"></i>`;
+                
+                feedback.className = "p-4 rounded-2xl text-xs sm:text-sm font-bold leading-relaxed bg-emerald-100 text-emerald-950 border border-emerald-300";
+                feedback.innerText = selectedOpt.explain;
+            } else {
+                optionsBtns[selectedIndex].className = "w-full text-left p-4 rounded-2xl border-2 border-red-400 bg-red-50 text-red-900 font-bold text-xs sm:text-sm flex items-center justify-between";
+                optionsBtns[selectedIndex].innerHTML += ` <i class="fa-solid fa-circle-xmark text-red-500 text-lg"></i>`;
+                
+                feedback.className = "p-4 rounded-2xl text-xs sm:text-sm font-bold leading-relaxed bg-red-100 text-red-950 border border-red-300";
+                feedback.innerText = selectedOpt.explain;
+            }
+
+            feedback.classList.remove('hidden');
+            
+            if (currentQuizIndex < quizData.length - 1) {
+                document.getElementById('btn-next-quiz').classList.remove('hidden');
+            }
+        }
+
+        function nextQuiz() {
+            if (currentQuizIndex < quizData.length - 1) {
+                currentQuizIndex++;
+                renderQuiz();
+            }
+        }
+    </script>
+</body>
+</html>

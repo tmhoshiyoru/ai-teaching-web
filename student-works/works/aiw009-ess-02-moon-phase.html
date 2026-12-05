@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高中地球科學：月相與月食互動學習模組</title>
+    <style>
+        /* 全局與基礎樣式 */
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: #161f30;
+            --accent-color: #38bdf8;
+            --accent-hover: #0284c7;
+            --text-main: #f3f4f6;
+            --text-sub: #9ca3af;
+            --border-color: #1e293b;
+            --sun-color: #fbbf24;
+            --shadow-color: rgba(0, 0, 0, 0.7);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Microsoft JhengHei", sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 16px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 12px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            color: var(--accent-color);
+            margin-bottom: 4px;
+        }
+
+        header p {
+            font-size: 0.9rem;
+            color: var(--text-sub);
+        }
+
+        /* 主區域 layout：桌面左右分欄，手機上下排列 */
+        .main-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        @media (min-width: 900px) {
+            .main-layout {
+                display: grid;
+                grid-template-columns: 340px 1fr;
+                align-items: start;
+            }
+        }
+
+        /* 控制面板卡片 */
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+
+        .card h2 {
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid var(--border-color);
+            color: var(--accent-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .control-group {
+            margin-bottom: 16px;
+        }
+
+        .control-group label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            height: 6px;
+            background: #334155;
+            border-radius: 3px;
+            outline: none;
+            accent-color: var(--accent-color);
+        }
+
+        .val-badge {
+            min-width: 45px;
+            text-align: right;
+            font-family: monospace;
+            background: #0f172a;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+
+        .btn-group {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        button {
+            background: #1e293b;
+            color: var(--text-main);
+            border: 1px solid #334155;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            background: #334155;
+            border-color: var(--accent-color);
+        }
+
+        button.active {
+            background: var(--accent-color);
+            color: #000;
+            font-weight: bold;
+        }
+
+        .btn-reset {
+            background: #991b1b;
+            border-color: #dc2626;
+            color: white;
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .btn-reset:hover {
+            background: #dc2626;
+        }
+
+        /* 繪圖視畫布區域 */
+        .viewports-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        @media (min-width: 600px) {
+            .viewports-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .canvas-container {
+            position: relative;
+            background: #030712;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .canvas-title {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: rgba(15, 23, 42, 0.8);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            pointer-events: none;
+            z-index: 10;
+            border: 1px solid #334155;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* 狀態資訊顯示區 */
+        .info-panel {
+            margin-top: 12px;
+            background: #0f172a;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+
+        .info-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .highlight {
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        /* 原理解釋與測驗區 */
+        .bottom-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .explanation {
+            font-size: 0.95rem;
+        }
+
+        .explanation h3 {
+            color: var(--accent-color);
+            margin-bottom: 8px;
+        }
+
+        .explanation ul {
+            padding-left: 20px;
+            margin-bottom: 10px;
+        }
+
+        .quiz-option {
+            display: block;
+            margin: 8px 0;
+            padding: 8px 12px;
+            background: #0f172a;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .quiz-option:hover {
+            border-color: var(--accent-color);
+        }
+
+        .quiz-option input {
+            margin-right: 8px;
+        }
+
+        .feedback-box {
+            margin-top: 12px;
+            padding: 10px;
+            border-radius: 6px;
+            display: none;
+            font-size: 0.9rem;
+        }
+
+        .feedback-box.correct {
+            display: block;
+            background: #064e3b;
+            color: #6ee7b7;
+            border: 1px solid #047857;
+        }
+
+        .feedback-box.incorrect {
+            display: block;
+            background: #7f1d1d;
+            color: #fca5a5;
+            border: 1px solid #b91c1c;
+        }
+
+        .sun-direction-indicator {
+            position: absolute;
+            right: 8px;
+            top: 8px;
+            color: var(--sun-color);
+            font-size: 0.75rem;
+            background: rgba(0,0,0,0.6);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>地球科學：月相與月食變化互動學習模組</h1>
+        <p>透過動態操作理解月球位置、太陽光照與地球觀察視角的關係</p>
+    </header>
+
+    <div class="main-layout">
+        <!-- 左側/上方：操作設定區 -->
+        <div class="card">
+            <h2>操作與設定 </h2>
+            
+            <div class="control-group">
+                <label for="angleSlider">月球公轉位置 (黃道角度)</label>
+                <div class="slider-container">
+                    <input type="range" id="angleSlider" min="0" max="360" value="0" step="1">
+                    <span class="val-badge" id="angleVal">0°</span>
+                </div>
+                <div class="btn-group">
+                    <button onclick="setAngle(0)">朔 (0°)</button>
+                    <button onclick="setAngle(90)">上弦 (90°)</button>
+                    <button onclick="setAngle(180)">望 (180°)</button>
+                    <button onclick="setAngle(270)">下弦 (270°)</button>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label>軌道傾角設定（影響是否發生月食/日食）</label>
+                <div class="btn-group">
+                    <button id="btnInclined" class="active" onclick="setInclination(true)">真實狀況 (夾角 5°)</button>
+                    <button id="btnCoplanar" onclick="setInclination(false)">強迫共面 (夾角 0°)</button>
+                </div>
+            </div>
+
+            <div class="info-panel">
+                <div class="info-row">
+                    <span>估算農曆日期：</span>
+                    <span class="highlight" id="lunarDate">初一</span>
+                </div>
+                <div class="info-row">
+                    <span>月相名稱：</span>
+                    <span class="highlight" id="phaseName">朔（新月）</span>
+                </div>
+                <div class="info-row">
+                    <span>特殊天象：</span>
+                    <span class="highlight" id="eclipseStatus" style="color: #ef4444;">無</span>
+                </div>
+                <div class="info-row">
+                    <span>黃昏(18:00)方位：</span>
+                    <span class="highlight" id="visibilityInfo">與太陽同升同落 (不可見)</span>
+                </div>
+            </div>
+
+            <button class="btn-reset" onclick="resetAll()">重設預設狀態</button>
+        </div>
+
+        <!-- 右側/中間：即時畫布區 -->
+        <div class="viewports-grid">
+            <!-- 太空視角 -->
+            <div class="canvas-container">
+                <div class="canvas-title">視角一：太空俯瞰視角 (北極上方)</div>
+                <div class="sun-direction-indicator">太陽光 ➔ (來自右側)</div>
+                <canvas id="spaceCanvas" width="400" height="400"></canvas>
+            </div>
+
+            <!-- 地球視角 -->
+            <div class="canvas-container">
+                <div class="canvas-title">視角二：地球觀察者看到的月相</div>
+                <canvas id="earthCanvas" width="400" height="400"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- 下方：觀念解釋與測驗區 -->
+    <div class="bottom-section">
+        <div class="card explanation">
+            <h3>觀念說明：月相 vs. 月食的差異</h3>
+            <ul>
+                <li><strong>月相成因：</strong>月球本身不發光，靠反射太陽光發亮。因為月球繞地球公轉，當「太陽-地球-月球」三者的相對角度改變時，我們在地球上能看到的月球發光面積比例就會改變。</li>
+                <li><strong>為什麼不是每個月都有月食或日食？</strong>白道（月球公轉軌道面）與黃道（地球公轉軌道面）有約 <strong>5 度的夾角</strong>。因此大部分的「朔」月球會從太陽上方或下方經過（無日食）；大部分的「望」月球也會偏離地球本影（無月食）。只有當月球正好位於兩軌道交點附近時，才會發生食象。</li>
+                <li><strong>觀測規律：</strong>
+                    <ul>
+                        <li><strong>上弦月 (農曆初七/初八)：</strong>黃昏時位於南方天空，西半邊發亮，半夜落入地平線。</li>
+                        <li><strong>下弦月 (農曆二十二/二十三)：</strong>子夜升起，清晨時位於南方天空，東半邊發亮。</li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>觀念自我檢測 </h2>
+            <p style="margin-bottom: 12px; font-size: 0.95rem;">
+                <strong>題目：</strong>小明在某天黃昏 18:00 抬頭觀察天空，發現月亮正好位於正南方天空，且右半邊發亮。請問今天的農曆日期大約是幾號？此時月相為何？
+            </p>
+
+            <form id="quizForm" onsubmit="event.preventDefault(); checkQuiz();">
+                <label class="quiz-option">
+                    <input type="radio" name="quiz" value="A"> A. 農曆初一，朔月
+                </label>
+                <label class="quiz-option">
+                    <input type="radio" name="quiz" value="B"> B. 農曆初七/初八，上弦月
+                </label>
+                <label class="quiz-option">
+                    <input type="radio" name="quiz" value="C"> C. 農曆十五，望月（滿月）
+                </label>
+                <label class="quiz-option">
+                    <input type="radio" name="quiz" value="D"> D. 農曆二十二/二十三，下弦月
+                </label>
+
+                <div style="margin-top: 12px;">
+                    <button type="submit" style="background: var(--accent-color); color: #000; font-weight: bold;">提交答案</button>
+                </div>
+            </form>
+
+            <div id="feedback" class="feedback-box"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 狀態變數
+    let state = {
+        angle: 0,           // 0 到 360 度
+        isInclined: true    // true: 5度夾角(真實); false: 0度共面(強迫食象)
+    };
+
+    // DOM 元素
+    const angleSlider = document.getElementById('angleSlider');
+    const angleVal = document.getElementById('angleVal');
+    const lunarDateEl = document.getElementById('lunarDate');
+    const phaseNameEl = document.getElementById('phaseName');
+    const eclipseStatusEl = document.getElementById('eclipseStatus');
+    const visibilityInfoEl = document.getElementById('visibilityInfo');
+    const btnInclined = document.getElementById('btnInclined');
+    const btnCoplanar = document.getElementById('btnCoplanar');
+    const spaceCanvas = document.getElementById('spaceCanvas');
+    const earthCanvas = document.getElementById('earthCanvas');
+    const ctxSpace = spaceCanvas.getContext('2d');
+    const ctxEarth = earthCanvas.getContext('2d');
+
+    // 初始化與事件監聽
+    window.onload = () => {
+        angleSlider.addEventListener('input', (e) => {
+            state.angle = parseInt(e.target.value);
+            updateUI();
+        });
+        updateUI();
+    };
+
+    function setAngle(val) {
+        state.angle = val;
+        angleSlider.value = val;
+        updateUI();
+    }
+
+    function setInclination(isInclined) {
+        state.isInclined = isInclined;
+        if (isInclined) {
+            btnInclined.classList.add('active');
+            btnCoplanar.classList.remove('active');
+        } else {
+            btnCoplanar.classList.add('active');
+            btnInclined.classList.remove('active');
+        }
+        updateUI();
+    }
+
+    function resetAll() {
+        state.angle = 0;
+        state.isInclined = true;
+        angleSlider.value = 0;
+        btnInclined.classList.add('active');
+        btnCoplanar.classList.remove('active');
+        
+        // 重設測驗
+        document.getElementById('quizForm').reset();
+        const feedback = document.getElementById('feedback');
+        feedback.className = 'feedback-box';
+        feedback.style.display = 'none';
+
+        updateUI();
+    }
+
+    // 更新介面與重繪畫布
+    function updateUI() {
+        const rad = (state.angle * Math.PI) / 180;
+        angleVal.innerText = `${state.angle}°`;
+
+        // 計算農曆日期 (約 29.53 天一週期)
+        const day = Math.round((state.angle / 360) * 29.5) + 1;
+        lunarDateEl.innerText = `約農曆 ${day === 1 ? '初一' : day === 15 ? '十五' : day < 15 ? '初 ' + day : '十 ' + day}`;
+
+        // 判斷月相名稱與觀測資訊
+        let phase = "";
+        let vis = "";
+
+        if (state.angle >= 355 || state.angle <= 5) {
+            phase = "朔（新月）";
+            vis = "與太陽同升同落 (整夜不可見)";
+        } else if (state.angle > 5 && state.angle < 85) {
+            phase = "眉月 (眉月/新月)";
+            vis = "黃音落於西方低空";
+        } else if (state.angle >= 85 && state.angle <= 95) {
+            phase = "上弦月";
+            vis = "黃昏(18:00)位於正南方高空";
+        } else if (state.angle > 95 && state.angle < 175) {
+            phase = "張月 / 盈凸月";
+            vis = "黃昏位於東南方";
+        } else if (state.angle >= 175 && state.angle <= 185) {
+            phase = "望（滿月）";
+            vis = "黃昏由東方升起，整夜可見";
+        } else if (state.angle > 185 && state.angle < 265) {
+            phase = "虧凸月";
+            vis = "上半夜不可見，下半夜東方升起";
+        } else if (state.angle >= 265 && state.angle <= 275) {
+            phase = "下弦月";
+            vis = "子夜(00:00)升起，清晨位於正南方";
+        } else {
+            phase = "殘月";
+            vis = "黎明前出現在東方低空";
+        }
+
+        phaseNameEl.innerText = phase;
+        visibilityInfoEl.innerText = vis;
+
+        // 判斷食象
+        let eclipseText = "無";
+        let isSolarEclipse = false;
+        let isLunarEclipse = false;
+
+        if (!state.isInclined) { // 強迫共面情況
+            if (state.angle >= 355 || state.angle <= 5) {
+                eclipseText = "日全食 (Solar Eclipse)";
+                isSolarEclipse = true;
+            } else if (state.angle >= 175 && state.angle <= 185) {
+                eclipseText = "月全食 (Lunar Eclipse)";
+                isLunarEclipse = true;
+            }
+        } else { // 真實傾斜 5 度
+            eclipseText = "無 (軌道傾斜 5° 避開陰影)";
+        }
+
+        eclipseStatusEl.innerText = eclipseText;
+        eclipseStatusEl.style.color = (isSolarEclipse || isLunarEclipse) ? "#ef4444" : "#9ca3af";
+
+        // 繪製兩個視角
+        drawSpaceView(rad, isSolarEclipse, isLunarEclipse);
+        drawEarthView(rad, isSolarEclipse, isLunarEclipse);
+    }
+
+    // 視角一：太空俯瞰圖 (極座標/頂視圖)
+    function drawSpaceView(rad, isSolar, isLunar) {
+        const w = spaceCanvas.width;
+        const h = spaceCanvas.height;
+        const cx = w / 2;
+        const cy = h / 2;
+        const rOrbit = 120;
+
+        ctxSpace.clearRect(0, 0, w, h);
+
+        // 繪製平行太陽光 (從右側照向左側)
+        ctxSpace.strokeStyle = "rgba(251, 191, 36, 0.15)";
+        ctxSpace.lineWidth = 2;
+        for (let i = 20; i < h; i += 25) {
+            ctxSpace.beginPath();
+            ctxSpace.moveTo(w, i);
+            ctxSpace.lineTo(0, i);
+            ctxSpace.stroke();
+        }
+
+        // 繪製公轉軌道
+        ctxSpace.beginPath();
+        ctxSpace.arc(cx, cy, rOrbit, 0, Math.PI * 2);
+        ctxSpace.strokeStyle = "#334155";
+        ctxSpace.lineWidth = 1.5;
+        ctxSpace.setLineDash([4, 4]);
+        ctxSpace.stroke();
+        ctxSpace.setLineDash([]);
+
+        // 繪製地球本影區 (望月方向, 左側)
+        ctxSpace.fillStyle = "rgba(15, 23, 42, 0.6)";
+        ctxSpace.beginPath();
+        ctxSpace.moveTo(cx, cy - 25);
+        ctxSpace.lineTo(0, cy - 45);
+        ctxSpace.lineTo(0, cy + 45);
+        ctxSpace.lineTo(cx, cy + 25);
+        ctxSpace.fill();
+
+        // 繪製地球 (右邊亮、左邊暗)
+        const rEarth = 24;
+        // 暗面
+        ctxSpace.fillStyle = "#1e293b";
+        ctxSpace.beginPath();
+        ctxSpace.arc(cx, cy, rEarth, Math.PI / 2, Math.PI * 1.5);
+        ctxSpace.fill();
+        // 亮面
+        ctxSpace.fillStyle = "#3b82f6";
+        ctxSpace.beginPath();
+        ctxSpace.arc(cx, cy, rEarth, -Math.PI / 2, Math.PI / 2);
+        ctxSpace.fill();
+
+        // 地球標記 (北極點)
+        ctxSpace.fillStyle = "#ffffff";
+        ctxSpace.beginPath();
+        ctxSpace.arc(cx, cy, 3, 0, Math.PI * 2);
+        ctxSpace.fill();
+
+        // 計算月球位置 (逆時針轉動, 0度在右側/太陽方向)
+        // Math.cos(rad), Math.sin(rad)
+        const mx = cx + rOrbit * Math.cos(rad);
+        const my = cy - rOrbit * Math.sin(rad); // Canvas 座標 Y 軸向下，故用減號代表反時針升起
+
+        // 繪製地月連線
+        ctxSpace.beginPath();
+        ctxSpace.moveTo(cx, cy);
+        ctxSpace.lineTo(mx, my);
+        ctxSpace.strokeStyle = "rgba(56, 189, 248, 0.3)";
+        ctxSpace.lineWidth = 1;
+        ctxSpace.stroke();
+
+        // 繪製月球 (右邊亮、左邊暗)
+        const rMoon = 10;
+        
+        // 陰影/食象特別顏色處理
+        let moonLightColor = "#fef08a";
+        if (isLunar) {
+            moonLightColor = "#991b1b"; // 月全食血月
+        }
+
+        // 月球暗面 (固定在左半邊)
+        ctxSpace.fillStyle = "#334155";
+        ctxSpace.beginPath();
+        ctxSpace.arc(mx, my, rMoon, Math.PI / 2, Math.PI * 1.5);
+        ctxSpace.fill();
+
+        // 月球亮面 (固定在右半邊)
+        ctxSpace.fillStyle = moonLightColor;
+        ctxSpace.beginPath();
+        ctxSpace.arc(mx, my, rMoon, -Math.PI / 2, Math.PI / 2);
+        ctxSpace.fill();
+
+        // 若為日食，加畫月球影子投影到地球
+        if (isSolar) {
+            ctxSpace.fillStyle = "rgba(239, 68, 68, 0.4)";
+            ctxSpace.beginPath();
+            ctxSpace.moveTo(mx, my);
+            ctxSpace.lineTo(cx + rEarth, cy - 5);
+            ctxSpace.lineTo(cx + rEarth, cy + 5);
+            ctxSpace.fill();
+        }
+
+        // 視角箭頭指示 (從地球看月球)
+        const angleToMoon = Math.atan2(cy - my, mx - cx);
+        ctxSpace.save();
+        ctxSpace.translate(cx, cy);
+        ctxSpace.rotate(-angleToMoon);
+        ctxSpace.fillStyle = "#38bdf8";
+        ctxSpace.beginPath();
+        ctxSpace.moveTo(rEarth + 5, 0);
+        ctxSpace.lineTo(rEarth + 15, -5);
+        ctxSpace.lineTo(rEarth + 15, 5);
+        ctxSpace.closePath();
+        ctxSpace.fill();
+        ctxSpace.restore();
+    }
+
+    // 視角二：地球觀察者看到的月相
+    function drawEarthView(rad, isSolar, isLunar) {
+        const w = earthCanvas.width;
+        const h = earthCanvas.height;
+        const cx = w / 2;
+        const cy = h / 2;
+        const r = 80; // 月球觀察視角半徑
+
+        ctxEarth.clearRect(0, 0, w, h);
+
+        // 背景星空感
+        ctxEarth.fillStyle = "#030712";
+        ctxEarth.fillRect(0, 0, w, h);
+
+        // 如果是日食 (朔 + 0度)
+        if (isSolar) {
+            // 太陽背景
+            ctxEarth.beginPath();
+            ctxEarth.arc(cx, cy, r + 4, 0, Math.PI * 2);
+            ctxEarth.fillStyle = "#fbbf24";
+            ctxEarth.fill();
+            // 太陽日冕光暈
+            ctxEarth.beginPath();
+            ctxEarth.arc(cx, cy, r + 15, 0, Math.PI * 2);
+            ctxEarth.fillStyle = "rgba(251, 191, 36, 0.2)";
+            ctxEarth.fill();
+
+            // 遮擋的黑月亮
+            ctxEarth.beginPath();
+            ctxEarth.arc(cx, cy, r, 0, Math.PI * 2);
+            ctxEarth.fillStyle = "#090d16";
+            ctxEarth.fill();
+
+            // 標示文字
+            ctxEarth.fillStyle = "#ef4444";
+            ctxEarth.font = "bold 16px sans-serif";
+            ctxEarth.textAlign = "center";
+            ctxEarth.fillText("日全食 (太陽被月球完全遮擋)", cx, cy + r + 30);
+            return;
+        }
+
+        // 基本月球暗底（底色）
+        ctxEarth.beginPath();
+        ctxEarth.arc(cx, cy, r, 0, Math.PI * 2);
+        ctxEarth.fillStyle = isLunar ? "#450a0a" : "#1e293b"; // 月食時暗部呈暗紅
+        ctxEarth.fill();
+
+        const lightColor = isLunar ? "#991b1b" : "#fef08a"; // 正常亮黃色，月食時血紅色
+        ctxEarth.fillStyle = lightColor;
+
+        const deg = state.angle % 360;
+        const phaseRad = (deg * Math.PI) / 180;
+        const rx = Math.abs(r * Math.cos(phaseRad)); // 晨昏線橢圓半寬
+
+        ctxEarth.beginPath();
+
+        if (deg === 0) {
+            // 朔：全暗，不繪製亮區
+        } else if (deg > 0 && deg < 90) {
+            // 眉月：右側半圓減去晨昏線內凹部分 (亮面在右側/西方)
+            ctxEarth.arc(cx, cy, r, -Math.PI / 2, Math.PI / 2, false); // 右半圓
+            ctxEarth.ellipse(cx, cy, rx, r, 0, Math.PI / 2, -Math.PI / 2, true); // 晨昏線往內凹 (逆時針)
+        } else if (deg === 90) {
+            // 上弦月：標準右半圓發亮
+            ctxEarth.arc(cx, cy, r, -Math.PI / 2, Math.PI / 2, false);
+        } else if (deg > 90 && deg < 180) {
+            // 盈凸月：右半圓 + 晨昏線往左凸出部分
+            ctxEarth.arc(cx, cy, r, -Math.PI / 2, Math.PI / 2, false); // 右半圓
+            ctxEarth.ellipse(cx, cy, rx, r, 0, Math.PI / 2, -Math.PI / 2, false); // 晨昏線往左凸 (順時針)
+        } else if (deg === 180) {
+            // 望（滿月）：全圓發亮
+            ctxEarth.arc(cx, cy, r, 0, Math.PI * 2);
+        } else if (deg > 180 && deg < 270) {
+            // 虧凸月：左半圓 + 晨昏線往右凸出部分 (亮面在左側/東方)
+            ctxEarth.arc(cx, cy, r, Math.PI / 2, -Math.PI / 2, false); // 左半圓
+            ctxEarth.ellipse(cx, cy, rx, r, 0, -Math.PI / 2, Math.PI / 2, false); // 晨昏線往右凸
+        } else if (deg === 270) {
+            // 下弦月：標準左半圓發亮
+            ctxEarth.arc(cx, cy, r, Math.PI / 2, -Math.PI / 2, false);
+        } else if (deg > 270 && deg < 360) {
+            // 殘月：左側半圓減去晨昏線內凹部分 (亮面在左側/東方)
+            ctxEarth.arc(cx, cy, r, Math.PI / 2, -Math.PI / 2, false); // 左半圓
+            ctxEarth.ellipse(cx, cy, rx, r, 0, -Math.PI / 2, Math.PI / 2, true); // 晨昏線往內凹
+        }
+        
+        ctxEarth.fill();
+
+        // 繪製月面隕石坑細節裝飾 (增加真實感)
+        ctxEarth.fillStyle = "rgba(0, 0, 0, 0.08)";
+        ctxEarth.beginPath();
+        ctxEarth.arc(cx - 20, cy - 20, 15, 0, Math.PI * 2);
+        ctxEarth.arc(cx + 30, cy + 10, 22, 0, Math.PI * 2);
+        ctxEarth.arc(cx - 10, cy + 35, 12, 0, Math.PI * 2);
+        ctxEarth.fill();
+
+        // 月球邊框
+        ctxEarth.beginPath();
+        ctxEarth.arc(cx, cy, r, 0, Math.PI * 2);
+        ctxEarth.strokeStyle = "#475569";
+        ctxEarth.lineWidth = 2;
+        ctxEarth.stroke();
+
+        // 方位標示 (從地球看：左邊是東方，右邊是西方)
+        ctxEarth.fillStyle = "#9ca3af";
+        ctxEarth.font = "12px sans-serif";
+        ctxEarth.textAlign = "center";
+        ctxEarth.fillText("東側 (E)", cx - r - 25, cy + 4);
+        ctxEarth.fillText("西側 (W)", cx + r + 25, cy + 4);
+        
+        if (isLunar) {
+            ctxEarth.fillStyle = "#ef4444";
+            ctxEarth.font = "bold 16px sans-serif";
+            ctxEarth.fillText("月全食 (月球進入地球本影)", cx, cy + r + 30);
+        }
+    }
+
+    // 檢測題邏輯與檢查
+    function checkQuiz() {
+        const selected = document.querySelector('input[name="quiz"]:checked');
+        const feedback = document.getElementById('feedback');
+
+        if (!selected) {
+            feedback.className = 'feedback-box incorrect';
+            feedback.innerText = '請先選擇一個選項再提交作答！';
+            feedback.style.display = 'block';
+            return;
+        }
+
+        if (selected.value === 'B') {
+            feedback.className = 'feedback-box correct';
+            feedback.innerHTML = '<strong> 重確！</strong><br>解析：當太陽落山（18:00）時，正南方為離太陽 90 度的位置。此時月球位於黃道角度 90°（上弦月），從地球看右半邊（西側）被照亮，日期約為農曆初七、初八。';
+        } else {
+            feedback.className = 'feedback-box incorrect';
+            feedback.innerHTML = '<strong> 不正確！</strong><br>觀念提示：黃昏 18:00 太陽在西方落山，若月亮在正南方，代表月亮落後太陽 90 度（角度為 90°）。請在上方操作面板將角度拉至 90° 觀察月相與位置關係。';
+        }
+        feedback.style.display = 'block';
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>檔案格式大解密：網頁檔與對話紀錄</title>
+    <style>
+        /* === 基礎與主題變數定義（已切換為暖橘色調） === */
+        :root {
+            --primary: #ea580c;           /* Vibrant Warm Orange (主視覺橘) */
+            --primary-hover: #c2410c;     /* Darker Orange for Hover */
+            --primary-light: #fff7ed;     /* Soft Light Warm Orange Background */
+            --primary-border: #fdba74;    /* Light Orange Border */
+            --bg-color: #fafaf9;          /* Warm Slate/Gray Background */
+            --card-bg: #ffffff;
+            --text-main: #292524;         /* Dark Warm Gray Text */
+            --text-sub: #78716c;          /* Medium Warm Gray Text */
+            --border-color: #e7e5e4;      /* Soft Warm Border */
+            --success: #16a34a;
+            --warning: #d97706;
+            --error: #dc2626;
+            --radius: 12px;
+            --shadow: 0 4px 6px -1px rgba(0,0,0,0.06), 0 2px 4px -2px rgba(0,0,0,0.03);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* === 標題與說明區 === */
+        header {
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border-left: 6px solid var(--primary);
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        header p {
+            color: var(--text-sub);
+            font-size: 0.95rem;
+        }
+
+        /* === 主互動區域（桌面左右，手機上下） === */
+        .workspace {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 900px) {
+            .workspace {
+                grid-template-columns: 360px 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--bg-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-main);
+        }
+
+        /* === 控制面板區 === */
+        .control-group {
+            margin-bottom: 16px;
+        }
+
+        .control-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 6px;
+        }
+
+        .select-input, .text-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            background: #fff;
+            color: var(--text-main);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .select-input:focus, .text-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.15);
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .checkbox-label input {
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background: #f5f5f4;
+            color: #57534e;
+            border: 1px solid var(--border-color);
+            margin-top: 8px;
+        }
+
+        .btn-secondary:hover {
+            background: #e7e5e4;
+        }
+
+        /* === 模擬檢視區 === */
+        .preview-window {
+            border: 2px dashed var(--primary-border);
+            border-radius: 8px;
+            padding: 16px;
+            min-height: 250px;
+            background: var(--primary-light);
+            position: relative;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .badge-success { background: #dcfce7; color: var(--success); }
+        .badge-warning { background: #fef3c7; color: var(--warning); }
+        .badge-error { background: #fee2e2; color: var(--error); }
+
+        .file-info {
+            font-size: 0.85rem;
+            color: var(--text-sub);
+            background: #f5f5f4;
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            font-family: monospace;
+            border: 1px solid #e7e5e4;
+        }
+
+        .mock-display {
+            background: #fff;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 16px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        /* === 原理解釋區 === */
+        .explanation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-top: 12px;
+        }
+
+        .exp-card {
+            background: var(--primary-light);
+            border: 1px solid var(--primary-border);
+            padding: 14px;
+            border-radius: 8px;
+        }
+
+        .exp-card h4 {
+            color: var(--primary);
+            font-size: 0.95rem;
+            margin-bottom: 6px;
+        }
+
+        .exp-card p {
+            font-size: 0.85rem;
+            color: var(--text-sub);
+        }
+
+        /* === 隨堂練習區 === */
+        .quiz-option {
+            display: block;
+            background: #fafaf9;
+            border: 1px solid var(--border-color);
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quiz-option:hover {
+            border-color: var(--primary-border);
+            background: var(--primary-light);
+        }
+
+        .quiz-option input {
+            margin-right: 10px;
+            accent-color: var(--primary);
+        }
+
+        .feedback {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .feedback.correct {
+            display: block;
+            background: #dcfce7;
+            color: var(--success);
+            border: 1px solid #86efac;
+        }
+
+        .feedback.incorrect {
+            display: block;
+            background: #fee2e2;
+            color: var(--error);
+            border: 1px solid #fca5a5;
+        }
+
+        /* 對話紀錄模擬樣式 */
+        .chat-msg {
+            margin-bottom: 8px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            max-width: 80%;
+            font-size: 0.9rem;
+        }
+
+        .chat-user {
+            background: #ffedd5;
+            color: #9a3412;
+            margin-left: auto;
+        }
+
+        .chat-ai {
+            background: #f5f5f4;
+            color: #44403c;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- 標題與簡介 -->
+    <header>
+        <h1>📂 網頁檔與對話紀錄：檔案格式體驗診所</h1>
+        <p>💡 學習目標：高中學生在交作業或保存 AI 對話紀錄時，常因為儲存錯格式導致檔案無法開啟或遺失內容。透過左側設定，模擬在無網路（離線狀態）下開啟檔案的效果！</p>
+    </header>
+
+    <!-- 主操作區域 -->
+    <div class="workspace">
+        <!-- 左側：設定與控制面板 -->
+        <div class="card">
+            <div class="card-title">
+                ⚙️ 檔案匯出模擬設定
+            </div>
+            
+            <form id="simulatorForm" onsubmit="return false;">
+                <div class="control-group">
+                    <label for="fileType">1. 選擇匯出格式：</label>
+                    <select id="fileType" class="select-input" onchange="updateSimulation()">
+                        <option value="url">網址捷徑 (.url / .desktop)</option>
+                        <option value="html-complete">完整網頁 (.html + 附帶資源資料夾)</option>
+                        <option value="html-single">單一獨立網頁 (.html 內嵌資源)</option>
+                        <option value="chat-txt">對話紀錄純文字 (.txt)</option>
+                        <option value="chat-json">對話紀錄資料檔 (.json)</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label>2. 模擬開啟環境：</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="offlineMode" onchange="updateSimulation()" checked>
+                            🌐 離線狀態（模擬中斷網路）
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="missingFolder" onchange="updateSimulation()">
+                            📁 遺失關聯資料夾（移走配套資料夾）
+                        </label>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label for="customTitle">3. 測試檔案名稱：</label>
+                    <input type="text" id="customTitle" class="text-input" value="我的資訊課報告" oninput="updateSimulation()">
+                </div>
+
+                <button type="button" class="btn btn-secondary" onclick="resetSimulator()">🔄 重設模擬參數</button>
+            </form>
+        </div>
+
+        <!-- 右側：即時開啟效果預覽 -->
+        <div class="card">
+            <div class="card-title">
+                🖥️ 雙擊開啟檔案預覽結果
+            </div>
+            
+            <div id="previewArea" class="preview-window">
+                <!-- 動態注入內容 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 原理解釋區 -->
+    <div class="card">
+        <div class="card-title">💡 課本知識圖解與檔案格式解析</div>
+        <div class="explanation-grid">
+            <div class="exp-card">
+                <h4>🔗 網址捷徑 (.url)</h4>
+                <p>僅儲存文字版超連結地址。若處於<b>離線狀態</b>，瀏覽器無法向伺服器請求資料，將無法顯示頁面。</p>
+            </div>
+            <div class="exp-card">
+                <h4>📁 完整網頁 (.html + folder)</h4>
+                <p>HTML 主檔僅包含架構，圖片與樣式存於同名資料夾中。若<b>資料夾遺失或路徑改變</b>，網頁將失去排版與圖片。</p>
+            </div>
+            <div class="exp-card">
+                <h4>📦 單一獨立網頁 (.html)</h4>
+                <p>將 CSS 與 JS 全部<b>內嵌</b>，甚至圖片轉為 Data URI 寫入檔內。不需網路、不需額外資料夾即可獨立開啟。</p>
+            </div>
+            <div class="exp-card">
+                <h4>💬 對話紀錄 (.txt / .json)</h4>
+                <p>.txt 為純文字，無視圖樣式；.json 保存完整結構與欄位數據，適合交給程式解析，但未經渲染時較不直觀。</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 隨堂練習驗證區 -->
+    <div class="card">
+        <div class="card-title">✍️ 隨堂實戰測驗</div>
+        <p style="font-size: 0.9rem; margin-bottom: 12px; color: var(--text-sub);">
+            小明寫好了一份包含圖片與互動效果的 HTML 網頁作品，要用 USB 隨堂隨選離線繳交給老師電腦評分。下列哪一種處理方式<b>最能保證</b>老師打開時內容與排版完全正常？
+        </p>
+
+        <form id="quizForm">
+            <label class="quiz-option">
+                <input type="radio" name="quiz" value="A">
+                A. 直接在桌面建立網頁的「超連結捷徑 (.url)」複製到 USB 隨身碟。
+            </label>
+            <label class="quiz-option">
+                <input type="radio" name="quiz" value="B">
+                B. 只將 `.html` 主檔案複製到 USB，不複製旁邊生成的 `_files` 資源資料夾。
+            </label>
+            <label class="quiz-option">
+                <input type="radio" name="quiz" value="C">
+                C. 將 CSS、JavaScript 全部內嵌，製作成「單一獨立 HTML 檔」複製到 USB。
+            </label>
+            <label class="quiz-option">
+                <input type="radio" name="quiz" value="D">
+                D. 將網頁內容複製貼上儲存為純文字檔 `.txt` 後複製到 USB。
+            </label>
+
+            <button type="button" class="btn" style="margin-top: 10px;" onclick="checkAnswer()">提交答案檢查</button>
+        </form>
+
+        <div id="quizFeedback" class="feedback"></div>
+    </div>
+</div>
+
+<script>
+    // === 即時模擬邏輯 ===
+    function updateSimulation() {
+        const fileType = document.getElementById('fileType').value;
+        const isOffline = document.getElementById('offlineMode').checked;
+        const isMissingFolder = document.getElementById('missingFolder').checked;
+        let fileName = document.getElementById('customTitle').value.trim();
+        
+        if (!fileName) fileName = "未命名作品";
+
+        const previewArea = document.getElementById('previewArea');
+        let htmlContent = '';
+
+        // 根據格式與條件情境計算預覽結果
+        switch (fileType) {
+            case 'url':
+                if (isOffline) {
+                    htmlContent = `
+                        <div class="status-badge badge-error">❌ 開啟失敗 (網路中斷)</div>
+                        <div class="file-info">📄 檔案：${fileName}.url (大小: 1 KB)</div>
+                        <div class="mock-display" style="text-align: center; color: var(--error); padding: 40px;">
+                            <h3>🌐 無法存取網址</h3>
+                            <p style="font-size: 0.85rem; margin-top: 8px;">原因：捷徑僅記錄 URL，離線時無法連線至遠端伺服器。</p>
+                        </div>
+                    `;
+                } else {
+                    htmlContent = `
+                        <div class="status-badge badge-success">✅ 連線成功 (線上載入)</div>
+                        <div class="file-info">📄 檔案：${fileName}.url (大小: 1 KB)</div>
+                        <div class="mock-display">
+                            <h3 style="color: var(--primary);">${fileName}</h3>
+                            <p style="margin-top: 6px;">這是從雲端伺服器（https://example.com/project）動態載入的網頁作品內容！</p>
+                        </div>
+                    `;
+                }
+                break;
+
+            case 'html-complete':
+                if (isMissingFolder) {
+                    htmlContent = `
+                        <div class="status-badge badge-warning">⚠️ 排版與圖片遺失 (缺少資源包)</div>
+                        <div class="file-info">📄 檔案：${fileName}.html (遺失 ${fileName}_files 資料夾)</div>
+                        <div class="mock-display" style="font-family: serif; background: #fff;">
+                            <h2>${fileName}</h2>
+                            <p>[📷 圖片載入失敗 - 找不到 logo.png]</p>
+                            <p>這是一段沒有 CSS 美化的純文字標題與內文。因為外部 CSS 與圖片檔案遺失了！</p>
+                            <button style="margin-top:10px;">樣式遺失的按鈕</button>
+                        </div>
+                    `;
+                } else {
+                    htmlContent = `
+                        <div class="status-badge badge-success">✅ 開啟成功 (完整檔案組)</div>
+                        <div class="file-info">📄 檔案：${fileName}.html + 📁 ${fileName}_files/</div>
+                        <div class="mock-display">
+                            <div style="background: var(--primary); color: white; padding: 8px 12px; border-radius: 4px; display:flex; justify-6 space-between; align-items:center;">
+                                <strong>🎨 ${fileName} (已套用外部 CSS)</strong>
+                                <span style="background: rgba(255,255,255,0.2); padding: 2px 6px; border-radius:4px; font-size:0.75rem;">圖片正常</span>
+                            </div>
+                            <p style="margin-top: 10px; color: var(--text-sub);">成功讀取同名資料夾中的 styles.css 與 image.png！</p>
+                        </div>
+                    `;
+                }
+                break;
+
+            case 'html-single':
+                htmlContent = `
+                    <div class="status-badge badge-success">✅ 完全獨立開啟 (無外部依賴)</div>
+                    <div class="file-info">📄 檔案：${fileName}_單檔版.html (大小: ~150 KB)</div>
+                    <div class="mock-display" style="border: 2px solid var(--primary); background: #fff7ed;">
+                        <h3 style="color: var(--primary);">🚀 ${fileName} (單檔內嵌)</h3>
+                        <p style="margin-top:6px; font-size:0.9rem;">所有 JavaScript 邏輯、CSS 樣式與 SVG 圖片皆整合在單一檔案內。</p>
+                        <div style="margin-top: 8px; font-size: 0.8rem; background: #ffedd5; color: #9a3412; padding: 6px; border-radius: 4px;">
+                            💡 測試結果：無論離線或移動檔案位置，皆能 100% 完美呈現！
+                        </div>
+                    </div>
+                `;
+                break;
+
+            case 'chat-txt':
+                htmlContent = `
+                    <div class="status-badge badge-success">✅ 純文字開啟</div>
+                    <div class="file-info">📄 檔案：${fileName}_對話紀錄.txt</div>
+                    <div class="mock-display" style="font-family: monospace; white-space: pre-wrap; background: #27272a; color: #a1a1aa; font-size: 0.85rem;">
+User: 請解釋什麼是 HTML 單檔？
+AI: HTML 單檔代表將網頁的結構 (HTML)、樣式 (CSS) 與腳本 (JS) 打包在同一個 .html 檔案中...
+--------------------------------------------------
+User: 謝謝解答！
+                    </div>
+                `;
+                break;
+
+            case 'chat-json':
+                htmlContent = `
+                    <div class="status-badge badge-success">✅ 結構化資料檔</div>
+                    <div class="file-info">📄 檔案：${fileName}_對話紀錄.json</div>
+                    <div class="mock-display" style="font-family: monospace; white-space: pre-wrap; background: #0f172a; color: #38bdf8; font-size: 0.8rem;">
+{
+  "title": "${fileName}",
+  "messages": [
+    { "role": "user", "content": "請解釋什麼是 HTML 單檔？" },
+    { "role": "assistant", "content": "HTML 單檔代表將網頁結構..." }
+  ]
+}
+                    </div>
+                `;
+                break;
+        }
+
+        previewArea.innerHTML = htmlContent;
+    }
+
+    // === 重設模擬面板 ===
+    function resetSimulator() {
+        document.getElementById('fileType').value = 'url';
+        document.getElementById('offlineMode').checked = true;
+        document.getElementById('missingFolder').checked = false;
+        document.getElementById('customTitle').value = '我的資訊課報告';
+        updateSimulation();
+    }
+
+    // === 測驗檢查邏輯 ===
+    function checkAnswer() {
+        const options = document.getElementsByName('quiz');
+        let selectedValue = null;
+        for (const option of options) {
+            if (option.checked) {
+                selectedValue = option.value;
+                break;
+            }
+        }
+
+        const feedback = document.getElementById('quizFeedback');
+        
+        if (!selectedValue) {
+            feedback.className = 'feedback incorrect';
+            feedback.innerText = '⚠️ 請先選擇一個選項再提交作答！';
+            return;
+        }
+
+        if (selectedValue === 'C') {
+            feedback.className = 'feedback correct';
+            feedback.innerHTML = '🎉 <b>完全正確！</b><br>只有將 CSS 與 JS 全部內嵌的「單一獨立 HTML 檔」，才不需要相依外部資源資料夾，也不需要連網，最適合在離線環境下完整展示作品。';
+        } else {
+            feedback.className = 'feedback incorrect';
+            let exp = '';
+            if (selectedValue === 'A') exp = '選項 A (.url) 只是網址捷徑，離線時無法連線開啟。';
+            if (selectedValue === 'B') exp = '選項 B 只複製 HTML 主檔而遺失配套資料夾，會導致網頁失去 CSS 美化與圖片。';
+            if (selectedValue === 'D') exp = '選項 D (.txt) 雖然離線可開，但會丟失所有互動效果與視覺排版。';
+            feedback.innerHTML = `❌ <b>答案不正確。</b><br>${exp}<br>👉 正確答案是 <b>C</b>。`;
+        }
+    }
+
+    // 頁面初始化
+    window.onload = function() {
+        updateSimulation();
+    };
+</script>
+
+</body>
+</html>

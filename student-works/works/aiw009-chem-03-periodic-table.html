@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高中化學｜元素週期表入門互動教材</title>
+    <style>
+        /* 全局變數與基礎設定 */
+        :root {
+            --primary: #2b6cb0;
+            --primary-hover: #2c5282;
+            --bg-color: #f7fafc;
+            --card-bg: #ffffff;
+            --text-main: #2d3748;
+            --text-muted: #718096;
+            --border-color: #e2e8f0;
+            
+            /* 族分類顏色 */
+            --alkali: #feb2b2;       /* 鹼金屬 */
+            --alkaline-earth: #fefcbf;/* 鹼土金屬 */
+            --boron-group: #e9d8fd;   /* 硼族 */
+            --carbon-group: #d6bcfa;  /* 碳族 */
+            --pnicto: #bee3f8;        /* 氮族 */
+            --chalcogen: #9ae6b4;     /* 氧族 */
+            --halogen: #fbd38d;       /* 鹵素 */
+            --noble-gas: #cbd5e0;     /* 惰性氣體 */
+            --nonmetal: #e2e8f0;      /* 其他非金屬 (H) */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.5;
+            padding: 1rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* 響應式雙欄版面配置 */
+        .main-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 900px) {
+            .main-container {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        /* 卡片容器樣式 */
+        .card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 1.25rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border: 1px solid var(--border-color);
+        }
+
+        .card h2 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* 左側：操作設定區 */
+        .instruction-box {
+            background-color: #ebf8ff;
+            border-left: 4px solid var(--primary);
+            padding: 0.75rem 1rem;
+            margin-bottom: 1rem;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 4px;
+            background: #edf2f7;
+            padding: 8px;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+
+        .element-btn {
+            aspect-ratio: 1;
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            user-select: none;
+            background-color: #fff;
+            padding: 2px;
+        }
+
+        .element-btn:hover {
+            transform: scale(1.08);
+            z-index: 10;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .element-btn.active {
+            outline: 3px solid #3182ce;
+            z-index: 5;
+        }
+
+        .element-btn .num {
+            font-size: 0.65rem;
+            color: #4a5568;
+            position: absolute;
+            top: 2px;
+            left: 3px;
+        }
+
+        .element-btn .symbol {
+            font-size: 1rem;
+            font-weight: bold;
+            margin-top: 4px;
+        }
+
+        .element-btn .name {
+            font-size: 0.65rem;
+            color: #4a5568;
+        }
+
+        /* 空格預留（對齊週期表結構） */
+        .empty-cell {
+            visibility: hidden;
+        }
+
+        .reset-btn {
+            margin-top: 1rem;
+            width: 100%;
+            padding: 0.6rem;
+            background-color: #e2e8f0;
+            color: #4a5568;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .reset-btn:hover {
+            background-color: #cbd5e0;
+        }
+
+        /* 右側：即時結果顯示區 */
+        .display-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            min-height: 250px;
+        }
+
+        .placeholder-text {
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        .element-detail {
+            width: 100%;
+        }
+
+        .element-header {
+            display: inline-block;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            border: 2px solid #cbd5e0;
+            margin-bottom: 1rem;
+            min-width: 120px;
+        }
+
+        .element-header .number {
+            font-size: 1rem;
+            color: #4a5568;
+        }
+
+        .element-header .symbol-large {
+            font-size: 2.5rem;
+            font-weight: bold;
+            line-height: 1.1;
+        }
+
+        .element-header .name-large {
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            width: 100%;
+            text-align: left;
+            margin-top: 0.5rem;
+        }
+
+        .info-item {
+            background-color: #f7fafc;
+            padding: 0.6rem 0.8rem;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        .info-item .label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: block;
+        }
+
+        .info-item .value {
+            font-size: 1rem;
+            font-weight: bold;
+            color: var(--text-main);
+        }
+
+        /* 下方：原理解釋與測驗區 */
+        .bottom-section {
+            margin-top: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .theory-content {
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .theory-content ul {
+            margin-left: 1.25rem;
+            margin-top: 0.5rem;
+        }
+
+        .quiz-form {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin-top: 0.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        .form-group label {
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .quiz-inputs {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .quiz-inputs input {
+            padding: 0.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            width: 100px;
+            font-size: 0.95rem;
+        }
+
+        .submit-btn {
+            padding: 0.6rem 1.2rem;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+            align-self: flex-start;
+        }
+
+        .submit-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .feedback-box {
+            padding: 0.75rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            display: none;
+            margin-top: 0.5rem;
+        }
+
+        .feedback-box.correct {
+            display: block;
+            background-color: #c6f6d5;
+            color: #22543d;
+            border: 1px solid #9ae6b4;
+        }
+
+        .feedback-box.incorrect {
+            display: block;
+            background-color: #fed7d7;
+            color: #742a2a;
+            border: 1px solid #feb2b2;
+        }
+
+        /* 類別圖例說明 */
+        .legend-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-top: 0.8rem;
+            font-size: 0.75rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.2rem;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>化學｜元素週期表入門（前20號元素）</h1>
+        <p>點擊元素探索位置與規律，理解週期與族的化學意義</p>
+    </header>
+
+    <div class="main-container">
+        <!-- 左側：操作設定區 -->
+        <div class="card">
+            <h2>
+                <span>操作設定：週期表選單</span>
+            </h2>
+            <div class="instruction-box">
+                👉 <strong>操作說明：</strong>請點擊下方任意元素按鈕，右側將即時顯示該元素的詳細結構資訊。
+            </div>
+
+            <!-- 1-20號元素簡化週期表 (8欄制：1A-8A族) -->
+            <div class="grid-container" id="periodic-table-grid">
+                <!-- 由 JavaScript 動態生成元素按鈕 -->
+            </div>
+
+            <div class="legend-container">
+                <div class="legend-item"><div class="legend-color" style="background:var(--nonmetal)"></div>非金屬</div>
+                <div class="legend-item"><div class="legend-color" style="background:var(--alkali)"></div>鹼金屬</div>
+                <div class="legend-item"><div class="legend-color" style="background:var(--alkaline-earth)"></div>鹼土金屬</div>
+                <div class="legend-item"><div class="legend-color" style="background:var(--boron-group)"></div>硼族</div>
+                <div class="legend-item"><div class="legend-color" style="background:var(--carbon-group)"></div>碳族</div>
+                <div class="legend-item"><div class="legend-color" style="background:var(--pnicto)"></div>氮族</div>
+                <div class="legend-item"><div class="legend-color" style="background:var(--chalcogen)"></div>氧族</div>
+                <div class="legend-item"><div class="legend-color" style="background:var(--halogen)"></div>鹵素</div>
+                <div class="legend-item"><div class="legend-color" style="background:var(--noble-gas)"></div>惰性氣體</div>
+            </div>
+
+            <button class="reset-btn" id="reset-btn">重設選擇</button>
+        </div>
+
+        <!-- 右側：即時結果區 -->
+        <div class="card display-card" id="display-card">
+            <div id="placeholder-view" class="placeholder-text">
+                請從左側點選一個元素，開始觀察規律...
+            </div>
+            <div id="detail-view" class="element-detail" style="display: none;">
+                <div class="element-header" id="detail-header">
+                    <div class="number" id="detail-num">1</div>
+                    <div class="symbol-large" id="detail-symbol">H</div>
+                    <div class="name-large" id="detail-name">氫</div>
+                </div>
+                
+                <div class="info-grid">
+                    <div class="info-item">
+                        <span class="label">原子序 (Protons)</span>
+                        <span class="value" id="detail-atomic-num">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">週期 (Period)</span>
+                        <span class="value" id="detail-period">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">族別 (Group)</span>
+                        <span class="value" id="detail-group">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">電子層數 (Shells)</span>
+                        <span class="value" id="detail-shells">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">價電子數 (Valence e⁻)</span>
+                        <span class="value" id="detail-valence">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">電子排列 (Configuration)</span>
+                        <span class="value" id="detail-config">-</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 下方：原理解釋與觀念練習 -->
+    <div class="bottom-section">
+        <div class="card">
+            <h2>原理解釋：週期與族的規律</h2>
+            <div class="theory-content">
+                <p>元素週期表不是隨機排列的，而是根據<strong>原子序（質子數）</strong>從小到大排列，並呈現出明確的週期性：</p>
+                <ul>
+                    <li><strong>週期（橫行）：</strong> 代表原子的<strong>「電子層數」</strong>。例如：第 2 週期元素（Li ~ Ne）的電子皆排列在兩個電子層（K層、L層）內。</li>
+                    <li><strong>族（縱列）：</strong> 主要代表原子的<strong>「價電子數（最外層電子數）」</strong>。主族元素中，同族的元素擁有相同的價電子數，因此具有相似的化學性質（例如：1A 族的鈉與鉀皆具劇烈活性）。</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>隨堂觀念練習</h2>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.8rem;">
+                觀念思考：某元素在週期表中位於<strong>「第 3 週期，第 2A 族（第 2 族）」</strong>，請推算其相關性質：
+            </p>
+            <form class="quiz-form" id="quiz-form" onsubmit="return false;">
+                <div class="form-group">
+                    <label>1. 該元素的價電子數是多少？</label>
+                    <div class="quiz-inputs">
+                        <input type="number" id="quiz-q1" placeholder="填入數字" min="1" max="20" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>2. 該元素的原子序是多少？</label>
+                    <div class="quiz-inputs">
+                        <input type="number" id="quiz-q2" placeholder="填入數字" min="1" max="20" required>
+                    </div>
+                </div>
+                <button type="submit" class="submit-btn" id="quiz-submit">檢查答案</button>
+            </form>
+            <div id="quiz-feedback" class="feedback-box"></div>
+        </div>
+    </div>
+
+    <script>
+        // 前20號元素完整資料集
+        const elementsData = [
+            { num: 1, symbol: 'H', name: '氫', period: 1, group: '1A (1)', valence: 1, config: '1', type: 'var(--nonmetal)', gridPos: 1 },
+            { num: 2, symbol: 'He', name: '氦', period: 1, group: '8A (18)', valence: 2, config: '2', type: 'var(--noble-gas)', gridPos: 8 },
+            { num: 3, symbol: 'Li', name: '鋰', period: 2, group: '1A (1)', valence: 1, config: '2, 1', type: 'var(--alkali)', gridPos: 9 },
+            { num: 4, symbol: 'Be', name: '鈹', period: 2, group: '2A (2)', valence: 2, config: '2, 2', type: 'var(--alkaline-earth)', gridPos: 10 },
+            { num: 5, symbol: 'B', name: '硼', period: 2, group: '3A (13)', valence: 3, config: '2, 3', type: 'var(--boron-group)', gridPos: 13 },
+            { num: 6, symbol: 'C', name: '碳', period: 2, group: '4A (14)', valence: 4, config: '2, 4', type: 'var(--carbon-group)', gridPos: 14 },
+            { num: 7, symbol: 'N', name: '氮', period: 2, group: '5A (15)', valence: 5, config: '2, 5', type: 'var(--pnicto)', gridPos: 15 },
+            { num: 8, symbol: 'O', name: '氧', period: 2, group: '6A (16)', valence: 6, config: '2, 6', type: 'var(--chalcogen)', gridPos: 16 },
+            { num: 9, symbol: 'F', name: '氟', period: 2, group: '7A (17)', valence: 7, config: '2, 7', type: 'var(--halogen)', gridPos: 17 },
+            { num: 10, symbol: 'Ne', name: '氖', period: 2, group: '8A (18)', valence: 8, config: '2, 8', type: 'var(--noble-gas)', gridPos: 18 },
+            { num: 11, symbol: 'Na', name: '鈉', period: 3, group: '1A (1)', valence: 1, config: '2, 8, 1', type: 'var(--alkali)', gridPos: 19 },
+            { num: 12, symbol: 'Mg', name: '鎂', period: 3, group: '2A (2)', valence: 2, config: '2, 8, 2', type: 'var(--alkaline-earth)', gridPos: 20 },
+            { num: 13, symbol: 'Al', name: '鋁', period: 3, group: '3A (13)', valence: 3, config: '2, 8, 3', type: 'var(--boron-group)', gridPos: 21 },
+            { num: 14, symbol: 'Si', name: '矽', period: 3, group: '4A (14)', valence: 4, config: '2, 8, 4', type: 'var(--carbon-group)', gridPos: 22 },
+            { num: 15, symbol: 'P', name: '磷', period: 3, group: '5A (15)', valence: 5, config: '2, 8, 5', type: 'var(--pnicto)', gridPos: 23 },
+            { num: 16, symbol: 'S', name: '硫', period: 3, group: '6A (16)', valence: 6, config: '2, 8, 6', type: 'var(--chalcogen)', gridPos: 24 },
+            { num: 17, symbol: 'Cl', name: '氯', period: 3, group: '7A (17)', valence: 7, config: '2, 8, 7', type: 'var(--halogen)', gridPos: 25 },
+            { num: 18, symbol: 'Ar', name: '氬', period: 3, group: '8A (18)', valence: 8, config: '2, 8, 8', type: 'var(--noble-gas)', gridPos: 26 },
+            { num: 19, symbol: 'K', name: '鉀', period: 4, group: '1A (1)', valence: 1, config: '2, 8, 8, 1', type: 'var(--alkali)', gridPos: 27 },
+            { num: 20, symbol: 'Ca', name: '鈣', period: 4, group: '2A (2)', valence: 2, config: '2, 8, 8, 2', type: 'var(--alkaline-earth)', gridPos: 28 }
+        ];
+
+        // UI 元素引用
+        const gridContainer = document.getElementById('periodic-table-grid');
+        const placeholderView = document.getElementById('placeholder-view');
+        const detailView = document.getElementById('detail-view');
+        const resetBtn = document.getElementById('reset-btn');
+
+        // 細節顯示欄位引用
+        const detailHeader = document.getElementById('detail-header');
+        const detailNum = document.getElementById('detail-num');
+        const detailSymbol = document.getElementById('detail-symbol');
+        const detailName = document.getElementById('detail-name');
+        const detailAtomicNum = document.getElementById('detail-atomic-num');
+        const detailPeriod = document.getElementById('detail-period');
+        const detailGroup = document.getElementById('detail-group');
+        const detailShells = document.getElementById('detail-shells');
+        const detailValence = document.getElementById('detail-valence');
+        const detailConfig = document.getElementById('detail-config');
+
+        // 目前被選中的元素按鈕
+        let activeBtn = null;
+
+        // 初始化建立週期表網格 (4 行 x 8 欄 Layout)
+        function initGrid() {
+            gridContainer.innerHTML = '';
+            let elementMap = {};
+            elementsData.forEach(e => elementMap[e.gridPos] = e);
+
+            // 前4個週期，每行8格，共32格
+            for (let i = 1; i <= 32; i++) {
+                if (elementMap[i]) {
+                    const el = elementMap[i];
+                    const btn = document.createElement('div');
+                    btn.className = 'element-btn';
+                    btn.style.backgroundColor = el.type;
+                    btn.innerHTML = `
+                        <span class="num">${el.num}</span>
+                        <span class="symbol">${el.symbol}</span>
+                        <span class="name">${el.name}</span>
+                    `;
+                    btn.addEventListener('click', () => selectElement(el, btn));
+                    gridContainer.appendChild(btn);
+                } else {
+                    const emptyCell = document.createElement('div');
+                    emptyCell.className = 'empty-cell';
+                    gridContainer.appendChild(emptyCell);
+                }
+            }
+        }
+
+        // 選取元素並更新右側視圖
+        function selectElement(el, btnElement) {
+            // 切換按鈕高亮樣式
+            if (activeBtn) {
+                activeBtn.classList.remove('active');
+            }
+            btnElement.classList.add('active');
+            activeBtn = btnElement;
+
+            // 切換視圖顯示
+            placeholderView.style.display = 'none';
+            detailView.style.display = 'block';
+
+            // 更新詳細數據
+            detailHeader.style.backgroundColor = el.type;
+            detailNum.textContent = `原子序 ${el.num}`;
+            detailSymbol.textContent = el.symbol;
+            detailName.textContent = el.name;
+
+            detailAtomicNum.textContent = el.num;
+            detailPeriod.textContent = `第 ${el.period} 週期`;
+            detailGroup.textContent = `第 ${el.group} 族`;
+            detailShells.textContent = `${el.period} 層`;
+            detailValence.textContent = `${el.valence} 個`;
+            detailConfig.textContent = el.config;
+        }
+
+        // 重設選擇狀態
+        resetBtn.addEventListener('click', () => {
+            if (activeBtn) {
+                activeBtn.classList.remove('active');
+                activeBtn = null;
+            }
+            detailView.style.display = 'none';
+            placeholderView.style.display = 'block';
+        });
+
+        // 測驗檢查機制
+        const quizForm = document.getElementById('quiz-form');
+        const quizFeedback = document.getElementById('quiz-feedback');
+
+        quizForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const q1Val = parseInt(document.getElementById('quiz-q1').value, 10);
+            const q2Val = parseInt(document.getElementById('quiz-q2').value, 10);
+
+            // 正確答案：第3週期2A族為鎂(Mg)，價電子數=2，原子序=12
+            const correctQ1 = 2;
+            const correctQ2 = 12;
+
+            if (isNaN(q1Val) || isNaN(q2Val)) {
+                showFeedback(false, '⚠️ 請輸入有效的數字後再提交！');
+                return;
+            }
+
+            if (q1Val === correctQ1 && q2Val === correctQ2) {
+                showFeedback(true, '🎉 完全正確！第 3 週期代表有 3 個電子層，第 2A 族代表最外層（價電子）有 2 個電子。排列為 2, 8, 2，總加為 12，即為原子序 12 的鎂 (Mg)！');
+            } else {
+                let errorMsg = '❌ 答錯囉！提示：<br>';
+                if (q1Val !== correctQ1) {
+                    errorMsg += '• 主族元素中，2A 族的「價電子數」與族數相同。<br>';
+                }
+                if (q2Val !== correctQ2) {
+                    errorMsg += '• 電子組態由內而外填滿：第1層滿2個、第2層滿8個、第3層有2個，總共是多少個電子？';
+                }
+                showFeedback(false, errorMsg);
+            }
+        });
+
+        function showFeedback(isCorrect, message) {
+            quizFeedback.className = 'feedback-box ' + (isCorrect ? 'correct' : 'incorrect');
+            quizFeedback.innerHTML = message;
+        }
+
+        // 初始化執行
+        initGrid();
+    </script>
+</body>
+</html>

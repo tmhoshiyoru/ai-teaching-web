@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>網路防詐大考驗：遊戲點數與免費獎勵陷阱</title>
+  <style>
+    /* ========== 基礎與變數設定 ========== */
+    :root {
+      --bg-dark: #0f172a;
+      --bg-card: #1e293b;
+      --bg-card-hover: #334155;
+      --accent-cyan: #06b6d4;
+      --accent-purple: #8b5cf6;
+      --neon-pink: #ec4899;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+      --border-glow: rgba(6, 182, 212, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Microsoft JhengHei", sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1rem;
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(139, 92, 246, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(6, 182, 212, 0.15) 0%, transparent 40%);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 850px;
+      margin: 0 auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ========== Header & Status Bar ========== */
+    header {
+      text-align: center;
+      padding: 1rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 1.5rem;
+    }
+
+    .disclaimer-badge {
+      display: inline-block;
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid var(--danger);
+      color: #fca5a5;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.25rem;
+      letter-spacing: 1px;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-card);
+      padding: 1rem 1.25rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      margin-bottom: 1.5rem;
+      gap: 1rem;
+    }
+
+    .level-indicator {
+      font-size: 0.95rem;
+      font-weight: bold;
+      color: var(--accent-cyan);
+    }
+
+    .score-container {
+      flex: 1;
+      max-width: 280px;
+    }
+
+    .score-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 12px;
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--success));
+      transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1), background 0.5s;
+    }
+
+    /* ========== Screen Controls ========== */
+    .screen {
+      display: none;
+      animation: fadeIn 0.4s ease-in-out;
+    }
+
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Screen Shake & Flash Effects */
+    .shake {
+      animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+    }
+    @keyframes shake {
+      10%, 90% { transform: translate3d(-2px, 0, 0); }
+      20%, 80% { transform: translate3d(4px, 0, 0); }
+      30%, 50%, 70% { transform: translate3d(-8px, 0, 0); }
+      40%, 60% { transform: translate3d(8px, 0, 0); }
+    }
+
+    .flash-danger {
+      animation: flashRed 0.6s ease-out;
+    }
+    @keyframes flashRed {
+      0% { background-color: rgba(239, 68, 68, 0.3); }
+      100% { background-color: transparent; }
+    }
+
+    /* ========== Welcome Screen ========== */
+    .card {
+      background: var(--bg-card);
+      border-radius: 16px;
+      padding: 1.75rem;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      margin-bottom: 1.5rem;
+    }
+
+    .intro-box {
+      text-align: center;
+      padding: 1rem 0;
+    }
+
+    .intro-icon {
+      width: 70px;
+      height: 70px;
+      margin: 0 auto 1.25rem;
+      background: rgba(139, 92, 246, 0.15);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--accent-purple);
+    }
+
+    .intro-icon svg {
+      width: 36px;
+      height: 36px;
+      fill: var(--accent-purple);
+    }
+
+    .rules-list {
+      text-align: left;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 1.25rem 1.5rem;
+      border-radius: 10px;
+      margin: 1.5rem 0;
+      border-left: 4px solid var(--accent-cyan);
+    }
+
+    .rules-list li {
+      margin-bottom: 0.6rem;
+      color: var(--text-sub);
+      font-size: 0.95rem;
+      list-style-type: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .rules-list li::before {
+      content: "✦";
+      color: var(--accent-cyan);
+    }
+
+    /* ========== Buttons ========== */
+    .btn {
+      background: linear-gradient(135deg, var(--accent-purple), #6d28d9);
+      color: white;
+      border: none;
+      padding: 0.85rem 1.75rem;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+      width: 100%;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(139, 92, 246, 0.5);
+      background: linear-gradient(135deg, #7c3aed, #5b21b6);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: none;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.15);
+      box-shadow: none;
+    }
+
+    /* ========== Scenario & UI Mockups ========== */
+    .scenario-header {
+      margin-bottom: 1rem;
+    }
+
+    .scenario-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 0.4rem;
+    }
+
+    .scenario-desc {
+      font-size: 0.95rem;
+      color: var(--text-sub);
+      line-height: 1.5;
+    }
+
+    /* Mock Domain Bar */
+    .mock-browser {
+      background: #1e1e2e;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin: 1rem 0;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+
+    .browser-bar {
+      background: #181825;
+      padding: 0.5rem 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .browser-dots {
+      display: flex;
+      gap: 5px;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot-red { background: #ff5f56; }
+    .dot-yellow { background: #ffbd2e; }
+    .dot-green { background: #27c93f; }
+
+    .browser-url {
+      flex: 1;
+      background: #11111b;
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 0.85rem;
+      color: #a6adc8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .browser-content {
+      padding: 1.25rem;
+      background: #181825;
+    }
+
+    /* Mock Chat App UI */
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .chat-bubble {
+      max-width: 85%;
+      padding: 0.75rem 1rem;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      line-height: 1.4;
+      position: relative;
+    }
+
+    .chat-incoming {
+      background: #313244;
+      color: #cdd6f4;
+      align-self: flex-start;
+      border-bottom-left-radius: 2px;
+    }
+
+    .chat-outgoing {
+      background: var(--accent-purple);
+      color: white;
+      align-self: flex-end;
+      border-bottom-right-radius: 2px;
+    }
+
+    .chat-sender {
+      font-size: 0.75rem;
+      color: var(--text-sub);
+      margin-bottom: 0.25rem;
+      display: block;
+    }
+
+    /* Option Cards Area */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.8rem;
+      margin-top: 1rem;
+    }
+
+    @media (min-width: 640px) {
+      .options-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .option-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 1rem;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+    }
+
+    .option-card:hover {
+      background: rgba(6, 182, 212, 0.1);
+      border-color: var(--accent-cyan);
+      transform: translateY(-2px);
+    }
+
+    .option-title {
+      font-weight: 700;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      margin-bottom: 0.3rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .option-desc {
+      font-size: 0.85rem;
+      color: var(--text-sub);
+    }
+
+    /* ========== Feedback Modal / Overlay ========== */
+    .feedback-panel {
+      display: none;
+      background: #181825;
+      border: 2px solid var(--accent-cyan);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin-top: 1rem;
+      animation: slideUp 0.3s ease;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .feedback-header {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 0.8rem;
+    }
+
+    .feedback-correct {
+      color: var(--success);
+      border-color: var(--success);
+    }
+    .feedback-wrong {
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .analysis-box {
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 8px;
+      padding: 1rem;
+      margin: 1rem 0;
+      border-left: 4px solid var(--warning);
+    }
+
+    .analysis-title {
+      font-weight: 700;
+      color: var(--warning);
+      font-size: 0.9rem;
+      margin-bottom: 0.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .analysis-text {
+      font-size: 0.9rem;
+      color: var(--text-sub);
+      line-height: 1.5;
+    }
+
+    /* ========== End Game Screen ========== */
+    .result-rank {
+      font-size: 2rem;
+      font-weight: 900;
+      text-align: center;
+      margin: 1rem 0 0.5rem;
+    }
+
+    .rank-master { color: var(--success); text-shadow: 0 0 10px rgba(16, 185, 129, 0.4); }
+    .rank-warning { color: var(--warning); text-shadow: 0 0 10px rgba(245, 158, 11, 0.4); }
+    .rank-danger { color: var(--danger); text-shadow: 0 0 10px rgba(239, 68, 68, 0.4); }
+
+    .checklist {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin: 1.25rem 0;
+    }
+
+    .checklist h3 {
+      font-size: 1rem;
+      color: var(--accent-cyan);
+      margin-bottom: 0.75rem;
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      font-size: 0.9rem;
+      color: var(--text-sub);
+      margin-bottom: 0.6rem;
+      line-height: 1.4;
+    }
+
+    .checklist-icon {
+      color: var(--accent-purple);
+      font-weight: bold;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem 0;
+      color: var(--text-sub);
+      font-size: 0.8rem;
+      margin-top: auto;
+    }
+
+    /* Utility Helpers */
+    .badge-red { background: rgba(239, 68, 68, 0.2); color: #fca5a5; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; }
+    .highlight { color: var(--accent-cyan); font-weight: bold; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- 頂部宣導標示 -->
+    <header>
+      <span class="disclaimer-badge">⚠️ 模擬教育平台｜所有網站、帳號與訊息均為虛構示範教材</span>
+      <h1>網路防詐大考驗</h1>
+      <p style="color: var(--text-sub); font-size: 0.88rem; margin-top: 4px;">遊戲點數與免費獎勵陷阱圖解與應對</p>
+    </header>
+
+    <!-- 狀態與防禦指數條 -->
+    <div class="status-bar" id="statusBar" style="display: none;">
+      <div class="level-indicator" id="levelDisplay">關卡：1 / 4</div>
+      <div class="score-container">
+        <div class="score-header">
+          <span>資安防禦指數</span>
+          <span id="scoreValue" style="font-weight: bold; color: var(--accent-cyan);">100%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="scoreFill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1. 歡迎與說明畫面 -->
+    <div id="screen-welcome" class="screen active">
+      <div class="card intro-box">
+        <div class="intro-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-5.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8System.out.println() z"/>
+          </svg>
+        </div>
+        <h2>歡迎來到虛擬資安實境演練</h2>
+        <p style="color: var(--text-sub); margin-top: 0.5rem; font-size: 0.95rem;">
+          在網路遊戲與社群世界中，詐騙集團經常利用「免費虛寶」、「限時折扣」與「朋友急助」來誘騙學生。你能識別隱藏在細節中的陷阱嗎？
+        </p>
+
+        <ul class="rules-list">
+          <li>你初始擁有 <strong>100% 資安防禦指數</strong>。</li>
+          <li>經歷 4 個真實模擬場景（釣魚網站、點數詐騙、簡訊驗證碼、手續費陷阱）。</li>
+          <li>仔細觀察 URL 網址、訊息語氣與不合常理的要求。</li>
+          <li>做決策並即時檢視「詐騙紅旗點（Red Flags）」。</li>
+        </ul>
+
+        <button class="btn" id="startBtn">
+          開始防禦測驗
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 2. 遊戲關卡畫面 -->
+    <div id="screen-game" class="screen">
+      <div class="card">
+        <div class="scenario-header">
+          <div class="scenario-title" id="scenarioTitle">關卡標題</div>
+          <div class="scenario-desc" id="scenarioDesc">情境說明敘述...</div>
+        </div>
+
+        <!-- 擬真 UI 區（網頁或聊天視窗） -->
+        <div id="mockContainer"></div>
+
+        <!-- 選項區 -->
+        <div class="options-grid" id="optionsContainer"></div>
+
+        <!-- 反饋解析區（點擊選項後顯示） -->
+        <div class="feedback-panel" id="feedbackPanel">
+          <div class="feedback-header" id="feedbackHeader"></div>
+          <p id="feedbackText" style="font-size: 0.95rem; line-height: 1.5; color: var(--text-main);"></p>
+          
+          <div class="analysis-box">
+            <div class="analysis-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+              詐騙關鍵紅旗 (Red Flags 解析)
+            </div>
+            <div class="analysis-text" id="analysisText"></div>
+          </div>
+
+          <button class="btn" id="nextBtn" style="margin-top: 0.5rem;">
+            下一關
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. 結算畫面 -->
+    <div id="screen-result" class="screen">
+      <div class="card">
+        <h2 style="text-align: center;">防禦演練結算報告</h2>
+        
+        <div class="result-rank" id="resultRank">資安防禦大師</div>
+        <p style="text-align: center; color: var(--text-sub); font-size: 0.95rem;" id="resultDesc">
+          你的資安意識非常出色！
+        </p>
+
+        <div style="text-align: center; margin: 1.5rem 0;">
+          <div style="font-size: 0.9rem; color: var(--text-sub);">最終資安防禦指數</div>
+          <div style="font-size: 2.8rem; font-weight: 900; color: var(--accent-cyan);" id="finalScore">100%</div>
+        </div>
+
+        <div class="checklist">
+          <h3>🛡️ 高中生網路防詐防禦清單</h3>
+          <div class="checklist-item">
+            <span class="checklist-icon">✓</span>
+            <div><strong>認明官方網址：</strong>切勿點擊簡訊或社群群組傳來的陌生連結，網址若帶有拼字變形（如 g00gle、mihoyo-free.xyz）均為釣魚網站。</div>
+          </div>
+          <div class="checklist-item">
+            <span class="checklist-icon">✓</span>
+            <div><strong>簡訊驗證碼（OTP）等於提款密碼：</strong>任何情況下都不可以將手機驗證碼「轉交」或「幫忙接收」給他人。</div>
+          </div>
+          <div class="checklist-item">
+            <span class="checklist-icon">✓</span>
+            <div><strong>點數卡序號 PIN 碼絕不外流：</strong>實體儲值卡一旦告知序號與密碼，款項便無法追回，無任何官方會要求以點數卡支付違約金或代購。</div>
+          </div>
+          <div class="checklist-item">
+            <span class="checklist-icon">✓</span>
+            <div><strong>先付款才能領獎必為詐騙：</strong>要求預付「手續費」、「解凍金」、「稅金」或「保證金」的抽獎活動 100% 是詐騙。</div>
+          </div>
+        </div>
+
+        <button class="btn" id="restartBtn">
+          重新挑戰
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <footer>
+      網路防詐互動教材｜適用高中生資訊安全教育與素養評量
+    </footer>
+  </div>
+
+  <script>
+    // ========== 關卡資料集 ==========
+    const scenarios = [
+      {
+        id: 1,
+        title: "關卡 1：無限量「限定夢幻造型」免費領取？",
+        desc: "你在 Discord 遊戲社群收到私訊，稱遊戲十週年舉辦限定獎勵領取活動，只要登入即可獲得價值 $3,000 的絕版造型。",
+        type: "web",
+        mockData: {
+          url: "https://free-game-skins-event2026.xyz/login",
+          title: "【官方授權】熱門遊戲十週年夢幻造型免費贈送區",
+          body: `
+            <div style="text-align:center; padding: 10px;">
+              <span class="badge-red">倒數時間：04:59</span>
+              <h4 style="margin: 8px 0; color: #f43f5e;">⚡ 剩餘名額：最後 12 組 ⚡</h4>
+              <p style="font-size:0.85rem; color:#a6adc8;">請選擇您的帳號系統登入以綁定領取獎勵：</p>
+              <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 8px; max-width: 260px; margin: 12px auto 0;">
+                <input type="text" placeholder="遊戲帳號 / Email" disabled style="padding: 6px; border-radius: 4px; border: 1px solid #444; background: #222; color: #888;">
+                <input type="password" placeholder="密碼" disabled style="padding: 6px; border-radius: 4px; border: 1px solid #444; background: #222; color: #888;">
+              </div>
+            </div>
+          `
+        },
+        options: [
+          {
+            title: "立即輸入帳號密碼領取",
+            desc: "名額快搶光了，趕快登入拿免費造型！",
+            correct: false,
+            penalty: 30,
+            feedback: "🚨 你的帳號密碼已被盜取！遊戲帳號遭改密碼綁定，所有稀有裝備瞬間被清空。",
+            analysis: "<b>網址異常：</b>官方活動只會在官方網域（例如 .com 或官方粉專公布）。此網址為 <code style='color:#ec4899;'>.xyz</code> 假網址。<br><b>營造急迫感：</b>利用「倒數計時」與「殘餘名額」誘使你放棄思考。"
+          },
+          {
+            title: "檢查網址並尋求官方管道確認",
+            desc: "先查看網址，並到遊戲官網首頁確認是否有此活動。",
+            correct: true,
+            penalty: 0,
+            feedback: "🎯 明智的決定！你發現官網根本沒有這個活動，成功避開釣魚網站攻擊！",
+            analysis: "<b>防禦要點：</b>切勿在非官方網域輸入帳密！任何要求直接輸入帳密以「領獎」的非官方頁面 99.9% 均為釣魚網站（Phishing）。"
+          }
+        ]
+      },
+      {
+        id: 2,
+        title: "關卡 2：超商代購遊戲點數「高額折扣」？",
+        desc: "你在網拍平台看到有人販售「8折遊戲點數卡」，私訊對方後，對方要你先去超商購買實體點數卡，並將「序號與 PIN 碼拍照傳送」以完成核對。",
+        type: "chat",
+        mockData: {
+          sender: "賣家：極速遊戲點數折扣專賣",
+          messages: [
+            { type: "in", text: "同學你好！要買 3000 點遊戲卡對吧？現在優惠只要 2400 元！" },
+            { type: "in", text: "請先去 7-11 或全家買『MyCard / GASH 實體卡』，買好後把序號跟 PIN 碼拍照發給我，我確認後立刻轉匯折扣款項給你！" }
+          ]
+        },
+        options: [
+          {
+            title: "拍照並將序號與 PIN 碼傳給對方",
+            desc: "反正我買的是實體卡，傳照片過去核對應該沒關係吧？",
+            correct: false,
+            penalty: 35,
+            feedback: "🚨 詐騙成功！對方一收到 PIN 碼儲值照片，立刻將你拉黑封鎖，實體卡內的金額瞬間歸零！",
+            analysis: "<b>點數卡無記名特性：</b>點數卡的 PIN 碼等於現金！只要對方拿到 PIN 碼即可秒速線上儲值，無法追回或退款。<br><b>常見套路：</b>假借代購、交友保證金或兼職評測，要求拍照點數卡序號 PIN 碼必為詐騙。"
+          },
+          {
+            title: "拒絕提供並檢舉該買賣訊息",
+            desc: "要求拍照提供點數卡 PIN 碼非常危險，拒絕交易。",
+            correct: true,
+            penalty: 0,
+            feedback: "🎯 完全正確！點數卡序號與 PIN 碼就是資金本身，絕對不能外流給任何人！",
+            analysis: "<b>防禦要點：</b>點數卡「序號+PIN碼」＝「現金」。正規交易絕不需要透過拍照點數卡來進行預付或驗證身份。"
+          }
+        ]
+      },
+      {
+        id: 3,
+        title: "關卡 3：好友私訊「幫忙接收簡訊驗證碼」？",
+        desc: "你在 LINE 上收到熟識同學「小明」的訊息，說他手機壞了無法登入，需要借你的手機號碼幫忙接收驗證碼輔助解鎖。",
+        type: "chat",
+        mockData: {
+          sender: "好友：小明 (LINE 訊息)",
+          messages: [
+            { type: "in", text: "欸靠超衰！我手機剛才重置，結果帳號被鎖住了 😭" },
+            { type: "in", text: "可以借你的手機號碼幫我收一下『簡訊輔助驗證碼』嗎？我填你的手機，你收到後傳 6 位數字給我，拜託救我！" }
+          ]
+        },
+        options: [
+          {
+            title: "直接把收到的簡訊 OTP 驗證碼傳給他",
+            desc: "他是認識的好朋友，幫忙一下應該沒關係吧？",
+            correct: false,
+            penalty: 35,
+            feedback: "🚨 你的帳號被盜用了！小明的帳號其實早被詐騙集團盜用，你剛剛給出去的是你自己帳號的 OTP 登入驗證碼！",
+            analysis: "<b>帳號遭盜用陷阱：</b>詐騙集團會利用已盜用的好友帳號向親友發訊息。<br><b>OTP (One-Time Password) 等於通行證：</b>該驗證碼是用來綁定或轉移「你自己」的通訊或支付帳號！"
+          },
+          {
+            title: "透過電話或語音打過去確認身份",
+            desc: "暫不給驗證碼，先打電話給小明本人確認是否是他本人發出的訊息。",
+            correct: true,
+            penalty: 0,
+            feedback: "🎯 聰明的做法！電話打過去後小明說：「我 LINE 被盜了啦！大家不要信！」你成功保護了自己的帳號！",
+            analysis: "<b>防禦要點：</b>簡訊驗證碼（OTP）是個人帳號安全的防線，任何情況下都<b>不可轉交給任何人</b>。遇到好友急要驗證碼，務必「零信任，另行核實」。"
+          }
+        ]
+      },
+      {
+        id: 4,
+        title: "關卡 4：恭喜抽中 PS5！但需先付「保證金/手續費」？",
+        desc: "你在 Instagram 看到追蹤的抽獎專頁發布中獎公告，私訊聯繫後，客服表示你抽中了 PS5 遊戲主機！",
+        type: "chat",
+        mockData: {
+          sender: "官方活動客服 (IG 私訊)",
+          messages: [
+            { type: "in", text: "🎉 恭喜親愛的玩家！您在本次抽獎中獲得【PS5 遊戲主機組】一台！" },
+            { type: "in", text: "請於 24 小時內填寫收件地址。因跨國運送與海關申報，需先預付 500 元『海關關稅與郵資保證金』，獎品送達後憑收據全額退還保證金！" }
+          ]
+        },
+        options: [
+          {
+            title: "先匯款 500 元保證金拿大獎",
+            desc: "500 元換一台 PS5 太划算了吧！反正他說會退還。",
+            correct: false,
+            penalty: 30,
+            feedback: "🚨 遭遇剝皮詐騙！匯款 500 元後，對方又以「手續費不足」、「帳戶凍結需解凍金 3000 元」為由繼續索要金額！",
+            analysis: "<b>中獎詐騙核心：</b>「先給錢、後領獎」100% 是詐騙！對方利用『貪小便宜』的心態，一步步誘騙你匯出更多費用。"
+          },
+          {
+            title: "斷然拒絕並封鎖該帳號",
+            desc: "正當抽獎活動絕不會要求中獎者先匯款或付保證金。",
+            correct: true,
+            penalty: 0,
+            feedback: "🎯 判斷極度精準！這正是典型的中獎通知剝皮詐騙，你成功避免了財產損失！",
+            analysis: "<b>防禦要點：</b>合法廠商的抽獎活動若有稅金需求，會在領獎當下由扣繳單位依法申報，絕不會要你以個人名義先匯款至私帳或購買點數支付保證金。"
+          }
+        ]
+      }
+    ];
+
+    // ========== 狀態管理 ==========
+    let currentLevel = 0;
+    let score = 100;
+
+    // ========== DOM 元素 DOM Elements ==========
+    const screenWelcome = document.getElementById('screen-welcome');
+    const screenGame = document.getElementById('screen-game');
+    const screenResult = document.getElementById('screen-result');
+    const statusBar = document.getElementById('statusBar');
+
+    const startBtn = document.getElementById('startBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    const levelDisplay = document.getElementById('levelDisplay');
+    const scoreValue = document.getElementById('scoreValue');
+    const scoreFill = document.getElementById('scoreFill');
+
+    const scenarioTitle = document.getElementById('scenarioTitle');
+    const scenarioDesc = document.getElementById('scenarioDesc');
+    const mockContainer = document.getElementById('mockContainer');
+    const optionsContainer = document.getElementById('optionsContainer');
+
+    const feedbackPanel = document.getElementById('feedbackPanel');
+    const feedbackHeader = document.getElementById('feedbackHeader');
+    const feedbackText = document.getElementById('feedbackText');
+    const analysisText = document.getElementById('analysisText');
+
+    // ========== 事件監聽 ==========
+    startBtn.addEventListener('click', startGame);
+    restartBtn.addEventListener('click', startGame);
+    nextBtn.addEventListener('click', nextLevel);
+
+    // ========== 遊戲邏輯控制 ==========
+    function startGame() {
+      currentLevel = 0;
+      score = 100;
+      updateScoreDisplay();
+      
+      screenWelcome.classList.remove('active');
+      screenResult.classList.remove('active');
+      screenGame.classList.add('active');
+      statusBar.style.display = 'flex';
+
+      loadLevel(currentLevel);
+    }
+
+    function updateScoreDisplay() {
+      scoreValue.textContent = score + '%';
+      scoreFill.style.width = score + '%';
+
+      if (score > 70) {
+        scoreFill.style.background = 'linear-gradient(90deg, #06b6d4, #10b981)';
+        scoreValue.style.color = '#10b981';
+      } else if (score > 40) {
+        scoreFill.style.background = 'linear-gradient(90deg, #f59e0b, #eab308)';
+        scoreValue.style.color = '#f59e0b';
+      } else {
+        scoreFill.style.background = 'linear-gradient(90deg, #ef4444, #dc2626)';
+        scoreValue.style.color = '#ef4444';
+      }
+    }
+
+    function loadLevel(index) {
+      const data = scenarios[index];
+      
+      levelDisplay.textContent = `關卡：${index + 1} / ${scenarios.length}`;
+      scenarioTitle.textContent = data.title;
+      scenarioDesc.textContent = data.desc;
+
+      // 隱藏反饋區域
+      feedbackPanel.style.display = 'none';
+      optionsContainer.style.display = 'grid';
+
+      // 渲染 Mockup 畫面
+      if (data.type === 'web') {
+        mockContainer.innerHTML = `
+          <div class="mock-browser">
+            <div class="browser-bar">
+              <div class="browser-dots">
+                <div class="dot dot-red"></div>
+                <div class="dot dot-yellow"></div>
+                <div class="dot dot-green"></div>
+              </div>
+              <div class="browser-url">
+                <span>🔒 ${data.mockData.url}</span>
+                <span style="font-size:0.7rem; color:#ef4444; border:1px solid #ef4444; padding:0 4px; border-radius:3px;">未核驗</span>
+              </div>
+            </div>
+            <div class="browser-content">
+              <h3 style="color:var(--accent-cyan); font-size:1.05rem; margin-bottom:8px; text-align:center;">${data.mockData.title}</h3>
+              ${data.mockData.body}
+            </div>
+          </div>
+        `;
+      } else if (data.type === 'chat') {
+        const msgs = data.mockData.messages.map(m => `
+          <div class="chat-bubble ${m.type === 'in' ? 'chat-incoming' : 'chat-outgoing'}">
+            <span class="chat-sender">${m.type === 'in' ? data.mockData.sender : '你'}</span>
+            ${m.text}
+          </div>
+        `).join('');
+
+        mockContainer.innerHTML = `
+          <div class="mock-browser">
+            <div class="browser-bar" style="background:#2a2b3d;">
+              <span style="font-size:0.85rem; font-weight:bold; color:var(--text-main);">💬 社群訊息聊天室</span>
+            </div>
+            <div class="browser-content" style="background:#11111b; min-height: 140px;">
+              <div class="chat-box">${msgs}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      // 渲染選項
+      optionsContainer.innerHTML = '';
+      data.options.forEach((opt, optIndex) => {
+        const optCard = document.createElement('div');
+        optCard.className = 'option-card';
+        optCard.innerHTML = `
+          <div class="option-title">
+            <span>${String.fromCharCode(65 + optIndex)}.</span>
+            <span>${opt.title}</span>
+          </div>
+          <div class="option-desc">${opt.desc}</div>
+        `;
+        optCard.addEventListener('click', () => selectOption(opt));
+        optionsContainer.appendChild(optCard);
+      });
+    }
+
+    function selectOption(option) {
+      // 隱藏選項，顯示反饋
+      optionsContainer.style.display = 'none';
+      feedbackPanel.style.display = 'block';
+
+      if (option.correct) {
+        feedbackHeader.className = 'feedback-header feedback-correct';
+        feedbackHeader.innerHTML = `
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          防禦成功！安全化解陷阱
+        `;
+      } else {
+        // 扣分與視覺震動效果
+        score = Math.max(0, score - option.penalty);
+        updateScoreDisplay();
+
+        document.body.classList.add('shake', 'flash-danger');
+        setTimeout(() => {
+          document.body.classList.remove('shake', 'flash-danger');
+        }, 600);
+
+        feedbackHeader.className = 'feedback-header feedback-wrong';
+        feedbackHeader.innerHTML = `
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+          防線破裂！陷入詐騙陷阱 (-${option.penalty}%)
+        `;
+      }
+
+      feedbackText.innerHTML = option.feedback;
+      analysisText.innerHTML = option.analysis;
+    }
+
+    function nextLevel() {
+      currentLevel++;
+      if (currentLevel < scenarios.length) {
+        loadLevel(currentLevel);
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      screenGame.classList.remove('active');
+      screenResult.classList.add('active');
+      statusBar.style.display = 'none';
+
+      const finalScoreElem = document.getElementById('finalScore');
+      const resultRank = document.getElementById('resultRank');
+      const resultDesc = document.getElementById('resultDesc');
+
+      finalScoreElem.textContent = score + '%';
+
+      if (score === 100) {
+        resultRank.className = 'result-rank rank-master';
+        resultRank.textContent = '👑 網路資安大師 (Cyber Master)';
+        resultDesc.textContent = '太強了！你擁有完美辨識網路詐騙與釣魚網站的警覺心，任何詐騙陷阱都逃不過你的雙眼！';
+      } else if (score >= 60) {
+        resultRank.className = 'result-rank rank-warning';
+        resultRank.textContent = '⚠️ 資安守護者 (Vulnerable Gamer)';
+        resultDesc.textContent = '具備基礎防護意識，但在面對特定緊迫、好友求助或高額誘惑情境時，仍有被騙風險！';
+      } else {
+        resultRank.className = 'result-rank rank-danger';
+        resultRank.textContent = '🚨 高風險高危族群 (Account Hijacked)';
+        resultDesc.textContent = '警報響起！你的帳號與個人財產極易被詐騙集團攻破。請詳閱下方防禦清單以提升安全素養！';
+      }
+    }
+  </script>
+</body>
+</html>

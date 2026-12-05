@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>網路防詐｜假網拍與交易陷阱互動教材</title>
+    <style>
+        /* CSS Reset & Dark Mode Color Palette */
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --card-bg: #1e293b;
+            --card-inner: #0f172a;
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            --primary-color: #38bdf8;
+            --primary-dark: #0284c7;
+            --accent-gold: #f59e0b;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --success-color: #10b981;
+            --border-color: #334155;
+            --chat-user-bg: #1e3a8a;
+            --chat-scammer-bg: #334155;
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 20px 10px;
+            position: relative;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Top Status Bar: Coins & Stats */
+        .status-bar {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-name-input {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .user-name-input:focus {
+            border-color: var(--primary-color);
+        }
+
+        .stats-group {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: bold;
+            font-size: 1.05rem;
+        }
+
+        .coin-icon {
+            width: 24px;
+            height: 24px;
+            fill: var(--accent-gold);
+        }
+
+        .coin-amount {
+            color: var(--accent-gold);
+            font-size: 1.2rem;
+        }
+
+        /* Floating Score Effect */
+        .floating-score {
+            position: fixed;
+            font-weight: bold;
+            font-size: 1.5rem;
+            pointer-events: none;
+            animation: floatUp 1.2s ease-out forwards;
+            z-index: 9999;
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            50% { transform: translateY(-30px) scale(1.2); }
+            100% { opacity: 0; transform: translateY(-60px) scale(1); }
+        }
+
+        /* Header Styling */
+        header {
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            border-left: 6px solid var(--primary-color);
+        }
+
+        header h1 {
+            font-size: 1.6rem;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+
+        header p {
+            color: var(--text-sub);
+            font-size: 0.95rem;
+        }
+
+        /* Main Workspace */
+        .workspace {
+            display: flex;
+            flex-direction: row;
+            gap: 20px;
+            align-items: stretch;
+        }
+
+        .panel {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            border: 1px solid var(--border-color);
+        }
+
+        /* Left Panel */
+        .left-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            min-width: 320px;
+        }
+
+        /* Right Panel */
+        .right-panel {
+            flex: 1.2;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            min-width: 340px;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            font-size: 0.95rem;
+            cursor: pointer;
+            outline: none;
+        }
+
+        select:focus {
+            border-color: var(--primary-color);
+        }
+
+        /* Mock Store Card */
+        .store-card {
+            background-color: var(--card-inner);
+            border: 1px dashed var(--border-color);
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 6px;
+        }
+
+        .store-card .item-title {
+            font-weight: bold;
+            color: var(--accent-gold);
+            font-size: 1.05rem;
+        }
+
+        .store-card .item-price {
+            font-size: 1.2rem;
+            color: var(--danger-color);
+            font-weight: bold;
+        }
+
+        .store-meta {
+            font-size: 0.85rem;
+            color: var(--text-sub);
+            margin-top: 6px;
+        }
+
+        /* Action Buttons */
+        .actions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-action {
+            width: 100%;
+            padding: 12px 14px;
+            background-color: #334155;
+            color: var(--text-main);
+            border: 1px solid #475569;
+            border-radius: 8px;
+            text-align: left;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-action:hover {
+            background-color: #475569;
+            border-color: var(--primary-color);
+        }
+
+        .btn-action:active {
+            transform: scale(0.99);
+        }
+
+        .btn-reset {
+            background-color: #475569;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: auto;
+        }
+
+        .btn-reset:hover {
+            background-color: #64748b;
+        }
+
+        /* Gauge & Risk Dashboard */
+        .risk-dashboard {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: var(--card-inner);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .risk-meter {
+            font-weight: bold;
+            padding: 4px 12px;
+            border-radius: 20px;
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        .risk-low { background-color: var(--success-color); }
+        .risk-medium { background-color: var(--warning-color); }
+        .risk-high { background-color: var(--danger-color); }
+
+        /* Simulated Chat Interface */
+        .chat-box {
+            background-color: var(--card-inner);
+            border-radius: 10px;
+            padding: 12px;
+            height: 250px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .chat-msg {
+            max-width: 80%;
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            word-break: break-word;
+            position: relative;
+        }
+
+        .chat-msg.scammer {
+            align-self: flex-start;
+            background-color: var(--chat-scammer-bg);
+            border-top-left-radius: 0;
+            color: #f8fafc;
+        }
+
+        .chat-msg.user {
+            align-self: flex-end;
+            background-color: var(--chat-user-bg);
+            border-top-right-radius: 0;
+            color: #f8fafc;
+        }
+
+        .chat-msg .sender-name {
+            font-size: 0.75rem;
+            color: var(--text-sub);
+            margin-bottom: 2px;
+        }
+
+        /* Result Feedback Area */
+        .feedback-area {
+            background-color: var(--card-inner);
+            border-left: 4px solid var(--primary-color);
+            padding: 12px;
+            border-radius: 0 8px 8px 0;
+            min-height: 80px;
+            font-size: 0.95rem;
+        }
+
+        .feedback-status {
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .text-danger { color: var(--danger-color); }
+        .text-success { color: var(--success-color); }
+        .text-warning { color: var(--warning-color); }
+
+        /* Lower Knowledge & Quiz Section */
+        .knowledge-section {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .theory-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            border: 1px solid var(--border-color);
+        }
+
+        .theory-card h3 {
+            font-size: 1.15rem;
+            color: var(--primary-color);
+            margin-bottom: 12px;
+        }
+
+        .theory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 14px;
+        }
+
+        .theory-item {
+            background-color: var(--card-inner);
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 3px solid var(--primary-color);
+            font-size: 0.9rem;
+        }
+
+        .theory-item strong {
+            color: var(--accent-gold);
+        }
+
+        /* Quiz Multi-Question Container */
+        .quiz-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .quiz-block {
+            background-color: var(--card-inner);
+            padding: 16px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .quiz-block h4 {
+            color: var(--primary-color);
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .quiz-option {
+            display: block;
+            margin: 8px 0;
+            padding: 10px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .quiz-option:hover {
+            background-color: #334155;
+        }
+
+        .quiz-option input {
+            margin-right: 8px;
+        }
+
+        .quiz-btn {
+            background-color: var(--primary-dark);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.2s;
+        }
+
+        .quiz-btn:hover {
+            background-color: var(--primary-color);
+        }
+
+        .quiz-btn:disabled {
+            background-color: #475569;
+            cursor: not-allowed;
+        }
+
+        .quiz-explain {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 8px;
+            display: none;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .workspace {
+                flex-direction: column;
+            }
+            .left-panel, .right-panel {
+                width: 100%;
+                min-width: 0;
+            }
+            .status-bar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Status & Top Navigation Bar -->
+    <div class="status-bar">
+        <div class="user-profile">
+            <label for="username">挑戰者：</label>
+            <input type="text" id="username" class="user-name-input" value="高中防詐達人" placeholder="輸入您的暱稱" onchange="checkInputName()">
+        </div>
+        <div class="stats-group">
+            <div class="stat-item">
+                <svg class="coin-icon" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10" fill="#f59e0b" stroke="#d97706" stroke-width="2"/>
+                    <text x="12" y="16" font-size="12" font-weight="bold" text-anchor="middle" fill="#fff">$</text>
+                </svg>
+                <span>金幣：<span id="coinCount" class="coin-amount">1000</span></span>
+            </div>
+            <div class="stat-item">
+                <span>安全等級：<span id="userLevel" style="color:var(--success-color);">高敏感度</span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <h1>網路防詐｜假網拍與交易陷阱互動教材</h1>
+        <p>【高中生資訊安全與公民素養】透過實際模擬賣場、通訊軟體與對話情境，識別假網拍詐騙手法並維持防詐金幣！</p>
+    </header>
+
+    <!-- Main Interactive Workspace -->
+    <div class="workspace">
+        
+        <!-- Left Panel: Scenarios & Decision Actions -->
+        <div class="panel left-panel">
+            <div class="section-title">
+                <span>1. 情境設定與選擇</span>
+            </div>
+
+            <div class="form-group">
+                <label for="scenarioSelect">選擇網購詐騙模擬情境：</label>
+                <select id="scenarioSelect" onchange="loadScenario()">
+                    <option value="0">情境一：絕版球鞋超低價（私加Line匯款陷阱）</option>
+                    <option value="1">情境二：假冒平台客服來電（操作ATM/網銀解鎖）</option>
+                    <option value="2">情境三：超商收到未訂購貨到付款簡訊（幽靈包裹）</option>
+                    <option value="3">情境四：社群一頁式廣告特價名牌（無聯絡資訊陷阱）</option>
+                </select>
+            </div>
+
+            <!-- Dynamic Store Front Simulation Info -->
+            <div class="store-card" id="storePreview">
+                <div class="item-title" id="previewTitle">--</div>
+                <div class="item-price" id="previewPrice">--</div>
+                <div class="store-meta" id="previewMeta">--</div>
+            </div>
+
+            <div class="section-title" style="margin-top: 10px;">
+                <span>2. 你的決策行動</span>
+            </div>
+
+            <div class="actions-list" id="actionButtons">
+                <!-- Buttons will be dynamically populated -->
+            </div>
+
+            <button class="btn-reset" onclick="resetAllGame()">重置全站金幣與作答進度</button>
+        </div>
+
+        <!-- Right Panel: Dynamic Chat & Immediate Result Feedback -->
+        <div class="panel right-panel">
+            <div class="section-title">
+                <span>3. 模擬互動與狀態</span>
+            </div>
+
+            <!-- Risk Meter Dashboard -->
+            <div class="risk-dashboard">
+                <span>風險評估儀表：</span>
+                <span id="riskTag" class="risk-meter risk-low">低風險</span>
+            </div>
+
+            <!-- Chat / Message Box -->
+            <div class="chat-box" id="chatBox">
+                <!-- Chat messages will be dynamically added -->
+            </div>
+
+            <!-- Immediate Result & Analytical Feedback -->
+            <div class="feedback-area" id="feedbackArea">
+                <div class="feedback-status text-warning" id="feedbackStatus">請選擇左側行動以查看結果...</div>
+                <div id="feedbackDetail">點擊左邊行動按鈕，評估對應交易安全並爭取金幣！</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Lower Knowledge Base & Quiz Section -->
+    <div class="knowledge-section">
+        
+        <!-- Theory Explanation Card -->
+        <div class="theory-card">
+            <h3>核心防詐觀念與課本原理解析</h3>
+            <div class="theory-grid">
+                <div class="theory-item">
+                    <strong>1. 脫離平台私下交易風險</strong>
+                    <p>詐騙集團常以「省手續費」、「額外優惠」引誘加入私下 Line 交易。脫離官方平台後將失去第三方履約保證與爭議處理機制。</p>
+                </div>
+                <div class="theory-item">
+                    <strong>2. ATM/網銀解鎖設定迷思</strong>
+                    <p>自動櫃員機（ATM）與網路銀行僅能進行資金轉帳、儲值或查詢，**絕無解除分期付款或辦理身分驗證功能**。</p>
+                </div>
+                <div class="theory-item">
+                    <strong>3. 幽靈包裹與貨到付款詐騙</strong>
+                    <p>歹徒利用民眾隨手取貨付款習慣發送假通知。收到未訂購的貨到付款包裹應主動**拒絕領取**並向物流客服檢舉。</p>
+                </div>
+                <div class="theory-item">
+                    <strong>4. 一頁式詐騙網站四大特徵</strong>
+                    <p>特徵包含：售價遠低於市價、強調限時倒數倒數、僅留電子郵件無實體地址電話、僅提供貨到付款且無官方認證。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Practice Quizzes Card (5 Questions) -->
+        <div class="theory-card">
+            <h3>課後防詐觀念測驗題庫（共 5 題）</h3>
+            <div class="quiz-container" id="quizContainer">
+                <!-- Quizzes dynamically rendered -->
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    /* Game State */
+    let coins = 1000;
+    let currentScenarioIdx = 0;
+    let scenarioSolved = [false, false, false, false];
+    let quizSolved = [false, false, false, false, false];
+
+    /* Scenario Data Structures */
+    const scenarios = [
+        {
+            title: "【現貨】絕版聯名球鞋 限量1雙",
+            price: "NT$ 2,500 (市價 NT$ 12,000)",
+            meta: "賣家帳號：sneaker_god (剛註冊3天) | 綜合評分：0 個評價",
+            scammerInitialMsg: "你好！這雙球鞋很熱銷。如果加我 Line 私下匯款，我可以算你 NT$ 2,200 還免運，今天立刻出貨！",
+            actions: [
+                {
+                    text: "同意私下加 Line 並依照指示直接匯款",
+                    risk: "high",
+                    riskText: "極高風險 (已被詐騙)",
+                    coinDelta: -300,
+                    userMsg: "好的，太划算了吧！我加你 Line，請問轉帳帳號？",
+                    replyMsg: "（收到款項）好的～明天寄出！（隔天已被對方封鎖，賣場帳號亦註銷）",
+                    status: "詐騙成立：損失 NT$ 2,200",
+                    detail: "【致命錯誤】私下匯款脫離了拍賣平台的第三方託管支付保障機制。匯款後詐騙者隨即消失，求償無門！"
+                },
+                {
+                    text: "堅持使用拍賣平台保障交易（第三方託管支付）",
+                    risk: "low",
+                    riskText: "安全",
+                    coinDelta: 200,
+                    userMsg: "不好意思，為了保障雙方權益，我希望直接在平台下單並透過第三方安全支付。",
+                    replyMsg: "不行捏，平台手續費太高了。不私下交易我就賣給別人囉～",
+                    status: "成功迴避詐騙風險！",
+                    detail: "【正確決策】正規賣家不會刻意拒絕安全交易平台。對方一聽到走官方程序便找藉口推託，應果斷放棄購買。"
+                },
+                {
+                    text: "檢查賣家評價，並要求面交驗貨",
+                    risk: "low",
+                    riskText: "安全",
+                    coinDelta: 150,
+                    userMsg: "看你帳號剛創立且沒有評價，價格遠低於市價，請問可以面交驗貨嗎？",
+                    replyMsg: "我不方便面交，只有郵寄。你要不要買一句話啦！",
+                    status: "成功識別可疑賣場！",
+                    detail: "【觀念正確】新創帳號、零評價、低於市價過多且拒絕面交或安全交易，皆為假網拍顯著的高風險特徵。"
+                }
+            ]
+        },
+        {
+            title: "【訂單異常通知】您日前購買的商品系統設定錯誤",
+            price: "原訂單金額：NT$ 790",
+            meta: "來電號碼：+886-2-23456789 (偽造客服電話)",
+            scammerInitialMsg: "您好，這裡是XX購物平台客服。因人員疏失，誤將您的訂單設為「12期重複扣款」，請配合我們協助取消！",
+            actions: [
+                {
+                    text: "聽從指示前往 ATM 或開啟網銀進行「取消分期」設定",
+                    risk: "high",
+                    riskText: "極高風險 (已被詐騙)",
+                    coinDelta: -400,
+                    userMsg: "真的嗎？那我要怎麼操作才能取消12期扣款？",
+                    replyMsg: "請先開啟網銀，選擇「轉帳」介面並輸入驗證碼 29988...",
+                    status: "詐騙成立：存款遭轉出！",
+                    detail: "【致命錯誤】ATM 與網路銀行**絕對沒有解除分期扣款功能**！對方要求輸入的「驗證碼」其實就是「轉帳金額」！"
+                },
+                {
+                    text: "掛斷電話，親自撥打 165 反詐騙專線或官方客服求證",
+                    risk: "low",
+                    riskText: "安全",
+                    coinDelta: 250,
+                    userMsg: "（直接掛斷電話，並撥打 165 反詐騙專線求證）",
+                    replyMsg: "（165反詐騙諮詢員：「這是典型的『偽冒客服解除分期』詐騙，+886開頭電話為境外變造號碼，請勿理會！」）",
+                    status: "完全防範詐騙！",
+                    detail: "【正確決策】遇到自稱客服要求操作金融設備，應一律掛斷，透過官方管道或撥打 165 求證。"
+                }
+            ]
+        },
+        {
+            title: "【簡訊通知】您的包裹已到達便利商店，請憑代碼取貨",
+            price: "應付金額：NT$ 1,280 (貨到付款)",
+            meta: "簡訊來源：不知名發送端 | 寄件人：XX跨境物流專案組",
+            scammerInitialMsg: "【門市取貨通知】您的包裹已送達超商，取貨付款金額 1,280 元。請於 3 日內前往領取。",
+            actions: [
+                {
+                    text: "雖然不記得買了什麼，但還是直接去超商付款領取",
+                    risk: "high",
+                    riskText: "極高風險 (已被詐騙)",
+                    coinDelta: -300,
+                    userMsg: "（付了 NT$ 1,280 領取包裹，拆開發現裡面只有廉價濕紙巾）",
+                    replyMsg: "（檢視物流單寄件人：標註「境外委託代寄物流」，無賣家資訊）",
+                    status: "受騙：收到幽靈包裹！",
+                    detail: "【致命錯誤】此為「幽靈包裹詐騙」。歹徒利用民眾隨手付款習慣發送假貨。未訂購的物品絕對不要付款領取！"
+                },
+                {
+                    text: "核對個人網購紀錄；若未訂購，則拒絕領取並退回",
+                    risk: "low",
+                    riskText: "安全",
+                    coinDelta: 200,
+                    userMsg: "（檢查購物APP確認無該筆訂單，決定不去超商領取）",
+                    replyMsg: "（包裹於 7 天後自動退回寄件物流公司，無任何損失）",
+                    status: "成功避免財務損失！",
+                    detail: "【正確決策】面對不明貨到付款簡訊，必須先登入購物 APP 確認是否有該筆訂單紀錄。無紀錄者應直接拒絕領取。"
+                }
+            ]
+        },
+        {
+            title: "【限時特賣】正版聯名高階耳機 倒數1小時",
+            price: "特惠價：NT$ 999 (原價 NT$ 8,900)",
+            meta: "廣告來源：臉書限時動態 | 網頁特徵：僅有一頁、無電話地址、倒數計時器",
+            scammerInitialMsg: "狂賀周年慶！官方授權聯名耳機最後 50 組，破盤下殺 1 折！支援貨到付款、不滿意包退！",
+            actions: [
+                {
+                    text: "看到超低價且可貨到付款，立刻下單購買",
+                    risk: "high",
+                    riskText: "極高風險 (已被詐騙)",
+                    userMsg: "（迅速填寫地址並選擇貨到付款下單）",
+                    replyMsg: "（一週後收到包裹，裡面是劣質夜市耳機，欲退貨發現網頁已關閉且找不到任何賣家聯絡方式）",
+                    status: "受騙：一頁式購物詐騙！",
+                    detail: "【致命錯誤】一頁式廣告常利用「超低折扣」與「貨到付款」降低戒心，實際上商品多為山寨假貨且無售後服務。"
+                },
+                {
+                    text: "檢查網站聯絡資訊、公司登記，並至官方網站核實特價訊息",
+                    risk: "low",
+                    riskText: "安全",
+                    userMsg: "（搜尋該品牌的官方網站，發現官方根本沒有舉辦此項一折特賣活動）",
+                    replyMsg: "（確認此為冒牌的一頁式詐騙網站，檢舉該廣告）",
+                    status: "成功識別假網站！",
+                    detail: "【正確決策】一頁式網站四大特徵：極低售價、倒數計時、無公司地址電話、僅有電子郵件或貨到付款。務必至官網核實！"
+                }
+            ]
+        }
+    ];
+
+    /* Quiz Data Structures (5 Questions) */
+    const quizData = [
+        {
+            id: 0,
+            question: "1. 網路拍賣購物時，「第三方支付／履約保證」最主要的保護作用是什麼？",
+            options: [
+                "A. 可以幫買家自動爭取折扣與免運優惠",
+                "B. 買家付款後資金由平台保管，待買家確認收貨無誤後才撥款給賣家",
+                "C. 確保賣家可以在 24 小時內快速出貨",
+                "D. 避免買家被警察查詢個人瀏覽紀錄"
+            ],
+            correct: "B",
+            explain: "解析：第三方支付履約保證能在買家確認收到無誤商品前將資金留存託管，防止賣家收錢後捲款潛逃。"
+        },
+        {
+            id: 1,
+            question: "2. 當接到自稱網購客服電話，指稱「訂單誤設為重複扣款」，要求前往 ATM 處理時，下列何者正確？",
+            options: [
+                "A. 聽從指示選擇「英文介面」即可解除扣款",
+                "B. ATM 與網路銀行僅有轉帳/付出資金功能，絕無「取消分期」或「解除扣款」功能",
+                "C. 只要不輸人提款卡密碼，依照客服指示輸入驗證碼就絕對安全",
+                "D. 輸入驗證碼其實是在驗證買家身分，不會損失金錢"
+            ],
+            correct: "B",
+            explain: "解析：ATM 與網路銀行只能發送資金或查詢，沒有任何解除扣款功能。對方要求輸入的驗證碼其實就是轉帳金額！"
+        },
+        {
+            id: 2,
+            question: "3. 在社群軟體看到超吸引人的特賣廣告，下列哪一項**不是**一頁式詐騙網站的典型特徵？",
+            options: [
+                "A. 商品價格遠低於市場行情（例如1折）",
+                "B. 頁面標示倒數計時器製造緊張感",
+                "C. 提供完整的公司實體地址、客服電話與商業登記字號",
+                "D. 全站無其他分頁，聯絡方式僅留無回應的 Email"
+            ],
+            correct: "C",
+            explain: "解析：一頁式詐騙網站通常**不會**提供真實的實體公司地址與電話。若有明確公開的官方認證資訊則較具保障。"
+        },
+        {
+            id: 3,
+            question: "4. 若收到簡訊通知「包裹已送達超商，請付款 1,500 元取貨」，但你完全不記得有訂貨，最適當的處理是？",
+            options: [
+                "A. 先付錢領取拆開看看，如果不是自己的再拿去超商退貨",
+                "B. 先登入網購平台 APP 檢查歷史訂單；若無紀錄則堅決不予領取",
+                "C. 點擊簡訊內的縮網址連線輸入信用卡資料取消包裹",
+                "D. 拍照發到社群平台請朋友代為領取"
+            ],
+            correct: "B",
+            explain: "解析：此為幽靈包裹詐騙，超商無法處理商品退貨。面對不明簡訊應先查證購物紀錄，未訂購者絕不付款領取。"
+        },
+        {
+            id: 4,
+            question: "5. 小明收到信用卡刷卡通知，發現疑似遭到盜刷，同時有賣家私訊要求提供手機驗證碼（OTP）以協助處理，小明該怎麼做？",
+            options: [
+                "A. 立刻將 OTP 驗證碼傳給賣家以便取消交易",
+                "B. 一律不透露 OTP 驗證碼，並立即自行致電發卡銀行客服辦理掛失與停卡",
+                "C. 依照賣家指示前往超商購買等值遊戲點數抵扣",
+                "D. 把驗證碼公開貼在網路論壇求助"
+            ],
+            correct: "B",
+            explain: "解析：一次性驗證碼（OTP）等同於交易授權密碼，絕不可提供給任何人。發現異常應直接聯繫發卡銀行處理。"
+        }
+    ];
+
+    /* Load Selected Scenario */
+    function loadScenario() {
+        const select = document.getElementById("scenarioSelect");
+        currentScenarioIdx = parseInt(select.value);
+        const data = scenarios[currentScenarioIdx];
+
+        // Update Store Card
+        document.getElementById("previewTitle").innerText = data.title;
+        document.getElementById("previewPrice").innerText = data.price;
+        document.getElementById("previewMeta").innerText = data.meta;
+
+        // Render Action Buttons
+        const actionContainer = document.getElementById("actionButtons");
+        actionContainer.innerHTML = "";
+        data.actions.forEach((act, index) => {
+            const btn = document.createElement("button");
+            btn.className = "btn-action";
+            btn.innerText = (index + 1) + ". " + act.text;
+            btn.onclick = (e) => executeAction(index, e);
+            actionContainer.appendChild(btn);
+        });
+
+        resetScenarioState();
+    }
+
+    /* Reset Current Scenario UI */
+    function resetScenarioState() {
+        const data = scenarios[currentScenarioIdx];
+        
+        const riskTag = document.getElementById("riskTag");
+        riskTag.innerText = "低風險";
+        riskTag.className = "risk-meter risk-low";
+
+        const chatBox = document.getElementById("chatBox");
+        chatBox.innerHTML = `
+            <div class="chat-msg scammer">
+                <div class="sender-name">對方 / 系統</div>
+                ${data.scammerInitialMsg}
+            </div>
+        `;
+
+        const fbStatus = document.getElementById("feedbackStatus");
+        fbStatus.className = "feedback-status text-warning";
+        fbStatus.innerText = "等待玩家決策...";
+        document.getElementById("feedbackDetail").innerText = "點擊左邊行動按鈕，評估對應交易安全並爭取金幣！";
+    }
+
+    /* Execute Action Logic */
+    function executeAction(actionIdx, event) {
+        const action = scenarios[currentScenarioIdx].actions[actionIdx];
+        const chatBox = document.getElementById("chatBox");
+
+        // User Chat Bubble
+        const userMsgDiv = document.createElement("div");
+        userMsgDiv.className = "chat-msg user";
+        const userName = document.getElementById("username").value || "你";
+        userMsgDiv.innerHTML = `<div class="sender-name">${userName}</div>${action.userMsg}`;
+        chatBox.appendChild(userMsgDiv);
+
+        // Scammer Chat Bubble Simulation
+        setTimeout(() => {
+            const replyMsgDiv = document.createElement("div");
+            replyMsgDiv.className = "chat-msg scammer";
+            replyMsgDiv.innerHTML = `<div class="sender-name">對方 / 系統</div>${action.replyMsg}`;
+            chatBox.appendChild(replyMsgDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }, 300);
+
+        // Update Coins (First-time reward/penalty per scenario execution)
+        if (!scenarioSolved[currentScenarioIdx]) {
+            updateCoins(action.coinDelta, event);
+            scenarioSolved[currentScenarioIdx] = true;
+        }
+
+        // Update Risk Indicator
+        const riskTag = document.getElementById("riskTag");
+        if (action.risk === "high") {
+            riskTag.innerText = action.riskText;
+            riskTag.className = "risk-meter risk-high";
+        } else {
+            riskTag.innerText = action.riskText;
+            riskTag.className = "risk-meter risk-low";
+        }
+
+        // Update Feedback Analysis
+        const fbStatus = document.getElementById("feedbackStatus");
+        const fbDetail = document.getElementById("feedbackDetail");
+
+        if (action.risk === "high") {
+            fbStatus.className = "feedback-status text-danger";
+        } else {
+            fbStatus.className = "feedback-status text-success";
+        }
+
+        fbStatus.innerText = action.status;
+        fbDetail.innerText = action.detail;
+
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    /* Coins Engine & Floating Effect */
+    function updateCoins(delta, event) {
+        coins += delta;
+        if (coins < 0) coins = 0;
+        document.getElementById("coinCount").innerText = coins;
+
+        // Level Evaluation
+        const levelTag = document.getElementById("userLevel");
+        if (coins >= 1500) {
+            levelTag.innerText = "防詐大師";
+            levelTag.style.color = "#10b981";
+        } else if (coins >= 1000) {
+            levelTag.innerText = "高敏感度";
+            levelTag.style.color = "#38bdf8";
+        } else if (coins >= 500) {
+            levelTag.innerText = "警覺性中等";
+            levelTag.style.color = "#f59e0b";
+        } else {
+            levelTag.innerText = "高危險族群";
+            levelTag.style.color = "#ef4444";
+        }
+
+        // Spawn Floating Animation
+        if (event) {
+            const floatEl = document.createElement("div");
+            floatEl.className = "floating-score";
+            if (delta >= 0) {
+                floatEl.innerText = "+" + delta + " 金幣";
+                floatEl.style.color = "#10b981";
+            } else {
+                floatEl.innerText = delta + " 金幣";
+                floatEl.style.color = "#ef4444";
+            }
+
+            floatEl.style.left = (event.clientX || window.innerWidth / 2) + "px";
+            floatEl.style.top = (event.clientY || window.innerHeight / 2) + "px";
+
+            document.body.appendChild(floatEl);
+
+            setTimeout(() => {
+                floatEl.remove();
+            }, 1200);
+        }
+    }
+
+    /* Render Quiz System */
+    function renderQuizzes() {
+        const container = document.getElementById("quizContainer");
+        container.innerHTML = "";
+
+        quizData.forEach((q, idx) => {
+            const block = document.createElement("div");
+            block.className = "quiz-block";
+
+            let optionsHTML = "";
+            q.options.forEach(opt => {
+                const optVal = opt.charAt(0);
+                optionsHTML += `
+                    <label class="quiz-option">
+                        <input type="radio" name="quiz_${idx}" value="${optVal}"> ${opt}
+                    </label>
+                `;
+            });
+
+            block.innerHTML = `
+                <h4>${q.question}</h4>
+                <form id="quizForm_${idx}">
+                    ${optionsHTML}
+                </form>
+                <button class="quiz-btn" id="quizBtn_${idx}" onclick="submitQuiz(${idx}, event)">提交答案</button>
+                <div id="quizExplain_${idx}" class="quiz-explain"></div>
+            `;
+            container.appendChild(block);
+        });
+    }
+
+    /* Check Quiz Answer */
+    function submitQuiz(quizIdx, event) {
+        if(event) event.preventDefault();
+        const selected = document.querySelector(`input[name="quiz_${quizIdx}"]:checked`);
+        const explainDiv = document.getElementById(`quizExplain_${quizIdx}`);
+        const btn = document.getElementById(`quizBtn_${quizIdx}`);
+
+        if (!selected) {
+            alert("請先選擇一個選項再提交！");
+            return;
+        }
+
+        const q = quizData[quizIdx];
+        explainDiv.style.display = "block";
+
+        if (!quizSolved[quizIdx]) {
+            if (selected.value === q.correct) {
+                updateCoins(150, event);
+                explainDiv.style.backgroundColor = "#064e3b";
+                explainDiv.style.color = "#a7f3d0";
+                explainDiv.style.border = "1px solid #10b981";
+                explainDiv.innerHTML = `<strong>答對了！ (+150 金幣)</strong><br>${q.explain}`;
+            } else {
+                updateCoins(-100, event);
+                explainDiv.style.backgroundColor = "#7f1d1d";
+                explainDiv.style.color = "#fecaca";
+                explainDiv.style.border = "1px solid #ef4444";
+                explainDiv.innerHTML = `<strong>答錯囉！ (-100 金幣)</strong><br>正確答案為 (${q.correct})。<br>${q.explain}`;
+            }
+            quizSolved[quizIdx] = true;
+            btn.disabled = true;
+            btn.innerText = "已完成作答";
+        }
+    }
+
+    /* Input validation check */
+    function checkInputName() {
+        const input = document.getElementById("username");
+        if (input.value.trim() === "") {
+            input.value = "高中防詐達人";
+        }
+    }
+
+    /* Reset All Game Progress */
+    function resetAllGame() {
+        coins = 1000;
+        scenarioSolved = [false, false, false, false];
+        quizSolved = [false, false, false, false, false];
+        document.getElementById("coinCount").innerText = coins;
+        updateCoins(0, null);
+        loadScenario();
+        renderQuizzes();
+    }
+
+    // Initialize Page
+    window.onload = function() {
+        loadScenario();
+        renderQuizzes();
+    };
+</script>
+
+</body>
+</html>

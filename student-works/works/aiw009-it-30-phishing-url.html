@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>帳號安全｜辨識可疑連結互動實戰</title>
+    <style>
+        /* 基礎變數與重置 */
+        :root {
+            --primary-color: #3b82f6;
+            --primary-hover: #2563eb;
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --card-border: #334155;
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --danger-color: #ef4444;
+            --danger-bg: rgba(239, 68, 68, 0.15);
+            --success-color: #10b981;
+            --success-bg: rgba(16, 185, 129, 0.15);
+            --warning-color: #f59e0b;
+            --warning-bg: rgba(245, 158, 11, 0.15);
+            --info-color: #38bdf8;
+            --radius: 14px;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        html, body {
+            width: 100%;
+            overflow-x: hidden; /* 避免整頁產生水平捲軸 */
+            height: auto; /* 不限制全頁高度 */
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 12px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* 頂部 Header */
+        header {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            padding: 16px 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            border: 1px solid var(--card-border);
+            border-left: 6px solid var(--primary-color);
+        }
+
+        header h1 {
+            font-size: 1.35rem;
+            color: #60a5fa;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            word-break: break-word;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* 版面配置：預設單欄（適用 390px 等手機），在 >= 900px 切換為雙欄 (如 1280px) */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        @media (min-width: 900px) {
+            header {
+                padding: 20px 24px;
+            }
+            header h1 {
+                font-size: 1.5rem;
+            }
+            header p {
+                font-size: 0.95rem;
+            }
+            body {
+                padding: 16px;
+            }
+            .main-layout {
+                grid-template-columns: 1.1fr 0.9fr;
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 16px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--card-border);
+            width: 100%;
+            box-sizing: border-box;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        @media (min-width: 600px) {
+            .card {
+                padding: 20px;
+            }
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .control-group {
+            margin-bottom: 16px;
+            width: 100%;
+        }
+
+        .control-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: #cbd5e1;
+        }
+
+        select, input[type="text"] {
+            width: 100%;
+            max-width: 100%;
+            padding: 12px;
+            background-color: #0f172a;
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 0.9rem;
+            outline: none;
+            transition: all 0.2s;
+            box-sizing: border-box;
+        }
+
+        select:focus, input[type="text"]:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+        }
+
+        /* 模擬裝置視窗 */
+        .mock-device {
+            background: #090d16;
+            border-radius: 12px;
+            border: 1px solid #334155;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+            width: 100%;
+        }
+
+        .device-bar {
+            background: #1e293b;
+            padding: 8px 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid #334155;
+        }
+
+        .dot { width: 10px; height: 10px; border-radius: 50%; }
+        .dot-red { background: #ef4444; }
+        .dot-yellow { background: #f59e0b; }
+        .dot-green { background: #10b981; }
+
+        .device-content {
+            padding: 14px;
+        }
+
+        .notification-card {
+            background: #1e293b;
+            border: 1px solid #475569;
+            border-radius: 10px;
+            padding: 14px;
+            position: relative;
+            animation: pulse-border 2s infinite;
+            word-break: break-word;
+        }
+
+        @keyframes pulse-border {
+            0% { border-color: #475569; }
+            50% { border-color: #3b82f6; }
+            100% { border-color: #475569; }
+        }
+
+        .notification-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .notification-title {
+            font-weight: bold;
+            font-size: 0.98rem;
+            color: #f8fafc;
+            margin-bottom: 8px;
+            word-break: break-word;
+        }
+
+        .interactive-text {
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: rgba(245, 158, 11, 0.2);
+            border: 1px dashed #f59e0b;
+            color: #fbbf24;
+            transition: all 0.2s;
+            display: inline-block;
+            word-break: break-word;
+        }
+
+        .interactive-text:hover {
+            background: rgba(245, 158, 11, 0.4);
+            transform: scale(1.02);
+        }
+
+        .fake-url-display {
+            margin-top: 12px;
+            background: #000;
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: #38bdf8;
+            word-break: break-all;
+            overflow-wrap: anywhere;
+            border: 1px solid #1e293b;
+            cursor: pointer;
+        }
+
+        .fake-url-display:hover {
+            border-color: #38bdf8;
+        }
+
+        /* 互動診斷清單 (Diagnostic Checklist) */
+        .checklist-container {
+            margin-top: 16px;
+            background: rgba(15, 23, 42, 0.6);
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid var(--card-border);
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .checklist-title {
+            font-size: 0.88rem;
+            font-weight: bold;
+            color: #94a3b8;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .check-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 8px 10px;
+            border-radius: 6px;
+            background: #1e293b;
+            margin-bottom: 6px;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.2s;
+            font-size: 0.85rem;
+            word-break: break-word;
+        }
+
+        .check-item:hover {
+            background: #334155;
+        }
+
+        .check-item input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            margin-top: 3px;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        /* 威脅指數條 (Meter) */
+        .threat-meter {
+            margin-top: 12px;
+            height: 10px;
+            background: #334155;
+            border-radius: 5px;
+            overflow: hidden;
+            position: relative;
+            width: 100%;
+        }
+
+        .threat-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #10b981 0%, #f59e0b 50%, #ef4444 100%);
+            transition: width 0.4s ease;
+        }
+
+        /* 右側：網址視覺分解與說明 */
+        .url-block-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            background: #000;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 10px;
+            border: 1px solid #334155;
+            width: 100%;
+            box-sizing: border-box;
+            overflow-x: auto; /* 過長積木可在自身內部橫向滑動 */
+        }
+
+        .url-block {
+            padding: 6px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            font-size: 0.85rem;
+            word-break: break-all;
+        }
+
+        .url-block:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+            z-index: 5;
+        }
+
+        .block-protocol { background: #1d4ed8; color: #fff; }
+        .block-subdomain { background: #6d28d9; color: #fff; }
+        .block-domain { background: #dc2626; color: #fff; animation: glow 1.5s infinite alternate; }
+        .block-tld { background: #047857; color: #fff; }
+        .block-path { background: #475569; color: #fff; }
+
+        @keyframes glow {
+            from { box-shadow: 0 0 2px #dc2626; }
+            to { shadow: 0 0 10px #ef4444; }
+        }
+
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(1, 1fr);
+            gap: 8px;
+            margin-top: 12px;
+            font-size: 0.8rem;
+        }
+
+        @media (min-width: 480px) {
+            .legend-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .legend-tag {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #0f172a;
+            padding: 6px 8px;
+            border-radius: 6px;
+            border: 1px solid #334155;
+        }
+
+        .color-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+
+        /* 動態回饋面板 */
+        .feedback-box {
+            margin-top: 16px;
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            line-height: 1.5;
+            transition: all 0.3s;
+            word-break: break-word;
+            overflow-wrap: anywhere;
+        }
+
+        .feedback-danger { background: var(--danger-bg); border: 1px solid var(--danger-color); color: #fca5a5; }
+        .feedback-warning { background: var(--warning-bg); border: 1px solid var(--warning-color); color: #fde68a; }
+        .feedback-success { background: var(--success-bg); border: 1px solid var(--success-color); color: #6ee7b7; }
+        .feedback-info { background: rgba(56, 189, 248, 0.15); border: 1px solid var(--info-color); color: #bae6fd; }
+
+        /* 表格包覆容器：支援局部水平捲動，不拉撐頁面 */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin-top: 10px;
+            margin-bottom: 10px;
+        }
+
+        /* 下方課本觀念與測驗 */
+        .bottom-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 900px) {
+            .bottom-layout {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .concept-card {
+            background: #1e293b;
+            padding: 14px;
+            border-radius: 8px;
+            border-left: 4px solid var(--info-color);
+            margin-bottom: 10px;
+            font-size: 0.88rem;
+            word-break: break-word;
+        }
+
+        .quiz-item {
+            background: #0f172a;
+            border: 2px solid var(--card-border);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            word-break: break-word;
+            font-size: 0.88rem;
+        }
+
+        .quiz-item input[type="radio"] {
+            margin-top: 3px;
+            flex-shrink: 0;
+        }
+
+        .quiz-item:hover { border-color: var(--primary-color); background: #1e293b; }
+        .quiz-item.selected { border-color: var(--primary-color); background: rgba(59, 130, 246, 0.2); }
+        .quiz-item.correct { border-color: var(--success-color); background: var(--success-bg); }
+        .quiz-item.incorrect { border-color: var(--danger-color); background: var(--danger-bg); }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .badge-danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid #ef4444; }
+        .badge-success { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid #10b981; }
+
+        .shake {
+            animation: shake 0.4s ease-in-out;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <h1>🛡️ 帳號安全與可疑連結防禦地獄訓練場</h1>
+        <p><strong>學習目標：</strong> 運用「主網域拆解法」與「社交工程線索檢視」，親自找出釣魚陷阱，培養不被偽裝騙局誘騙的資安直覺。</p>
+    </header>
+
+    <!-- 主區塊：左設定/情境，右拆解 -->
+    <div class="main-layout">
+        
+        <!-- 左欄：模擬通知與診斷挑戰 -->
+        <div class="card" id="leftCard">
+            <div class="card-title">
+                <span>1. 模擬釣魚戰情中心</span>
+                <span id="threatScoreBadge" class="badge badge-danger">威脅檢測中</span>
+            </div>
+
+            <div class="control-group">
+                <label for="scenarioSelect">選擇測試情境劇本：</label>
+                <select id="scenarioSelect" onchange="loadScenario()">
+                    <option value="0">案例 1：相似字元替換 (Typosquatting) 假冒 Google</option>
+                    <option value="1">案例 2：長子網域偽裝真正主網域 (Instagram)</option>
+                    <option value="2">案例 3：緊急壓迫社交工程 + HTTP 未加密銀行通知</option>
+                    <option value="3">案例 4：簡訊縮網址引誘點擊登入</option>
+                    <option value="4">案例 5：【正常安全的官方網站對照】</option>
+                    <option value="custom">🛠️ 自訂網址親自測試剖析</option>
+                </select>
+            </div>
+
+            <!-- 自訂輸入框 -->
+            <div id="customInputGroup" class="control-group" style="display: none;">
+                <label for="customUrlInput">請輸入欲測試的完整網址 (包含 http:// 或 https://)：</label>
+                <input type="text" id="customUrlInput" placeholder="https://example.com/login" oninput="validateAndAnalyzeCustomUrl()">
+                <div id="inputError" style="color: #ef4444; font-size: 0.85rem; margin-top: 4px; display: none;">
+                    ❌ 請輸入格式正確的網址（例：https://www.example.com）。
+                </div>
+            </div>
+
+            <!-- 模擬手機/郵件通知視窗 -->
+            <div class="mock-device">
+                <div class="device-bar">
+                    <div class="dot dot-red"></div>
+                    <div class="dot dot-yellow"></div>
+                    <div class="dot dot-green"></div>
+                    <span style="font-size: 0.75rem; color: #64748b; margin-left: auto;">模擬訊息收件匣</span>
+                </div>
+                <div class="device-content">
+                    <div class="notification-card">
+                        <div class="notification-header">
+                            <span id="notifSender">📩 系統通知</span>
+                            <span>剛剛</span>
+                        </div>
+                        <div class="notification-title" id="notifTitle">標題載入中...</div>
+                        <div id="notifBody" style="font-size: 0.88rem; color: #cbd5e1;">內文載入中...</div>
+                        
+                        <div class="fake-url-display" onclick="playClickSound(); triggerSpotExplanation('url')">
+                            🔗 點選解析連結：<span id="interactiveUrl">...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 診斷勾選清單 (互動檢驗) -->
+            <div class="checklist-container">
+                <div class="checklist-title">
+                    <span>🕵️ 偵探診斷清單：你發現了哪些可疑特徵？（請勾選）</span>
+                </div>
+                <div id="checklistItems">
+                    <!-- 動態生成勾選框 -->
+                </div>
+                
+                <div style="font-size: 0.8rem; color: #94a3b8; margin-top: 8px;">即時計算資安威脅指數：</div>
+                <div class="threat-meter">
+                    <div id="threatBar" class="threat-bar"></div>
+                </div>
+            </div>
+
+            <div style="margin-top: 14px; display: flex; gap: 10px;">
+                <button onclick="resetAll()" style="background: #334155; color: #fff; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer;">🔄 重設評估</button>
+            </div>
+        </div>
+
+        <!-- 右欄：網址視覺化與即時解析 -->
+        <div class="card">
+            <div class="card-title">
+                <span>2. 網址結構視覺分解 (URL Exploder)</span>
+                <span style="font-size: 0.8rem; color: #94a3b8;">點擊彩條查看詳細定義</span>
+            </div>
+
+            <p style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 8px;">
+                💡 <strong>金牌口訣：</strong> 不管前面子網域寫多長、寫多像官方，<strong>點號 <code>.</code> 前緊鄰頂級網域的最右側單字</strong>（下圖紅色區塊）才是這間網站的真正主人！
+            </p>
+
+            <!-- 彩色網址區塊 -->
+            <div class="url-block-container" id="urlBlockContainer">
+                <!-- 動態注入網址區塊 -->
+            </div>
+
+            <!-- 圖例說明 -->
+            <div class="legend-grid">
+                <div class="legend-tag"><div class="color-dot" style="background: #1d4ed8;"></div> 協定 (Protocol)</div>
+                <div class="legend-tag"><div class="color-dot" style="background: #6d28d9;"></div> 子網域 (Subdomain)</div>
+                <div class="legend-tag"><div class="color-dot" style="background: #dc2626;"></div> 關鍵主網域 (Domain)</div>
+                <div class="legend-tag"><div class="color-dot" style="background: #047857;"></div> 頂級網域 (TLD)</div>
+            </div>
+
+            <!-- 動態診斷報告與建議 -->
+            <div id="analysisReport" class="feedback-box feedback-danger" style="margin-top: 16px;">
+                報告分析中...
+            </div>
+
+            <div id="blockDetailBox" class="feedback-box feedback-info" style="display: none; margin-top: 12px;">
+                <!-- 點擊特定結構後的說明 -->
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 下方：課本觀念與互動隨堂測驗 -->
+    <div class="bottom-layout">
+        
+        <!-- 課本知識整理 -->
+        <div class="card">
+            <div class="card-title">
+                <span>📚 高中資訊科技課本知識庫</span>
+            </div>
+
+            <div class="concept-card">
+                <strong style="color: #60a5fa;">1. 網域名稱系統 (DNS) 與主網域</strong><br>
+                網域是以階層式結構命名。網址中只有 <strong>主網域 (Second-Level Domain) + 頂級網域 (TLD)</strong> 屬於域名擁有者登記的專屬識別，前面的子網域可以被擁有人自由任意創建與命名（包含模仿其他品牌）。
+            </div>
+
+            <div class="concept-card">
+                <strong style="color: #60a5fa;">2. 相似字元偽裝 (Typosquatting)</strong><br>
+                攻擊者利用相似字元混淆大眾，例如以數字 <code>0</code> 替換字母 <code>O</code>、小寫字母 <code>l</code> 替換數字 <code>1</code>、或使用拉丁字母與西里爾字母混用（Homograph Attack）。
+            </div>
+
+            <div class="concept-card">
+                <strong style="color: #60a5fa;">3. 社交工程 (Social Engineering) 心理戰</strong><br>
+                利用人類的「恐懼」、「急迫感」或「貪婪」製造情緒壓力（例如：24小時內封鎖帳號），讓人失去警覺性而急於點擊連結輸入密碼。
+            </div>
+        </div>
+
+        <!-- 隨堂驗驗 -->
+        <div class="card">
+            <div class="card-title">
+                <span>✏️ 防禦實戰檢驗題</span>
+            </div>
+            
+            <p style="font-size: 0.95rem; margin-bottom: 12px;" id="quizQuestion">
+                情境題：小華收到發自「教務處」的緊急郵件，要求他立即驗證選課密碼，附帶連結為：<br>
+                <code style="color: #38bdf8; background: #000; padding: 2px 6px; border-radius: 4px;">https://nthu.edu.tw.security-login-check.com/login</code><br>
+                請根據主網域拆解法，判斷下列何者正確？
+            </p>
+
+            <div id="quizOptions">
+                <div class="quiz-item" onclick="selectQuiz(0)">
+                    <input type="radio" name="quiz" id="q0">
+                    <label for="q0" style="cursor: pointer;">A. 網址開頭包含 <code>nthu.edu.tw</code>，這絕對是學校官方網站。</label>
+                </div>
+                <div class="quiz-item" onclick="selectQuiz(1)">
+                    <input type="radio" name="quiz" id="q1">
+                    <label for="q1" style="cursor: pointer;">B. 真正的 key 主網域是 <code>security-login-check.com</code>，這是假冒學校的釣魚網站！</label>
+                </div>
+                <div class="quiz-item" onclick="selectQuiz(2)">
+                    <input type="radio" name="quiz" id="q2">
+                    <label for="q2" style="cursor: pointer;">C. 只要開頭有 <code>https://</code> 綠色安全協定，就代表內容 100% 安全無虞。</label>
+                </div>
+            </div>
+
+            <button onclick="submitQuiz()" style="margin-top: 10px; background: var(--primary-color); color: #fff; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer;">提交驗證答案</button>
+
+            <div id="quizResult" class="feedback-box" style="display: none; margin-top: 12px;"></div>
+        </div>
+
+    </div>
+
+    <!-- 腳本邏輯與 Web Audio 效果 -->
+    <script>
+        // 劇本資料庫
+        const scenarios = [
+            {
+                title: "⚠️ 帳號異常：請立即驗證 Google 登入",
+                sender: "Google 安全團隊",
+                body: "我們偵測到您的帳號於未知裝置登入。<span class='interactive-text' onclick='triggerSpotExplanation(\"urgency\")'>請在 10 分鐘內驗證</span>，否則帳號將會被永久凍結！",
+                rawUrl: "https://www.g00gle.com/login-verification",
+                riskLevel: "極高風險 (Typosquatting)",
+                checkOptions: [
+                    { label: "使用數字 0 冒充英文字母 o (g00gle.com)", correct: true },
+                    { label: "內文使用 10 分鐘時間壓迫文字", correct: true },
+                    { label: "使用了未加密的 HTTP 協定", correct: false }
+                ],
+                explanation: "這是極典型的「相似網域 (Typosquatting)」欺騙！駭客利用數字 0 與字母 o 極度相似的特點註冊 <code>g00gle.com</code> 誘騙使用者。"
+            },
+            {
+                title: "🎉 獲得 IG 官方藍勾勾認證通知",
+                sender: "Instagram Verify",
+                body: "恭喜！您已獲得個人創作者藍勾勾認證資格。<span class='interactive-text' onclick='triggerSpotExplanation(\"subdomain\")'>請點擊下方 link 完成安全認證</span>。",
+                rawUrl: "https://instagram.com.account-verify-center.net/login",
+                riskLevel: "高風險 (子網域偽裝)",
+                checkOptions: [
+                    { label: "將品牌名 instagram.com 放置於「子網域」偽裝", correct: true },
+                    { label: "真正的主網域是 account-verify-center.net", correct: true },
+                    { label: "網址拼音有英文字母錯字", correct: false }
+                ],
+                explanation: "看似有 <code>instagram.com</code>，但那只是「子網域」！這張網址真正的主人是 <code>account-verify-center.net</code>。"
+            },
+            {
+                title: "🚨 銀行帳戶安全性凍結警示",
+                body: "<span class='interactive-text' onclick='triggerSpotExplanation(\"threat\")'>您的網路銀行帳號已被暫時鎖定</span>！請立即透過安全通道點擊登入重設密碼。",
+                sender: "國泰/富邦線上客服",
+                rawUrl: "http://www.mybank-security-update.com/reset-pwd",
+                riskLevel: "高風險 (HTTP + 偽裝網域)",
+                checkOptions: [
+                    { label: "使用非加密 HTTP 協定 (缺少安全 TLS 傳輸)", correct: true },
+                    { label: "製造「帳戶被凍結」的恐慌心理", correct: true },
+                    { label: "主網域為第三方可疑名稱 (mybank-security-update)", correct: true }
+                ],
+                explanation: "同時包含三種警訊：使用非加密 HTTP 協定、利用帳號凍結恐慌心理、以及註冊與銀行無關的模糊主網域。"
+            },
+            {
+                title: "💬 [簡訊] 您的包裹配送失敗，請變更地址",
+                sender: "快捷快遞 SMS",
+                body: "您的包裹因地址不明無法送達，<span class='interactive-text' onclick='triggerSpotExplanation(\"urgency\")'>請於今天前確認資訊</span>以免遭退回。",
+                rawUrl: "https://bit.ly/3xYz89A",
+                riskLevel: "中高風險 (短網址隱藏)",
+                checkOptions: [
+                    { label: "使用短網址 (bit.ly) 隱藏真實目標主網域", correct: true },
+                    { label: "透過簡訊發送廣泛詐騙連結", correct: true },
+                    { label: "包含數字 00 錯字", correct: false }
+                ],
+                explanation: "短網址（如 bit.ly, reurl.cc）會隱藏真實目標主網域。在未經過「短網址還原工具」檢查前，切勿隨意輸入密碼或信用卡號！"
+            },
+            {
+                title: "✅ 台灣電力公司：電子發票開獎通知",
+                sender: "台灣電力公司 官方",
+                body: "親愛的用戶您好，您本期電費電子發票已中獎，請至台電官方入口查看領獎流程。",
+                rawUrl: "https://www.taipower.com.tw/news/detail/105",
+                riskLevel: "安全 (官方網域)",
+                checkOptions: [
+                    { label: "主網域為 taipower.com.tw，屬官方登記域名", correct: true },
+                    { label: "使用 HTTPS 加密協定", correct: true },
+                    { label: "內文有恐嚇急迫性語氣", correct: false }
+                ],
+                explanation: "這是完全安全的官方網站！主網域為 <code>taipower</code> 搭配頂級網域 <code>.com.tw</code>，且使用 HTTPS 標準傳輸。"
+            }
+        ];
+
+        let selectedQuizIndex = null;
+        let audioCtx = null;
+
+        // 簡易音效生成器 (純 Web Audio API，無需外部音檔)
+        function playTone(freq, type, duration) {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch(e) {}
+        }
+
+        function playClickSound() { playTone(600, 'sine', 0.08); }
+        function playWarnSound() { playTone(200, 'sawtooth', 0.2); }
+        function playSuccessSound() { 
+            playTone(400, 'sine', 0.1); 
+            setTimeout(() => playTone(600, 'sine', 0.15), 100);
+        }
+
+        window.onload = function() {
+            loadScenario();
+        };
+
+        // 載入情境
+        function loadScenario() {
+            const select = document.getElementById("scenarioSelect");
+            const customGroup = document.getElementById("customInputGroup");
+            const val = select.value;
+
+            document.getElementById("blockDetailBox").style.display = "none";
+
+            if (val === "custom") {
+                customGroup.style.display = "block";
+                document.getElementById("notifSender").innerText = "🛠️ 自訂模式";
+                document.getElementById("notifTitle").innerText = "使用者手動測試網址";
+                document.getElementById("notifBody").innerHTML = "請在上方輸入框貼上您想測試的網址。";
+                validateAndAnalyzeCustomUrl();
+            } else {
+                customGroup.style.display = "none";
+                document.getElementById("inputError").style.display = "none";
+                const data = scenarios[parseInt(val)];
+                document.getElementById("notifSender").innerText = data.sender;
+                document.getElementById("notifTitle").innerText = data.title;
+                document.getElementById("notifBody").innerHTML = data.body;
+                document.getElementById("interactiveUrl").innerText = data.rawUrl;
+
+                renderChecklist(data.checkOptions);
+                parseAndDisplayUrl(data.rawUrl, data.riskLevel, data.explanation);
+            }
+        }
+
+        // 渲染診斷勾選項目
+        function renderChecklist(options) {
+            const container = document.getElementById("checklistItems");
+            container.innerHTML = "";
+            
+            options.forEach((opt, idx) => {
+                const item = document.createElement("div");
+                item.className = "check-item";
+                item.onclick = function(e) {
+                    if (e.target.tagName !== "INPUT") {
+                        const cb = item.querySelector("input");
+                        cb.checked = !cb.checked;
+                    }
+                    updateThreatMeter();
+                };
+                item.innerHTML = `
+                    <input type="checkbox" id="chk_${idx}" data-correct="${opt.correct}">
+                    <label for="chk_${idx}" style="cursor:pointer; flex:1;">${opt.label}</label>
+                `;
+                container.appendChild(item);
+            });
+            updateThreatMeter();
+        }
+
+        // 更新威脅指數計
+        function updateThreatMeter() {
+            const checkboxes = document.querySelectorAll("#checklistItems input[type='checkbox']");
+            let checkedCount = 0;
+            checkboxes.forEach(cb => {
+                if (cb.checked) checkedCount++;
+            });
+
+            const percent = Math.min((checkedCount / checkboxes.length) * 100, 100);
+            const bar = document.getElementById("threatBar");
+            bar.style.width = percent + "%";
+
+            const badge = document.getElementById("threatScoreBadge");
+            if (percent === 0) {
+                badge.className = "badge badge-success";
+                badge.innerText = "觀察中";
+            } else if (percent < 60) {
+                badge.className = "badge badge-warning";
+                badge.innerText = "可疑度升高";
+            } else {
+                badge.className = "badge badge-danger";
+                badge.innerText = "高危險釣魚！";
+            }
+        }
+
+        // 視覺化解構 URL
+        function parseAndDisplayUrl(urlString, riskLevel, explanationText) {
+            const container = document.getElementById("urlBlockContainer");
+            const reportEl = document.getElementById("analysisReport");
+            container.innerHTML = "";
+
+            try {
+                let validStr = urlString.trim();
+                if (!validStr.startsWith("http://") && !validStr.startsWith("https://")) {
+                    validStr = "http://" + validStr;
+                }
+
+                const urlObj = new URL(validStr);
+                const protocol = urlObj.protocol; // https:
+                const hostname = urlObj.hostname; // e.g. instagram.com.account-verify-center.net
+                const path = urlObj.pathname + urlObj.search;
+
+                // 主網域拆解邏輯
+                const parts = hostname.split(".");
+                let subdomain = "", domain = "", tld = "";
+
+                if (parts.length >= 2) {
+                    const isDoubleTld = (parts.length > 2 && ["com", "edu", "gov", "org", "net"].includes(parts[parts.length-2]));
+                    if (isDoubleTld && parts.length >= 3) {
+                        tld = parts.slice(-2).join(".");
+                        domain = parts[parts.length - 3];
+                        subdomain = parts.slice(0, parts.length - 3).join(".");
+                    } else {
+                        tld = parts[parts.length - 1];
+                        domain = parts[parts.length - 2];
+                        subdomain = parts.slice(0, parts.length - 2).join(".");
+                    }
+                } else {
+                    domain = hostname;
+                }
+
+                // 建立區塊元件
+                createUrlBlock(container, protocol + "//", "block-protocol", "協定 (Protocol)", "定義網路連線加密方式。https 代表傳輸過程有加密，http 則未加密。");
+                if (subdomain) {
+                    createUrlBlock(container, subdomain + ".", "block-subdomain", "子網域 (Subdomain)", "⚠️ 網站擁有者可任意設定文字！包含偽裝成 instagram.com 或 google.com。");
+                }
+                createUrlBlock(container, domain, "block-domain", "🎯 關鍵主網域 (Domain)", "🔥 最重要！點號前這個文字才是這座網站真正的控制者擁有者！");
+                if (tld) {
+                    createUrlBlock(container, "." + tld, "block-tld", "頂級網域 (TLD)", "例如 .com, .org, .tw。");
+                }
+                if (path && path !== "/") {
+                    createUrlBlock(container, path, "block-path", "路徑/參數 (Path)", "伺服器上的網頁檔案路徑。");
+                }
+
+                // 更新說明報告
+                if (riskLevel.includes("安全")) {
+                    reportEl.className = "feedback-box feedback-success";
+                } else if (riskLevel.includes("中")) {
+                    reportEl.className = "feedback-box feedback-warning";
+                } else {
+                    reportEl.className = "feedback-box feedback-danger";
+                }
+
+                reportEl.innerHTML = `
+                    <strong>🎯 身分診斷結果：</strong> 網址擁有者為 <code>${domain}.${tld}</code><br>
+                    <strong>💡 風險解析：</strong> ${explanationText}
+                `;
+
+            } catch(e) {
+                container.innerHTML = `<span style="color:#ef4444;">網址格式無法解析</span>`;
+                reportEl.className = "feedback-box feedback-danger";
+                reportEl.innerHTML = "❌ 網址結構不合規，請確定輸入完整網址。";
+            }
+        }
+
+        function createUrlBlock(container, text, className, title, desc) {
+            const span = document.createElement("span");
+            span.className = `url-block ${className}`;
+            span.innerText = text;
+            span.onclick = function() {
+                playClickSound();
+                const detailBox = document.getElementById("blockDetailBox");
+                detailBox.style.display = "block";
+                detailBox.innerHTML = `<strong>${title}：<code>${text}</code></strong><br>${desc}`;
+            };
+            container.appendChild(span);
+        }
+
+        // 自訂輸入檢查
+        function validateAndAnalyzeCustomUrl() {
+            const input = document.getElementById("customUrlInput").value.trim();
+            const err = document.getElementById("inputError");
+            const display = document.getElementById("interactiveUrl");
+
+            if (!input) {
+                err.style.display = "none";
+                display.innerText = "(等待輸入)";
+                parseAndDisplayUrl("example.com", "待輸入", "請輸入網址以進行解析。");
+                renderChecklist([]);
+                return;
+            }
+
+            const pattern = /^(https?:\/\/)?([\w.-]+)+[\w\-_~:/?#[\]@!$&'()*+,;=.]+$/i;
+            if (!pattern.test(input)) {
+                err.style.display = "block";
+                display.innerText = input;
+                parseAndDisplayUrl("", "格式錯誤", "請輸入格式正確的網址。");
+            } else {
+                err.style.display = "none";
+                display.innerText = input;
+
+                let customOpts = [
+                    { label: "確認主網域是否為官方註冊域名", correct: true },
+                    { label: "檢查傳輸協定是否採用 HTTPS", correct: true }
+                ];
+                renderChecklist(customOpts);
+
+                parseAndDisplayUrl(input, "自訂測試", "請親自核對藍色/紅色區塊的主網域是否屬於該機構。");
+            }
+        }
+
+        // 線索說明
+        function triggerSpotExplanation(type) {
+            playWarnSound();
+            const detailBox = document.getElementById("blockDetailBox");
+            detailBox.style.display = "block";
+            detailBox.className = "feedback-box feedback-warning";
+
+            if (type === "urgency" || type === "threat") {
+                detailBox.innerHTML = "🚨 <strong>觸發資安線索：情緒壓迫戰術 (Social Engineering)！</strong><br>「10分鐘內」、「帳號將停用」是典型的社交工程心理戰術，目的在於讓您恐慌而失去理智檢查網址。";
+            } else if (type === "subdomain") {
+                detailBox.innerHTML = "🔍 <strong>觸發資安線索：偽裝文字！</strong><br>文字可以隨便寫，但真正連線到的伺服器是由右側「紅色主網域」決定的！";
+            } else if (type === "url") {
+                detailBox.innerHTML = "🔗 <strong>觸發資安線索：準備檢查網址！</strong><br>請觀察右方「網址結構視覺分解」，找出真正的主網域。";
+            }
+        }
+
+        function resetAll() {
+            playClickSound();
+            document.getElementById("scenarioSelect").value = "0";
+            document.getElementById("customUrlInput").value = "";
+            selectedQuizIndex = null;
+            
+            const quizItems = document.querySelectorAll('.quiz-item');
+            quizItems.forEach(item => {
+                item.className = 'quiz-item';
+                item.querySelector('input').checked = false;
+            });
+            document.getElementById("quizResult").style.display = "none";
+
+            loadScenario();
+        }
+
+        // 測驗邏輯
+        function selectQuiz(index) {
+            playClickSound();
+            selectedQuizIndex = index;
+            const items = document.querySelectorAll('.quiz-item');
+            items.forEach((item, idx) => {
+                if (idx === index) {
+                    item.classList.add('selected');
+                    item.querySelector('input').checked = true;
+                } else {
+                    item.classList.remove('selected');
+                    item.querySelector('input').checked = false;
+                }
+            });
+        }
+
+        function submitQuiz() {
+            const res = document.getElementById("quizResult");
+            res.style.display = "block";
+
+            if (selectedQuizIndex === null) {
+                playWarnSound();
+                res.className = "feedback-box feedback-warning";
+                res.innerHTML = "⚠️ 請先勾選一個答案選項！";
+                return;
+            }
+
+            const items = document.querySelectorAll('.quiz-item');
+            
+            if (selectedQuizIndex === 1) { // B 為正確答案
+                playSuccessSound();
+                items[1].className = "quiz-item correct";
+                res.className = "feedback-box feedback-success";
+                res.innerHTML = "🎉 <strong>答對了！非常優秀！</strong><br><code>nthu.edu.tw</code> 在這裡只是子網域，真正決定這間網站擁有者的是最右側的 <code>security-login-check.com</code>！";
+            } else {
+                playWarnSound();
+                items[selectedQuizIndex].className = "quiz-item incorrect";
+                items[selectedQuizIndex].classList.add("shake");
+                items[1].className = "quiz-item correct";
+                res.className = "feedback-box feedback-danger";
+                res.innerHTML = "❌ <strong>答錯囉！</strong><br>正確答案是 <strong>B</strong>。主網域看的是點號前的最右側主要名稱 (security-login-check.com)，千萬不要被前面長得很像學校的子網域騙了！";
+            }
+        }
+    </script>
+</body>
+</html>

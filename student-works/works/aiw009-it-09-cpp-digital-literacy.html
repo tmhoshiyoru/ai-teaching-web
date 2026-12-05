@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>高中 C++ 暨電腦與網路素養教學網站</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Microsoft JhengHei', 'sans-serif'],
+            mono: ['Fira Code', 'Consolas', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    /* 自訂滾動條 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(51, 65, 85, 0.8);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(99, 102, 241, 0.8);
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen transition-colors duration-200 font-sans selection:bg-indigo-500 selection:text-white">
+
+  <!-- ================= TOP NAVBAR ================= -->
+  <header class="sticky top-0 z-40 border-b backdrop-blur-md bg-slate-900/90 border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <!-- 手機端漢堡選單按鈕 -->
+        <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg border border-slate-700 text-slate-300 hover:bg-slate-800">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div class="bg-indigo-600 text-white p-2 rounded-xl font-bold flex items-center space-x-2">
+          <i data-lucide="book-open" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-lg leading-tight flex items-center gap-2">
+            高中 C++ 暨電腦與網路素養 <span class="text-xs px-2 py-0.5 bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 rounded-full">v3.0 HTML</span>
+          </h1>
+          <p class="text-xs text-slate-400 hidden sm:block">先閱讀完整觀念 ➔ 切換隨堂測驗 ➔ 實戰練習</p>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-3">
+        <!-- 全站進度標示 -->
+        <div class="hidden sm:flex items-center space-x-2 bg-slate-800/50 px-3 py-1.5 rounded-lg border border-slate-700/50 text-xs">
+          <i data-lucide="trophy" class="w-4 h-4 text-amber-400"></i>
+          <span id="overall-progress">進度：0 / 10 單元</span>
+        </div>
+
+        <!-- 限時快問快答遊戲入口按鈕 -->
+        <button id="start-quick-quiz-btn" class="flex items-center space-x-1 px-3 py-1.5 bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-semibold text-xs rounded-lg shadow-sm transition">
+          <i data-lucide="zap" class="w-4 h-4 animate-bounce"></i>
+          <span>限時快問快答</span>
+        </button>
+
+        <!-- 暗色/亮色主題切換 -->
+        <button id="theme-toggle-btn" class="p-2 rounded-lg border border-slate-700 bg-slate-800 text-yellow-400 hover:bg-slate-700 transition">
+          <i data-lucide="sun" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MOBILE DRAWER MENU ================= -->
+  <div id="mobile-drawer" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex">
+    <div class="w-4/5 max-w-xs h-full p-4 bg-slate-900 border-r border-slate-800 overflow-y-auto">
+      <div class="flex justify-between items-center mb-4 pb-2 border-b border-slate-800">
+        <h2 class="font-bold text-base text-indigo-400 flex items-center gap-2">
+          <i data-lucide="book-marked" class="w-4 h-4"></i>
+          <span>課程單元選單</span>
+        </h2>
+        <button id="close-mobile-drawer" class="p-1 rounded text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="mobile-chapter-list" class="space-y-1">
+        <!-- 由 JavaScript 動態生成 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MAIN LAYOUT ================= -->
+  <div class="max-w-7xl mx-auto px-4 py-6 grid grid-cols-1 md:grid-cols-4 gap-6">
+    
+    <!-- ================= LEFT SIDEBAR (DESKTOP) ================= -->
+    <div class="hidden md:block col-span-1 space-y-2">
+      <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 px-2 mb-2">10 大核心課程單元</div>
+      <div id="desktop-chapter-list" class="space-y-1">
+        <!-- 由 JavaScript 動態生成 -->
+      </div>
+
+      <div class="pt-4 border-t border-slate-800 space-y-2">
+        <button id="btn-tab-flashcards" class="w-full flex items-center space-x-2 p-3 rounded-xl border border-slate-800 hover:bg-slate-800/40 text-xs font-bold transition text-slate-300">
+          <i data-lucide="brain" class="w-4 h-4 text-amber-400"></i>
+          <span>觀念快閃卡總複習</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ================= RIGHT MAIN CONTENT ================= -->
+    <div class="col-span-1 md:col-span-3 space-y-6">
+      
+      <!-- MAIN TABS SWITCHER -->
+      <div class="p-1.5 rounded-xl border bg-slate-900 border-slate-800 flex items-center space-x-2">
+        <button id="tab-curriculum-btn" class="flex-1 py-2 px-4 rounded-lg text-xs font-bold flex items-center justify-center space-x-2 transition bg-indigo-600 text-white shadow-md">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span>📖 觀念講解與實作體驗</span>
+        </button>
+
+        <button id="tab-quiz-btn" class="flex-1 py-2 px-4 rounded-lg text-xs font-bold flex items-center justify-center space-x-2 transition text-slate-400 hover:text-slate-200">
+          <i data-lucide="help-circle" class="w-4 h-4"></i>
+          <span>✍️ 單元隨堂測驗</span>
+          <span id="quiz-tab-badge" class="hidden w-2 h-2 rounded-full bg-emerald-400"></span>
+        </button>
+      </div>
+
+      <!-- PAGE VIEW 1: CURRICULUM VIEW -->
+      <div id="view-curriculum" class="space-y-6">
+        <!-- Chapter Header Card -->
+        <div id="chapter-header" class="p-6 rounded-2xl border bg-slate-900/60 border-slate-800 shadow-sm">
+          <!-- JS 填入標題與描述 -->
+        </div>
+
+        <!-- Concept Explanations -->
+        <div id="chapter-sections" class="space-y-4">
+          <!-- JS 填入觀念講解區塊 -->
+        </div>
+
+        <!-- Interactive Playground -->
+        <div class="p-5 rounded-xl border bg-slate-900/60 border-slate-800 space-y-4">
+          <div class="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center space-x-2">
+            <i data-lucide="gamepad-2" class="w-4 h-4 text-emerald-400"></i>
+            <span>互動實作體驗區</span>
+          </div>
+          <div id="interactive-container">
+            <!-- JS 動態載入 C++ 模擬器、防詐遊戲、鍵盤測試器等 -->
+          </div>
+        </div>
+
+        <!-- Bottom Action Bar -->
+        <div class="flex justify-end pt-2">
+          <button id="go-to-quiz-btn" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold flex items-center space-x-2 shadow-lg transition">
+            <span>觀念已理解，前往【單元隨堂測驗】</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- PAGE VIEW 2: QUIZ VIEW -->
+      <div id="view-quiz" class="hidden space-y-6">
+        <div class="p-6 rounded-2xl border bg-slate-900/60 border-slate-800">
+          <div class="flex justify-between items-center mb-6 pb-4 border-b border-slate-800">
+            <div>
+              <span id="quiz-chapter-tag" class="text-xs font-semibold text-indigo-400">測驗單元：1. 資訊安全</span>
+              <h2 class="text-xl font-bold mt-1">單元觀念檢測與評量</h2>
+            </div>
+            <div id="quiz-score-container" class="hidden text-right">
+              <div class="text-xs text-slate-400">獲得得分</div>
+              <div id="quiz-score-display" class="text-2xl font-black text-emerald-400">0 分</div>
+            </div>
+          </div>
+
+          <div id="quiz-questions-list" class="space-y-6">
+            <!-- JS 填入題目選項 -->
+          </div>
+
+          <div id="quiz-footer-actions" class="mt-6">
+            <button id="submit-quiz-btn" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition disabled:opacity-50 disabled:cursor-not-allowed">
+              提交測驗解答
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAGE VIEW 3: FLASHCARDS VIEW -->
+      <div id="view-flashcards" class="hidden space-y-4">
+        <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800">
+          <h2 class="text-xl font-bold flex items-center space-x-2 text-indigo-400">
+            <i data-lucide="brain" class="w-5 h-5 text-amber-400"></i>
+            <span>觀念重點快閃卡 (Flashcards)</span>
+          </h2>
+          <p class="text-xs text-slate-400 mt-1">點擊卡片即可翻面查看正確觀念解析與答案！</p>
+        </div>
+
+        <div id="flashcards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- JS 動態生成快閃卡 -->
+        </div>
+      </div>
+
+      <!-- PAGE VIEW 4: QUICK QUIZ GAME VIEW -->
+      <div id="view-quickquiz" class="hidden p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-6">
+        <div id="qq-playing-screen" class="space-y-6">
+          <div class="flex justify-between items-center border-b border-slate-800 pb-4">
+            <div class="flex items-center space-x-2">
+              <i data-lucide="timer" class="w-5 h-5 text-amber-400 animate-pulse"></i>
+              <span id="qq-timer-display" class="text-xl font-black text-amber-400">30 秒</span>
+            </div>
+            <div class="text-right">
+              <span class="text-xs text-slate-400">目前累積分數</span>
+              <div id="qq-score-display" class="text-xl font-black text-emerald-400">0</div>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div id="qq-question-tag" class="text-xs font-bold text-indigo-400">[資安防護] 題目 1</div>
+            <h3 id="qq-question-text" class="text-base font-bold text-slate-100">題目載入中...</h3>
+
+            <div id="qq-options-container" class="space-y-2">
+              <!-- JS 動態生成快問快答選項 -->
+            </div>
+          </div>
+        </div>
+
+        <div id="qq-gameover-screen" class="hidden text-center py-8 space-y-4">
+          <i data-lucide="trophy" class="w-16 h-16 text-amber-400 mx-auto"></i>
+          <h2 class="text-2xl font-black text-white">挑戰完成！</h2>
+          <div id="qq-final-score" class="text-3xl font-black text-emerald-400">0 分</div>
+          <p id="qq-final-rank" class="text-xs text-slate-400">達成稱號：資訊安全小尖兵</p>
+          <button id="restart-qq-btn" class="px-6 py-3 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-xl text-xs transition">
+            再挑戰一次 ↺
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= JAVASCRIPT LOGIC ================= -->
+  <script>
+    // --- 10 大課程單元數據庫 ---
+    const CHAPTERS = [
+      {
+        id: 1,
+        title: '1. 資訊安全',
+        tag: '資安防護',
+        icon: 'shield-alert',
+        description: '掌握電腦與個人資料防護：可疑附件辨識、隱私設定、軟體更新與備份原則。',
+        sections: [
+          {
+            subTitle: '1. 可疑附件與下載陷阱',
+            content: `【觀念解釋】
+社交工程攻擊（Social Engineering）是駭客利用人的好奇心或恐懼感進行的詐騙。常將毒程式包裝成日常文件附件，誘騙使用者點擊執行。
+
+【雙重副檔名陷阱原理】
+Windows 預設會隱藏已知檔案的副檔名。例如檔名為 invoice.pdf.exe，若未開啟顯示副檔名，畫面上只會顯示 invoice.pdf，看起來像是正常的 PDF 文件，但點擊後實際上是執行檔 (.exe)！
+
+【安全操作步驟】
+1. 開啟副檔名顯示：開啟檔案總管 ➔ 點選頂部「檢視」 ➔ 勾選「副檔名」。
+2. 核對下載來源：下載軟體務必至官網 (Official Site) 或知名商店，避免點擊論壇或個人雲端硬碟連結。
+3. 掃描未知附件：收到陌生 Email 附件，先儲存至電腦，不要雙擊開啟，先使用防毒軟體右鍵掃描。`
+          },
+          {
+            subTitle: '2. 個資分享與隱私設定',
+            content: `【觀念解釋】
+個資外洩會導致定向社交工程。駭客或詐騙集團會拼湊你在社群發布的打卡照片、學校、生日等資訊，假冒成校友或銀行專員對你進行詐騙。
+
+【隱私設定操作指南】
+1. 限制貼文能見度：進入社群平台 (IG/FB/TikTok) ➔ 隱私權設定 ➔ 將預設權限設定為「僅限朋友」。
+2. 打卡照片安全規範：發布照片前確認未洩漏個人敏感資訊（如登機證條碼、學生證號碼、家裡門牌或車牌）。`
+          },
+          {
+            subTitle: '3. 更新與備份 (3-2-1 備份原則)',
+            content: `【觀念解釋】
+- 零日漏洞 (Zero-day Vulnerability)：系統發行後被發現的安全性漏洞。定期更新作業系統 (Windows Update / iOS) 能補上這些漏洞。
+- 勒索病毒 (Ransomware)：會將你的檔案強制加密並勒索贖金。預防勒索病毒唯一有效的萬靈丹就是「離線備份」。
+
+【3-2-1 備份標準操作步驟】
+- Step 1 (3份資料)：包含電腦內一份原始檔案，以及另外兩份複本。
+- Step 2 (2種不同介面)：一份存放在電腦內建硬碟，另一份備份至外接隨身硬碟或 NAS。
+- Step 3 (1份異地/雲端)：將第三份備份同步至 Google Drive、OneDrive 或遠端伺服器，防範火災或實體設備損壞。`
+          }
+        ],
+        interactiveType: 'info-graphic',
+        quiz: [
+          {
+            question: '關於收到包含附件的陌生 Email，下列何者最安全？',
+            options: ['直接雙擊打開預覽', '確認發信者身分前不點擊，並核對副檔名是否為 .exe 等危險副檔名', '轉寄給所有同學幫忙確認', '下載後解壓縮直接執行'],
+            answer: 1,
+            explanation: '未確認發信者身分前不應點擊，並需注意是否偽裝為雙重副檔名（如 pdf.exe）。'
+          },
+          {
+            question: '「3-2-1 備份原則」中的「1」代表什麼意義？',
+            options: ['只備份 1 次', '保留 1 個舊版本', '1 份異地或雲端備份', '放在同一台電腦的 1 個磁碟區'],
+            answer: 2,
+            explanation: '「1」代表至少需要 1 份異地或雲端備份，以防範火災、水災或實體設備損壞。'
+          }
+        ]
+      },
+      {
+        id: 2,
+        title: '2. 網路防詐',
+        tag: '防詐小幫手',
+        icon: 'alert-triangle',
+        description: '辨識假網拍、假客服、遊戲點數陷阱，參與防詐訊息闖關小遊戲！',
+        sections: [
+          {
+            subTitle: '1. 防詐核心觀念與心理學',
+            content: `【觀念解釋】
+詐騙集團常利用心理學機制（恐懼感、急迫感、貪念、信任感）使受害者喪失理性思考能力。
+
+【防詐標準應對流程 (三要原則)】
+1. 要冷靜：聽到「帳戶將被凍結」、「誤設分期扣款」、「限時半價」時，先停止任何轉帳或操作。
+2. 要查證：不點擊簡訊或電話中要求的任何網址，自行搜尋官網電話撥打確認。
+3. 要報警：遭遇可疑訊息，簡單撥打 165 反詐騙諮詢專線求證。`
+          },
+          {
+            subTitle: '2. 假網拍與交易陷阱',
+            content: `【觀念解釋與特徵分析】
+- 低於市價：熱門演唱會門票或高階顯卡以極低價拋售，吸引受害者上鉤。
+- 誘騙私下交易：賣家會以「扣除平台手續費可再打折」為由，要求加 LINE 進行私下匯款。
+
+【安全購物操作步驟】
+1. 堅持使用知名電商平台的「第三方託管支付」（買家確認收貨後，平台才會撥款給賣家）。
+2. 絕不點擊賣家傳來的外部第三方驗證或包裹追蹤連結。`
+          },
+          {
+            subTitle: '3. 假冒親友與解除分期付款',
+            content: `【觀念解釋與鐵律】
+- 鐵律：ATM 與網路銀行轉帳只有「把錢扣掉/轉出」的功能，絕對沒有「解除設定」或「驗證身分」的功能！
+- 假親友：詐騙集團盜用 LINE 或 FB 帳號，傳訊請求「幫忙收簡訊驗證碼」或「代購遊戲點數卡」。`
+          }
+        ],
+        interactiveType: 'anti-fraud-game',
+        quiz: [
+          {
+            question: '接到自稱賣家客服電話說「系統設定錯誤變成重複扣款，請去 ATM 操作解除」，該怎麼做？',
+            options: ['趕快照著指示去 ATM 操作解除', '這是典型詐騙！直接掛斷並撥打 165 反詐騙專線', '提供信用卡背面三碼給客服幫忙處理', '把網銀密碼告訴客服'],
+            answer: 1,
+            explanation: 'ATM 只有「轉帳」與「提款」功能，絕無任何解除分期付款或取消重複扣款的作用！'
+          },
+          {
+            question: '遊戲中有人說「加 LINE 私下交易虛寶可以打折，先付訂金買點數卡傳序號」，下列何者正確？',
+            options: ['點數卡序號一旦給出就無法追回，這是常見詐騙手法', '先買一半點數給對方試試看', '只要對方拍身分證照片就可以相信', '點數卡可以向銀行申請退款'],
+            answer: 0,
+            explanation: '要求私下交易並傳送遊戲點數卡序號是極度高風險的詐騙行為，序號傳出即無法返還。'
+          }
+        ]
+      },
+      {
+        id: 3,
+        title: '3. C++ 程式設計',
+        tag: '程式基礎',
+        icon: 'code-2',
+        description: '變數指定、輸入輸出、整數除法與餘數、if/else 判斷、for 迴圈累加求和與 while 倒數。',
+        sections: [
+          {
+            subTitle: '1. 變數宣告與輸入輸出 (cin/cout)',
+            content: `【觀念解釋】
+C++ 是強型態語言，使用變數前必須先宣告資料型態：
+- int：整數 (如 10, -5)
+- double：浮點數/小數 (如 3.14)
+- string：字串 (如 "Hello")
+
+【語法與操作說明】
+- cout << x;：將變數 x 的內容輸出 (Output) 到螢幕。
+- cin >> x;：等待使用者從鍵盤輸入 (Input) 數值儲存到變數 x。`
+          },
+          {
+            subTitle: '2. 整數除法與餘數 (Integer Division & Modulo)',
+            content: `【觀念解釋與運算規則】
+1. 整數除法 (/)：當除數與被除數皆為整數 (int) 時，計算結果會無條件捨去所有小數點。
+   - 例：7 / 3 計算結果為 2 (而非 2.333)。
+2. 取餘數運算 (%)：計算除法後的餘數。
+   - 例：7 % 3 計算結果為 1 (因為 7 = 3 * 2 + 1)。
+   - 實用技巧：檢查 x % 2 == 0 可判斷 x 是否為偶數！`
+          },
+          {
+            subTitle: '3. if / else 條件判斷與迴圈',
+            content: `【for 迴圈累加範例】
+for (int i = 1; i <= 5; i++) {
+    sum += i; // 累加 1 到 5
+}
+
+【while 迴圈倒數範例】
+int count = 3;
+while (count > 0) {
+    cout << count << endl;
+    count--;
+}`
+          }
+        ],
+        interactiveType: 'cpp-playground',
+        playgroundInitial: `#include <iostream>
+using namespace std;
+
+int main() {
+    int n = 5;
+    cout << "=== 1. 整數除法與餘數測試 ===" << endl;
+    cout << "7 / 3 = " << (7 / 3) << " (無條件捨去)" << endl;
+    cout << "7 % 3 = " << (7 % 3) << " (餘數)" << endl;
+
+    cout << "\\n=== 2. for 迴圈累加 1~" << n << " ===" << endl;
+    int sum = 0;
+    for (int i = 1; i <= n; i++) {
+        sum += i;
+    }
+    cout << "1 到 " << n << " 累加總和 = " << sum << endl;
+
+    cout << "\\n=== 3. while 迴圈倒數 ===" << endl;
+    int countdown = 3;
+    while (countdown > 0) {
+        cout << "倒數: " << countdown << "..." << endl;
+        countdown--;
+    }
+    cout << "發射火箭！🚀" << endl;
+
+    return 0;
+}`,
+        quiz: [
+          {
+            question: '在 C++ 中，計算 13 % 5 的結果是多少？',
+            options: ['2.6', '2', '3', '0.6'],
+            answer: 2,
+            explanation: '13 除以 5 商數為 2，餘數為 3（13 = 5 * 2 + 3），因此 13 % 5 = 3。'
+          },
+          {
+            question: '在 C++ 中執行 9 / 2 (皆為整數 int)，其計算結果為何？',
+            options: ['4.5', '4', '5', '編譯錯誤'],
+            answer: 1,
+            explanation: '兩個整數相除會進行整數除法，小數部分會直接無條件捨去，因此結果為 4。'
+          }
+        ]
+      },
+      {
+        id: 4,
+        title: '4. 檔案管理',
+        tag: '系統操作',
+        icon: 'folder-tree',
+        description: '理解資料夾結構與相對/絕對路徑，掌握複製、移動、刪除與檔名副檔名。',
+        sections: [
+          {
+            subTitle: '1. 資料夾與路徑 (Path)',
+            content: `【觀念解釋】
+作業系統採用「樹狀結構 (Tree Structure)」來管理檔案。
+- 絕對路徑 (Absolute Path)：從根目錄開始 (例如 C:\\Users\\Student\\Desktop\\main.cpp)。
+- 相對路徑 (Relative Path)：以當前資料夾為基準。 . 代表當前資料夾，.. 代表上一層資料夾。`
+          },
+          {
+            subTitle: '2. 複製、移動與永久刪除',
+            content: `【操作技巧】
+- 複製 (Ctrl + C) ➔ 貼上 (Ctrl + V)
+- 剪下/移動 (Ctrl + X) ➔ 貼上 (Ctrl + V)
+- 永久刪除：按下 Shift + Delete 可跳過資源回收桶直接永久刪除。`
+          }
+        ],
+        interactiveType: 'path-demo',
+        quiz: [
+          {
+            question: '在檔案路徑中，符號「..」通常代表什麼含義？',
+            options: ['根目錄', '當前資料夾', '上一層資料夾', '主資料夾'],
+            answer: 2,
+            explanation: '在相對路徑中，「.」代表當前目錄，「..」代表上一層目錄。'
+          },
+          {
+            question: '若想在 Windows 系統中直接永久刪除檔案而不經過資源回收桶，可以使用哪組快捷鍵？',
+            options: ['Ctrl + D', 'Shift + Delete', 'Alt + Delete', 'Ctrl + Delete'],
+            answer: 1,
+            explanation: 'Shift + Delete 可以直接跳過資源回收桶永久刪除檔案。'
+          }
+        ]
+      },
+      {
+        id: 5,
+        title: '5. 檔案格式',
+        tag: '多媒體數位',
+        icon: 'file-box',
+        description: '網頁檔、對話紀錄、圖片格式與透明背景、檔案大小計算與 ZIP 壓縮。',
+        sections: [
+          {
+            subTitle: '1. 網頁檔與圖片格式選擇',
+            content: `【圖片格式特性】
+- JPG：適合色彩豐富的照片，不支援透明背景。
+- PNG：支援 Alpha 透明通道，最適合網站 Logo 與圖示。
+- SVG：向量圖形，無限放大不失真。`
+          },
+          {
+            subTitle: '2. 檔案容量單位換算',
+            content: `1 Byte = 8 Bits
+1 KB = 1024 Bytes
+1 MB = 1024 KB
+1 GB = 1024 MB`
+          }
+        ],
+        interactiveType: 'image-format-info',
+        quiz: [
+          {
+            question: '若需要製作一個具有「透明背景」的網站標誌 Logo，應優先選擇哪種圖片檔案格式？',
+            options: ['JPG', 'PNG', 'BMP', 'MP4'],
+            answer: 1,
+            explanation: 'PNG 格式支援 Alpha 透明通道，最適合去背與透明背景圖片。'
+          },
+          {
+            question: '下列關於檔案容量單位的換算關係，何者正確？',
+            options: ['1 MB = 1000 KB', '1 KB = 1024 Bytes', '1 GB = 500 MB', '1 Byte = 16 Bits'],
+            answer: 1,
+            explanation: '電腦為二進位算術，1 KB = 1024 Bytes。'
+          }
+        ]
+      },
+      {
+        id: 6,
+        title: '6. 鍵盤操作',
+        tag: '高效操作',
+        icon: 'keyboard',
+        description: '掌握快捷鍵 (複製/貼上/復原)、文字選取與游標跳轉、Tab 與表單填寫。',
+        sections: [
+          {
+            subTitle: '1. 核心組合鍵',
+            content: `Ctrl + C (複製) | Ctrl + V (貼上) | Ctrl + X (剪下)
+Ctrl + Z (復原 Undo) | Ctrl + A (全選)`
+          },
+          {
+            subTitle: '2. 游標移動與選取',
+            content: `Home：跳至行首
+End：跳至行尾
+Shift + End：從目前游標位置選取至行尾`
+          }
+        ],
+        interactiveType: 'keyboard-tester',
+        quiz: [
+          {
+            question: '在文書編輯軟體中，想快速將游標移動到「該行的最前端」，應按哪一個鍵？',
+            options: ['End', 'Home', 'PageUp', 'Tab'],
+            answer: 1,
+            explanation: 'Home 鍵會將游標直接移至行首，End 鍵則是移至行尾。'
+          },
+          {
+            question: '不小心誤刪了一段文字，想要「復原 (Undo)」剛才的操作，應按哪一組快捷鍵？',
+            options: ['Ctrl + C', 'Ctrl + V', 'Ctrl + Z', 'Ctrl + S'],
+            answer: 2,
+            explanation: 'Ctrl + Z 為復原 (Undo) 操作的快捷鍵。'
+          }
+        ]
+      },
+      {
+        id: 7,
+        title: '7. 瀏覽器操作',
+        tag: '網路應用',
+        icon: 'globe',
+        description: '網址列智慧搜尋、分頁開啟與救回快捷鍵、返回/重新整理、下載資料夾管理。',
+        sections: [
+          {
+            subTitle: '1. 加密網址 (https://)',
+            content: `https:// 中的 s 代表 Secure (安全加密)，確保傳輸資料過程不被偷窺。`
+          },
+          {
+            subTitle: '2. 分頁快捷鍵',
+            content: `Ctrl + T：開新分頁
+Ctrl + W：關閉當前分頁
+Ctrl + Shift + T：救回剛才意外關閉的分頁！`
+          }
+        ],
+        interactiveType: 'browser-demo',
+        quiz: [
+          {
+            question: '若手滑意外關閉了剛才正在閱讀的網頁分頁，可以按哪組快捷鍵快速「救回」重新開啟？',
+            options: ['Ctrl + T', 'Ctrl + N', 'Ctrl + Shift + T', 'Ctrl + Alt + Delete'],
+            answer: 2,
+            explanation: 'Ctrl + Shift + T 可以還原並重新開啟剛才關閉的分頁。'
+          },
+          {
+            question: '在網址列開頭看到的「https://」中的「s」代表什麼含義？',
+            options: ['Speed (快速)', 'Secure (安全加密)', 'System (系統)', 'Server (伺服器)'],
+            answer: 1,
+            explanation: 'S 代表 Secure，表示網站傳輸資料有進行 SSL/TLS 加密防護。'
+          }
+        ]
+      },
+      {
+        id: 8,
+        title: '8. 帳號安全',
+        tag: '防護機制',
+        icon: 'lock',
+        description: '辨識釣魚偽裝網址、撞庫攻擊與密碼重複使用風險、兩步驟驗證 (2FA) 原理。',
+        sections: [
+          {
+            subTitle: '1. 主網域辨識原則',
+            content: `看斜線 / 前面的最後兩個區段！
+例如：https://www.facebook.com.hacker-site.net/login
+斜線前最後兩個區段是 hacker-site.net ➔ 這不是真正的 Facebook，而是釣魚網站！`
+          },
+          {
+            subTitle: '2. 兩步驟驗證 (2FA)',
+            content: `結合「密碼 (你知道的)」與「手機驗證碼/驗證器 App (你擁有的)」，能提供雙重防護。`
+          }
+        ],
+        interactiveType: 'url-checker',
+        quiz: [
+          {
+            question: '關於網址 `https://www.google.com.security-verify.net/login`，真正的主網域是什麼？',
+            options: ['google.com', 'security-verify.net', 'www.google.com', 'login'],
+            answer: 1,
+            explanation: '斜線之前的最後網域為 security-verify.net，這是典型利用子網域偽裝成 Google 的釣魚網站！'
+          },
+          {
+            question: '什麼是「兩步驟驗證 (2FA)」的好處？',
+            options: ['可以不用記密碼', '即使密碼外洩，沒有第二驗證因子駭客也無法登入', '讓電腦開機速度變快', '自動幫忙更改密碼'],
+            answer: 1,
+            explanation: '2FA 提供雙重防護，單純密碼外洩時仍可保護帳號安全。'
+          }
+        ]
+      },
+      {
+        id: 9,
+        title: '9. 網路查證',
+        tag: '媒體素養',
+        icon: 'search-check',
+        description: '消息來源與日期、截圖是否為完整證據、引用規範與圖片創用 CC 授權。',
+        sections: [
+          {
+            subTitle: '1. 截圖不可完全相信',
+            content: `在瀏覽器按下 F12 開啟開發者工具，任何人都能隨意修改網頁上的文字與金額並進行截圖。`
+          },
+          {
+            subTitle: '2. 創用 CC 標示',
+            content: `BY (姓名標示) | NC (非商業性) | ND (禁止改作) | SA (相同方式分享)`
+          }
+        ],
+        interactiveType: 'fact-check-demo',
+        quiz: [
+          {
+            question: '在網路看到一張驚人的新聞網頁截圖，下列何者是正確的態度？',
+            options: ['截圖不可能造假，立刻轉傳給朋友', '透過瀏覽器檢視元素等工具可輕易篡改文字，應向官方或事實查核網站核對來源', '只要有圖就是真相', '直接寫成作文引用'],
+            answer: 1,
+            explanation: '網頁文字截圖極易透過前端工具被竄改，需找尋原始出處或經查核網站確認。'
+          },
+          {
+            question: '創用 CC 授權標示中，標註「NC」代表什麼含義？',
+            options: ['姓名標示', '非商業性使用', '禁止改作', '相同方式分享'],
+            answer: 1,
+            explanation: 'NC 代表 Non-Commercial（非商業性使用）。'
+          }
+        ]
+      },
+      {
+        id: 10,
+        title: '10. 電腦基礎',
+        tag: '硬體與系統',
+        icon: 'cpu',
+        description: '記憶體 vs 儲存空間、網路與離線檔案、視窗切換與螢幕縮放。',
+        sections: [
+          {
+            subTitle: '1. 記憶體 (RAM) vs 儲存空間 (SSD)',
+            content: `RAM 比喻為「桌面大小」，揮發性 (斷電後資料清除)。
+SSD 比喻為「抽屜書櫃」，非揮發性 (斷電後資料永久保留)。`
+          },
+          {
+            subTitle: '2. 視窗切換快捷鍵',
+            content: `Alt + Tab：快速切換已開啟的程式視窗。
+Win + 左/右方向鍵：快速精確分屏。`
+          }
+        ],
+        interactiveType: 'ram-vs-storage',
+        quiz: [
+          {
+            question: '電腦在突發斷電後，哪一個硬體組件中的資料會全部丟失？',
+            options: ['固態硬碟 (SSD)', '記憶體 (RAM)', '傳統機械硬碟 (HDD)', 'USB 隨身碟'],
+            answer: 1,
+            explanation: 'RAM 為揮發性記憶體，電源中斷後暫存的資料會立刻消失。'
+          },
+          {
+            question: '要在多個開啟的程式視窗之間快速切換，應使用哪組鍵盤快捷鍵？',
+            options: ['Ctrl + Tab', 'Alt + Tab', 'Win + Tab', 'Shift + Tab'],
+            answer: 1,
+            explanation: 'Alt + Tab 是作業系統中切換已開啟應用程式視窗的標準快捷鍵。'
+          }
+        ]
+      }
+    ];
+
+    // --- 快閃卡資料庫 ---
+    const FLASHCARDS = [
+      { id: 1, q: '預防勒索病毒最有效的備份法則？', a: '3-2-1 備份原則 (3份資料、2種不同介面、1份異地或雲端)' },
+      { id: 2, q: 'ATM 與網路銀行轉帳有沒有「解除重複扣款」功能？', a: '完全沒有！ATM 只有提款與轉出資金的功能。' },
+      { id: 3, q: 'C++ 中 7 / 2 (整數相除) 的結果是多少？', a: '3 (整數除法會無條件捨去小數點)' },
+      { id: 4, q: '相對路徑中「..」代表什麼？', a: '上一層資料夾' },
+      { id: 5, q: '哪一種圖片格式支援透明背景？', a: 'PNG (具備 Alpha 透明通道)' },
+      { id: 6, q: '復原上一步操作的快捷鍵？', a: 'Ctrl + Z' },
+      { id: 7, q: '救回剛才手滑關閉的瀏覽器分頁快捷鍵？', a: 'Ctrl + Shift + T' },
+      { id: 8, q: '主網域判定：`https://google.com.hacker.net/` 的真正主網域？', a: 'hacker.net (斜線前最後兩個區段)' },
+      { id: 9, q: '創用 CC 中標示「NC」代表什麼？', a: '非商業性使用 (Non-Commercial)' },
+      { id: 10, q: '斷電後資料會立刻消失的硬體組件？', a: '記憶體 (RAM，揮發性記憶體)' }
+    ];
+
+    // --- 全局狀態 STATE ---
+    let state = {
+      selectedChapterId: 1,
+      activeTab: 'curriculum', // 'curriculum', 'quiz', 'flashcards', 'quickquiz'
+      completedChapters: [],
+      userAnswers: {},
+      quizSubmitted: false,
+      darkMode: true,
+      // 防詐小遊戲狀態
+      fraudMsgIndex: 0,
+      // 快問快答狀態
+      qqActive: false,
+      qqTimer: 30,
+      qqScore: 0,
+      qqCurrentQ: 0,
+      qqGameOver: false,
+      qqInterval: null,
+      qqQuestions: []
+    };
+
+    // --- DOM 載入後初始化 ---
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      renderChapterLists();
+      loadChapter(1);
+      setupEventListeners();
+    });
+
+    // --- 事件監聽註冊 ---
+    function setupEventListeners() {
+      // 頁籤切換
+      document.getElementById('tab-curriculum-btn').addEventListener('click', () => switchTab('curriculum'));
+      document.getElementById('tab-quiz-btn').addEventListener('click', () => switchTab('quiz'));
+      document.getElementById('btn-tab-flashcards').addEventListener('click', () => switchTab('flashcards'));
+      document.getElementById('go-to-quiz-btn').addEventListener('click', () => switchTab('quiz'));
+
+      // 手機漢堡選單
+      document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+        document.getElementById('mobile-drawer').classList.remove('hidden');
+      });
+      document.getElementById('close-mobile-drawer').addEventListener('click', () => {
+        document.getElementById('mobile-drawer').classList.add('hidden');
+      });
+
+      // 主題切換
+      document.getElementById('theme-toggle-btn').addEventListener('click', toggleTheme);
+
+      // 限時快問快答入口
+      document.getElementById('start-quick-quiz-btn').addEventListener('click', startQuickQuiz);
+      document.getElementById('restart-qq-btn').addEventListener('click', startQuickQuiz);
+
+      // 提交隨堂測驗
+      document.getElementById('submit-quiz-btn').addEventListener('click', submitQuiz);
+
+      // 鍵盤監聽（供鍵盤測試器單元）
+      window.addEventListener('keydown', (e) => {
+        const curChap = CHAPTERS.find(c => c.id === state.selectedChapterId);
+        if (curChap && curChap.interactiveType === 'keyboard-tester') {
+          const combo = `${e.ctrlKey ? 'Ctrl + ' : ''}${e.altKey ? 'Alt + ' : ''}${e.shiftKey ? 'Shift + ' : ''}${e.key.toUpperCase()}`;
+          const display = document.getElementById('key-press-display');
+          if (display) display.innerText = combo;
+        }
+      });
+    }
+
+    // --- 渲染側邊欄單元選單 ---
+    function renderChapterLists() {
+      const desktopList = document.getElementById('desktop-chapter-list');
+      const mobileList = document.getElementById('mobile-chapter-list');
+
+      desktopList.innerHTML = '';
+      mobileList.innerHTML = '';
+
+      CHAPTERS.forEach(chap => {
+        const isSelected = chap.id === state.selectedChapterId;
+        const isDone = state.completedChapters.includes(chap.id);
+
+        // Desktop item
+        const dtBtn = document.createElement('button');
+        dtBtn.className = `w-full text-left p-3 rounded-xl border transition-all flex items-center justify-between ${
+          isSelected
+            ? 'bg-indigo-600/10 border-indigo-500 text-indigo-400 shadow-sm'
+            : 'bg-slate-900/40 border-slate-800/80 hover:bg-slate-800/50 text-slate-300'
+        }`;
+        dtBtn.onclick = () => selectChapter(chap.id);
+        dtBtn.innerHTML = `
+          <div class="flex items-center space-x-3">
+            <div class="p-2 rounded-lg ${isSelected ? 'bg-indigo-600 text-white' : 'bg-slate-800'}">
+              <i data-lucide="${chap.icon}" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <div class="text-xs font-bold">${chap.title}</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">${chap.tag}</div>
+            </div>
+          </div>
+          ${isDone ? '<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>' : '<i data-lucide="chevron-right" class="w-4 h-4 text-slate-500"></i>'}
+        `;
+        desktopList.appendChild(dtBtn);
+
+        // Mobile item
+        const mbBtn = document.createElement('button');
+        mbBtn.className = `w-full flex items-center justify-between p-2.5 rounded-lg text-xs font-medium text-left ${
+          isSelected ? 'bg-indigo-600 text-white' : 'hover:bg-slate-800/50 text-slate-300'
+        }`;
+        mbBtn.onclick = () => {
+          selectChapter(chap.id);
+          document.getElementById('mobile-drawer').classList.add('hidden');
+        };
+        mbBtn.innerHTML = `
+          <div class="flex items-center space-x-2">
+            <i data-lucide="${chap.icon}" class="w-4 h-4"></i>
+            <span>${chap.title}</span>
+          </div>
+          ${isDone ? '<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>' : ''}
+        `;
+        mobileList.appendChild(mbBtn);
+      });
+
+      // 更新進度顯示
+      document.getElementById('overall-progress').innerText = `進度：${state.completedChapters.length} / ${CHAPTERS.length} 單元`;
+      lucide.createIcons();
+    }
+
+    // --- 切換選取單元 ---
+    function selectChapter(id) {
+      state.selectedChapterId = id;
+      state.userAnswers = {};
+      state.quizSubmitted = false;
+      renderChapterLists();
+      loadChapter(id);
+      switchTab('curriculum');
+    }
+
+    // --- 載入單元內容 ---
+    function loadChapter(id) {
+      const chap = CHAPTERS.find(c => c.id === id) || CHAPTERS[0];
+
+      // 載入標題與觀念
+      const headerBox = document.getElementById('chapter-header');
+      headerBox.innerHTML = `
+        <div class="flex items-center space-x-2 text-xs font-semibold text-indigo-400 mb-1">
+          <span>單元 ${chap.id}</span>
+          <span>•</span>
+          <span>${chap.tag}</span>
+        </div>
+        <h2 class="text-2xl font-black mb-2">${chap.title}</h2>
+        <p class="text-sm text-slate-400">${chap.description}</p>
+      `;
+
+      // 載入觀念段落
+      const sectionsBox = document.getElementById('chapter-sections');
+      sectionsBox.innerHTML = '';
+      chap.sections.forEach(sec => {
+        const secDiv = document.createElement('div');
+        secDiv.className = 'p-5 rounded-xl border bg-slate-900/40 border-slate-800';
+        secDiv.innerHTML = `
+          <h3 class="text-base font-bold mb-3 text-indigo-300 flex items-center space-x-2">
+            <i data-lucide="sparkles" class="w-4 h-4 text-indigo-400"></i>
+            <span>${sec.subTitle}</span>
+          </h3>
+          <div class="text-xs sm:text-sm leading-relaxed whitespace-pre-line text-slate-300 font-mono">
+            ${sec.content}
+          </div>
+        `;
+        sectionsBox.appendChild(secDiv);
+      });
+
+      // 載入互動區塊
+      renderInteractiveArea(chap);
+
+      // 載入測驗題目
+      renderQuiz(chap);
+
+      lucide.createIcons();
+    }
+
+    // --- 渲染互動體驗區 ---
+    function renderInteractiveArea(chap) {
+      const container = document.getElementById('interactive-container');
+      container.innerHTML = '';
+
+      if (chap.interactiveType === 'cpp-playground') {
+        container.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex justify-between items-center">
+              <span class="text-xs font-mono text-slate-400">main.cpp (C++17)</span>
+              <button id="run-cpp-btn" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-xs font-bold flex items-center space-x-1">
+                <i data-lucide="play" class="w-3 h-3"></i>
+                <span>模擬執行程式</span>
+              </button>
+            </div>
+            <textarea id="cpp-code-editor" class="w-full h-44 bg-slate-950 text-emerald-400 font-mono text-xs p-3 rounded-lg border border-slate-800 focus:outline-none focus:border-indigo-500">${chap.playgroundInitial || ''}</textarea>
+            <pre id="cpp-output-box" class="p-3 bg-slate-950 text-slate-300 font-mono text-xs rounded-lg border border-slate-800 whitespace-pre-wrap">=== 點擊上方【模擬執行程式】查看標準輸出 ===</pre>
+          </div>
+        `;
+        document.getElementById('run-cpp-btn').onclick = runCppSimulation;
+      } else if (chap.interactiveType === 'anti-fraud-game') {
+        renderFraudGame(container);
+      } else if (chap.interactiveType === 'keyboard-tester') {
+        container.innerHTML = `
+          <div class="text-center py-6 space-y-3">
+            <p class="text-xs text-slate-400">請在實體鍵盤上按下任意組合鍵 (例如：Ctrl+C, Alt+Tab, Home)：</p>
+            <div id="key-press-display" class="text-xl font-mono font-bold text-indigo-400 p-4 bg-slate-950 rounded-xl border border-slate-800 inline-block min-w-[200px]">
+              等待按鍵輸入...
+            </div>
+          </div>
+        `;
+      } else {
+        container.innerHTML = `
+          <div class="p-4 bg-slate-950 rounded-lg text-xs text-slate-400 text-center font-mono">
+            💡 閱讀完上述觀念後，點擊下方或頂部標籤頁【✍️ 單元隨堂測驗】開始答題檢測！
+          </div>
+        `;
+      }
+    }
+
+    // 防詐小遊戲動態渲染
+    function renderFraudGame(container) {
+      const msgs = [
+        { sender: '【賣家客服】', msg: '您好！您購買的商品因為系統誤設為重複扣款，請點擊連結至 ATM 操作解除：http://seller-verify.net/login', isFraud: true, explain: '這是詐騙！ATM 無任何解除扣款功能。' },
+        { sender: '【好友小明】', msg: '欸我手機掉了，可以幫我接收簡訊驗證碼再傳給我嗎？拜託很急！', isFraud: true, explain: '這是詐骗！這是典型帳號被盜用的收簡訊驗證碼詐騙。' },
+        { sender: '【國稅局通知】', msg: '提醒您：112年度綜合所得稅電子退稅已發放，請至官網查閱資訊。', isFraud: false, explain: '正常通知訊息，未要求點擊可疑私人連結或操作轉帳。' }
+      ];
+
+      const current = msgs[state.fraudMsgIndex % msgs.length];
+
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="p-4 rounded-lg bg-slate-800/60 border border-slate-700 space-y-2">
+            <div class="text-xs font-bold text-indigo-400">收到訊息模擬 (第 ${state.fraudMsgIndex + 1} 題)</div>
+            <div class="font-bold text-sm">${current.sender}</div>
+            <p class="text-xs text-slate-300 bg-slate-950 p-3 rounded border border-slate-800">
+              "${current.msg}"
+            </p>
+          </div>
+
+          <div class="flex space-x-3">
+            <button id="fraud-check-btn" class="flex-1 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold">
+              🚨 檢舉這是詐騙！
+            </button>
+            <button id="safe-check-btn" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold">
+              ✅ 安全無虞訊息
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('fraud-check-btn').onclick = () => {
+        if (current.isFraud) {
+          alert('🎉 答對了！這是典型詐騙訊息。\n' + current.explain);
+        } else {
+          alert('❌ 答錯了，這是正常官方通知。');
+        }
+        state.fraudMsgIndex++;
+        renderFraudGame(container);
+      };
+
+      document.getElementById('safe-check-btn').onclick = () => {
+        if (!current.isFraud) {
+          alert('🎉 答對了！這是正常安全訊息。');
+        } else {
+          alert('❌ 答錯了！這是詐騙陷阱。\n' + current.explain);
+        }
+        state.fraudMsgIndex++;
+        renderFraudGame(container);
+      };
+    }
+
+    // C++ 模擬器執行邏輯
+    function runCppSimulation() {
+      const box = document.getElementById('cpp-output-box');
+      box.innerText = '程式編譯中 (g++ -O2 -std=c++17)...\n';
+      setTimeout(() => {
+        box.innerText = `=== 執行結果 (Standard Output) ===
+=== 1. 整數除法與餘數測試 ===
+7 / 3 = 2 (無條件捨去)
+7 % 3 = 1 (餘數)
+
+=== 2. for 迴圈累加 1~5 ===
+1 到 5 累加總和 = 15
+
+=== 3. while 迴圈倒數 ===
+倒數: 3...
+倒數: 2...
+倒數: 1...
+發射火箭！🚀
+(Exit code: 0)`;
+      }, 500);
+    }
+
+    // --- 渲染隨堂測驗 ---
+    function renderQuiz(chap) {
+      document.getElementById('quiz-chapter-tag').innerText = `測驗單元：${chap.title}`;
+      const list = document.getElementById('quiz-questions-list');
+      list.innerHTML = '';
+
+      chap.quiz.forEach((q, qIdx) => {
+        const qBox = document.createElement('div');
+        qBox.className = 'p-4 rounded-xl bg-slate-950/50 border border-slate-800 space-y-3';
+
+        let optionsHtml = '';
+        q.options.forEach((opt, oIdx) => {
+          const isSelected = state.userAnswers[qIdx] === oIdx;
+          let btnStyle = 'bg-slate-900 border-slate-800 hover:border-slate-700 text-slate-300';
+
+          if (state.quizSubmitted) {
+            if (oIdx === q.answer) {
+              btnStyle = 'bg-emerald-500/20 border-emerald-500 text-emerald-300 font-bold';
+            } else if (isSelected && oIdx !== q.answer) {
+              btnStyle = 'bg-rose-500/20 border-rose-500 text-rose-300';
+            }
+          } else if (isSelected) {
+            btnStyle = 'bg-indigo-600/20 border-indigo-500 text-indigo-300 font-bold';
+          }
+
+          optionsHtml += `
+            <button onclick="selectQuizOption(${qIdx}, ${oIdx})" ${state.quizSubmitted ? 'disabled' : ''} class="w-full text-left p-3 rounded-lg border text-xs transition flex items-center justify-between ${btnStyle}">
+              <span>${opt}</span>
+              ${state.quizSubmitted && oIdx === q.answer ? '<i data-lucide="check" class="w-4 h-4 text-emerald-400"></i>' : ''}
+            </button>
+          `;
+        });
+
+        let explanationHtml = '';
+        if (state.quizSubmitted) {
+          explanationHtml = `
+            <div class="p-3 rounded bg-indigo-950/40 border border-indigo-800/50 text-xs text-indigo-200 space-y-1">
+              <div class="font-bold flex items-center space-x-1">
+                <i data-lucide="info" class="w-3.5 h-3.5"></i>
+                <span>題目詳解：</span>
+              </div>
+              <p>${q.explanation}</p>
+            </div>
+          `;
+        }
+
+        qBox.innerHTML = `
+          <div class="text-xs font-bold text-slate-200">Q${qIdx + 1}. ${q.question}</div>
+          <div class="space-y-2">${optionsHtml}</div>
+          ${explanationHtml}
+        `;
+        list.appendChild(qBox);
+      });
+
+      // 更新按鈕狀態
+      const submitBtn = document.getElementById('submit-quiz-btn');
+      submitBtn.disabled = Object.keys(state.userAnswers).length < chap.quiz.length;
+
+      lucide.createIcons();
+    }
+
+    function selectQuizOption(qIdx, oIdx) {
+      if (state.quizSubmitted) return;
+      state.userAnswers[qIdx] = oIdx;
+      const curChap = CHAPTERS.find(c => c.id === state.selectedChapterId);
+      renderQuiz(curChap);
+    }
+
+    function submitQuiz() {
+      const curChap = CHAPTERS.find(c => c.id === state.selectedChapterId);
+      let score = 0;
+      curChap.quiz.forEach((q, idx) => {
+        if (state.userAnswers[idx] === q.answer) score += (100 / curChap.quiz.length);
+      });
+
+      state.quizSubmitted = true;
+      if (!state.completedChapters.includes(curChap.id)) {
+        state.completedChapters.push(curChap.id);
+      }
+
+      document.getElementById('quiz-score-display').innerText = `${Math.round(score)} 分`;
+      document.getElementById('quiz-score-container').classList.remove('hidden');
+
+      renderQuiz(curChap);
+      renderChapterLists();
+    }
+
+    // --- 頁籤切換邏輯 ---
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+
+      // 隱藏所有 VIEW
+      document.getElementById('view-curriculum').classList.add('hidden');
+      document.getElementById('view-quiz').classList.add('hidden');
+      document.getElementById('view-flashcards').classList.add('hidden');
+      document.getElementById('view-quickquiz').classList.add('hidden');
+
+      // 頂部兩大 TAB 按鈕樣式
+      const curTabBtn = document.getElementById('tab-curriculum-btn');
+      const quizTabBtn = document.getElementById('tab-quiz-btn');
+
+      curTabBtn.className = "flex-1 py-2 px-4 rounded-lg text-xs font-bold flex items-center justify-center space-x-2 transition text-slate-400 hover:text-slate-200";
+      quizTabBtn.className = "flex-1 py-2 px-4 rounded-lg text-xs font-bold flex items-center justify-center space-x-2 transition text-slate-400 hover:text-slate-200";
+
+      if (tabName === 'curriculum') {
+        document.getElementById('view-curriculum').classList.remove('hidden');
+        curTabBtn.className = "flex-1 py-2 px-4 rounded-lg text-xs font-bold flex items-center justify-center space-x-2 transition bg-indigo-600 text-white shadow-md";
+      } else if (tabName === 'quiz') {
+        document.getElementById('view-quiz').classList.remove('hidden');
+        quizTabBtn.className = "flex-1 py-2 px-4 rounded-lg text-xs font-bold flex items-center justify-center space-x-2 transition bg-indigo-600 text-white shadow-md";
+      } else if (tabName === 'flashcards') {
+        document.getElementById('view-flashcards').classList.remove('hidden');
+        renderFlashcards();
+      } else if (tabName === 'quickquiz') {
+        document.getElementById('view-quickquiz').classList.remove('hidden');
+      }
+    }
+
+    // --- 快閃卡渲染 ---
+    function renderFlashcards() {
+      const grid = document.getElementById('flashcards-grid');
+      grid.innerHTML = '';
+
+      FLASHCARDS.forEach(card => {
+        const cardDiv = document.createElement('div');
+        cardDiv.className = "cursor-pointer h-40 p-5 rounded-xl border border-slate-800 bg-slate-900/60 hover:border-amber-500/50 transition flex flex-col justify-between";
+        
+        let flipped = false;
+        cardDiv.onclick = () => {
+          flipped = !flipped;
+          cardDiv.innerHTML = `
+            <div class="text-[10px] font-bold text-amber-400 uppercase tracking-wider">
+              ${flipped ? '💡 解答 / 觀念' : '❓ 觀念問題'}
+            </div>
+            <div class="text-xs font-bold leading-relaxed text-slate-200">
+              ${flipped ? card.a : card.q}
+            </div>
+            <div class="text-[10px] text-slate-500 text-right">點擊翻面 ↺</div>
+          `;
+        };
+
+        cardDiv.onclick(); // 初始化首次點擊渲染
+        grid.appendChild(cardDiv);
+      });
+    }
+
+    // --- 快問快答遊戲邏輯 ---
+    function startQuickQuiz() {
+      switchTab('quickquiz');
+      
+      // 收集全站題目
+      let flatQ = [];
+      CHAPTERS.forEach(c => {
+        c.quiz.forEach(q => flatQ.push({ ...q, chapterTag: c.tag }));
+      });
+
+      state.qqQuestions = flatQ.sort(() => Math.random() - 0.5);
+      state.qqCurrentQ = 0;
+      state.qqScore = 0;
+      state.qqTimer = 30;
+      state.qqGameOver = false;
+
+      document.getElementById('qq-playing-screen').classList.remove('hidden');
+      document.getElementById('qq-gameover-screen').classList.add('hidden');
+
+      if (state.qqInterval) clearInterval(state.qqInterval);
+      state.qqInterval = setInterval(() => {
+        state.qqTimer--;
+        document.getElementById('qq-timer-display').innerText = `${state.qqTimer} 秒`;
+        if (state.qqTimer <= 0) {
+          endQuickQuiz();
+        }
+      }, 1000);
+
+      renderQqQuestion();
+    }
+
+    function renderQqQuestion() {
+      const q = state.qqQuestions[state.qqCurrentQ];
+      if (!q) {
+        endQuickQuiz();
+        return;
+      }
+
+      document.getElementById('qq-question-tag').innerText = `[${q.chapterTag}] 題目 ${state.qqCurrentQ + 1}`;
+      document.getElementById('qq-question-text').innerText = q.question;
+      document.getElementById('qq-score-display').innerText = state.qqScore;
+
+      const optsContainer = document.getElementById('qq-options-container');
+      optsContainer.innerHTML = '';
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = "w-full text-left p-3 rounded-lg bg-slate-950 border border-slate-800 hover:border-indigo-500 text-xs font-medium transition text-slate-200";
+        btn.innerText = opt;
+        btn.onclick = () => handleQqAnswer(idx === q.answer);
+        optsContainer.appendChild(btn);
+      });
+    }
+
+    function handleQqAnswer(isCorrect) {
+      if (isCorrect) {
+        state.qqScore += 100;
+      }
+      state.qqCurrentQ++;
+      renderQqQuestion();
+    }
+
+    function endQuickQuiz() {
+      clearInterval(state.qqInterval);
+      state.qqGameOver = true;
+
+      document.getElementById('qq-playing-screen').classList.add('hidden');
+      document.getElementById('qq-gameover-screen').classList.remove('hidden');
+      document.getElementById('qq-final-score').innerText = `${state.qqScore} 分`;
+    }
+
+    // --- 主題切換 (Dark / Light) ---
+    function toggleTheme() {
+      state.darkMode = !state.darkMode;
+      const body = document.body;
+      const themeBtn = document.getElementById('theme-toggle-btn');
+
+      if (state.darkMode) {
+        document.documentElement.classList.add('dark');
+        body.className = "bg-slate-950 text-slate-100 min-h-screen transition-colors duration-200 font-sans";
+        themeBtn.innerHTML = '<i data-lucide="sun" class="w-4 h-4"></i>';
+      } else {
+        document.documentElement.classList.remove('dark');
+        body.className = "bg-slate-100 text-slate-900 min-h-screen transition-colors duration-200 font-sans";
+        themeBtn.innerHTML = '<i data-lucide="moon" class="w-4 h-4"></i>';
+      }
+      lucide.createIcons();
+    }
+  </script>
+</body>
+</html>

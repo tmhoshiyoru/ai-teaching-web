@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C++ 程式設計：條件判斷與迴圈控制互動教學網</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome 圖示 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .font-mono-code { font-family: 'Fira Code', monospace; }
+        
+        /* 捲軸美化 */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+        .active-line {
+            background-color: rgba(59, 130, 246, 0.25);
+            border-left: 4px solid #3b82f6;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen selection:bg-blue-500 selection:text-white">
+
+    <!-- 頂部導覽列 -->
+    <header class="sticky top-0 z-50 bg-slate-900/90 backdrop-blur border-b border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-600 flex items-center justify-center font-bold text-white shadow-lg shadow-blue-500/20">
+                    <i class="fa-solid fa-code"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight text-white flex items-center gap-2">
+                        C++ 程式基礎教室
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-blue-500/20 text-blue-400 border border-blue-500/30 font-mono">v1.0</span>
+                    </h1>
+                    <p class="text-xs text-slate-400">主題：條件判斷與迴圈控制 (Conditionals & Loops)</p>
+                </div>
+            </div>
+            <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+                <a href="#lab" class="hover:text-blue-400 transition flex items-center gap-1.5"><i class="fa-solid fa-play text-blue-500"></i>程式執行模擬器</a>
+                <a href="#concepts" class="hover:text-blue-400 transition flex items-center gap-1.5"><i class="fa-solid fa-diagram-project text-cyan-400"></i>語法觀念</a>
+                <a href="#patterns" class="hover:text-blue-400 transition flex items-center gap-1.5"><i class="fa-solid fa-code-compare text-emerald-400"></i>經典模式</a>
+                <a href="#quiz" class="hover:text-blue-400 transition flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-purple-400"></i>觀念測驗</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-8 space-y-12">
+
+        <!-- 標題與簡介 Section -->
+        <section class="text-center space-y-4 max-w-3xl mx-auto py-2">
+            <span class="px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-400 text-xs font-semibold border border-cyan-500/20 inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-terminal"></i> 基礎程式邏輯建構
+            </span>
+            <h2 class="text-3xl md:text-4xl font-extrabold text-white tracking-tight">
+                C++ 條件判斷與迴圈脈絡
+            </h2>
+            <p class="text-slate-400 text-sm md:text-base leading-relaxed">
+                告別枯燥文字！透過動態逐步執行模擬器，觀察變數記憶體隨 <code class="text-blue-400 font-mono bg-slate-900 px-1.5 py-0.5 rounded">if-else</code> 與 <code class="text-cyan-400 font-mono bg-slate-900 px-1.5 py-0.5 rounded">for</code> 迴圈的即時狀態變化。
+            </p>
+        </section>
+
+        <!-- 互動執行模擬器 Section -->
+        <section id="lab" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 md:p-6 shadow-2xl space-y-4">
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+                <div>
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-laptop-code text-blue-400"></i> C++ 邏輯執行模擬實驗室
+                    </h3>
+                    <p class="text-xs text-slate-400">切換不同程式範例，點擊「下一步」觀察代碼指標與變數數值變化</p>
+                </div>
+                <!-- 範例選單 -->
+                <div class="flex items-center gap-2 w-full md:w-auto">
+                    <label class="text-xs text-slate-400 whitespace-nowrap">選擇範例：</label>
+                    <select id="codeTemplateSelect" class="bg-slate-950 text-xs font-semibold text-blue-300 border border-slate-700 rounded-lg px-3 py-2 w-full md:w-auto focus:outline-none focus:border-blue-500">
+                        <option value="for_if">1. for 迴圈 + 偶數篩選 (if)</option>
+                        <option value="sum_accumulate">2. while 迴圈 + 累加求和 (Sum)</option>
+                        <option value="nested_for">3. 巢狀迴圈：九九乘法快照</option>
+                        <option value="if_else_grade">4. 多重條件判斷 (if-else if)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                <!-- 左側：C++ 程式碼預覽區 -->
+                <div class="lg:col-span-7 bg-slate-950 rounded-xl border border-slate-800 overflow-hidden flex flex-col justify-between">
+                    <div class="bg-slate-900/80 px-4 py-2.5 border-b border-slate-800 flex items-center justify-between text-xs text-slate-400 font-mono">
+                        <span class="flex items-center gap-2"><i class="fa-solid fa-file-code text-blue-400"></i> main.cpp</span>
+                        <span id="stepCounter" class="text-cyan-400 font-bold">Step: 0 / 0</span>
+                    </div>
+
+                    <!-- 程式碼顯示器 -->
+                    <div id="codeView" class="p-4 font-mono-code text-xs leading-relaxed overflow-x-auto min-h-[300px]">
+                        <!-- JS 動態生成程式碼行 -->
+                    </div>
+
+                    <!-- 控制按鈕組 -->
+                    <div class="bg-slate-900/90 p-3 border-t border-slate-800 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <button id="btnReset" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-medium transition flex items-center gap-1 border border-slate-700">
+                                <i class="fa-solid fa-rotate-left"></i> 重置
+                            </button>
+                            <button id="btnPlay" class="px-3 py-1.5 bg-blue-600/30 hover:bg-blue-600/50 text-blue-300 rounded-lg text-xs font-medium transition flex items-center gap-1 border border-blue-500/40">
+                                <i class="fa-solid fa-play" id="playIcon"></i> <span id="playText">自動播放</span>
+                            </button>
+                        </div>
+                        <button id="btnNext" class="px-4 py-1.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-lg text-xs transition shadow-lg shadow-blue-500/30 flex items-center gap-1.5">
+                            單步執行 (Next Step) <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 右側：記憶體狀態與終端機輸出 -->
+                <div class="lg:col-span-5 space-y-4 flex flex-col">
+                    
+                    <!-- 記憶體變數監視器 -->
+                    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3 flex-1">
+                        <h4 class="text-xs font-bold text-slate-300 flex items-center gap-2 border-b border-slate-800 pb-2">
+                            <i class="fa-solid fa-microchip text-cyan-400"></i> 記憶體變數監視器 (Variables)
+                        </h4>
+                        <div id="variableBox" class="grid grid-cols-2 gap-2 text-xs font-mono">
+                            <!-- JS 動態生成變數卡片 -->
+                        </div>
+                    </div>
+
+                    <!-- 邏輯解釋卡片 -->
+                    <div class="bg-slate-950 p-4 rounded-xl border border-blue-900/40 space-y-2">
+                        <div class="text-xs font-semibold text-blue-400 flex items-center justify-between">
+                            <span><i class="fa-solid fa-lightbulb text-amber-400 mr-1"></i>當前步驟解析</span>
+                            <span id="controlType" class="text-[10px] px-2 py-0.5 rounded bg-blue-500/20 text-blue-300">for 迴圈</span>
+                        </div>
+                        <p id="stepDescription" class="text-xs text-slate-300 leading-relaxed font-sans">
+                            點擊「單步執行」開始觀測程式運算邏輯。
+                        </p>
+                    </div>
+
+                    <!-- 虛擬終端機 (Console Window) -->
+                    <div class="bg-black rounded-xl border border-slate-800 p-3 font-mono-code text-xs space-y-1">
+                        <div class="flex items-center justify-between border-b border-slate-900 pb-1 text-[10px] text-slate-500">
+                            <span><i class="fa-solid fa-terminal mr-1"></i>標準輸出 (std::cout)</span>
+                            <span class="text-emerald-500">● Run</span>
+                        </div>
+                        <div id="consoleOutput" class="text-emerald-400 min-h-[60px] max-h-[100px] overflow-y-auto space-y-0.5 pt-1">
+                            <span class="text-slate-600 block">[程式準備執行...]</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- 語法觀念拆解 Section -->
+        <section id="concepts" class="space-y-6">
+            <div class="border-l-4 border-blue-500 pl-4">
+                <h3 class="text-2xl font-bold text-white">核心語法結構解析</h3>
+                <p class="text-xs text-slate-400">C++ 邏輯控制三大核心骨幹</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- 觀念 1: if-else -->
+                <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 hover:border-slate-700 transition space-y-3">
+                    <div class="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center font-bold">1</div>
+                    <h4 class="text-base font-bold text-white">條件分支 if / else</h4>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        當條件算式判斷為 <code class="text-emerald-400 font-mono">true (非 0)</code> 時執行對應區塊，否則跳過或執行 <code class="text-rose-400 font-mono">else</code>。
+                    </p>
+                    <div class="bg-slate-950 p-3 rounded text-[11px] font-mono-code text-slate-300 border border-slate-800">
+                        <span class="text-purple-400">if</span> (score >= <span class="text-amber-400">60</span>) {<br>
+                        &nbsp;&nbsp;std::cout << <span class="text-emerald-300">"Pass!"</span>;<br>
+                        } <span class="text-purple-400">else</span> {<br>
+                        &nbsp;&nbsp;std::cout << <span class="text-rose-300">"Fail"</span>;<br>
+                        }
+                    </div>
+                </div>
+
+                <!-- 觀念 2: for loop -->
+                <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 hover:border-slate-700 transition space-y-3">
+                    <div class="w-8 h-8 rounded-lg bg-cyan-500/10 text-cyan-400 flex items-center justify-center font-bold">2</div>
+                    <h4 class="text-base font-bold text-white">已知次數迴圈 for</h4>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        由<b>「初始值、持續條件、遞增量」</b>三要素構成，最常用於已知重複次數的計數情境。
+                    </p>
+                    <div class="bg-slate-950 p-3 rounded text-[11px] font-mono-code text-slate-300 border border-slate-800">
+                        <span class="text-purple-400">for</span> (<span class="text-blue-400">int</span> i = <span class="text-amber-400">0</span>; i < <span class="text-amber-400">5</span>; i++) {<br>
+                        &nbsp;&nbsp;<span class="text-slate-500">// 重複執行 5 次</span><br>
+                        &nbsp;&nbsp;std::cout << i << <span class="text-emerald-300">"\n"</span>;<br>
+                        }
+                    </div>
+                </div>
+
+                <!-- 觀念 3: while loop -->
+                <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 hover:border-slate-700 transition space-y-3">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center font-bold">3</div>
+                    <h4 class="text-base font-bold text-white">條件持續迴圈 while</h4>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        只要小括號內的條件為真就持續循環。若需<b>「至少執行一次」</b>可改用 <code class="text-cyan-400 font-mono">do-while</code>。
+                    </p>
+                    <div class="bg-slate-950 p-3 rounded text-[11px] font-mono-code text-slate-300 border border-slate-800">
+                        <span class="text-blue-400">int</span> hp = <span class="text-amber-400">100</span>;<br>
+                        <span class="text-purple-400">while</span> (hp > <span class="text-amber-400">0</span>) {<br>
+                        &nbsp;&nbsp;hp -= <span class="text-amber-400">25</span>; <span class="text-slate-500">// 每次扣血</span><br>
+                        }
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 經典邏輯模式比較 Section -->
+        <section id="patterns" class="space-y-6">
+            <div class="border-l-4 border-emerald-500 pl-4">
+                <h3 class="text-2xl font-bold text-white">常見程式邏輯控制技巧</h3>
+                <p class="text-xs text-slate-400">點擊展開觀看控制流程細節</p>
+            </div>
+
+            <div class="space-y-4">
+                <!-- 技巧 1 -->
+                <details class="group bg-slate-900 border border-slate-800 rounded-xl overflow-hidden transition">
+                    <summary class="p-4 cursor-pointer flex items-center justify-between font-semibold text-white hover:bg-slate-800/50">
+                        <span class="flex items-center gap-2 text-sm">
+                            <span class="px-2 py-0.5 bg-blue-500/20 text-blue-400 text-xs rounded font-mono">break & continue</span>
+                            迴圈流程控制強行中斷與跳過
+                        </span>
+                        <i class="fa-solid fa-chevron-down text-slate-400 transition transform group-open:rotate-180"></i>
+                    </summary>
+                    <div class="p-4 pt-2 border-t border-slate-800 text-xs text-slate-300 space-y-3 bg-slate-950/50">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-slate-900 p-3 rounded border border-slate-800">
+                                <span class="text-amber-400 font-bold block mb-1">break（立即中斷）</span>
+                                <p class="text-slate-400 text-[11px] mb-2">完全強制結束整個迴圈，跳至迴圈外部括號後續續執行。</p>
+                                <div class="font-mono-code text-[11px] text-slate-300 bg-slate-950 p-2 rounded">
+                                    if (x == 5) <span class="text-rose-400">break;</span>
+                                </div>
+                            </div>
+                            <div class="bg-slate-900 p-3 rounded border border-slate-800">
+                                <span class="text-cyan-400 font-bold block mb-1">continue（跳過本次）</span>
+                                <p class="text-slate-400 text-[11px] mb-2">放棄本次循環剩餘的程式碼，直接進入下一輪迭代。</p>
+                                <div class="font-mono-code text-[11px] text-slate-300 bg-slate-950 p-2 rounded">
+                                    if (x % 2 == 0) <span class="text-cyan-400">continue;</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+
+                <!-- 技巧 2 -->
+                <details class="group bg-slate-900 border border-slate-800 rounded-xl overflow-hidden transition">
+                    <summary class="p-4 cursor-pointer flex items-center justify-between font-semibold text-white hover:bg-slate-800/50">
+                        <span class="flex items-center gap-2 text-sm">
+                            <span class="px-2 py-0.5 bg-purple-500/20 text-purple-400 text-xs rounded font-mono">switch-case</span>
+                            多分支等級比對選擇器
+                        </span>
+                        <i class="fa-solid fa-chevron-down text-slate-400 transition transform group-open:rotate-180"></i>
+                    </summary>
+                    <div class="p-4 pt-2 border-t border-slate-800 text-xs text-slate-300 space-y-2 bg-slate-950/50">
+                        <p class="text-slate-300">適合當判斷條件為<b>單一整數或字元常數</b>時，比重覆寫多次 <code class="text-blue-400">if-else</code> 更加清晰且效率極高。</p>
+                        <div class="bg-slate-900 p-3 rounded border border-slate-800 font-mono-code text-[11px] text-slate-300">
+                            <span class="text-purple-400">switch</span> (op) {<br>
+                            &nbsp;&nbsp;<span class="text-purple-400">case</span> <span class="text-emerald-300">'+'</span>: result = a + b; <span class="text-rose-400">break;</span><br>
+                            &nbsp;&nbsp;<span class="text-purple-400">case</span> <span class="text-emerald-300">'-'</span>: result = a - b; <span class="text-rose-400">break;</span><br>
+                            &nbsp;&nbsp;<span class="text-purple-400">default</span>: std::cout << <span class="text-rose-300">"Unknown"</span>;<br>
+                            }
+                        </div>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <!-- 隨堂觀念測驗 Section -->
+        <section id="quiz" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-xl font-bold text-white">C++ 邏輯控制隨堂小測驗</h3>
+                    <p class="text-xs text-slate-400">測試你對迴圈邊界與條件邏輯的掌握度</p>
+                </div>
+                <div id="quizScore" class="text-sm font-bold text-blue-400 bg-blue-500/10 px-3 py-1 rounded-full border border-blue-500/20">
+                    得分：0 / 100
+                </div>
+            </div>
+
+            <!-- 題目 1 -->
+            <div class="space-y-3 bg-slate-950 p-4 rounded-xl border border-slate-800">
+                <p class="text-sm text-white font-medium">1. 執行以下程式碼後，印出的最後一個數字為何？</p>
+                <div class="bg-slate-900 p-2.5 rounded font-mono-code text-xs text-slate-300 border border-slate-800">
+                    for (int i = 1; i &lt;= 10; i += 3) { std::cout &lt;&lt; i &lt;&lt; " "; }
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                    <button onclick="checkQuizAnswer(1, 'A', false)" class="q1-opt p-2.5 bg-slate-900 border border-slate-800 rounded-lg text-left hover:bg-slate-800 transition">A. 7</button>
+                    <button onclick="checkQuizAnswer(1, 'B', true)" class="q1-opt p-2.5 bg-slate-900 border border-slate-800 rounded-lg text-left hover:bg-slate-800 transition">B. 10</button>
+                    <button onclick="checkQuizAnswer(1, 'C', false)" class="q1-opt p-2.5 bg-slate-900 border border-slate-800 rounded-lg text-left hover:bg-slate-800 transition">C. 13</button>
+                    <button onclick="checkQuizAnswer(1, 'D', false)" class="q1-opt p-2.5 bg-slate-900 border border-slate-800 rounded-lg text-left hover:bg-slate-800 transition">D. 9</button>
+                </div>
+                <div id="q1-feedback" class="hidden text-xs mt-2 p-2 rounded"></div>
+            </div>
+
+            <!-- 題目 2 -->
+            <div class="space-y-3 bg-slate-950 p-4 rounded-xl border border-slate-800">
+                <p class="text-sm text-white font-medium">2. 關於 `while` 與 `do-while` 迴圈的敘述，何者正確？</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                    <button onclick="checkQuizAnswer(2, 'A', false)" class="q2-opt p-2.5 bg-slate-900 border border-slate-800 rounded-lg text-left hover:bg-slate-800 transition">A. 兩者完全相同，無任何差異</button>
+                    <button onclick="checkQuizAnswer(2, 'B', true)" class="q2-opt p-2.5 bg-slate-900 border border-slate-800 rounded-lg text-left hover:bg-slate-800 transition">B. do-while 保證主體內容「至少執行一次」</button>
+                    <button onclick="checkQuizAnswer(2, 'C', false)" class="q2-opt p-2.5 bg-slate-900 border border-slate-800 rounded-lg text-left hover:bg-slate-800 transition">C. while 迴圈無法使用 break 語法</button>
+                    <button onclick="checkQuizAnswer(2, 'D', false)" class="q2-opt p-2.5 bg-slate-900 border border-slate-800 rounded-lg text-left hover:bg-slate-800 transition">D. do-while 不需要結尾分號</button>
+                </div>
+                <div id="q2-feedback" class="hidden text-xs mt-2 p-2 rounded"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="border-t border-slate-800 mt-12 py-6 text-center text-xs text-slate-500">
+        C++ 程式設計教學網 · 條件判斷與迴圈控制專題
+    </footer>
+
+    <!-- 腳本區域 -->
+    <script>
+        // 1. 測驗邏輯
+        let quizScore = 0;
+        let quizAnswered = { 1: false, 2: false };
+
+        function checkQuizAnswer(qNum, option, isCorrect) {
+            if (quizAnswered[qNum]) return;
+            quizAnswered[qNum] = true;
+
+            const feedbackEl = document.getElementById(`q${qNum}-feedback`);
+            feedbackEl.classList.remove('hidden');
+
+            const opts = document.querySelectorAll(`.q${qNum}-opt`);
+            opts.forEach(opt => opt.disabled = true);
+
+            if (isCorrect) {
+                quizScore += 50;
+                feedbackEl.className = "text-xs mt-2 p-2 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+                feedbackEl.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> 答對了！非常優秀！`;
+            } else {
+                feedbackEl.className = "text-xs mt-2 p-2 rounded bg-rose-500/10 text-rose-400 border border-rose-500/20";
+                feedbackEl.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1"></i> 答錯囉！請使用上方模擬器或觀察範例。`;
+            }
+
+            document.getElementById('quizScore').innerText = `得分：${quizScore} / 100`;
+        }
+
+        // 2. 模擬器核心引擎 (Step-by-step Simulator)
+        (function() {
+            // 程式庫定義
+            const TEMPLATES = {
+                'for_if': {
+                    code: [
+                        '#include <iostream>',
+                        'int main() {',
+                        '    int evenCount = 0;',
+                        '    for (int i = 1; i <= 4; i++) {',
+                        '        if (i % 2 == 0) {',
+                        '            evenCount++;',
+                        '            std::cout << i << " 是偶數\\n";',
+                        '        }',
+                        '    }',
+                        '    return 0;',
+                        '}'
+                    ],
+                    steps: [
+                        { line: 1, vars: {}, desc: '進入 main 函數，開始執行程式。', out: null },
+                        { line: 2, vars: { evenCount: 0 }, desc: '初始化變數 evenCount = 0。', out: null },
+                        // Loop i = 1
+                        { line: 3, vars: { evenCount: 0, i: 1 }, desc: 'for 迴圈初始化：i = 1，檢查條件 i <= 4 (1 <= 4 成立)。', out: null },
+                        { line: 4, vars: { evenCount: 0, i: 1 }, desc: '檢查 if 條件：1 % 2 == 0 (不成立)，跳過 if 區塊。', out: null },
+                        // Loop i = 2
+                        { line: 3, vars: { evenCount: 0, i: 2 }, desc: '遞增 i++ (i 變為 2)，檢查 i <= 4 (成立)。', out: null },
+                        { line: 4, vars: { evenCount: 0, i: 2 }, desc: '檢查 if 條件：2 % 2 == 0 (成立！)，進入 if 區塊。', out: null },
+                        { line: 5, vars: { evenCount: 1, i: 2 }, desc: '執行 evenCount++，計數器增加為 1。', out: null },
+                        { line: 6, vars: { evenCount: 1, i: 2 }, desc: '印出結果到終端機。', out: '2 是偶數' },
+                        // Loop i = 3
+                        { line: 3, vars: { evenCount: 1, i: 3 }, desc: '遞增 i++ (i 變為 3)，檢查 i <= 4 (成立)。', out: null },
+                        { line: 4, vars: { evenCount: 1, i: 3 }, desc: '檢查 if 條件：3 % 2 == 0 (不成立)，跳過。', out: null },
+                        // Loop i = 4
+                        { line: 3, vars: { evenCount: 1, i: 4 }, desc: '遞增 i++ (i 變為 4)，檢查 i <= 4 (成立)。', out: null },
+                        { line: 4, vars: { evenCount: 1, i: 4 }, desc: '檢查 if 條件：4 % 2 == 0 (成立！)。', out: null },
+                        { line: 5, vars: { evenCount: 2, i: 4 }, desc: '執行 evenCount++，計數器增加為 2。', out: null },
+                        { line: 6, vars: { evenCount: 2, i: 4 }, desc: '印出結果到終端機。', out: '4 是偶數' },
+                        // End
+                        { line: 3, vars: { evenCount: 2, i: 5 }, desc: '遞增 i++ (i 變為 5)，檢查 i <= 4 (不成立！)，離開 for 迴圈。', out: null },
+                        { line: 9, vars: { evenCount: 2 }, desc: '程式順利執行完成，傳回 0。', out: '[Process finished]' }
+                    ]
+                },
+                'sum_accumulate': {
+                    code: [
+                        '#include <iostream>',
+                        'int main() {',
+                        '    int sum = 0;',
+                        '    int n = 1;',
+                        '    while (n <= 3) {',
+                        '        sum += n;',
+                        '        n++;',
+                        '    }',
+                        '    std::cout << "Sum: " << sum;',
+                        '    return 0;',
+                        '}'
+                    ],
+                    steps: [
+                        { line: 1, vars: {}, desc: '進入 main 函數。', out: null },
+                        { line: 2, vars: { sum: 0 }, desc: '宣告並初始化 sum = 0。', out: null },
+                        { line: 3, vars: { sum: 0, n: 1 }, desc: '宣告並初始化 n = 1。', out: null },
+                        // Loop 1
+                        { line: 4, vars: { sum: 0, n: 1 }, desc: '檢查 while 條件：n <= 3 (1 <= 3 成立)，進入迴圈。', out: null },
+                        { line: 5, vars: { sum: 1, n: 1 }, desc: '執行 sum += n (0 + 1 = 1)。', out: null },
+                        { line: 6, vars: { sum: 1, n: 2 }, desc: '執行 n++ (n 變為 2)。', out: null },
+                        // Loop 2
+                        { line: 4, vars: { sum: 1, n: 2 }, desc: '檢查 while 條件：n <= 3 (2 <= 3 成立)。', out: null },
+                        { line: 5, vars: { sum: 3, n: 2 }, desc: '執行 sum += n (1 + 2 = 3)。', out: null },
+                        { line: 6, vars: { sum: 3, n: 3 }, desc: '執行 n++ (n 變為 3)。', out: null },
+                        // Loop 3
+                        { line: 4, vars: { sum: 3, n: 3 }, desc: '檢查 while 條件：n <= 3 (3 <= 3 成立)。', out: null },
+                        { line: 5, vars: { sum: 6, n: 3 }, desc: '執行 sum += n (3 + 3 = 6)。', out: null },
+                        { line: 6, vars: { sum: 6, n: 4 }, desc: '執行 n++ (n 變為 4)。', out: null },
+                        // End loop
+                        { line: 4, vars: { sum: 6, n: 4 }, desc: '檢查 while 條件：n <= 3 (4 <= 3 不成立！)，離開迴圈。', out: null },
+                        { line: 8, vars: { sum: 6 }, desc: '輸出最終累加總和。', out: 'Sum: 6' },
+                        { line: 9, vars: { sum: 6 }, desc: '結束程式。', out: null }
+                    ]
+                },
+                'nested_for': {
+                    code: [
+                        '#include <iostream>',
+                        'int main() {',
+                        '    for (int i = 1; i <= 2; i++) {',
+                        '        for (int j = 1; j <= 2; j++) {',
+                        '            std::cout << i << "*" << j << "=" << i*j << " ";',
+                        '        }',
+                        '    }',
+                        '    return 0;',
+                        '}'
+                    ],
+                    steps: [
+                        { line: 1, vars: {}, desc: '準備執行巢狀迴圈模擬。', out: null },
+                        // Outer i = 1
+                        { line: 2, vars: { i: 1 }, desc: '外層 for 初始化：i = 1。', out: null },
+                        { line: 3, vars: { i: 1, j: 1 }, desc: '內層 for 初始化：j = 1。', out: null },
+                        { line: 4, vars: { i: 1, j: 1 }, desc: '計算並印出 i * j。', out: '1*1=1 ' },
+                        { line: 3, vars: { i: 1, j: 2 }, desc: '內層迴圈遞增：j = 2。', out: null },
+                        { line: 4, vars: { i: 1, j: 2 }, desc: '計算並印出 i * j。', out: '1*2=2 ' },
+                        { line: 3, vars: { i: 1, j: 3 }, desc: '內層 j 變 3 (超出範圍)，跳出內層迴圈。', out: null },
+                        // Outer i = 2
+                        { line: 2, vars: { i: 2 }, desc: '外層迴圈遞增：i = 2。', out: null },
+                        { line: 3, vars: { i: 2, j: 1 }, desc: '重新進入內層 for：j 重新初始化為 1。', out: null },
+                        { line: 4, vars: { i: 2, j: 1 }, desc: '計算並印出 i * j。', out: '2*1=2 ' },
+                        { line: 3, vars: { i: 2, j: 2 }, desc: '內層迴圈遞增：j = 2。', out: null },
+                        { line: 4, vars: { i: 2, j: 2 }, desc: '計算並印出 i * j。', out: '2*2=4 ' },
+                        { line: 3, vars: { i: 2, j: 3 }, desc: '內層 j 超出範圍，跳出內層迴圈。', out: null },
+                        { line: 2, vars: { i: 3 }, desc: '外層 i 變 3 (超出範圍)，離開全數迴圈。', out: null },
+                        { line: 7, vars: {}, desc: '程式順利完成。', out: null }
+                    ]
+                },
+                'if_else_grade': {
+                    code: [
+                        '#include <iostream>',
+                        'int main() {',
+                        '    int score = 85;',
+                        '    if (score >= 90) {',
+                        '        std::cout << "Grade A";',
+                        '    } else if (score >= 80) {',
+                        '        std::cout << "Grade B";',
+                        '    } else {',
+                        '        std::cout << "Grade C";',
+                        '    }',
+                        '    return 0;',
+                        '}'
+                    ],
+                    steps: [
+                        { line: 1, vars: {}, desc: '進入主程式。', out: null },
+                        { line: 2, vars: { score: 85 }, desc: '初始化學生分數 score = 85。', out: null },
+                        { line: 3, vars: { score: 85 }, desc: '檢查 第一個條件 (score >= 90)：85 >= 90 (不成立)。', out: null },
+                        { line: 5, vars: { score: 85 }, desc: '進入 else if：檢查 (score >= 80)：85 >= 80 (成立！)。', out: null },
+                        { line: 6, vars: { score: 85 }, desc: '執行 Grade B 印出語句。', out: 'Grade B' },
+                        { line: 10, vars: { score: 85 }, desc: '跳過後續 else，程式結束。', out: null }
+                    ]
+                }
+            };
+
+            let currentKey = 'for_if';
+            let currentStepIdx = 0;
+            let autoPlayTimer = null;
+
+            // DOM 抓取
+            const selectEl = document.getElementById('codeTemplateSelect');
+            const codeViewEl = document.getElementById('codeView');
+            const varBoxEl = document.getElementById('variableBox');
+            const descEl = document.getElementById('stepDescription');
+            const consoleEl = document.getElementById('consoleOutput');
+            const counterEl = document.getElementById('stepCounter');
+            const btnNext = document.getElementById('btnNext');
+            const btnReset = document.getElementById('btnReset');
+            const btnPlay = document.getElementById('btnPlay');
+            const playText = document.getElementById('playText');
+            const playIcon = document.getElementById('playIcon');
+
+            function loadTemplate(key) {
+                currentKey = key;
+                currentStepIdx = 0;
+                stopAutoPlay();
+                renderCode();
+                updateStepUI();
+            }
+
+            function renderCode() {
+                const tpl = TEMPLATES[currentKey];
+                codeViewEl.innerHTML = tpl.code.map((line, idx) => {
+                    return `<div id="line-${idx}" class="px-2 py-0.5 rounded flex items-center gap-3 transition">
+                        <span class="text-slate-600 select-none w-5 text-right font-mono">${idx + 1}</span>
+                        <span class="text-slate-200">${escapeHtml(line)}</span>
+                    </div>`;
+                }).join('');
+            }
+
+            function updateStepUI() {
+                const tpl = TEMPLATES[currentKey];
+                const step = tpl.steps[currentStepIdx];
+
+                // 高亮當前行
+                tpl.code.forEach((_, idx) => {
+                    const el = document.getElementById(`line-${idx}`);
+                    if (el) el.classList.remove('active-line');
+                });
+
+                if (step && step.line !== undefined) {
+                    const curLineEl = document.getElementById(`line-${step.line}`);
+                    if (curLineEl) curLineEl.classList.add('active-line');
+                }
+
+                // 更新計數器
+                counterEl.innerText = `Step: ${currentStepIdx + 1} / ${tpl.steps.length}`;
+
+                // 更新說明文字
+                descEl.innerText = step ? step.desc : '模擬完畢。';
+
+                // 更新記憶體變數
+                if (step && step.vars) {
+                    const keys = Object.keys(step.vars);
+                    if (keys.length === 0) {
+                        varBoxEl.innerHTML = `<span class="text-slate-500 col-span-2 italic text-[11px]">暫無作用中變數</span>`;
+                    } else {
+                        varBoxEl.innerHTML = keys.map(k => `
+                            <div class="bg-slate-900 p-2 rounded border border-slate-800 flex items-center justify-between">
+                                <span class="text-blue-400 font-bold">${k}</span>
+                                <span class="bg-slate-950 px-2 py-0.5 rounded text-amber-400 border border-slate-700">${step.vars[k]}</span>
+                            </div>
+                        `).join('');
+                    }
+                }
+
+                // 更新終端機 Output (收集當前步驟前所有的 output)
+                let outputs = [];
+                for (let i = 0; i <= currentStepIdx; i++) {
+                    if (tpl.steps[i].out) {
+                        outputs.push(tpl.steps[i].out);
+                    }
+                }
+                if (outputs.length === 0) {
+                    consoleEl.innerHTML = `<span class="text-slate-600 block">[程式準備執行...]</span>`;
+                } else {
+                    consoleEl.innerHTML = outputs.map(o => `<div>&gt; ${escapeHtml(o)}</div>`).join('');
+                    consoleEl.scrollTop = consoleEl.scrollHeight;
+                }
+            }
+
+            function nextStep() {
+                const tpl = TEMPLATES[currentKey];
+                if (currentStepIdx < tpl.steps.length - 1) {
+                    currentStepIdx++;
+                    updateStepUI();
+                } else {
+                    stopAutoPlay();
+                }
+            }
+
+            function resetSimulator() {
+                currentStepIdx = 0;
+                stopAutoPlay();
+                updateStepUI();
+            }
+
+            function toggleAutoPlay() {
+                if (autoPlayTimer) {
+                    stopAutoPlay();
+                } else {
+                    playText.innerText = "暫停";
+                    playIcon.className = "fa-solid fa-pause";
+                    autoPlayTimer = setInterval(() => {
+                        const tpl = TEMPLATES[currentKey];
+                        if (currentStepIdx < tpl.steps.length - 1) {
+                            nextStep();
+                        } else {
+                            stopAutoPlay();
+                        }
+                    }, 1000);
+                }
+            }
+
+            function stopAutoPlay() {
+                if (autoPlayTimer) {
+                    clearInterval(autoPlayTimer);
+                    autoPlayTimer = null;
+                }
+                playText.innerText = "自動播放";
+                playIcon.className = "fa-solid fa-play";
+            }
+
+            function escapeHtml(str) {
+                return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            }
+
+            // 事件綁定
+            selectEl.addEventListener('change', (e) => loadTemplate(e.target.value));
+            btnNext.addEventListener('click', nextStep);
+            btnReset.addEventListener('click', resetSimulator);
+            btnPlay.addEventListener('click', toggleAutoPlay);
+
+            // 初始化發動
+            loadTemplate('for_if');
+        })();
+    </script>
+</body>
+</html>

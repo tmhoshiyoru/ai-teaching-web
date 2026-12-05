@@ -1,0 +1,2500 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C++ 基礎探險家：從變數到迴圈</title>
+  <style>
+    /* ==========================================================================
+       1. 設計系統與色彩變數 (清新明亮淺色主題)
+       ========================================================================== */
+    :root {
+      --bg-app: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --bg-code: #F8FAFC;
+      --border-light: #E2E8F0;
+      --border-focus: #93C5FD;
+
+      --primary: #2563EB;
+      --primary-hover: #1D4ED8;
+      --primary-soft: #EFF6FF;
+      --primary-border: #BFDBFE;
+
+      --success: #10B981;
+      --success-soft: #ECFDF5;
+      --success-border: #A7F3D0;
+
+      --warning: #F59E0B;
+      --warning-soft: #FFFBEB;
+      --warning-border: #FDE68A;
+
+      --danger: #EF4444;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+
+      --text-main: #1E293B;
+      --text-muted: #64748B;
+      --text-light: #94A3B8;
+
+      /* 程式碼語法高亮色 (護眼高對比淺色系) */
+      --syn-kw: #7C3AED;      /* 關鍵字 if, for, while, return */
+      --syn-type: #0284C7;    /* 型別 int, double, char, bool */
+      --syn-num: #D97706;     /* 數字 */
+      --syn-str: #059669;     /* 字串與字元 */
+      --syn-op: #E11D48;      /* 運算子與串流符號 */
+      --syn-com: #64748B;     /* 註解 */
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 10px 25px rgba(37, 99, 235, 0.08);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       2. 頂部導覽列 & 進度系統
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-light);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563EB, #3B82F6);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 16px;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+    }
+
+    .brand-title h1 {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+    }
+
+    .brand-title span {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .progress-area {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .progress-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-subtle);
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-light);
+    }
+
+    .progress-track {
+      width: 120px;
+      height: 8px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563EB, #10B981);
+      border-radius: 999px;
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .badge-count {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       3. 主版面結構 (左側單元導覽 + 右側工作區)
+       ========================================================================== */
+    .layout {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .layout {
+        grid-template-columns: 1fr;
+        padding: 16px;
+      }
+    }
+
+    /* 左側單元選單 */
+    .sidebar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 84px;
+    }
+
+    @media (max-width: 960px) {
+      .sidebar {
+        position: static;
+      }
+      .nav-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: 8px;
+      }
+    }
+
+    .sidebar-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      padding-left: 8px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg-subtle);
+    }
+
+    .nav-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+
+    .nav-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .unit-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .nav-btn.active .unit-num {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .nav-btn.completed .unit-num {
+      background: var(--success);
+      color: #FFFFFF;
+    }
+
+    .status-dot {
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .sandbox-divider {
+      height: 1px;
+      background: var(--border-light);
+      margin: 12px 0;
+    }
+
+    .nav-btn.sandbox-btn {
+      background: linear-gradient(135deg, #FFFBEB, #FEF3C7);
+      border-color: #FDE68A;
+      color: #92400E;
+    }
+
+    .nav-btn.sandbox-btn.active {
+      background: linear-gradient(135deg, #F59E0B, #D97706);
+      color: #FFFFFF;
+      border-color: #D97706;
+    }
+
+    /* ==========================================================================
+       4. 主內容區塊與卡片通用樣式
+       ========================================================================== */
+    .main-content {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .unit-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--border-light);
+      padding-bottom: 18px;
+      margin-bottom: 20px;
+    }
+
+    .unit-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .unit-header h2 {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .unit-subtitle {
+      color: var(--text-muted);
+      font-size: 15px;
+      margin-top: 4px;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .concept-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 820px) {
+      .concept-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .concept-box {
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      border: 1px solid var(--border-light);
+    }
+
+    .concept-box h4 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--primary);
+    }
+
+    .concept-list {
+      padding-left: 18px;
+      font-size: 14px;
+      color: var(--text-main);
+    }
+
+    .concept-list li {
+      margin-bottom: 8px;
+    }
+
+    .inline-code {
+      font-family: var(--font-mono);
+      background: #E2E8F0;
+      color: #0F172A;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.9em;
+      font-weight: 600;
+    }
+
+    /* 程式碼展示區塊 */
+    .code-panel {
+      background: var(--bg-code);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .code-header {
+      background: #EEF2F6;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .code-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .code-dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #CBD5E1;
+    }
+
+    pre.cpp-code {
+      padding: 16px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      line-height: 1.65;
+      overflow-x: auto;
+      color: #1E293B;
+      margin: 0;
+    }
+
+    /* 語法高亮標籤 */
+    .kw { color: var(--syn-kw); font-weight: 700; }
+    .ty { color: var(--syn-type); font-weight: 700; }
+    .nm { color: var(--syn-num); font-weight: 600; }
+    .st { color: var(--syn-str); }
+    .op { color: var(--syn-op); font-weight: 600; }
+    .cm { color: var(--syn-com); font-style: italic; }
+
+    /* ==========================================================================
+       5. 互動按鈕與表單控制項
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-success:hover {
+      background: #059669;
+    }
+
+    .btn-warning {
+      background: var(--warning);
+      color: #FFFFFF;
+    }
+
+    .btn-outline {
+      background: #FFFFFF;
+      border-color: var(--border-light);
+      color: var(--text-main);
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-subtle);
+      border-color: #CBD5E1;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    input[type="number"], input[type="text"], select, textarea {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    input[type="range"] {
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* 實驗室卡片特別框線 */
+    .lab-card {
+      border: 2px solid var(--primary-border);
+      background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .lab-badge {
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    /* ==========================================================================
+       6. 各單元專屬互動模擬器元件樣式
+       ========================================================================== */
+    /* 單元一：記憶體盒子 */
+    .mem-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .mem-box {
+      background: #FFFFFF;
+      border: 2px solid #CBD5E1;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .mem-box.highlight {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
+      transform: translateY(-2px);
+    }
+
+    .mem-box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .mem-type {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #E0F2FE;
+      color: #0369A1;
+    }
+
+    .mem-name {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .mem-value {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 800;
+      text-align: center;
+      padding: 14px 8px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--primary);
+      border: 1px dashed #94A3B8;
+    }
+
+    .trunc-alert {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--warning-soft);
+      border: 1px solid var(--warning-border);
+      color: #92400E;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+    }
+
+    /* 單元二：資料流向模擬機 */
+    .stream-stage {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      gap: 12px;
+      align-items: center;
+      margin: 18px 0;
+    }
+
+    @media (max-width: 860px) {
+      .stream-stage {
+        grid-template-columns: 1fr;
+      }
+      .stream-arrow {
+        transform: rotate(90deg);
+        text-align: center;
+      }
+    }
+
+    .stream-node {
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .stream-arrow {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      color: var(--primary);
+      font-size: 18px;
+    }
+
+    .terminal-screen {
+      background: #0F172A;
+      color: #38BDF8;
+      font-family: var(--font-mono);
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      min-height: 110px;
+      font-size: 13px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    .terminal-input-text {
+      color: #FACC15;
+      font-weight: 700;
+    }
+
+    /* 單元三：商數與餘數蘋果工廠 */
+    .apple-groups {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+      padding: 16px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      min-height: 110px;
+    }
+
+    .apple-box {
+      border: 2px solid var(--success);
+      background: var(--success-soft);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+      max-width: 180px;
+      position: relative;
+    }
+
+    .apple-box-label {
+      width: 100%;
+      font-size: 11px;
+      font-weight: 700;
+      color: #065F46;
+      margin-bottom: 2px;
+    }
+
+    .apple-rem-box {
+      border: 2px dashed var(--warning);
+      background: var(--warning-soft);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .apple-rem-label {
+      width: 100%;
+      font-size: 11px;
+      font-weight: 700;
+      color: #92400E;
+      margin-bottom: 2px;
+    }
+
+    /* 單元四：if/else 路徑高亮 */
+    .branch-line {
+      padding: 4px 10px;
+      border-radius: 6px;
+      transition: all 0.25s ease;
+      border-left: 4px solid transparent;
+    }
+
+    .branch-line.active-true {
+      background: var(--success-soft);
+      border-left-color: var(--success);
+      font-weight: 700;
+    }
+
+    .branch-line.active-false {
+      background: #F1F5F9;
+      color: #94A3B8;
+    }
+
+    .cond-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      margin-left: 8px;
+      font-weight: 800;
+    }
+
+    .cond-true {
+      background: var(--success);
+      color: #FFFFFF;
+    }
+
+    .cond-false {
+      background: #CBD5E1;
+      color: #475569;
+    }
+
+    /* 單元五：for 迴圈階段指示與追蹤表 */
+    .for-parts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      background: #FFFFFF;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+      font-family: var(--font-mono);
+      font-size: 16px;
+      margin-bottom: 16px;
+    }
+
+    .for-token {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .for-token.current-step {
+      background: var(--warning-soft);
+      border-color: var(--warning);
+      font-weight: 800;
+      transform: scale(1.04);
+    }
+
+    .trace-table-wrap {
+      overflow-x: auto;
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+    }
+
+    table.trace-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    table.trace-table th {
+      background: var(--bg-subtle);
+      padding: 10px;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-main);
+    }
+
+    table.trace-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    table.trace-table tr:last-child td {
+      background: var(--primary-soft);
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .sum-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      height: 110px;
+      padding: 12px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      margin-top: 12px;
+    }
+
+    .sum-bar-item {
+      flex: 1;
+      max-width: 48px;
+      background: linear-gradient(180deg, #3B82F6, #2563EB);
+      border-radius: 6px 6px 0 0;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 4px;
+      transition: height 0.3s ease;
+      min-height: 22px;
+    }
+
+    /* 單元六：火箭發射台 */
+    .rocket-pad {
+      background: linear-gradient(180deg, #E0F2FE 0%, #F8FAFC 100%);
+      border: 1px solid #BAE6FD;
+      border-radius: var(--radius-md);
+      padding: 20px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      min-height: 210px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .rocket-emoji {
+      font-size: 54px;
+      display: inline-block;
+      transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .rocket-emoji.launched {
+      transform: translateY(-180px) scale(1.2);
+    }
+
+    .rocket-emoji.shake {
+      animation: shakeAnim 0.35s infinite;
+    }
+
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    /* ==========================================================================
+       7. 隨堂測驗 Quiz 區塊
+       ========================================================================== */
+    .quiz-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .quiz-q {
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 12px;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .quiz-opt-btn {
+      text-align: left;
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .quiz-opt-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .quiz-opt-btn.correct {
+      background: var(--success-soft);
+      border-color: var(--success);
+      color: #065F46;
+    }
+
+    .quiz-opt-btn.wrong {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: #991B1B;
+    }
+
+    .quiz-feedback {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      line-height: 1.55;
+      display: none;
+    }
+
+    .quiz-feedback.show-ok {
+      display: block;
+      background: var(--success-soft);
+      border: 1px solid var(--success-border);
+      color: #065F46;
+    }
+
+    .quiz-feedback.show-err {
+      display: block;
+      background: var(--warning-soft);
+      border: 1px solid var(--warning-border);
+      color: #92400E;
+    }
+
+    /* ==========================================================================
+       8. 迷你程式填空挑戰 (沙盒)
+       ========================================================================== */
+    .challenge-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .blank-input {
+      width: 115px;
+      padding: 4px 8px !important;
+      font-family: var(--font-mono) !important;
+      font-weight: 700;
+      color: var(--primary) !important;
+      background: #EFF6FF !important;
+      border: 1.5px solid #93C5FD !important;
+      text-align: center;
+    }
+
+    .toast-banner {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1E293B;
+      color: #FFFFFF;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      z-index: 100;
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+      transition: all 0.3s ease;
+    }
+
+    .toast-banner.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .unit-footer-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部導覽列 -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">C++</div>
+      <div class="brand-title">
+        <h1>C++ 基礎探險家：從變數到迴圈</h1>
+        <span>高中資訊科技互動學習實驗室（100% 離線版）</span>
+      </div>
+    </div>
+
+    <div class="progress-area">
+      <div class="progress-box">
+        <span style="font-size: 13px; font-weight: 700; color: var(--text-muted);">學習進度</span>
+        <div class="progress-track">
+          <div class="progress-fill" id="globalProgressFill"></div>
+        </div>
+        <span class="badge-count" id="badgeCountText">🏆 0 / 6 徽章</span>
+      </div>
+      <button class="btn btn-outline btn-sm" id="resetProgressBtn" title="清除所有學習紀錄">↺ 重設進度</button>
+    </div>
+  </header>
+
+  <!-- 主版面 -->
+  <div class="layout">
+    <!-- 左側單元選單 -->
+    <aside class="sidebar">
+      <div class="sidebar-label">六大核心單元</div>
+      <nav class="nav-list" id="sidebarNav"></nav>
+      <div class="sandbox-divider"></div>
+      <button class="nav-btn sandbox-btn" id="sandboxNavBtn">
+        <span class="nav-btn-left">
+          <span class="unit-num" style="background: rgba(255,255,255,0.6); color: #92400E;">★</span>
+          <span>綜合程式填空挑戰</span>
+        </span>
+        <span class="status-dot" id="sandboxStatusDot">🎯</span>
+      </button>
+    </aside>
+
+    <!-- 右側主工作區 -->
+    <main class="main-content" id="mainWorkspace"></main>
+  </div>
+
+  <!-- 浮動提示訊息 -->
+  <div class="toast-banner" id="toastBanner"></div>
+
+  <script>
+    /* ==========================================================================
+       1. 課程資料庫與狀態管理
+       ========================================================================== */
+    const UNITS = [
+      {
+        id: 1,
+        shortTitle: "變數與指定",
+        title: "單元一：變數與指定 (Variables & Assignment)",
+        subtitle: "認識記憶體盒子，搞懂 int 整數截斷與「=」指定運算子的真正意義。",
+        concepts: [
+          "<strong>變數就像貼有標籤的記憶體盒子：</strong>宣告變數時（如 <span class='inline-code'>int score = 90;</span>），電腦會在記憶體劃分一格空間，貼上名字標籤，並指定型別。",
+          "<strong>四大基礎型別：</strong><span class='inline-code'>int</span>（整數，無小數點）、<span class='inline-code'>double</span>（倍精度浮點數，可存小數）、<span class='inline-code'>char</span>（單一字元，用單引號 <span class='inline-code'>'A'</span>）、<span class='inline-code'>bool</span>（布林值 <span class='inline-code'>true</span> / <span class='inline-code'>false</span>）。",
+          "<strong>「=」不是數學等於，而是「指定（存入）」：</strong>方向永遠是「由右向左」計算後存入左邊變數。例如 <span class='inline-code'>a = a + 5;</span> 代表把原本的 <span class='inline-code'>a</span> 加上 5 後，覆蓋回 <span class='inline-code'>a</span> 盒子！",
+          "<strong>隱性轉型陷阱：</strong>若把小數（如 <span class='inline-code'>3.9</span>）放進 <span class='inline-code'>int</span> 盒子，小數點後面的數字會被<strong>無條件切掉</strong>，變成 <span class='inline-code'>3</span>（不會四捨五入！）。"
+        ],
+        sampleCode: `<span class="kw">#include</span> <span class="st">&lt;iostream&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="ty">int</span> main() {
+    <span class="ty">int</span> a <span class="op">=</span> <span class="nm">10</span>;          <span class="cm">// 整數盒子 a，初始值 10</span>
+    <span class="ty">double</span> b <span class="op">=</span> <span class="nm">3.14</span>;     <span class="cm">// 小數盒子 b，初始值 3.14</span>
+    <span class="ty">char</span> grade <span class="op">=</span> <span class="st">'A'</span>;    <span class="cm">// 字元盒子 grade</span>
+    <span class="ty">bool</span> pass <span class="op">=</span> <span class="kw">true</span>;    <span class="cm">// 布林盒子 pass</span>
+
+    a <span class="op">=</span> a <span class="op">+</span> <span class="nm">5</span>;           <span class="cm">// 取出 10 + 5 = 15，存回 a</span>
+    a <span class="op">=</span> <span class="nm">7.9</span>;             <span class="cm">// 警告！小數 .9 會被切掉，a 變成 7</span>
+    <span class="kw">return</span> <span class="nm">0</span>;
+}`,
+        quizzes: [
+          {
+            q: "1. 執行完「int x = 5; x = x + 3;」之後，變數 x 的值是多少？",
+            options: ["5", "8", "程式會報錯，因為左右兩邊不相等", "3"],
+            answer: 1,
+            explanation: "答對了！在 C++ 中「=」是指定運算子，會先計算右邊的 x + 3 (5 + 3 = 8)，再把結果 8 存入左邊的變數 x 中。"
+          },
+          {
+            q: "2. 若宣告「int height = 175.8;」，請問變數 height 裡面實際儲存的數值為何？",
+            options: ["176（四捨五入）", "175.8", "175（小數點後無條件捨去）", "編譯失敗"],
+            answer: 2,
+            explanation: "完全正確！int 型別只能存放整數，把小數放進 int 盒子時，小數部分會直接被截斷捨去，不會四捨五入喔！"
+          }
+        ]
+      },
+      {
+        id: 2,
+        shortTitle: "輸入與輸出",
+        title: "單元二：輸入與輸出 (cin & cout)",
+        subtitle: "掌握資料流向箭頭 << 與 >>，體驗鍵盤緩衝區如何依序餵給變數。",
+        concepts: [
+          "<strong>觀察箭頭方向就不會搞混：</strong><span class='inline-code'>cout &lt;&lt;</span> 箭頭指向螢幕（把資料流向螢幕印出）；<span class='inline-code'>cin &gt;&gt;</span> 箭頭指向變數（把鍵盤輸入流進變數盒子）。",
+          "<strong>串接輸出與換行：</strong>可以使用多個 <span class='inline-code'>&lt;&lt;</span> 串接文字與變數，結尾加上 <span class='inline-code'>endl</span> 或 <span class='inline-code'>\"\\n\"</span> 代表換行。",
+          "<strong>空白與換行是 cin 的分隔符號：</strong>當使用 <span class='inline-code'>cin &gt;&gt; a &gt;&gt; b;</span> 時，使用者可以用「空白鍵」或「Enter 鍵」隔開兩筆資料，程式會依序抽取並填入變數。"
+        ],
+        sampleCode: `<span class="kw">#include</span> <span class="st">&lt;iostream&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="ty">int</span> main() {
+    <span class="ty">int</span> height, weight;
+    cout <span class="op">&lt;&lt;</span> <span class="st">"請輸入身高與體重: "</span>;
+    cin <span class="op">&gt;&gt;</span> height <span class="op">&gt;&gt;</span> weight;  <span class="cm">// 依序從輸入緩衝區讀取兩個整數</span>
+
+    cout <span class="op">&lt;&lt;</span> <span class="st">"身高="</span> <span class="op">&lt;&lt;</span> height <span class="op">&lt;&lt;</span> <span class="st">"cm, "</span>
+         <span class="op">&lt;&lt;</span> <span class="st">"體重="</span> <span class="op">&lt;&lt;</span> weight <span class="op">&lt;&lt;</span> <span class="st">"kg"</span> <span class="op">&lt;&lt;</span> endl;
+    <span class="kw">return</span> <span class="nm">0</span>;
+}`,
+        quizzes: [
+          {
+            q: "1. 下列哪一行 C++ 程式碼可以正確地從鍵盤讀取數值並存入變數 age？",
+            options: ["cin << age;", "cout >> age;", "cin >> age;", "cout << age;"],
+            answer: 2,
+            explanation: "太棒了！cin 搭配 >>（右移運算子），想像資料從 cin 順著箭頭「流進」age 變數中。"
+          },
+          {
+            q: "2. 若執行「cin >> a >> b;」且使用者在鍵盤輸入「12 34」後按 Enter，變數 b 的值為何？",
+            options: ["12", "34", "1234", "0"],
+            answer: 1,
+            explanation: "沒錯！cin 會自動以空白為界線，第一個數字 12 進入 a，第二個數字 34 進入 b。"
+          }
+        ]
+      },
+      {
+        id: 3,
+        shortTitle: "整數除法與餘數",
+        title: "單元三：整數除法與餘數 (/ 與 %)",
+        subtitle: "C++ 算術運算的超重要特性：整數相除無條件捨去，% 專門抓出餘數！",
+        concepts: [
+          "<strong>整數除法陷阱：</strong>在 C++ 中，只要 <span class='inline-code'>/</span> 的左右兩邊都是整數（例如 <span class='inline-code'>17 / 5</span>），結果就會是<strong>整數商數 3</strong>，小數部分直接消失！",
+          "<strong>想要得到小數結果怎麼辦？</strong>至少要把其中一邊轉成小數，例如 <span class='inline-code'>17.0 / 5</span> 或強制轉型 <span class='inline-code'>(double)a / b</span>，才會得到 <span class='inline-code'>3.4</span>。",
+          "<strong>模數運算子 <span class='inline-code'>%</span> (Mod)：</strong>用來求「整數相除後的餘數」，例如 <span class='inline-code'>17 % 5</span> 等於 <span class='inline-code'>2</span>。<br>• 判斷奇偶數：<span class='inline-code'>n % 2 == 0</span> 代表偶數。<br>• 拆解個位數：<span class='inline-code'>n % 10</span> 可取出個位數字！"
+        ],
+        sampleCode: `<span class="kw">#include</span> <span class="st">&lt;iostream&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="ty">int</span> main() {
+    <span class="ty">int</span> apples <span class="op">=</span> <span class="nm">17</span>, boxSize <span class="op">=</span> <span class="nm">5</span>;
+    <span class="ty">int</span> fullBoxes <span class="op">=</span> apples <span class="op">/</span> boxSize;     <span class="cm">// 整數除法：17 / 5 = 3</span>
+    <span class="ty">int</span> leftOver  <span class="op">=</span> apples <span class="op">%</span> boxSize;     <span class="cm">// 取餘數：17 % 5 = 2</span>
+    <span class="ty">double</span> exact  <span class="op">=</span> (<span class="ty">double</span>)apples <span class="op">/</span> boxSize; <span class="cm">// 浮點除法：3.4</span>
+
+    cout <span class="op">&lt;&lt;</span> <span class="st">"裝滿 "</span> <span class="op">&lt;&lt;</span> fullBoxes <span class="op">&lt;&lt;</span> <span class="st">" 盒，剩 "</span> <span class="op">&lt;&lt;</span> leftOver <span class="op">&lt;&lt;</span> <span class="st">" 顆"</span> <span class="op">&lt;&lt;</span> endl;
+    <span class="kw">return</span> <span class="nm">0</span>;
+}`,
+        quizzes: [
+          {
+            q: "1. 請問算式「10 / 4 + 10 % 4」在 C++ 中的計算結果是多少？",
+            options: ["4.5", "4", "5", "2"],
+            answer: 1,
+            explanation: "精準！10 / 4 是整數除法得到 2，10 % 4 是取餘數得到 2，兩者相加 2 + 2 = 4。"
+          },
+          {
+            q: "2. 若一個正整數 n = 386，要取出它的「十位數字 8」，下列哪個寫法正確？",
+            options: ["n % 10", "n / 10", "(n / 10) % 10", "n % 100"],
+            answer: 2,
+            explanation: "太厲害了！386 / 10 先把個位數去掉變成 38，接著 38 % 10 就能取出十位數字 8！"
+          }
+        ]
+      },
+      {
+        id: 4,
+        shortTitle: "if／else 條件判斷",
+        title: "單元四：if／else 條件判斷",
+        subtitle: "讓程式學會做決定！掌握關係運算子、邏輯組合與階梯式分支結構。",
+        concepts: [
+          "<strong>條件括號內的真假值：</strong>當 <span class='inline-code'>if (條件)</span> 成立（結果為 <span class='inline-code'>true</span>）時，才執行大括號內的程式；否則跳過或進入 <span class='inline-code'>else if</span> / <span class='inline-code'>else</span>。",
+          "<strong>新手頭號大敵「=」vs「==」：</strong>判斷兩數是否相等必須寫兩個等號 <span class='inline-code'>score == 100</span>！若誤寫成 <span class='inline-code'>score = 100</span>，會變成把 100 存入 score，導致條件永遠成立！",
+          "<strong>邏輯運算子：</strong><span class='inline-code'>&amp;&amp;</span>（且 AND，兩邊都要成立）、<span class='inline-code'>||</span>（或 OR，只要一邊成立即可）、<span class='inline-code'>!</span>（非 NOT，真假反轉）。"
+        ],
+        sampleCode: `<span class="kw">#include</span> <span class="st">&lt;iostream&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="ty">int</span> main() {
+    <span class="ty">int</span> score <span class="op">=</span> <span class="nm">85</span>;
+    <span class="kw">if</span> (score <span class="op">&gt;=</span> <span class="nm">90</span>) {
+        cout <span class="op">&lt;&lt;</span> <span class="st">"A 級：表現優異！"</span> <span class="op">&lt;&lt;</span> endl;
+    } <span class="kw">else if</span> (score <span class="op">&gt;=</span> <span class="nm">70</span>) {
+        cout <span class="op">&lt;&lt;</span> <span class="st">"B 級：繼續保持！"</span> <span class="op">&lt;&lt;</span> endl;
+    } <span class="kw">else if</span> (score <span class="op">&gt;=</span> <span class="nm">60</span>) {
+        cout <span class="op">&lt;&lt;</span> <span class="st">"C 級：低空飛過！"</span> <span class="op">&lt;&lt;</span> endl;
+    } <span class="kw">else</span> {
+        cout <span class="op">&lt;&lt;</span> <span class="st">"D 級：需要補考加油！"</span> <span class="op">&lt;&lt;</span> endl;
+    }
+    <span class="kw">return</span> <span class="nm">0</span>;
+}`,
+        quizzes: [
+          {
+            q: "1. 如果想判斷「變數 x 是否介於 10 到 20 之間（含 10 與 20）」，C++ 該怎麼寫？",
+            options: ["10 <= x <= 20", "x >= 10 && x <= 20", "x >= 10 || x <= 20", "x == 10 && 20"],
+            answer: 1,
+            explanation: "非常正確！C++ 不能連寫 10 <= x <= 20，必須拆成兩個條件并用 &&（且）連接：x >= 10 && x <= 20。"
+          },
+          {
+            q: "2. 當 score = 95 時，執行上方範例的 if / else if 階梯結構，會印出什麼？",
+            options: ["只印出 A 級", "同時印出 A 級、B 級、C 級", "只印出 D 級", "什麼都不印"],
+            answer: 0,
+            explanation: "答對了！if / else if 結構只要命中第一個成立的條件（score >= 90），執行完該區塊後就會直接跳出整個判斷結構，不會再往下檢查。"
+          }
+        ]
+      },
+      {
+        id: 5,
+        shortTitle: "for 迴圈累加求和",
+        title: "單元五：for 迴圈累加求和",
+        subtitle: "拆解 for 迴圈四大執行步驟，看懂累加器 sum 如何一步步累積總和。",
+        concepts: [
+          "<strong>for 迴圈的三個控制區：</strong><span class='inline-code'>for (①初始化; ②條件檢查; ④步進更新) { ③迴圈主體 }</span>。",
+          "<strong>執行順序口訣（1 → 2 → 3 → 4 → 2 → 3 → 4...）：</strong>①初始化只會在最開始執行「一次」！接著檢查②條件，成立就做③迴圈主體，做完才執行④步進更新（如 <span class='inline-code'>i++</span>），再回到②檢查。",
+          "<strong>累加器變數 <span class='inline-code'>sum</span> 必須歸零：</strong>在迴圈外面一定要先寫 <span class='inline-code'>int sum = 0;</span>，否則記憶體裡可能殘留垃圾值，導致加總出錯！"
+        ],
+        sampleCode: `<span class="kw">#include</span> <span class="st">&lt;iostream&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="ty">int</span> main() {
+    <span class="ty">int</span> sum <span class="op">=</span> <span class="nm">0</span>;  <span class="cm">// 累加器務必先歸零！</span>
+
+    <span class="kw">for</span> (<span class="ty">int</span> i <span class="op">=</span> <span class="nm">1</span>; i <span class="op">&lt;=</span> <span class="nm">5</span>; i<span class="op">++</span>) {
+        sum <span class="op">=</span> sum <span class="op">+</span> i;  <span class="cm">// 也可簡寫為 sum += i;</span>
+    }
+
+    cout <span class="op">&lt;&lt;</span> <span class="st">"總和 = "</span> <span class="op">&lt;&lt;</span> sum <span class="op">&lt;&lt;</span> endl;
+    <span class="kw">return</span> <span class="nm">0</span>;
+}`,
+        quizzes: [
+          {
+            q: "1. 觀察「for (int i = 0; i < 5; i++)」，請問大括號內的程式碼總共會執行幾次？",
+            options: ["4 次", "5 次", "6 次", "無窮多次"],
+            answer: 1,
+            explanation: "完全正確！i 會依序是 0, 1, 2, 3, 4，總共 5 個數字，當 i 變成 5 時「5 < 5」不成立就結束了。"
+          },
+          {
+            q: "2. 執行完「int sum = 0; for (int i = 2; i <= 6; i += 2) { sum += i; }」後，sum 的值為何？",
+            options: ["6", "12", "20", "10"],
+            answer: 1,
+            explanation: "計算精準！i 每次加 2，所以會依序累加 2、4、6，2 + 4 + 6 = 12。"
+          }
+        ]
+      },
+      {
+        id: 6,
+        shortTitle: "while 迴圈倒數",
+        title: "單元六：while 迴圈倒數",
+        subtitle: "只要條件成立就持續重複！小心無窮迴圈陷阱，成功發射火箭！",
+        concepts: [
+          "<strong>何時使用 while 迴圈？</strong>當你比較在意「直到某個條件不再成立為止」（例如倒數計時直到 0、或持續讀取輸入直到輸入 -1），<span class='inline-code'>while (條件)</span> 非常直覺好用。",
+          "<strong>前測式迴圈特性：</strong>每次進入迴圈前都會先檢查 <span class='inline-code'>while (n &gt; 0)</span>。如果一開始 <span class='inline-code'>n</span> 就是 0，迴圈主體一次都不會執行！",
+          "<strong>小心「無窮迴圈 (Infinite Loop)」：</strong>在 <span class='inline-code'>while</span> 迴圈內部，一定要有改變條件變數的動作（例如 <span class='inline-code'>n--</span>），否則條件永遠為 <span class='inline-code'>true</span>，程式就會卡死在迴圈裡出不來！"
+        ],
+        sampleCode: `<span class="kw">#include</span> <span class="st">&lt;iostream&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="ty">int</span> main() {
+    <span class="ty">int</span> n <span class="op">=</span> <span class="nm">5</span>;
+    <span class="kw">while</span> (n <span class="op">&gt;</span> <span class="nm">0</span>) {
+        cout <span class="op">&lt;&lt;</span> <span class="st">"倒數: "</span> <span class="op">&lt;&lt;</span> n <span class="op">&lt;&lt;</span> endl;
+        n<span class="op">--</span>;  <span class="cm">// 關鍵！若忘記這行會變成無窮迴圈</span>
+    }
+    cout <span class="op">&lt;&lt;</span> <span class="st">"點火發射！"</span> <span class="op">&lt;&lt;</span> endl;
+    <span class="kw">return</span> <span class="nm">0</span>;
+}`,
+        quizzes: [
+          {
+            q: "1. 如果在 while (n > 0) 迴圈裡面忘記寫「n--;」，會發生什麼事？",
+            options: ["程式會自動幫 n 減 1", "只會執行一次就停止", "變成無窮迴圈，永遠無法到達發射指令", "編譯器直接拒絕執行"],
+            answer: 2,
+            explanation: "答對了！因為 n 的值永遠保持不變且大於 0，while 條件永遠成立，程式就會陷入無窮迴圈。"
+          },
+          {
+            q: "2. 執行「int n = 3; while (n > 0) { n--; } cout << n;」，最後印出的 n 是多少？",
+            options: ["3", "1", "0", "-1"],
+            answer: 2,
+            explanation: "太棒了！當 n = 1 時進入迴圈執行 n-- 變成 0，接著回到 while (0 > 0) 判斷為 false 跳出迴圈，所以印出 0。"
+          }
+        ]
+      }
+    ];
+
+    /* 綜合填空挑戰題庫 */
+    const CHALLENGES = [
+      {
+        id: "c1",
+        title: "任務一：零用錢雙倍儲蓄",
+        desc: "小明原本有 100 元，請使用指定運算子讓 money 增加 50 元，並用 cout 印出結果 150。",
+        codeParts: [
+          `#include <iostream>\nusing namespace std;\nint main() {\n    int money = 100;\n    money = `,
+          ` + 50;\n    cout `,
+          ` money << endl;\n    return 0;\n}`
+        ],
+        placeholders: ["變數名稱", "輸出符號"],
+        expectedOutput: "150",
+        validate: (vals) => {
+          const v0 = vals[0].trim();
+          const v1 = vals[1].trim();
+          if (v0 !== "money") return { ok: false, msg: "第一格請填入原本的變數名稱 money，才能把原本的金額加上 50 喔！" };
+          if (v1 !== "<<") return { ok: false, msg: "第二格要將資料流向螢幕，請使用輸出運算子 << 。" };
+          return { ok: true, msg: "🎉 任務一完成！輸出結果：150。你已經熟練變數指定與 cout 輸出了！" };
+        }
+      },
+      {
+        id: "c2",
+        title: "任務二：奇偶數判斷小幫手",
+        desc: "已知 num = 24，請補齊 if 條件判斷式，檢查 num 除以 2 的餘數是否等於 0，若是則印出 Even。",
+        codeParts: [
+          `#include <iostream>\nusing namespace std;\nint main() {\n    int num = 24;\n    if (num `,
+          ` 2 `,
+          ` 0) {\n        cout << "Even" << endl;\n    }\n    return 0;\n}`
+        ],
+        placeholders: ["取餘數符號", "相等比較"],
+        expectedOutput: "Even",
+        validate: (vals) => {
+          const v0 = vals[0].trim();
+          const v1 = vals[1].trim();
+          if (v0 !== "%") return { ok: false, msg: "第一格需要取得「餘數」，請使用模數運算子 % 。" };
+          if (v1 === "=") return { ok: false, msg: "小心陷阱！一個等號 = 是「指定」，比較是否相等請用兩個等號 == ！" };
+          if (v1 !== "==") return { ok: false, msg: "第二格請使用相等比較運算子 == 。" };
+          return { ok: true, msg: "🎉 任務二完成！輸出結果：Even。成功避開 = 與 == 的經典陷阱！" };
+        }
+      },
+      {
+        id: "c3",
+        title: "任務三：計算 1 到 10 的偶數總和",
+        desc: "請補齊 for 迴圈的終止條件與累加寫法，計算 2 + 4 + 6 + 8 + 10 的總和（答案應為 30）。",
+        codeParts: [
+          `#include <iostream>\nusing namespace std;\nint main() {\n    int sum = 0;\n    for (int i = 2; i `,
+          ` 10; i += 2) {\n        sum `,
+          ` i;\n    }\n    cout << sum << endl;\n    return 0;\n}`
+        ],
+        placeholders: ["比較符號", "累加運算"],
+        expectedOutput: "30",
+        validate: (vals) => {
+          const v0 = vals[0].trim();
+          const v1 = vals[1].trim();
+          if (v0 === "<") return { ok: false, msg: "如果寫 i < 10，最後的偶數 10 會被漏掉喔！請改成 <= 10。" };
+          if (v0 !== "<=") return { ok: false, msg: "第一格請填入 <=，讓 i 可以包含到 10。" };
+          if (v1 !== "+=" && v1 !== "= sum +") return { ok: false, msg: "第二格要將 i 累加進 sum，可以寫 += 或 = sum + 。" };
+          return { ok: true, msg: "🎉 任務三完成！輸出結果：30（2+4+6+8+10）。你已經完全掌握迴圈累加的精髓了！" };
+        }
+      }
+    ];
+
+    /* 學習進度狀態 (支援 localStorage) */
+    const STORAGE_KEY = "cpp_highschool_explorer_v1";
+    let appState = {
+      currentView: 1, // 1..6 為單元, 'sandbox' 為綜合挑戰
+      completedUnits: [],
+      quizAnswers: {}, // key: "unitId_qIndex", value: optionIndex
+      completedChallenges: []
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = { ...appState, ...parsed };
+        }
+      } catch (e) {
+        console.warn("無法讀取本機儲存進度", e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn("無法儲存進度", e);
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toastBanner");
+      el.textContent = msg;
+      el.classList.add("visible");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => {
+        el.classList.remove("visible");
+      }, 2800);
+    }
+
+    /* ==========================================================================
+       2. 頂部進度條與左側選單渲染
+       ========================================================================== */
+    function renderNavigation() {
+      const navContainer = document.getElementById("sidebarNav");
+      navContainer.innerHTML = "";
+
+      UNITS.forEach((unit) => {
+        const isDone = appState.completedUnits.includes(unit.id);
+        const isActive = appState.currentView === unit.id;
+
+        const btn = document.createElement("button");
+        btn.className = `nav-btn ${isActive ? "active" : ""} ${isDone ? "completed" : ""}`;
+        btn.innerHTML = `
+          <span class="nav-btn-left">
+            <span class="unit-num">${isDone ? "✓" : unit.id}</span>
+            <span>${unit.shortTitle}</span>
+          </span>
+          <span class="status-dot">${isDone ? "🏅" : "○"}</span>
+        `;
+        btn.addEventListener("click", () => {
+          appState.currentView = unit.id;
+          saveState();
+          renderApp();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+        navContainer.appendChild(btn);
+      });
+
+      // 沙盒按鈕狀態
+      const sbBtn = document.getElementById("sandboxNavBtn");
+      sbBtn.classList.toggle("active", appState.currentView === "sandbox");
+      const sbDot = document.getElementById("sandboxStatusDot");
+      sbDot.textContent = appState.completedChallenges.length === CHALLENGES.length ? "👑" : `${appState.completedChallenges.length}/3`;
+
+      // 更新頂部進度條
+      const count = appState.completedUnits.length;
+      const pct = Math.round((count / UNITS.length) * 100);
+      document.getElementById("globalProgressFill").style.width = `${pct}%`;
+      document.getElementById("badgeCountText").textContent = `🏆 ${count} / ${UNITS.length} 徽章`;
+    }
+
+    /* ==========================================================================
+       3. 六大單元互動模擬器建構函式
+       ========================================================================== */
+    function buildSimulatorHTML(unitId) {
+      switch (unitId) {
+        case 1:
+          return `
+            <div class="card lab-card">
+              <div class="section-title">
+                <span class="lab-badge">互動實驗室</span>
+                <span>記憶體盒子實驗室 (Memory Box Lab)</span>
+              </div>
+              <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 14px;">
+                點擊下方指令按鈕，或自訂數值存入盒子，觀察 <span class="inline-code">int</span> 整數盒子與 <span class="inline-code">double</span> 小數盒子的變化！
+              </p>
+
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;">
+                <button class="btn btn-outline btn-sm" id="u1BtnAdd">執行：a = a + 5;</button>
+                <button class="btn btn-outline btn-sm" id="u1BtnMul">執行：a = a * 2;</button>
+                <button class="btn btn-warning btn-sm" id="u1BtnTrunc">測試陷阱：a = 9.85;</button>
+                <button class="btn btn-outline btn-sm" id="u1BtnDouble">執行：b = b + 1.25;</button>
+                <button class="btn btn-outline btn-sm" id="u1BtnReset">↺ 重設盒子</button>
+              </div>
+
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #FFFFFF; padding: 12px; border-radius: 10px; border: 1px solid var(--border-light);">
+                <span style="font-size: 13px; font-weight: 700;">自訂指定：</span>
+                <select id="u1TargetVar">
+                  <option value="a">int a</option>
+                  <option value="b">double b</option>
+                  <option value="grade">char grade</option>
+                  <option value="pass">bool pass</option>
+                </select>
+                <span style="font-family: var(--font-mono); font-weight: 800;">=</span>
+                <input type="text" id="u1CustomVal" value="42.7" style="width: 110px;" placeholder="輸入值" />
+                <button class="btn btn-primary btn-sm" id="u1ApplyBtn">存入變數盒子</button>
+              </div>
+
+              <div class="trunc-alert" id="u1TruncAlert"></div>
+
+              <div class="mem-grid">
+                <div class="mem-box" id="memBox_a">
+                  <div class="mem-box-header"><span class="mem-name">a</span><span class="mem-type">int (整數)</span></div>
+                  <div class="mem-value" id="memVal_a">10</div>
+                </div>
+                <div class="mem-box" id="memBox_b">
+                  <div class="mem-box-header"><span class="mem-name">b</span><span class="mem-type">double (小數)</span></div>
+                  <div class="mem-value" id="memVal_b">3.14</div>
+                </div>
+                <div class="mem-box" id="memBox_grade">
+                  <div class="mem-box-header"><span class="mem-name">grade</span><span class="mem-type">char (字元)</span></div>
+                  <div class="mem-value" id="memVal_grade">'A'</div>
+                </div>
+                <div class="mem-box" id="memBox_pass">
+                  <div class="mem-box-header"><span class="mem-name">pass</span><span class="mem-type">bool (布林)</span></div>
+                  <div class="mem-value" id="memVal_pass">true</div>
+                </div>
+              </div>
+            </div>
+          `;
+
+        case 2:
+          return `
+            <div class="card lab-card">
+              <div class="section-title">
+                <span class="lab-badge">互動實驗室</span>
+                <span>資料流向模擬機 (cin / cout Stream Simulator)</span>
+              </div>
+              <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 12px;">
+                修改「鍵盤輸入緩衝區」的兩個整數（以空白隔開），按下<strong>單步執行</strong>，觀察資料如何順著箭頭流入變數並印出！
+              </p>
+
+              <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px;">
+                <button class="btn btn-primary btn-sm" id="u2StepBtn">▶ 單步執行 (Step)</button>
+                <button class="btn btn-outline btn-sm" id="u2ResetBtn">↺ 重新開始</button>
+                <span id="u2StepDesc" style="font-size: 13px; font-weight: 700; color: var(--primary);">準備就緒：請點擊單步執行</span>
+              </div>
+
+              <div class="stream-stage">
+                <div class="stream-node">
+                  <div style="font-size: 12px; font-weight: 800; color: var(--text-muted); margin-bottom: 6px;">⌨️ 鍵盤輸入緩衝區 (Input Buffer)</div>
+                  <input type="text" id="u2BufferInput" value="175 68" style="width: 100%;" />
+                  <div id="u2QueueDisplay" style="margin-top: 8px; font-size: 12px; color: var(--primary); font-family: var(--font-mono);">待讀取佇列：[175, 68]</div>
+                </div>
+
+                <div class="stream-arrow">cin &gt;&gt;</div>
+
+                <div class="stream-node">
+                  <div style="font-size: 12px; font-weight: 800; color: var(--text-muted); margin-bottom: 8px;">📦 記憶體變數狀態</div>
+                  <div style="display: flex; gap: 8px;">
+                    <div style="flex:1; background: var(--bg-subtle); padding: 8px; border-radius: 8px; text-align: center;">
+                      <div style="font-size: 11px; color: var(--text-muted);">int height</div>
+                      <div id="u2VarH" style="font-family: var(--font-mono); font-size: 18px; font-weight: 800;">?</div>
+                    </div>
+                    <div style="flex:1; background: var(--bg-subtle); padding: 8px; border-radius: 8px; text-align: center;">
+                      <div style="font-size: 11px; color: var(--text-muted);">int weight</div>
+                      <div id="u2VarW" style="font-family: var(--font-mono); font-size: 18px; font-weight: 800;">?</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="stream-arrow">cout &lt;&lt;</div>
+
+                <div class="stream-node" style="padding: 0; overflow: hidden;">
+                  <div style="background: #1E293B; color: #94A3B8; font-size: 11px; padding: 6px 12px; font-weight: 700;">🖥️ 螢幕輸出終端機</div>
+                  <div class="terminal-screen" id="u2Console">等待程式執行...</div>
+                </div>
+              </div>
+            </div>
+          `;
+
+        case 3:
+          return `
+            <div class="card lab-card">
+              <div class="section-title">
+                <span class="lab-badge">互動實驗室</span>
+                <span>商數與餘數視覺工廠 (/ 與 % 蘋果裝箱模擬)</span>
+              </div>
+              <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 14px;">
+                調整總蘋果數量 <span class="inline-code">a</span> 與每盒容量 <span class="inline-code">b</span>，即時對比整數除法、取餘數與浮點數除法的差異！
+              </p>
+
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; background: #FFFFFF; padding: 14px; border-radius: 12px; border: 1px solid var(--border-light);">
+                <div>
+                  <label style="font-size: 13px; font-weight: 700; display: flex; justify-content: space-between;">
+                    <span>總蘋果數 (int a)</span>
+                    <span id="u3LabelA" style="color: var(--primary); font-family: var(--font-mono);">17</span>
+                  </label>
+                  <input type="range" id="u3RangeA" min="1" max="36" value="17" style="width: 100%; margin-top: 6px;" />
+                </div>
+                <div>
+                  <label style="font-size: 13px; font-weight: 700; display: flex; justify-content: space-between;">
+                    <span>每盒裝幾顆 (int b)</span>
+                    <span id="u3LabelB" style="color: var(--primary); font-family: var(--font-mono);">5</span>
+                  </label>
+                  <input type="range" id="u3RangeB" min="1" max="12" value="5" style="width: 100%; margin-top: 6px;" />
+                </div>
+              </div>
+
+              <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px;">
+                <div style="background: var(--success-soft); border: 1px solid var(--success-border); padding: 12px; border-radius: 10px; text-align: center;">
+                  <div style="font-size: 12px; font-weight: 700; color: #065F46;">整數商數 (a / b)</div>
+                  <div id="u3ResDiv" style="font-family: var(--font-mono); font-size: 24px; font-weight: 800; color: var(--success);">3</div>
+                  <div style="font-size: 11px; color: #047857;">裝滿幾盒（捨去小數）</div>
+                </div>
+                <div style="background: var(--warning-soft); border: 1px solid var(--warning-border); padding: 12px; border-radius: 10px; text-align: center;">
+                  <div style="font-size: 12px; font-weight: 700; color: #92400E;">餘數 (a % b)</div>
+                  <div id="u3ResMod" style="font-family: var(--font-mono); font-size: 24px; font-weight: 800; color: var(--warning);">2</div>
+                  <div style="font-size: 11px; color: #B45309;">散落在外的蘋果</div>
+                </div>
+                <div style="background: var(--primary-soft); border: 1px solid var(--primary-border); padding: 12px; border-radius: 10px; text-align: center;">
+                  <div style="font-size: 12px; font-weight: 700; color: var(--primary);">浮點除法 ((double)a / b)</div>
+                  <div id="u3ResFloat" style="font-family: var(--font-mono); font-size: 24px; font-weight: 800; color: var(--primary);">3.40</div>
+                  <div style="font-size: 11px; color: #1D4ED8;">保留精確小數</div>
+                </div>
+              </div>
+
+              <div class="apple-groups" id="u3AppleVisual"></div>
+            </div>
+          `;
+
+        case 4:
+          return `
+            <div class="card lab-card">
+              <div class="section-title">
+                <span class="lab-badge">互動實驗室</span>
+                <span>條件流程路徑追蹤器 (if / else if 成績等第判定)</span>
+              </div>
+              <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 14px;">
+                拖動考試分數滑桿，觀察程式如何由上而下逐一檢查條件，並鎖定唯一進入的綠色執行分支！
+              </p>
+
+              <div style="background: #FFFFFF; padding: 14px; border-radius: 12px; border: 1px solid var(--border-light); margin-bottom: 14px;">
+                <label style="font-size: 14px; font-weight: 800; display: flex; justify-content: space-between;">
+                  <span>考試分數 (int score)</span>
+                  <span id="u4ScoreText" style="color: var(--primary); font-family: var(--font-mono); font-size: 18px;">85 分</span>
+                </label>
+                <input type="range" id="u4ScoreSlider" min="0" max="100" value="85" style="width: 100%; margin-top: 8px;" />
+              </div>
+
+              <div class="code-panel" style="font-family: var(--font-mono); font-size: 14px; padding: 14px; background: #FFFFFF;">
+                <div class="branch-line" id="u4Branch1">
+                  if (score &gt;= 90) <span class="cond-pill" id="u4Pill1">false</span><br>
+                  &nbsp;&nbsp;cout &lt;&lt; "A 級：頂尖表現！";
+                </div>
+                <div class="branch-line" id="u4Branch2">
+                  else if (score &gt;= 70) <span class="cond-pill" id="u4Pill2">true</span><br>
+                  &nbsp;&nbsp;cout &lt;&lt; "B 級：表現不錯！";
+                </div>
+                <div class="branch-line" id="u4Branch3">
+                  else if (score &gt;= 60) <span class="cond-pill" id="u4Pill3">跳過</span><br>
+                  &nbsp;&nbsp;cout &lt;&lt; "C 級：及格過關！";
+                </div>
+                <div class="branch-line" id="u4Branch4">
+                  else <span class="cond-pill" id="u4Pill4">跳過</span><br>
+                  &nbsp;&nbsp;cout &lt;&lt; "D 級：加油補考！";
+                </div>
+              </div>
+
+              <div id="u4OutputBanner" style="margin-top: 12px; padding: 12px 16px; border-radius: 10px; background: var(--success-soft); border: 1px solid var(--success-border); font-weight: 700; color: #065F46;">
+                螢幕輸出：B 級：表現不錯！
+              </div>
+            </div>
+          `;
+
+        case 5:
+          return `
+            <div class="card lab-card">
+              <div class="section-title">
+                <span class="lab-badge">互動實驗室</span>
+                <span>for 迴圈單步追蹤器與累加視覺化</span>
+              </div>
+              <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 12px;">
+                設定迴圈參數後，點擊<strong>「單步執行」</strong>觀察控制區高亮順序（①初始化 → ②條件 → ③累加 → ④步進）與右側變數追蹤表！
+              </p>
+
+              <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: #FFFFFF; padding: 12px; border-radius: 10px; border: 1px solid var(--border-light); margin-bottom: 12px;">
+                <label style="font-size: 13px; font-weight: 700;">起始 i = <input type="number" id="u5Start" value="1" min="0" max="10" style="width: 64px;"></label>
+                <label style="font-size: 13px; font-weight: 700;">終止 i &lt;= <input type="number" id="u5End" value="5" min="1" max="12" style="width: 64px;"></label>
+                <label style="font-size: 13px; font-weight: 700;">步進：
+                  <select id="u5StepInc">
+                    <option value="1">i++ (每次+1)</option>
+                    <option value="2">i += 2 (每次+2)</option>
+                  </select>
+                </label>
+                <button class="btn btn-primary btn-sm" id="u5StepBtn">▶ 單步執行</button>
+                <button class="btn btn-success btn-sm" id="u5AutoBtn">⏩ 自動跑完</button>
+                <button class="btn btn-outline btn-sm" id="u5ResetBtn">↺ 重設</button>
+              </div>
+
+              <div class="for-parts">
+                <span>for (</span>
+                <span class="for-token" id="u5TokInit">int i = 1;</span>
+                <span class="for-token" id="u5TokCond">i &lt;= 5;</span>
+                <span class="for-token" id="u5TokInc">i++</span>
+                <span>) {</span>
+                <span class="for-token" id="u5TokBody">sum += i;</span>
+                <span>}</span>
+              </div>
+
+              <div id="u5StatusMsg" style="font-size: 13.5px; font-weight: 700; color: var(--primary); margin-bottom: 12px;">
+                狀態：準備開始，點擊「單步執行」啟動迴圈！
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div>
+                  <div style="font-size: 13px; font-weight: 700; margin-bottom: 6px;">📋 變數追蹤表 (Trace Table)</div>
+                  <div class="trace-table-wrap">
+                    <table class="trace-table">
+                      <thead><tr><th>回合</th><th>變數 i</th><th>條件檢查</th><th>累加後 sum</th></tr></thead>
+                      <tbody id="u5TraceBody">
+                        <tr><td>初始</td><td>-</td><td>-</td><td>0</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <div>
+                  <div style="font-size: 13px; font-weight: 700; margin-bottom: 6px;">📊 sum 累加成長圖</div>
+                  <div class="sum-bars" id="u5SumBars"></div>
+                </div>
+              </div>
+            </div>
+          `;
+
+        case 6:
+          return `
+            <div class="card lab-card">
+              <div class="section-title">
+                <span class="lab-badge">互動實驗室</span>
+                <span>火箭發射倒數控制台 (while 迴圈與無窮迴圈防護)</span>
+              </div>
+              <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 12px;">
+                設定倒數秒數並啟動 <span class="inline-code">while (n &gt; 0)</span>。你也可以故意取消勾選「執行 n--」，體驗忘記更新條件變數時的<strong>無窮迴圈警告</strong>！
+              </p>
+
+              <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: #FFFFFF; padding: 12px; border-radius: 10px; border: 1px solid var(--border-light); margin-bottom: 14px;">
+                <label style="font-size: 13px; font-weight: 700;">倒數秒數 n =
+                  <input type="number" id="u6InitN" value="5" min="0" max="10" style="width: 65px;" />
+                </label>
+                <label style="font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                  <input type="checkbox" id="u6HasDec" checked />
+                  <span>迴圈內包含 <span class="inline-code">n--;</span></span>
+                </label>
+                <button class="btn btn-primary btn-sm" id="u6StepBtn">▶ 單步倒數</button>
+                <button class="btn btn-success btn-sm" id="u6AutoBtn">🚀 自動倒數發射</button>
+                <button class="btn btn-outline btn-sm" id="u6ResetBtn">↺ 重設發射台</button>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="rocket-pad">
+                  <div style="font-family: var(--font-mono); font-size: 14px; font-weight: 800; color: #0369A1;">
+                    目前變數 n = <span id="u6CurN" style="font-size: 20px; color: var(--primary);">5</span> ｜ while (n &gt; 0) : <span id="u6CondBadge" style="color: var(--success);">true</span>
+                  </div>
+                  <div class="rocket-emoji" id="u6Rocket">🚀</div>
+                  <div id="u6PadMsg" style="font-size: 13px; font-weight: 700; color: var(--text-main);">發射台就緒，等待倒數指令...</div>
+                </div>
+
+                <div class="stream-node" style="padding: 0; overflow: hidden; display: flex; flex-direction: column;">
+                  <div style="background: #1E293B; color: #94A3B8; font-size: 11px; padding: 6px 12px; font-weight: 700;">🖥️ 任務控制中心輸出紀錄</div>
+                  <div class="terminal-screen" id="u6Console" style="flex: 1; min-height: 175px;">等待倒數開始...</div>
+                </div>
+              </div>
+            </div>
+          `;
+      }
+      return "";
+    }
+
+    /* ==========================================================================
+       4. 綁定各單元模擬器互動邏輯
+       ========================================================================== */
+    function initSimulatorEvents(unitId) {
+      if (unitId === 1) {
+        let state = { a: 10, b: 3.14, grade: "'A'", pass: "true" };
+        const alertEl = document.getElementById("u1TruncAlert");
+
+        function updateUI(changedKey, warningMsg = "") {
+          ["a", "b", "grade", "pass"].forEach((k) => {
+            document.getElementById(`memVal_${k}`).textContent = state[k];
+            const box = document.getElementById(`memBox_${k}`);
+            box.classList.remove("highlight");
+            if (k === changedKey) {
+              void box.offsetWidth;
+              box.classList.add("highlight");
+            }
+          });
+          if (warningMsg) {
+            alertEl.style.display = "block";
+            alertEl.textContent = warningMsg;
+          } else {
+            alertEl.style.display = "none";
+          }
+        }
+
+        document.getElementById("u1BtnAdd").onclick = () => {
+          state.a = state.a + 5;
+          updateUI("a");
+        };
+        document.getElementById("u1BtnMul").onclick = () => {
+          state.a = state.a * 2;
+          updateUI("a");
+        };
+        document.getElementById("u1BtnTrunc").onclick = () => {
+          state.a = Math.trunc(9.85);
+          updateUI("a", "✂️ 截斷發生！你嘗試把 9.85 放進 int 整數盒子，小數點後的 .85 直接被切掉，只留下 9！");
+        };
+        document.getElementById("u1BtnDouble").onclick = () => {
+          state.b = Number((state.b + 1.25).toFixed(2));
+          updateUI("b");
+        };
+        document.getElementById("u1BtnReset").onclick = () => {
+          state = { a: 10, b: 3.14, grade: "'A'", pass: "true" };
+          updateUI("");
+        };
+        document.getElementById("u1ApplyBtn").onclick = () => {
+          const target = document.getElementById("u1TargetVar").value;
+          const raw = document.getElementById("u1CustomVal").value.trim();
+          if (!raw) return;
+
+          if (target === "a") {
+            const num = Number(raw);
+            if (isNaN(num)) {
+              updateUI("a", "⚠️ 型別錯誤：無法把非數字存入 int 盒子！");
+              return;
+            }
+            const truncated = Math.trunc(num);
+            state.a = truncated;
+            if (!Number.isInteger(num)) {
+              updateUI("a", `✂️ 小數截斷提示：輸入值 ${num} 存入 int 盒子時，小數部分被無條件捨去，變成 ${truncated}！`);
+            } else {
+              updateUI("a");
+            }
+          } else if (target === "b") {
+            const num = Number(raw);
+            if (isNaN(num)) {
+              updateUI("b", "⚠️ 型別錯誤：請輸入有效的數字給 double 盒子！");
+              return;
+            }
+            state.b = num;
+            updateUI("b");
+          } else if (target === "grade") {
+            const clean = raw.replace(/['"]/g, "");
+            const ch = clean.length > 0 ? clean[0] : "A";
+            state.grade = `'${ch}'`;
+            updateUI("grade", clean.length > 1 ? `💡 char 盒子只能裝「一個字元」，因此只取第一個字 '${ch}'！` : "");
+          } else if (target === "pass") {
+            const isTrue = raw === "true" || (Number(raw) !== 0 && !isNaN(Number(raw)));
+            state.pass = isTrue ? "true" : "false";
+            updateUI("pass");
+          }
+        };
+      }
+
+      if (unitId === 2) {
+        let step = 0;
+        let tokens = [];
+        let hVal = "?";
+        let wVal = "?";
+
+        const bufInput = document.getElementById("u2BufferInput");
+        const qDisplay = document.getElementById("u2QueueDisplay");
+        const varHEl = document.getElementById("u2VarH");
+        const varWEl = document.getElementById("u2VarW");
+        const consoleEl = document.getElementById("u2Console");
+        const descEl = document.getElementById("u2StepDesc");
+
+        function parseBuffer() {
+          const parts = bufInput.value.trim().split(/\s+/).filter(Boolean);
+          const n1 = parseInt(parts[0], 10);
+          const n2 = parseInt(parts[1], 10);
+          return [isNaN(n1) ? 170 : n1, isNaN(n2) ? 60 : n2];
+        }
+
+        function resetSim() {
+          step = 0;
+          tokens = parseBuffer();
+          hVal = "?";
+          wVal = "?";
+          varHEl.textContent = "?";
+          varWEl.textContent = "?";
+          qDisplay.textContent = `待讀取佇列：[${tokens.join(", ")}]`;
+          consoleEl.textContent = "等待程式執行...";
+          descEl.textContent = "準備就緒：請點擊單步執行";
+        }
+
+        bufInput.addEventListener("input", resetSim);
+        document.getElementById("u2ResetBtn").onclick = resetSim;
+
+        document.getElementById("u2StepBtn").onclick = () => {
+          if (step === 0) {
+            tokens = parseBuffer();
+            consoleEl.innerHTML = `請輸入身高與體重: `;
+            descEl.textContent = "步驟 1/4：cout 印出提示文字";
+            step = 1;
+          } else if (step === 1) {
+            hVal = tokens[0];
+            varHEl.textContent = hVal;
+            qDisplay.textContent = `待讀取佇列：[${tokens[1]}] (已抽走 ${hVal})`;
+            consoleEl.innerHTML += `<span class="terminal-input-text">${hVal}</span> `;
+            descEl.textContent = `步驟 2/4：cin >> height 抽走第一個整數 ${hVal}`;
+            step = 2;
+          } else if (step === 2) {
+            wVal = tokens[1];
+            varWEl.textContent = wVal;
+            qDisplay.textContent = `待讀取佇列：[] (緩衝區已清空)`;
+            consoleEl.innerHTML += `<span class="terminal-input-text">${wVal}</span>\n`;
+            descEl.textContent = `步驟 3/4：cin >> weight 抽走第二個整數 ${wVal}`;
+            step = 3;
+          } else if (step === 3) {
+            consoleEl.innerHTML += `身高=${hVal}cm, 體重=${wVal}kg\n`;
+            descEl.textContent = "步驟 4/4：cout 將變數內容格式化輸出至螢幕！";
+            step = 4;
+          } else {
+            resetSim();
+          }
+        };
+        resetSim();
+      }
+
+      if (unitId === 3) {
+        const rangeA = document.getElementById("u3RangeA");
+        const rangeB = document.getElementById("u3RangeB");
+
+        function updateApples() {
+          const a = parseInt(rangeA.value, 10);
+          const b = parseInt(rangeB.value, 10);
+          document.getElementById("u3LabelA").textContent = a;
+          document.getElementById("u3LabelB").textContent = b;
+
+          const q = Math.floor(a / b);
+          const r = a % b;
+          const f = (a / b).toFixed(2);
+
+          document.getElementById("u3ResDiv").textContent = q;
+          document.getElementById("u3ResMod").textContent = r;
+          document.getElementById("u3ResFloat").textContent = f;
+
+          const container = document.getElementById("u3AppleVisual");
+          let html = "";
+          for (let i = 1; i <= q; i++) {
+            html += `<div class="apple-box"><div class="apple-box-label">第 ${i} 盒 (${b}顆)</div>${"🍎".repeat(b)}</div>`;
+          }
+          if (r > 0) {
+            html += `<div class="apple-rem-box"><div class="apple-rem-label">餘數 (${r}顆)</div>${"🍏".repeat(r)}</div>`;
+          }
+          if (q === 0 && r === 0) {
+            html = `<span style="color: var(--text-muted);">沒有蘋果</span>`;
+          }
+          container.innerHTML = html;
+        }
+
+        rangeA.addEventListener("input", updateApples);
+        rangeB.addEventListener("input", updateApples);
+        updateApples();
+      }
+
+      if (unitId === 4) {
+        const slider = document.getElementById("u4ScoreSlider");
+
+        function updateBranch() {
+          const s = parseInt(slider.value, 10);
+          document.getElementById("u4ScoreText").textContent = `${s} 分`;
+
+          const branches = [
+            document.getElementById("u4Branch1"),
+            document.getElementById("u4Branch2"),
+            document.getElementById("u4Branch3"),
+            document.getElementById("u4Branch4")
+          ];
+          const pills = [
+            document.getElementById("u4Pill1"),
+            document.getElementById("u4Pill2"),
+            document.getElementById("u4Pill3"),
+            document.getElementById("u4Pill4")
+          ];
+
+          branches.forEach((b) => (b.className = "branch-line active-false"));
+          pills.forEach((p) => {
+            p.className = "cond-pill cond-false";
+            p.textContent = "跳過";
+          });
+
+          let activeIdx = 3;
+          let msg = "";
+          if (s >= 90) {
+            activeIdx = 0;
+            pills[0].textContent = "true (90以上)";
+            msg = "A 級：頂尖表現！";
+          } else if (s >= 70) {
+            activeIdx = 1;
+            pills[0].textContent = "false";
+            pills[1].textContent = "true (70~89)";
+            msg = "B 級：表現不錯！";
+          } else if (s >= 60) {
+            activeIdx = 2;
+            pills[0].textContent = "false";
+            pills[1].textContent = "false";
+            pills[2].textContent = "true (60~69)";
+            msg = "C 級：及格過關！";
+          } else {
+            activeIdx = 3;
+            pills[0].textContent = "false";
+            pills[1].textContent = "false";
+            pills[2].textContent = "false";
+            pills[3].textContent = "執行 else";
+            msg = "D 級：加油補考！";
+          }
+
+          branches[activeIdx].className = "branch-line active-true";
+          pills[activeIdx].className = "cond-pill cond-true";
+          document.getElementById("u4OutputBanner").textContent = `螢幕輸出：${msg}`;
+        }
+
+        slider.addEventListener("input", updateBranch);
+        updateBranch();
+      }
+
+      if (unitId === 5) {
+        let iVal = 1;
+        let sumVal = 0;
+        let round = 0;
+        let phase = "init"; // init -> cond -> body -> inc -> done
+        let autoTimer = null;
+
+        const startInp = document.getElementById("u5Start");
+        const endInp = document.getElementById("u5End");
+        const stepSel = document.getElementById("u5StepInc");
+
+        function highlightToken(id) {
+          ["u5TokInit", "u5TokCond", "u5TokBody", "u5TokInc"].forEach((tid) => {
+            document.getElementById(tid).classList.remove("current-step");
+          });
+          if (id) document.getElementById(id).classList.add("current-step");
+        }
+
+        function updateHeaderTokens() {
+          const st = parseInt(startInp.value, 10) || 1;
+          const ed = parseInt(endInp.value, 10) || 5;
+          const inc = parseInt(stepSel.value, 10) || 1;
+          document.getElementById("u5TokInit").textContent = `int i = ${st};`;
+          document.getElementById("u5TokCond").textContent = `i <= ${ed};`;
+          document.getElementById("u5TokInc").textContent = inc === 1 ? `i++` : `i += 2`;
+        }
+
+        function resetLoop() {
+          clearInterval(autoTimer);
+          updateHeaderTokens();
+          iVal = parseInt(startInp.value, 10) || 1;
+          sumVal = 0;
+          round = 0;
+          phase = "init";
+          highlightToken("");
+          document.getElementById("u5StatusMsg").textContent = "狀態：準備開始，點擊「單步執行」啟動迴圈！";
+          document.getElementById("u5TraceBody").innerHTML = `<tr><td>初始</td><td>-</td><td>-</td><td>0</td></tr>`;
+          document.getElementById("u5SumBars").innerHTML = "";
+        }
+
+        function stepLoop() {
+          const st = parseInt(startInp.value, 10) || 1;
+          const ed = parseInt(endInp.value, 10) || 5;
+          const inc = parseInt(stepSel.value, 10) || 1;
+          const msgEl = document.getElementById("u5StatusMsg");
+
+          if (phase === "done") {
+            resetLoop();
+            return;
+          }
+
+          if (phase === "init") {
+            iVal = st;
+            sumVal = 0;
+            highlightToken("u5TokInit");
+            msgEl.textContent = `① 初始化：建立計數器 i = ${iVal}（只在迴圈開始執行一次）`;
+            phase = "cond";
+          } else if (phase === "cond") {
+            highlightToken("u5TokCond");
+            const ok = iVal <= ed;
+            if (ok) {
+              msgEl.textContent = `② 檢查條件：${iVal} <= ${ed} 為 true（成立），準備進入迴圈主體！`;
+              phase = "body";
+            } else {
+              msgEl.textContent = `② 檢查條件：${iVal} <= ${ed} 為 false（不成立），迴圈正式結束！最終 sum = ${sumVal}`;
+              const tbody = document.getElementById("u5TraceBody");
+              tbody.innerHTML += `<tr><td>結束</td><td>${iVal}</td><td style="color:var(--danger);">false (跳出)</td><td>${sumVal}</td></tr>`;
+              highlightToken("");
+              phase = "done";
+              clearInterval(autoTimer);
+            }
+          } else if (phase === "body") {
+            highlightToken("u5TokBody");
+            round++;
+            const prevSum = sumVal;
+            sumVal += iVal;
+            msgEl.textContent = `③ 執行累加：sum = ${prevSum} + ${iVal} = ${sumVal}`;
+            const tbody = document.getElementById("u5TraceBody");
+            tbody.innerHTML += `<tr><td>第 ${round} 圈</td><td>${iVal}</td><td style="color:var(--success);">true</td><td>${sumVal}</td></tr>`;
+
+            // 更新長條圖
+            const maxPossible = Math.max(sumVal, ((st + ed) * (ed - st + 1)) / 2, 15);
+            const barH = Math.min(86, Math.max(24, Math.round((sumVal / maxPossible) * 86)));
+            const bars = document.getElementById("u5SumBars");
+            bars.innerHTML += `<div class="sum-bar-item" style="height: ${barH}px;" title="i=${iVal}, sum=${sumVal}"><span>${sumVal}</span><span style="font-size:9px; opacity:0.85;">i=${iVal}</span></div>`;
+            phase = "inc";
+          } else if (phase === "inc") {
+            highlightToken("u5TokInc");
+            iVal += inc;
+            msgEl.textContent = `④ 步進更新：i 更新為 ${iVal}，接下來回到②檢查條件！`;
+            phase = "cond";
+          }
+        }
+
+        [startInp, endInp, stepSel].forEach((el) => el.addEventListener("change", resetLoop));
+        document.getElementById("u5ResetBtn").onclick = resetLoop;
+        document.getElementById("u5StepBtn").onclick = stepLoop;
+        document.getElementById("u5AutoBtn").onclick = () => {
+          if (phase === "done") resetLoop();
+          clearInterval(autoTimer);
+          autoTimer = setInterval(() => {
+            if (phase === "done") {
+              clearInterval(autoTimer);
+            } else {
+              stepLoop();
+            }
+          }, 420);
+        };
+        resetLoop();
+      }
+
+      if (unitId === 6) {
+        let curN = 5;
+        let loopCount = 0;
+        let finished = false;
+        let autoTimer = null;
+
+        const initInp = document.getElementById("u6InitN");
+        const hasDecChk = document.getElementById("u6HasDec");
+        const rocketEl = document.getElementById("u6Rocket");
+        const consoleEl = document.getElementById("u6Console");
+        const padMsgEl = document.getElementById("u6PadMsg");
+        const curNEl = document.getElementById("u6CurN");
+        const condEl = document.getElementById("u6CondBadge");
+
+        function resetRocket() {
+          clearInterval(autoTimer);
+          curN = parseInt(initInp.value, 10);
+          if (isNaN(curN) || curN < 0) curN = 5;
+          loopCount = 0;
+          finished = false;
+          rocketEl.classList.remove("launched", "shake");
+          curNEl.textContent = curN;
+          condEl.textContent = curN > 0 ? "true" : "false";
+          condEl.style.color = curN > 0 ? "var(--success)" : "var(--danger)";
+          consoleEl.textContent = "等待倒數開始...\n";
+          padMsgEl.textContent = "發射台就緒，等待倒數指令...";
+          padMsgEl.style.color = "var(--text-main)";
+        }
+
+        function stepRocket() {
+          if (finished) {
+            resetRocket();
+            return;
+          }
+          if (loopCount === 0) consoleEl.textContent = "";
+
+          if (curN > 0) {
+            loopCount++;
+            if (loopCount > 12) {
+              clearInterval(autoTimer);
+              finished = true;
+              rocketEl.classList.remove("shake");
+              consoleEl.innerHTML += `<span style="color:#F87171; font-weight:bold;">⚠️ [安全系統介入] 偵測到無窮迴圈！因為忘記寫 n--，n 永遠是 ${curN}，程式已強制中斷！</span>\n`;
+              padMsgEl.textContent = "🚨 發生無窮迴圈！請勾選「包含 n--」再試一次！";
+              padMsgEl.style.color = "var(--danger)";
+              return;
+            }
+
+            rocketEl.classList.add("shake");
+            consoleEl.textContent += `倒數: ${curN}\n`;
+            if (hasDecChk.checked) {
+              curN--;
+              padMsgEl.textContent = `印出倒數並執行 n--，現在 n = ${curN}`;
+            } else {
+              padMsgEl.textContent = `⚠️ 忘記寫 n--！變數 n 依然卡在 ${curN}（第 ${loopCount} 次重複）`;
+              padMsgEl.style.color = "var(--warning)";
+            }
+
+            curNEl.textContent = curN;
+            condEl.textContent = curN > 0 ? "true" : "false";
+            condEl.style.color = curN > 0 ? "var(--success)" : "var(--danger)";
+          } else {
+            clearInterval(autoTimer);
+            finished = true;
+            rocketEl.classList.remove("shake");
+            rocketEl.classList.add("launched");
+            consoleEl.innerHTML += `<span style="color:#4ADE80; font-weight:bold;">點火發射！🚀</span>\n`;
+            padMsgEl.textContent = "🎉 while (n > 0) 條件變為 false，跳出迴圈並成功發射！";
+            padMsgEl.style.color = "var(--success)";
+          }
+        }
+
+        initInp.addEventListener("change", resetRocket);
+        hasDecChk.addEventListener("change", resetRocket);
+        document.getElementById("u6ResetBtn").onclick = resetRocket;
+        document.getElementById("u6StepBtn").onclick = stepRocket;
+        document.getElementById("u6AutoBtn").onclick = () => {
+          if (finished) resetRocket();
+          clearInterval(autoTimer);
+          autoTimer = setInterval(() => {
+            if (finished) clearInterval(autoTimer);
+            else stepRocket();
+          }, 500);
+        };
+        resetRocket();
+      }
+    }
+
+    /* ==========================================================================
+       5. 渲染單元主畫面 (觀念 + 實驗室 + 隨堂測驗)
+       ========================================================================== */
+    function renderUnitView(unit) {
+      const workspace = document.getElementById("mainWorkspace");
+      const isDone = appState.completedUnits.includes(unit.id);
+
+      let quizHTML = "";
+      unit.quizzes.forEach((qObj, qIdx) => {
+        const key = `${unit.id}_${qIdx}`;
+        const savedChoice = appState.quizAnswers[key];
+
+        const optsHTML = qObj.options
+          .map((opt, oIdx) => {
+            let cls = "quiz-opt-btn";
+            if (savedChoice !== undefined) {
+              if (oIdx === qObj.answer) cls += " correct";
+              else if (oIdx === savedChoice && savedChoice !== qObj.answer) cls += " wrong";
+            }
+            return `<button class="${cls}" data-q="${qIdx}" data-opt="${oIdx}">${String.fromCharCode(65 + oIdx)}. ${opt}</button>`;
+          })
+          .join("");
+
+        let fbClass = "quiz-feedback";
+        let fbText = "";
+        if (savedChoice !== undefined) {
+          if (savedChoice === qObj.answer) {
+            fbClass += " show-ok";
+            fbText = "✅ " + qObj.explanation;
+          } else {
+            fbClass += " show-err";
+            fbText = "💡 再想一想喔！" + qObj.explanation;
+          }
+        }
+
+        quizHTML += `
+          <div class="quiz-item">
+            <div class="quiz-q">${qObj.q}</div>
+            <div class="quiz-options">${optsHTML}</div>
+            <div class="${fbClass}" id="fb_${unit.id}_${qIdx}">${fbText}</div>
+          </div>
+        `;
+      });
+
+      workspace.innerHTML = `
+        <!-- 1. 觀念圖解與範例程式碼 -->
+        <section class="card">
+          <div class="unit-header">
+            <div>
+              <span class="unit-tag">第 ${unit.id} 關 / 共 6 關</span>
+              <h2>${unit.title}</h2>
+              <p class="unit-subtitle">${unit.subtitle}</p>
+            </div>
+            <div>
+              <span style="display:inline-flex; align-items:center; gap:6px; padding:6px 14px; border-radius:999px; font-size:13px; font-weight:700; background:${isDone ? "var(--success-soft)" : "var(--bg-subtle)"}; color:${isDone ? "#065F46" : "var(--text-muted)"}; border:1px solid ${isDone ? "var(--success-border)" : "var(--border-light)"};">
+                ${isDone ? "🏅 已獲得本單元徽章" : "🔒 答對下方全部測驗解鎖徽章"}
+              </span>
+            </div>
+          </div>
+
+          <div class="concept-grid">
+            <div class="concept-box">
+              <h4>💡 核心觀念重點筆記</h4>
+              <ul class="concept-list">
+                ${unit.concepts.map((c) => `<li>${c}</li>`).join("")}
+              </ul>
+            </div>
+
+            <div class="code-panel">
+              <div class="code-header">
+                <div class="code-dots"><span></span><span></span><span></span></div>
+                <span>main.cpp 範例程式碼</span>
+              </div>
+              <pre class="cpp-code">${unit.sampleCode}</pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. 互動模擬實驗室 -->
+        ${buildSimulatorHTML(unit.id)}
+
+        <!-- 3. 隨堂觀念快問快答 -->
+        <section class="card">
+          <div class="section-title">
+            <span>🧠 隨堂觀念快問快答（完成即點亮單元徽章）</span>
+          </div>
+          ${quizHTML}
+        </section>
+
+        <!-- 底部上下單元切換 -->
+        <div class="unit-footer-nav">
+          <button class="btn btn-outline" id="prevUnitBtn" ${unit.id === 1 ? "disabled" : ""}>← 上一個單元</button>
+          <button class="btn btn-primary" id="nextUnitBtn">${unit.id === 6 ? "前往綜合程式填空挑戰 ★ →" : "下一個單元 →"}</button>
+        </div>
+      `;
+
+      // 初始化該單元互動模擬器
+      initSimulatorEvents(unit.id);
+
+      // 綁定測驗按鈕事件
+      workspace.querySelectorAll(".quiz-opt-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const qIdx = parseInt(btn.getAttribute("data-q"), 10);
+          const oIdx = parseInt(btn.getAttribute("data-opt"), 10);
+          appState.quizAnswers[`${unit.id}_${qIdx}`] = oIdx;
+
+          // 檢查是否本單元所有題目皆答對
+          const allCorrect = unit.quizzes.every((q, idx) => appState.quizAnswers[`${unit.id}_${idx}`] === q.answer);
+          if (allCorrect && !appState.completedUnits.includes(unit.id)) {
+            appState.completedUnits.push(unit.id);
+            showToast(`🏅 恭喜通關！已點亮「${unit.shortTitle}」學習徽章！`);
+          }
+          saveState();
+          renderNavigation();
+          renderUnitView(unit);
+        });
+      });
+
+      // 上下單元切換
+      document.getElementById("prevUnitBtn").onclick = () => {
+        if (unit.id > 1) {
+          appState.currentView = unit.id - 1;
+          saveState();
+          renderApp();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      };
+      document.getElementById("nextUnitBtn").onclick = () => {
+        appState.currentView = unit.id < 6 ? unit.id + 1 : "sandbox";
+        saveState();
+        renderApp();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+    }
+
+    /* ==========================================================================
+       6. 渲染綜合程式填空挑戰 (Sandbox)
+       ========================================================================== */
+    let activeChallengeIdx = 0;
+
+    function renderSandboxView() {
+      const workspace = document.getElementById("mainWorkspace");
+      const ch = CHALLENGES[activeChallengeIdx];
+      const isSolved = appState.completedChallenges.includes(ch.id);
+
+      const tabsHTML = CHALLENGES.map((item, idx) => {
+        const done = appState.completedChallenges.includes(item.id);
+        return `
+          <button class="btn ${idx === activeChallengeIdx ? "btn-primary" : "btn-outline"} btn-sm" data-ch-idx="${idx}">
+            ${done ? "✅" : "🎯"} ${item.title}
+          </button>
+        `;
+      }).join("");
+
+      workspace.innerHTML = `
+        <section class="card">
+          <div class="unit-header">
+            <div>
+              <span class="unit-tag" style="background: var(--warning-soft); color: #92400E;">綜合實戰演練</span>
+              <h2>★ C++ 迷你程式填空挑戰</h2>
+              <p class="unit-subtitle">綜合運用前面學到的變數、運算子、if 判斷與 for 迴圈，完成三個小任務！</p>
+            </div>
+            <div>
+              <span style="font-size: 13px; font-weight: 800; color: var(--primary);">
+                已完成任務：${appState.completedChallenges.length} / ${CHALLENGES.length}
+              </span>
+            </div>
+          </div>
+
+          <div class="challenge-tabs">${tabsHTML}</div>
+
+          <div class="concept-box" style="margin-bottom: 16px;">
+            <h4>${ch.title} ${isSolved ? "<span style='color:var(--success);'>（已通過）</span>" : ""}</h4>
+            <p style="font-size: 14px;">${ch.desc}</p>
+          </div>
+
+          <div class="code-panel" style="margin-bottom: 16px;">
+            <div class="code-header">
+              <div class="code-dots"><span></span><span></span><span></span></div>
+              <span>請在藍色空格中填入正確的 C++ 程式碼</span>
+            </div>
+            <pre class="cpp-code" style="line-height: 2.1;">${escapeHTML(ch.codeParts[0])}<input type="text" class="blank-input" id="sbInput0" placeholder="${ch.placeholders[0]}" />${escapeHTML(ch.codeParts[1])}<input type="text" class="blank-input" id="sbInput1" placeholder="${ch.placeholders[1]}" />${escapeHTML(ch.codeParts[2])}</pre>
+          </div>
+
+          <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+            <button class="btn btn-success" id="sbRunBtn">▶ 編譯並驗證輸出結果</button>
+            <button class="btn btn-outline btn-sm" id="sbHintBtn">💡 給我一點提示</button>
+          </div>
+
+          <div id="sbResultBox" class="quiz-feedback" style="margin-top: 16px; font-size: 14px;"></div>
+        </section>
+
+        <div class="unit-footer-nav">
+          <button class="btn btn-outline" id="backToUnitsBtn">← 回到單元六：while 迴圈</button>
+        </div>
+      `;
+
+      workspace.querySelectorAll("[data-ch-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeChallengeIdx = parseInt(btn.getAttribute("data-ch-idx"), 10);
+          renderSandboxView();
+        });
+      });
+
+      document.getElementById("sbRunBtn").onclick = () => {
+        const v0 = document.getElementById("sbInput0").value;
+        const v1 = document.getElementById("sbInput1").value;
+        const res = ch.validate([v0, v1]);
+        const box = document.getElementById("sbResultBox");
+
+        if (res.ok) {
+          box.className = "quiz-feedback show-ok";
+          box.textContent = res.msg;
+          if (!appState.completedChallenges.includes(ch.id)) {
+            appState.completedChallenges.push(ch.id);
+            saveState();
+            renderNavigation();
+            showToast(`🌟 恭喜通過「${ch.title}」！`);
+          }
+        } else {
+          box.className = "quiz-feedback show-err";
+          box.textContent = "❌ 還差一點點：" + res.msg;
+        }
+      };
+
+      document.getElementById("sbHintBtn").onclick = () => {
+        const box = document.getElementById("sbResultBox");
+        box.className = "quiz-feedback show-err";
+        box.textContent = `💡 提示：第一格需要「${ch.placeholders[0]}」，第二格需要「${ch.placeholders[1]}」，目標螢幕輸出為 ${ch.expectedOutput}。`;
+      };
+
+      document.getElementById("backToUnitsBtn").onclick = () => {
+        appState.currentView = 6;
+        saveState();
+        renderApp();
+      };
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    /* ==========================================================================
+       7. 整體應用程式啟動與重設控制
+       ========================================================================== */
+    function renderApp() {
+      renderNavigation();
+      if (appState.currentView === "sandbox") {
+        renderSandboxView();
+      } else {
+        const unit = UNITS.find((u) => u.id === appState.currentView) || UNITS[0];
+        renderUnitView(unit);
+      }
+    }
+
+    document.getElementById("sandboxNavBtn").addEventListener("click", () => {
+      appState.currentView = "sandbox";
+      saveState();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("resetProgressBtn").addEventListener("click", () => {
+      appState = {
+        currentView: 1,
+        completedUnits: [],
+        quizAnswers: {},
+        completedChallenges: []
+      };
+      saveState();
+      renderApp();
+      showToast("↺ 已重設所有學習進度與徽章！");
+    });
+
+    // 初始化載入
+    loadState();
+    renderApp();
+  </script>
+</body>
+</html>

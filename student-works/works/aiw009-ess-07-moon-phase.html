@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高中地球科學：月相變化與月食互動模擬</title>
+    <style>
+        /* 基礎樣式與變數設定 */
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --accent-yellow: #f59e0b;
+            --accent-blue: #38bdf8;
+            --accent-red: #ef4444;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        html, body {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: hidden; /* 徹底杜絕整體頁面出現橫向滾動條 */
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        body {
+            padding: 12px;
+        }
+
+        @media (min-width: 768px) {
+            body {
+                padding: 20px;
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+            position: relative;
+            width: 100%;
+        }
+
+        .header h1 {
+            font-size: 1.3rem;
+            color: var(--accent-blue);
+            margin-bottom: 4px;
+            word-break: break-word;
+        }
+
+        @media (min-width: 768px) {
+            .header h1 {
+                font-size: 1.6rem;
+            }
+        }
+
+        .header p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* 頁籤導覽列 (Tabs Navigation) */
+        .tabs-nav {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap; /* 窄螢幕下自動折行，不溢出 */
+            gap: 6px;
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto 16px auto;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 2px;
+        }
+
+        .tab-btn {
+            background-color: transparent;
+            color: var(--text-muted);
+            border: none;
+            border-bottom: 3px solid transparent;
+            padding: 8px 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 6px 6px 0 0;
+            transition: all 0.2s ease;
+            flex: 1 1 auto;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        @media (min-width: 600px) {
+            .tab-btn {
+                padding: 10px 20px;
+                font-size: 1rem;
+                flex: 0 0 auto;
+            }
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-btn:focus {
+            outline: 2px solid var(--accent-blue);
+            outline-offset: -2px;
+        }
+
+        .tab-btn[aria-selected="true"] {
+            color: var(--accent-blue);
+            border-bottom-color: var(--accent-blue);
+            background-color: var(--card-bg);
+        }
+
+        /* 頁籤面板容器 */
+        .tab-panel {
+            display: none;
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        /* 側欄收合切換按鈕 (桌面版顯示) */
+        .toggle-sidebar-btn {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 0;
+            background-color: #334155;
+            color: white;
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .toggle-sidebar-btn:hover {
+            background-color: #475569;
+            border-color: var(--accent-blue);
+        }
+
+        @media (min-width: 900px) {
+            .toggle-sidebar-btn {
+                display: inline-block;
+            }
+        }
+
+        /* 主版面配置：預設為單欄 (手機/窄螢幕)，桌面 (>=900px) 改為左右 1/3 : 2/3 */
+        .main-container {
+            display: grid;
+            grid-template-columns: 100%; /* 手機/窄螢幕預設 100% 單欄 */
+            gap: 16px;
+            width: 100%;
+            transition: grid-template-columns 0.3s ease;
+        }
+
+        /* 桌面版左右 1/3 (320px) 與 2/3 配置 */
+        @media (min-width: 900px) {
+            .main-container {
+                grid-template-columns: 320px 1fr;
+                gap: 20px;
+            }
+
+            /* 當側欄收合時，右欄補滿空間 */
+            .main-container.sidebar-collapsed {
+                grid-template-columns: 0px 1fr;
+            }
+
+            .main-container.sidebar-collapsed .sidebar-card {
+                display: none;
+            }
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        @media (min-width: 768px) {
+            .card {
+                padding: 20px;
+            }
+        }
+
+        .card-title {
+            font-size: 1.05rem;
+            font-weight: bold;
+            color: var(--accent-yellow);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* 可收合說明元件 */
+        details.collapsible-instructions {
+            background-color: rgba(245, 158, 11, 0.08);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: 6px;
+            margin-bottom: 16px;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        details.collapsible-instructions summary {
+            padding: 8px 12px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: var(--accent-yellow);
+            cursor: pointer;
+            user-select: none;
+            outline: none;
+        }
+
+        details.collapsible-instructions summary:hover {
+            background-color: rgba(245, 158, 11, 0.15);
+        }
+
+        .instructions-content {
+            padding: 8px 12px 12px 12px;
+            font-size: 0.85rem;
+            color: #fef08a;
+            border-top: 1px dashed rgba(245, 158, 11, 0.2);
+        }
+
+        .instructions-content ul {
+            padding-left: 18px;
+            margin-top: 4px;
+        }
+
+        /* 控制項樣式 (確保在 390px 不超出容器) */
+        .control-group {
+            margin-bottom: 16px;
+            width: 100%;
+        }
+
+        .control-group label {
+            display: block;
+            font-size: 0.88rem;
+            margin-bottom: 6px;
+            color: var(--text-main);
+            word-break: break-word;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            max-width: 100%;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            min-width: 0; /* 關鍵：防止 flex 項目因預設 min-width 溢出 */
+            width: 100%;
+            accent-color: var(--accent-blue);
+            cursor: pointer;
+            height: 6px;
+        }
+
+        .degree-badge {
+            background: #090d16;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: var(--accent-blue);
+            min-width: 48px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .quick-btn-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-top: 8px;
+            width: 100%;
+        }
+
+        button.action-btn, button.quiz-opt {
+            background-color: #334155;
+            color: white;
+            border: 1px solid var(--border-color);
+            padding: 8px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        button.action-btn:hover, button.quiz-opt:hover {
+            background-color: #475569;
+            border-color: var(--accent-blue);
+        }
+
+        .btn-reset {
+            background-color: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            border-color: rgba(239, 68, 68, 0.4);
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn-reset:hover {
+            background-color: rgba(239, 68, 68, 0.4);
+        }
+
+        /* 視圖呈現區 (手機單欄、平板/桌面雙欄) */
+        .views-grid {
+            display: grid;
+            grid-template-columns: 100%;
+            gap: 16px;
+            width: 100%;
+        }
+
+        @media (min-width: 640px) {
+            .views-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .view-box {
+            background-color: #090d16;
+            border-radius: 8px;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        .view-title {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            width: 100%;
+            text-align: left;
+        }
+
+        svg {
+            width: 100%;
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* 特殊狀態標籤 */
+        .status-banner {
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin-top: 12px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            text-align: center;
+            box-sizing: border-box;
+            word-break: break-word;
+        }
+
+        .banner-normal {
+            background-color: rgba(56, 189, 248, 0.15);
+            color: var(--accent-blue);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+
+        .banner-eclipse {
+            background-color: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        /* 允許過寬的表格進行區塊內部橫向捲動 */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin: 12px 0;
+        }
+
+        .explanation-text {
+            font-size: 0.95rem;
+            color: #cbd5e1;
+            line-height: 1.7;
+        }
+
+        .explanation-text p {
+            margin-bottom: 12px;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 16px 0;
+            width: 100%;
+        }
+
+        .quiz-opt {
+            text-align: left;
+            padding: 12px 14px;
+            background: #090d16;
+            border: 1px solid var(--border-color);
+            width: 100%;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+
+        .feedback {
+            margin-top: 12px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            display: none;
+            line-height: 1.6;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .feedback.correct {
+            display: block;
+            background: rgba(34, 197, 94, 0.2);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.4);
+        }
+
+        .feedback.incorrect {
+            display: block;
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 頁頭 -->
+    <header class="header">
+        <h1>地球科學：月相變化與月食機制</h1>
+        <p>互動學習模組 — 高中地科概念實作與觀念釐清</p>
+        <button id="toggleSidebarBtn" class="toggle-sidebar-btn" onclick="toggleSidebar()">◀ 收合操作面板</button>
+    </header>
+
+    <!-- 頁籤導覽按鈕列 (ARIA Tablist) -->
+    <nav class="tabs-nav" role="tablist" aria-label="學習單元頁籤">
+        <button class="tab-btn" id="tab-concept" role="tab" aria-selected="false" aria-controls="panel-concept" tabindex="-1">📖 概念說明</button>
+        <button class="tab-btn" id="tab-experiment" role="tab" aria-selected="true" aria-controls="panel-experiment" tabindex="0">🧪 互動實驗</button>
+        <button class="tab-btn" id="tab-quiz" role="tab" aria-selected="false" aria-controls="panel-quiz" tabindex="-1">✏️ 小測驗</button>
+    </nav>
+
+    <!-- 頁籤 1: 概念說明 -->
+    <div class="tab-panel" id="panel-concept" role="tabpanel" aria-labelledby="tab-concept">
+        <section class="card">
+            <h2 class="card-title">📖 關鍵概念解析</h2>
+            <div class="explanation-text">
+                <p><strong>1. 月相成因（光影與視角問題）：</strong><br>
+                月球本身不發光，靠反射太陽光而亮。任何時候，太陽總是照亮月球的「半個球體」。我們在地球上看到的月相盈虧，是因為<strong>月球繞地球公轉時，我們能看見的光照半球比例不同</strong>所致。</p>
+                
+                <p><strong>2. 月相 vs 月食（千萬不要混淆！）：</strong><br>
+                <ul>
+                    <li><strong>月相盈虧：</strong> 是「視角問題」。陰暗部分是月球自轉背光的面，非地球遮擋。</li>
+                    <li><strong>月食（月全食/月偏食）：</strong> 是「陰影遮擋問題」。發生在「望（滿月）」時，月球真正進入了<strong>地球的本影區</strong>。</li>
+                </ul>
+                </p>
+
+                <p><strong>3. 為何不是每個月都有月食？</strong><br>
+                因為月球繞地球的軌道面（白道）與地球繞太陽的軌道面（黃道）存在約 <strong>5 度的夾角</strong>。只有當滿月發生在兩軌道交點附近時，三者才會嚴格在一條直線上並產生月食。</p>
+            </div>
+        </section>
+    </div>
+
+    <!-- 頁籤 2: 互動實驗 -->
+    <div class="tab-panel active" id="panel-experiment" role="tabpanel" aria-labelledby="tab-experiment">
+        <main class="main-container" id="mainContainer">
+            
+            <!-- 左側：控制面板 (1/3 寬度) -->
+            <section class="card sidebar-card" id="sidebarCard">
+                <h2 class="card-title">🎮 系統控制與參數</h2>
+
+                <!-- 可收合的操作說明 -->
+                <details class="collapsible-instructions">
+                    <summary>💡 操作說明 (點擊展開/收合)</summary>
+                    <div class="instructions-content">
+                        <ul>
+                            <li>拖曳滑桿調整月球繞行地球的角度。</li>
+                            <li>勾選「公轉軌道傾角」觀察月食條件。</li>
+                            <li>利用快選按鈕快速切換四分點。</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <!-- 月球位置控制滑桿 -->
+                <div class="control-group">
+                    <label for="orbitSlider">月球黃道經度角 (繞行角度)：</label>
+                    <div class="slider-container">
+                        <input type="range" id="orbitSlider" min="0" max="360" value="0" step="1">
+                        <span class="degree-badge" id="angleDisplay">0°</span>
+                    </div>
+                </div>
+
+                <!-- 軌道傾角切換 -->
+                <div class="control-group">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                        <input type="checkbox" id="inclinationCheck" style="accent-color: var(--accent-blue); width: 18px; height: 18px;">
+                        <span>考慮白道與黃道夾角 (約 5°)</span>
+                    </label>
+                    <small style="color: var(--text-muted); display: block; margin-top: 4px;">
+                        ※ 未勾選時公轉面完全平行（每逢朔望必發生食）
+                    </small>
+                </div>
+
+                <!-- 快捷鍵切換 -->
+                <div class="control-group">
+                    <label>快速切換特殊相位：</label>
+                    <div class="quick-btn-grid">
+                        <button class="action-btn" onclick="setPhase(0)">新月 (朔)</button>
+                        <button class="action-btn" onclick="setPhase(90)">上弦月</button>
+                        <button class="action-btn" onclick="setPhase(180)">滿月 (望)</button>
+                        <button class="action-btn" onclick="setPhase(270)">下弦月</button>
+                    </div>
+                </div>
+
+                <!-- 重設按鈕 -->
+                <button class="action-btn btn-reset" onclick="resetSystem()">🔄 重設系統參數</button>
+            </section>
+
+            <!-- 右側：即時視圖 (桌面 2/3 寬度，手機全寬，收合側欄時補滿) -->
+            <section class="card">
+                <h2 class="card-title">👁️ 即時視域觀察</h2>
+                
+                <div class="views-grid">
+                    <!-- 視圖 A：北極俯瞰圖 (太空視角) -->
+                    <div class="view-box">
+                        <div class="view-title">【視圖 A】地月系統 (北極上方俯瞰)</div>
+                        <svg id="spaceView" viewBox="0 0 300 300">
+                            <!-- 太陽光指示 -->
+                            <g id="sunLight">
+                                <line x1="280" y1="20" x2="250" y2="20" stroke="#f59e0b" stroke-width="2"/>
+                                <line x1="280" y1="150" x2="250" y2="150" stroke="#f59e0b" stroke-width="2"/>
+                                <line x1="280" y1="280" x2="250" y2="280" stroke="#f59e0b" stroke-width="2"/>
+                                <text x="285" y="155" fill="#f59e0b" font-size="12" font-weight="bold" text-anchor="start">太陽光</text>
+                            </g>
+
+                            <!-- 地球本影區示意 (當月球在180度附近時) -->
+                            <polygon id="earthShadow" points="150,120 -50,90 -50,210 150,180" fill="rgba(239,68,68,0.15)" stroke="rgba(239,68,68,0.3)" stroke-dasharray="3,3"/>
+
+                            <!-- 公轉軌道線 -->
+                            <circle cx="150" cy="150" r="100" fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="4,4"/>
+
+                            <!-- 地球 (左半亮右半暗) -->
+                            <g id="earthGroup" transform="translate(150,150)">
+                                <circle cx="0" cy="0" r="24" fill="#1e3a8a"/>
+                                <!-- 日照面 (右半) -->
+                                <path d="M 0 -24 A 24 24 0 0 1 0 24 Z" fill="#38bdf8"/>
+                                <!-- 地球觀測者位置標記 (朝向月球) -->
+                                <line id="observerLine" x1="0" y1="0" x2="0" y2="0" stroke="#ef4444" stroke-width="2"/>
+                                <circle id="observerDot" cx="0" cy="0" r="3" fill="#ef4444"/>
+                                <text x="0" y="4" fill="#ffffff" font-size="10" text-anchor="middle">地</text>
+                            </g>
+
+                            <!-- 月球 (公轉位置) -->
+                            <g id="moonGroup">
+                                <!-- 背景黑圓圈 -->
+                                <circle id="moonBase" cx="0" cy="0" r="12" fill="#090d16" stroke="#475569" stroke-width="1"/>
+                                <!-- 日照面 (始終右半亮) -->
+                                <path id="moonSunlit" d="" fill="#fef08a"/>
+                                <text id="moonLabel" x="0" y="0" fill="#94a3b8" font-size="10" text-anchor="middle">月</text>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <!-- 視圖 B：地球觀察者看到的月相 -->
+                    <div class="view-box">
+                        <div class="view-title">【視圖 B】地面觀察者視角 (仰視月相)</div>
+                        <div style="width: 100%; max-width: 180px; aspect-ratio: 1; margin: 12px auto; position: relative;">
+                            <svg id="earthObsView" viewBox="0 0 200 200" style="width:100%; height:100%;">
+                                <!-- 月球圓背景 (陰暗面) -->
+                                <circle cx="100" cy="100" r="80" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+                                <!-- 光照亮面 path (動態計算繪製) -->
+                                <path id="moonPhasePath" d="" fill="#fef08a"/>
+                                <!-- 食相陰影層 (當發生月食時顯示) -->
+                                <path id="eclipseShadowPath" d="" fill="rgba(15, 23, 42, 0.85)"/>
+                            </svg>
+                        </div>
+                        <!-- 當前月相名稱 -->
+                        <div id="phaseName" style="font-size: 1.1rem; font-weight: bold; color: var(--accent-yellow);">新月 (朔)</div>
+                    </div>
+                </div>
+
+                <!-- 狀態說明 Banner -->
+                <div id="statusBanner" class="status-banner banner-normal">
+                    一般月相變化狀態：太陽、地球、月球相對角度改變產生盈虧。
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 頁籤 3: 小測驗 -->
+    <div class="tab-panel" id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz">
+        <section class="card">
+            <h2 class="card-title">✏️ 課堂觀念檢測</h2>
+            <p style="font-size: 1rem; margin-bottom: 12px; line-height: 1.7;">
+                <strong>題目：</strong>當高中生小明在深夜 12 點看到月亮升到正中天，且呈現圓滿的月相。請問此時若太陽、地球與月球排成一直線，且白道面無傾角，會發生什麼現象？其主要原因為何？
+            </p>
+            
+            <div class="quiz-options">
+                <button class="quiz-opt" onclick="checkAnswer(1)">A. 僅看到一般的滿月，因為陰暗面是月球本身的背光面。</button>
+                <button class="quiz-opt" onclick="checkAnswer(2)">B. 會觀察到月食現象，因為月球進入了地球的本影區。</button>
+                <button class="quiz-opt" onclick="checkAnswer(3)">C. 會觀察到日食現象，因為月球擋住了太陽照射地球的光。</button>
+                <button class="quiz-opt" onclick="checkAnswer(4)">D. 月亮會呈現下弦月，因為地球自轉帶來的視角偏差。</button>
+            </div>
+
+            <div id="quizFeedback" class="feedback"></div>
+        </section>
+    </div>
+
+    <script>
+        // DOM 元素引用
+        const slider = document.getElementById('orbitSlider');
+        const angleDisplay = document.getElementById('angleDisplay');
+        const inclinationCheck = document.getElementById('inclinationCheck');
+        
+        const moonGroup = document.getElementById('moonGroup');
+        const moonSunlit = document.getElementById('moonSunlit');
+        const observerLine = document.getElementById('observerLine');
+        const observerDot = document.getElementById('observerDot');
+        
+        const moonPhasePath = document.getElementById('moonPhasePath');
+        const eclipseShadowPath = document.getElementById('eclipseShadowPath');
+        const phaseName = document.getElementById('phaseName');
+        const statusBanner = document.getElementById('statusBanner');
+        const quizFeedback = document.getElementById('quizFeedback');
+
+        const mainContainer = document.getElementById('mainContainer');
+        const toggleSidebarBtn = document.getElementById('toggleSidebarBtn');
+
+        // 頁籤控制邏輯
+        const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
+        const tabPanels = Array.from(document.querySelectorAll('.tab-panel'));
+
+        function switchTab(targetTab) {
+            tabBtns.forEach(btn => {
+                const isSelected = btn === targetTab;
+                btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+                btn.setAttribute('tabindex', isSelected ? '0' : '-1');
+            });
+
+            tabPanels.forEach(panel => {
+                if (panel.id === targetTab.getAttribute('aria-controls')) {
+                    panel.classList.add('active');
+                } else {
+                    panel.classList.remove('active');
+                }
+            });
+
+            // 如果切換為實驗頁籤，顯隱控制按鈕
+            if (targetTab.id === 'tab-experiment') {
+                toggleSidebarBtn.style.display = '';
+            } else {
+                toggleSidebarBtn.style.display = 'none';
+            }
+        }
+
+        // 為頁籤按鈕新增點擊與鍵盤事件監聽
+        tabBtns.forEach((btn, index) => {
+            btn.addEventListener('click', () => switchTab(btn));
+
+            btn.addEventListener('keydown', (e) => {
+                let newIndex = index;
+                if (e.key === 'ArrowRight') {
+                    newIndex = (index + 1) % tabBtns.length;
+                } else if (e.key === 'ArrowLeft') {
+                    newIndex = (index - 1 + tabBtns.length) % tabBtns.length;
+                } else {
+                    return;
+                }
+                e.preventDefault();
+                tabBtns[newIndex].focus();
+                switchTab(tabBtns[newIndex]);
+            });
+        });
+
+        // 切換側欄顯示/收合
+        function toggleSidebar() {
+            mainContainer.classList.toggle('sidebar-collapsed');
+            if (mainContainer.classList.contains('sidebar-collapsed')) {
+                toggleSidebarBtn.textContent = "▶ 展開操作面板";
+            } else {
+                toggleSidebarBtn.textContent = "◀ 收合操作面板";
+            }
+        }
+
+        // 核心狀態更新函數
+        function updateSimulation() {
+            let angle = parseFloat(slider.value);
+            angleDisplay.textContent = `${angle}°`;
+
+            // 1. 更新視圖 A (太空俯瞰圖) 中月球的位置 (中心點: 150, 150, 半徑: 100)
+            const rad = angle * (Math.PI / 180);
+            const cx = 150 + 100 * Math.cos(rad);
+            const cy = 150 - 100 * Math.sin(rad);
+
+            moonGroup.setAttribute('transform', `translate(${cx}, ${cy})`);
+            moonSunlit.setAttribute('d', `M 0 -12 A 12 12 0 0 1 0 12 Z`);
+
+            // 更新地球觀測者視線指向月球
+            const obsX = 24 * Math.cos(rad);
+            const obsY = -24 * Math.sin(rad);
+            observerLine.setAttribute('x2', obsX);
+            observerLine.setAttribute('y2', obsY);
+            observerDot.setAttribute('cx', obsX);
+            observerDot.setAttribute('cy', obsY);
+
+            // 2. 計算並繪製視圖 B (地球觀察者視角的月相)
+            updateMoonPhaseView(angle);
+
+            // 3. 檢查月食條件
+            checkEclipseCondition(angle);
+        }
+
+        // 計算視圖 B 的月相繪製
+        function updateMoonPhaseView(angle) {
+            let normalizedAngle = (angle % 360 + 360) % 360;
+            
+            let name = "";
+            if (normalizedAngle >= 355 || normalizedAngle <= 5) name = "新月 (朔)";
+            else if (normalizedAngle > 5 && normalizedAngle < 85) name = "眉月 (眉狀月)";
+            else if (normalizedAngle >= 85 && normalizedAngle <= 95) name = "上弦月";
+            else if (normalizedAngle > 95 && normalizedAngle < 175) name = "張月 (盈凸月)";
+            else if (normalizedAngle >= 175 && normalizedAngle <= 185) name = "滿月 (望)";
+            else if (normalizedAngle > 185 && normalizedAngle < 265) name = "虧凸月";
+            else if (normalizedAngle >= 265 && normalizedAngle <= 275) name = "下弦月";
+            else name = "殘月";
+
+            phaseName.textContent = name;
+
+            const R = 80;
+            const rad = normalizedAngle * (Math.PI / 180);
+            const cosVal = Math.cos(rad);
+            const rx = Math.abs(R * cosVal);
+
+            let d = "";
+
+            if (normalizedAngle === 0 || normalizedAngle === 360) {
+                d = "";
+            } else if (normalizedAngle === 180) {
+                d = `M 100 ${100-R} A ${R} ${R} 0 1 1 100 ${100+R} A ${R} ${R} 0 1 1 100 ${100-R}`;
+            } else if (normalizedAngle > 0 && normalizedAngle < 180) {
+                let innerSweep = cosVal > 0 ? 0 : 1;
+                d = `M 100 ${100-R} A ${R} ${R} 0 0 1 100 ${100+R} A ${rx} ${R} 0 0 ${innerSweep} 100 ${100-R}`;
+            } else {
+                let innerSweep = cosVal > 0 ? 1 : 0;
+                d = `M 100 ${100-R} A ${R} ${R} 0 0 0 100 ${100+R} A ${rx} ${R} 0 0 ${innerSweep} 100 ${100-R}`;
+            }
+
+            moonPhasePath.setAttribute('d', d);
+        }
+
+        // 月食邏輯檢測
+        function checkEclipseCondition(angle) {
+            const hasInclination = inclinationCheck.checked;
+            const normalizedAngle = (angle % 360 + 360) % 360;
+            
+            const isFullMoonPosition = Math.abs(normalizedAngle - 180) <= 6;
+
+            if (isFullMoonPosition) {
+                if (!hasInclination) {
+                    statusBanner.className = "status-banner banner-eclipse";
+                    statusBanner.innerHTML = "🔴 特殊狀態：發生【月食】！月球進入地球本影區。（因為白道與黃道無夾角）";
+                    eclipseShadowPath.setAttribute('d', `M 100 ${100-80} A 80 80 0 1 1 100 ${100+80} A 80 80 0 1 1 100 ${100+80}`);
+                    return;
+                } else {
+                    statusBanner.className = "status-banner banner-normal";
+                    statusBanner.innerHTML = "🌕 一般滿月：由於白道與黃道有約 5° 傾角，月球從地球本影上方/下方通過，無月食。";
+                    eclipseShadowPath.setAttribute('d', '');
+                    return;
+                }
+            } else if (Math.abs(normalizedAngle - 0) <= 5 || Math.abs(normalizedAngle - 360) <= 5) {
+                if (!hasInclination) {
+                    statusBanner.className = "status-banner banner-eclipse";
+                    statusBanner.innerHTML = "🌑 特殊狀態：發生【日食】！月球遮擋了照射地球的陽光。";
+                    eclipseShadowPath.setAttribute('d', '');
+                    return;
+                }
+            }
+
+            statusBanner.className = "status-banner banner-normal";
+            statusBanner.innerHTML = "一般月相變化狀態：太陽、地球、月球相對角度改變產生盈虧。";
+            eclipseShadowPath.setAttribute('d', '');
+        }
+
+        // 快速切換相位
+        function setPhase(deg) {
+            slider.value = deg;
+            updateSimulation();
+        }
+
+        // 重設系統
+        function resetSystem() {
+            slider.value = 0;
+            inclinationCheck.checked = false;
+            quizFeedback.className = "feedback";
+            quizFeedback.style.display = "none";
+            updateSimulation();
+        }
+
+        // 測驗檢查與回饋
+        function checkAnswer(option) {
+            if (option === 2) {
+                quizFeedback.className = "feedback correct";
+                quizFeedback.innerHTML = "<strong>✅ 正確！</strong><br>午夜 12 點看到月亮在正中天代表此時為「滿月（望）」。在白道無傾角的假設下，滿月時月球必定會完全進入地球的本影區內，因而產生「月食」現象。這清楚區分了月相盈虧（視角）與月食（陰影遮擋）的根本差異！";
+            } else {
+                quizFeedback.className = "feedback incorrect";
+                quizFeedback.innerHTML = "<strong>❌ 概念需微調：</strong><br>請切換至「🧪 互動實驗」頁籤，將角度調至 180°（滿月），並取消勾選傾角選項觀察視圖 A。當月球進入地球後方的陰影（本影區）時，發生的正是「月食」。";
+            }
+        }
+
+        // 事件監聽
+        slider.addEventListener('input', updateSimulation);
+        inclinationCheck.addEventListener('change', updateSimulation);
+
+        // 初始化執行
+        window.onload = function() {
+            updateSimulation();
+        };
+    </script>
+</body>
+</html>

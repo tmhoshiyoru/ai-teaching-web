@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>免費獎勵是真是假 - 網路安全教育闖關小遊戲</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 FontAwesome 圖示庫 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- 載入 Tone.js 用於合成互動音效（無外部音檔依賴） -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <!-- Google Fonts: Noto Sans TC & JetBrains Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* 基礎字體與科技網格背景設定 */
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #f0f4f8;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.14) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(99, 102, 241, 0.14) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.12) 0px, transparent 50%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* 遊戲卡片浮動與進場動畫 */
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translateY(18px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-card-in {
+      animation: floatUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* 護盾受損震動動畫 */
+    @keyframes shakeError {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .animate-shake {
+      animation: shakeError 0.45s ease-in-out;
+    }
+
+    /* 音效波紋視覺動畫 */
+    @keyframes soundWave {
+      0% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+      100% { transform: scaleY(0.35); }
+    }
+    .sound-bar {
+      animation: soundWave 0.6s infinite ease-in-out;
+    }
+    .sound-bar:nth-child(2) { animation-delay: 0.15s; }
+    .sound-bar:nth-child(3) { animation-delay: 0.3s; }
+
+    /* 立體遊戲按鈕質感 */
+    .btn-game {
+      transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .btn-game:hover {
+      transform: translateY(-2px);
+    }
+    .btn-game:active {
+      transform: translateY(2px);
+    }
+
+    /* 隱藏捲軸但保留滾動功能 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="text-slate-800 flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
+
+  <!-- 頂部全域導覽列與音效模擬視覺指示器 -->
+  <header class="w-full bg-white/80 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-cyan-500 text-white flex items-center justify-center shadow-md shadow-indigo-500/20">
+          <i class="fa-solid fa-shield-halved text-lg"></i>
+        </div>
+        <div>
+          <span class="font-black text-base sm:text-lg tracking-tight text-slate-900">免費獎勵是真是假</span>
+          <span class="hidden sm:inline-block ml-2 text-xs font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-200">防詐實戰模擬</span>
+        </div>
+      </div>
+
+      <!-- 音效開關 + 視覺音頻跳動提示 -->
+      <div class="flex items-center gap-2">
+        <div id="sound-toast" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-medium transition-opacity duration-300 opacity-0">
+          <i class="fa-solid fa-volume-high text-indigo-500"></i>
+          <span id="sound-toast-text">音效提示</span>
+        </div>
+        <button id="toggle-sound-btn" type="button" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition cursor-pointer" title="切換遊戲音效">
+          <div id="sound-visualizer" class="flex items-end gap-0.5 h-3.5 w-3.5 justify-center">
+            <span class="sound-bar w-0.5 h-3 bg-indigo-600 rounded-full"></span>
+            <span class="sound-bar w-0.5 h-3 bg-cyan-500 rounded-full"></span>
+            <span class="sound-bar w-0.5 h-3 bg-indigo-600 rounded-full"></span>
+          </div>
+          <span id="sound-status-label">音效開啟</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主要遊戲內容容器 -->
+  <main class="flex-grow flex items-center justify-center px-4 py-6 sm:py-8">
+    <div class="w-full max-w-3xl">
+
+      <!-- ==================== 1. 開始畫面 (START SCREEN) ==================== -->
+      <section id="screen-start" class="animate-card-in bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 overflow-hidden">
+        <!-- 頂部視覺橫幅 -->
+        <div class="bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-500 p-6 sm:p-10 text-white relative overflow-hidden">
+          <div class="absolute -right-8 -top-8 w-44 h-44 bg-white/10 rounded-full blur-xl"></div>
+          <div class="absolute right-12 bottom-2 text-white/15 text-7xl sm:text-8xl pointer-events-none">
+            <i class="fa-solid fa-gift"></i>
+          </div>
+
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-xs sm:text-sm font-bold mb-4">
+            <i class="fa-solid fa-gamepad"></i> 網路安全教育闖關挑戰
+          </div>
+          <h1 class="text-3xl sm:text-5xl font-black tracking-tight mb-3 drop-shadow-sm">
+            免費獎勵是真是假？
+          </h1>
+          <p class="text-base sm:text-xl font-medium text-cyan-100 max-w-xl">
+            守住你的虛擬寶物與帳號安全！從 7 個高度擬真的遊戲情境中，識破詐騙陷阱、分辨真正安全的官方福利。
+          </p>
+        </div>
+
+        <!-- 遊戲規則與防詐重點介紹 -->
+        <div class="p-6 sm:p-8 space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200/80 flex flex-col gap-1.5">
+              <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center font-bold shadow-sm">
+                <i class="fa-solid fa-coins"></i>
+              </div>
+              <h3 class="font-bold text-slate-900 text-sm sm:text-base">觀察異常條件</h3>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">號稱免費送點數或造型，卻要求「先付手續費、保證金」？</p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-rose-50/80 border border-rose-200/80 flex flex-col gap-1.5">
+              <div class="w-9 h-9 rounded-xl bg-rose-500 text-white flex items-center justify-center font-bold shadow-sm">
+                <i class="fa-solid fa-key"></i>
+              </div>
+              <h3 class="font-bold text-slate-900 text-sm sm:text-base">守護帳密與簡訊碼</h3>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">釣魚網址騙帳密、假客服或好友索取「6位數驗證碼」？</p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200/80 flex flex-col gap-1.5">
+              <div class="w-9 h-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center font-bold shadow-sm">
+                <i class="fa-solid fa-circle-check"></i>
+              </div>
+              <h3 class="font-bold text-slate-900 text-sm sm:text-base">辨識真官方活動</h3>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">不是所有優惠都是假的！學會判斷真正安全的遊戲內建福利。</p>
+            </div>
+          </div>
+
+          <!-- 教學聲明提示框 -->
+          <div class="p-3.5 rounded-2xl bg-slate-100 border border-slate-200 flex items-start gap-3 text-xs sm:text-sm text-slate-600">
+            <i class="fa-solid fa-circle-info text-indigo-600 mt-0.5 text-base"></i>
+            <p>
+              <strong>教學聲明：</strong>本遊戲內所有遊戲名稱（如《星界傳說》、《賽博衝刺》等）、網站網址、社群帳號、對話與獎勵訊息<strong>均為虛構教學示意</strong>，如有雷同純屬巧合。
+            </p>
+          </div>
+
+          <!-- 開始按鈕 -->
+          <div class="pt-1 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <button id="btn-start-game" type="button" class="btn-game w-full sm:w-auto px-10 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-black text-lg sm:text-xl shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-3 cursor-pointer">
+              <span>開始闖關挑戰</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. 關卡進行畫面 (GAMEPLAY SCREEN) ==================== -->
+      <section id="screen-game" class="hidden space-y-5">
+        
+        <!-- 頂部遊戲儀表板：關卡進度、護盾、連勝與得分 -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-md shadow-slate-200/60 border border-slate-100 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <!-- 關卡編號 -->
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 rounded-xl bg-indigo-600 text-white font-black text-xs sm:text-sm tracking-wide">
+                第 <span id="hud-current-level">1</span> / <span id="hud-total-levels">7</span> 關
+              </span>
+              <span id="hud-category-tag" class="px-2.5 py-1 rounded-xl bg-slate-100 text-slate-600 font-bold text-xs">
+                遊戲私訊情境
+              </span>
+            </div>
+
+            <!-- 防詐護盾 + Combo + 分數 -->
+            <div class="flex items-center gap-2.5 sm:gap-4">
+              <!-- 防詐護盾生命值 -->
+              <div id="hud-shields" class="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-rose-50 border border-rose-200" title="防詐護盾值">
+                <i class="fa-solid fa-shield-heart text-rose-500 text-sm"></i>
+                <i class="fa-solid fa-shield-heart text-rose-500 text-sm"></i>
+                <i class="fa-solid fa-shield-heart text-rose-500 text-sm"></i>
+              </div>
+
+              <!-- 連勝徽章 -->
+              <div id="hud-combo-badge" class="hidden items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-100 text-amber-800 border border-amber-300 font-black text-xs animate-bounce">
+                <i class="fa-solid fa-fire text-orange-500"></i>
+                <span><span id="hud-combo-count">0</span> 連勝</span>
+              </div>
+
+              <!-- 分數 -->
+              <div class="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-black text-sm sm:text-base">
+                <i class="fa-solid fa-star text-amber-400"></i>
+                <span id="hud-score">0</span>
+                <span class="text-xs font-bold text-emerald-600">分</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 視覺進度條 -->
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="hud-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 via-blue-500 to-cyan-400 rounded-full transition-all duration-500" style="width: 14.2%;"></div>
+          </div>
+        </div>
+
+        <!-- 情境模擬主卡片 -->
+        <div id="scenario-card" class="animate-card-in bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 overflow-hidden">
+          <!-- 關卡任務提示標題 -->
+          <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between">
+            <div class="flex items-center gap-2 text-slate-700 font-bold text-sm sm:text-base">
+              <i class="fa-solid fa-magnifying-glass text-indigo-600"></i>
+              <span id="scenario-prompt-title">請仔細檢視以下畫面中的細節，判斷這是安全福利還是詐騙陷阱：</span>
+            </div>
+          </div>
+
+          <!-- 動態渲染的擬真UI模擬區（私訊、網頁、遊戲內面板、簡訊等） -->
+          <div id="scenario-render-area" class="p-4 sm:p-7 bg-slate-100/60">
+            <!-- 由 JavaScript 動態注入高擬真 UI -->
+          </div>
+
+          <!-- 玩家抉擇按鈕區 -->
+          <div id="decision-buttons-area" class="p-5 sm:p-6 bg-white border-t border-slate-100">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+              <button id="btn-choice-safe" type="button" class="btn-game p-4 rounded-2xl bg-gradient-to-b from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-white font-black text-base sm:text-lg shadow-lg shadow-emerald-600/25 border-b-4 border-emerald-800 flex items-center justify-center gap-2.5 cursor-pointer">
+                <i class="fa-solid fa-circle-check text-xl"></i>
+                <span id="label-choice-safe">安全領取 / 這是真的</span>
+              </button>
+
+              <button id="btn-choice-scam" type="button" class="btn-game p-4 rounded-2xl bg-gradient-to-b from-rose-500 to-rose-600 hover:from-rose-400 hover:to-rose-500 text-white font-black text-base sm:text-lg shadow-lg shadow-rose-600/25 border-b-4 border-rose-800 flex items-center justify-center gap-2.5 cursor-pointer">
+                <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+                <span id="label-choice-scam">這是詐騙 / 拒絕操作</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- ==================== 即時解析與互動回饋面板 (作答後展開) ==================== -->
+          <div id="feedback-panel" class="hidden border-t-2 border-slate-200 bg-white p-5 sm:p-7 space-y-5 animate-card-in">
+            <!-- 答對 / 答錯 橫幅 -->
+            <div id="feedback-banner" class="p-4 sm:p-5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-start sm:items-center gap-3.5">
+                <div id="feedback-icon-box" class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0 shadow-sm">
+                  <i id="feedback-icon" class="fa-solid fa-check"></i>
+                </div>
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h3 id="feedback-title" class="font-black text-lg sm:text-xl">判斷正確！成功識破陷阱</h3>
+                    <span id="feedback-score-pill" class="px-2.5 py-0.5 rounded-full text-xs font-black">+100 分</span>
+                  </div>
+                  <p id="feedback-subtitle" class="text-sm font-medium mt-0.5">你的防詐雷達非常敏銳！</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- 風險雷達解析卡片 -->
+            <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h4 class="font-black text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                  <i class="fa-solid fa-radar text-indigo-600"></i>
+                  <span>風險雷達深度解析</span>
+                </h4>
+                <span id="feedback-verdict-badge" class="px-3 py-1 rounded-full text-xs font-black">
+                  結論：高風險詐騙
+                </span>
+              </div>
+
+              <p id="feedback-summary" class="text-sm sm:text-base text-slate-700 leading-relaxed font-medium">
+                解析摘要內容...
+              </p>
+
+              <!-- 關鍵紅旗 / 安全指標條列 -->
+              <div class="pt-1">
+                <p id="feedback-list-title" class="text-xs font-black uppercase tracking-wider text-slate-500 mb-2">
+                  關鍵線索檢視：
+                </p>
+                <ul id="feedback-clues-list" class="space-y-2 text-xs sm:text-sm text-slate-700">
+                  <!-- 由 JS 動態填入 -->
+                </ul>
+              </div>
+            </div>
+
+            <!-- 下一關按鈕 -->
+            <div class="flex justify-end">
+              <button id="btn-next-level" type="button" class="btn-game w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-base shadow-md shadow-indigo-600/20 flex items-center justify-center gap-2 cursor-pointer">
+                <span id="btn-next-label">前往下一關</span>
+                <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==================== 3. 結算畫面 (SUMMARY SCREEN) ==================== -->
+      <section id="screen-result" class="hidden animate-card-in bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-100 overflow-hidden">
+        <!-- 頂部成績橫幅 -->
+        <div id="result-header-bg" class="bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-600 p-6 sm:p-10 text-white text-center relative overflow-hidden">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/20 backdrop-blur-sm text-xs sm:text-sm font-bold mb-3">
+            <i class="fa-solid fa-trophy text-amber-300"></i> 闖關挑戰完成
+          </div>
+          <div id="result-rank-badge" class="text-2xl sm:text-4xl font-black tracking-tight mb-2">
+            SSS級 數位防詐大師
+          </div>
+          <p id="result-rank-desc" class="text-sm sm:text-base text-indigo-100 max-w-lg mx-auto">
+            太神啦！你完美守住了所有的虛擬寶物與帳號安全，任何詐騙話術都騙不到你！
+          </p>
+
+          <!-- 數據統計卡片列 -->
+          <div class="mt-6 grid grid-cols-3 gap-2.5 sm:gap-4 max-w-md mx-auto">
+            <div class="bg-white/15 backdrop-blur-md rounded-2xl p-3 border border-white/20">
+              <div class="text-xs text-indigo-100 font-medium">最終總分</div>
+              <div id="result-total-score" class="text-xl sm:text-2xl font-black text-amber-300 mt-0.5">850</div>
+            </div>
+            <div class="bg-white/15 backdrop-blur-md rounded-2xl p-3 border border-white/20">
+              <div class="text-xs text-indigo-100 font-medium">辨識正確</div>
+              <div class="text-xl sm:text-2xl font-black mt-0.5"><span id="result-correct-count">7</span> / 7</div>
+            </div>
+            <div class="bg-white/15 backdrop-blur-md rounded-2xl p-3 border border-white/20">
+              <div class="text-xs text-indigo-100 font-medium">最高連勝</div>
+              <div class="text-xl sm:text-2xl font-black text-cyan-300 mt-0.5"><span id="result-max-combo">7</span> 連勝</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 三大防詐鐵則總結卡片 -->
+        <div class="p-6 sm:p-8 space-y-6">
+          <div>
+            <h3 class="text-center font-black text-slate-900 text-lg sm:text-xl mb-1">
+              🛡️ 玩家必記：遊戲防詐三大鐵則
+            </h3>
+            <p class="text-center text-xs sm:text-sm text-slate-500 mb-4">
+              遇到任何「免費點數、稀有造型、幸運中獎」訊息，立刻檢查這三點：
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-center space-y-1.5">
+                <div class="w-11 h-11 rounded-2xl bg-rose-600 text-white mx-auto flex items-center justify-center text-lg shadow-sm">
+                  <i class="fa-solid fa-hand-holding-dollar"></i>
+                </div>
+                <h4 class="font-black text-rose-900 text-base">1. 不先匯款</h4>
+                <p class="text-xs text-rose-800/80 leading-relaxed">
+                  真正的免費獎勵<strong>絕不會</strong>要求先買點數卡、付手續費或帳號驗證保證金。
+                </p>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-center space-y-1.5">
+                <div class="w-11 h-11 rounded-2xl bg-amber-600 text-white mx-auto flex items-center justify-center text-lg shadow-sm">
+                  <i class="fa-solid fa-user-lock"></i>
+                </div>
+                <h4 class="font-black text-amber-900 text-base">2. 不給帳密</h4>
+                <p class="text-xs text-amber-800/80 leading-relaxed">
+                  看清網址網域，切勿在來路不明的外部網頁輸入遊戲帳號與密碼。
+                </p>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-center space-y-1.5">
+                <div class="w-11 h-11 rounded-2xl bg-indigo-600 text-white mx-auto flex items-center justify-center text-lg shadow-sm">
+                  <i class="fa-solid fa-comment-sms"></i>
+                </div>
+                <h4 class="font-black text-indigo-900 text-base">3. 不交驗證碼</h4>
+                <p class="text-xs text-indigo-800/80 leading-relaxed">
+                  手機簡訊驗證碼（OTP）是帳號最後防線，<strong>客服與好友都無權索取</strong>。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 關卡回顧列表 -->
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
+            <h4 class="font-bold text-slate-800 text-sm mb-2.5 flex items-center gap-2">
+              <i class="fa-solid fa-list-check text-indigo-600"></i> 本局闖關紀錄總覽
+            </h4>
+            <div id="result-history-list" class="space-y-2 text-xs sm:text-sm">
+              <!-- 由 JS 動態填入每關作答結果 -->
+            </div>
+          </div>
+
+          <!-- 重新挑戰按鈕 -->
+          <div class="flex justify-center pt-2">
+            <button id="btn-restart-game" type="button" class="btn-game w-full sm:w-auto px-10 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-black text-lg shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2.5 cursor-pointer">
+              <i class="fa-solid fa-rotate-right"></i>
+              <span>再次挑戰衝高分</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- 頁尾免責與教學說明 -->
+  <footer class="w-full py-4 px-4 text-center text-xs text-slate-500 border-t border-slate-200/70 bg-white/60">
+    <p class="max-w-3xl mx-auto">
+      ⚠️ 教育宣導用途：本遊戲內所有遊戲名稱、網站連結、社群帳號與訊息內容均為<strong>虛構教學示意</strong>。如遇疑似詐騙，請撥打 165 反詐騙諮詢專線查證。
+    </p>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT 遊戲邏輯與關卡資料 ==================== -->
+  <script>
+    /**
+     * 音效模擬引擎 (使用 Tone.js 合成清脆的科技遊戲音效，不依賴任何外部音檔)
+     */
+    class SoundEngine {
+      constructor() {
+        this.enabled = true;
+        this.initialized = false;
+        this.synth = null;
+      }
+
+      async init() {
+        if (this.initialized) return;
+        try {
+          await Tone.start();
+          this.synth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: "triangle" },
+            envelope: { attack: 0.01, decay: 0.15, sustain: 0.1, release: 0.3 }
+          }).toDestination();
+          this.synth.volume.value = -8;
+          this.initialized = true;
+        } catch (e) {
+          console.warn("音訊初始化受限，將使用純視覺提示：", e);
+        }
+      }
+
+      showVisualToast(text) {
+        const toast = document.getElementById("sound-toast");
+        const toastText = document.getElementById("sound-toast-text");
+        if (!toast || !toastText) return;
+        toastText.textContent = text;
+        toast.classList.remove("opacity-0");
+        clearTimeout(this.toastTimer);
+        this.toastTimer = setTimeout(() => {
+          toast.classList.add("opacity-0");
+        }, 1600);
+      }
+
+      async playClick() {
+        this.showVisualToast("♪ 按鈕點擊");
+        if (!this.enabled) return;
+        await this.init();
+        if (this.synth) {
+          this.synth.triggerAttackRelease("C5", "32n");
+        }
+      }
+
+      async playCorrect() {
+        this.showVisualToast("♪ 答對獎勵音效！");
+        if (!this.enabled) return;
+        await this.init();
+        if (this.synth) {
+          const now = Tone.now();
+          this.synth.triggerAttackRelease("C5", "16n", now);
+          this.synth.triggerAttackRelease("E5", "16n", now + 0.08);
+          this.synth.triggerAttackRelease("G5", "8n", now + 0.16);
+        }
+      }
+
+      async playWrong() {
+        this.showVisualToast("♪ 警報：護盾受損！");
+        if (!this.enabled) return;
+        await this.init();
+        if (this.synth) {
+          const now = Tone.now();
+          this.synth.triggerAttackRelease("E3", "16n", now);
+          this.synth.triggerAttackRelease("Eb3", "8n", now + 0.12);
+        }
+      }
+
+      async playWin() {
+        this.showVisualToast("♪ 闖關通關 Fanfare！");
+        if (!this.enabled) return;
+        await this.init();
+        if (this.synth) {
+          const now = Tone.now();
+          this.synth.triggerAttackRelease("C5", "16n", now);
+          this.synth.triggerAttackRelease("E5", "16n", now + 0.1);
+          this.synth.triggerAttackRelease("G5", "16n", now + 0.2);
+          this.synth.triggerAttackRelease("C6", "4n", now + 0.3);
+        }
+      }
+    }
+
+    const soundFX = new SoundEngine();
+
+    /**
+     * 7 個精心設計的闖關題庫（全虛構教學示意）
+     */
+    const LEVELS = [
+      {
+        id: 1,
+        title: "世界頻道私訊中獎通知",
+        category: "遊戲內私訊",
+        isScam: true,
+        safeBtnText: "前往超商買點數卡領獎",
+        scamBtnText: "這是詐騙！拒絕付費並檢舉",
+        verdictBadge: "高風險詐騙（先付費陷阱）",
+        summary: "這是典型的「假免費、真斂財」詐騙！遊戲官方發送抽獎獎勵會直接寄送到遊戲內信箱，絕不會要求玩家自行去超商購買點數卡並提供序號作為「手續費」。",
+        clues: [
+          { type: "danger", text: "要求先購買「300 點數卡」繳納跨區手續費，違反「真免費不先付錢」原則。" },
+          { type: "danger", text: "點數卡序號一旦拍照或打字傳給對方，金額會瞬間被儲值洗走，完全無法追回。" },
+          { type: "danger", text: "發訊者只是一般玩家私訊視窗，並非系統自動發獎機制。" }
+        ],
+        renderHTML: () => `
+          <div class="max-w-lg mx-auto rounded-2xl bg-slate-900 text-slate-100 shadow-lg border border-slate-700 overflow-hidden">
+            <!-- 模擬遊戲聊天頂部 -->
+            <div class="px-4 py-2.5 bg-slate-800 border-b border-slate-700 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                <span class="font-bold text-xs sm:text-sm text-cyan-300">《星界傳說》世界頻道私訊</span>
+              </div>
+              <span class="text-[11px] text-slate-400 font-mono-code">ID: 8829104</span>
+            </div>
+            <!-- 訊息氣泡 -->
+            <div class="p-4 sm:p-5 space-y-3">
+              <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center font-black text-white shrink-0 shadow">
+                  GM
+                </div>
+                <div class="bg-slate-800 border border-amber-500/40 rounded-2xl rounded-tl-none p-3.5 text-xs sm:text-sm leading-relaxed space-y-2">
+                  <div class="flex items-center gap-2">
+                    <span class="font-bold text-amber-400">[系統派獎員_小琳]</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300">剛剛</span>
+                  </div>
+                  <p>🎉 恭喜幸運玩家！您的帳號已抽中《星界傳說》限量 <strong class="text-cyan-300">『幻影龍翼』永久飛行造型</strong>！</p>
+                  <p class="text-slate-300">因本次獎項為跨伺服器發放，請您先至鄰近超商購買 <strong class="text-rose-400 underline">300 元點數卡</strong> 繳納系統跨區手續費，並將<strong>卡號與密碼</strong>回傳給我，系統將立即自動發貨！</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 2,
+        title: "遊戲登入後主畫面彈出活動",
+        category: "遊戲內建系統",
+        isScam: false,
+        safeBtnText: "安全領取！直接點擊簽到",
+        scamBtnText: "這是詐騙！不敢亂點",
+        verdictBadge: "安全活動（官方原生介面）",
+        summary: "這是完全安全的官方遊戲內建活動！活動直接嵌入在官方 App 內部，不需要跳轉至外部陌生網站，也沒有索取帳號密碼、驗證碼或任何金錢。",
+        clues: [
+          { type: "safe", text: "直接於已登入的官方遊戲主畫面內互動，無跳轉外部可疑網址。" },
+          { type: "safe", text: "領取過程完全免費，無要求輸入密碼或提供手機驗證碼。" },
+          { type: "safe", text: "獎勵直接發放至遊戲內信箱或背包，符合正常遊戲運作邏輯。" }
+        ],
+        renderHTML: () => `
+          <div class="max-w-lg mx-auto rounded-2xl bg-gradient-to-b from-indigo-900 via-blue-900 to-slate-900 text-white shadow-lg border-2 border-indigo-400/50 overflow-hidden">
+            <!-- 模擬遊戲內建視窗標頭 -->
+            <div class="px-4 py-3 bg-indigo-950/80 border-b border-indigo-500/30 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i class="fa-solid fa-calendar-check text-amber-400"></i>
+                <span class="font-black text-sm sm:text-base tracking-wide">《星界傳說》三週年慶典簽到</span>
+              </div>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-indigo-500/40 text-indigo-200 border border-indigo-400/30">遊戲內建活動</span>
+            </div>
+            <!-- 簽到獎勵格子 -->
+            <div class="p-4 sm:p-5 space-y-4">
+              <p class="text-xs sm:text-sm text-indigo-200 text-center">
+                每日登入遊戲即可免費領取慶典好禮，獎勵將直接寄送至您的遊戲內信箱！
+              </p>
+              <div class="grid grid-cols-3 gap-2.5 text-center">
+                <div class="p-3 rounded-xl bg-amber-500/20 border-2 border-amber-400 relative">
+                  <span class="absolute -top-2 left-1/2 -translate-x-1/2 px-2 py-0.2 bg-amber-400 text-slate-900 font-black text-[10px] rounded-full">今日可領</span>
+                  <i class="fa-solid fa-gem text-cyan-300 text-2xl my-1"></i>
+                  <div class="font-black text-xs sm:text-sm">100 鑽石</div>
+                </div>
+                <div class="p-3 rounded-xl bg-white/5 border border-white/15 opacity-75">
+                  <div class="text-[10px] text-slate-300">第 2 天</div>
+                  <i class="fa-solid fa-coins text-amber-300 text-2xl my-1"></i>
+                  <div class="font-bold text-xs sm:text-sm">5,000 金幣</div>
+                </div>
+                <div class="p-3 rounded-xl bg-white/5 border border-white/15 opacity-75">
+                  <div class="text-[10px] text-slate-300">第 3 天</div>
+                  <i class="fa-solid fa-box-open text-purple-300 text-2xl my-1"></i>
+                  <div class="font-bold text-xs sm:text-sm">限定頭像框</div>
+                </div>
+              </div>
+              <div class="pt-1 text-center">
+                <div class="inline-block px-6 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs sm:text-sm shadow">
+                  點擊領取今日 100 鑽石（無需輸入帳密）
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 3,
+        title: "社群貼文附帶的點券領取網頁",
+        category: "外部釣魚網頁",
+        isScam: true,
+        safeBtnText: "輸入帳密領取 5,000 點券",
+        scamBtnText: "這是釣魚網站！立即關閉",
+        verdictBadge: "高風險詐騙（釣魚網站竊取帳密）",
+        summary: "這是標準的「釣魚網站（Phishing）」！詐騙集團會架設與官方相似的網站，並以免費點券為誘餌，一旦你在表單輸入帳號與密碼，你的整個遊戲帳號就會立刻被盜走。",
+        clues: [
+          { type: "danger", text: "觀察網址列：網域為不安全的 http:// 與可疑後綴 hero-arena-gift2026.net，並非遊戲官方網域。" },
+          { type: "danger", text: "要求直接輸入「遊戲密碼」：正常發放獎勵只需要公開的玩家 UID，絕對不需要你的密碼！" },
+          { type: "danger", text: "使用「剩餘名額 3 名」製造時間壓力，誘導玩家在慌張中交出帳號。" }
+        ],
+        renderHTML: () => `
+          <div class="max-w-lg mx-auto rounded-2xl bg-white shadow-lg border border-slate-300 overflow-hidden">
+            <!-- 模擬瀏覽器網址列 -->
+            <div class="px-3 py-2 bg-slate-200 border-b border-slate-300 flex items-center gap-2">
+              <div class="flex gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              </div>
+              <div class="flex-grow bg-white rounded-lg px-2.5 py-1 text-[11px] sm:text-xs font-mono-code text-slate-700 border border-slate-300 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                <i class="fa-solid fa-triangle-exclamation text-rose-500"></i>
+                <span class="text-rose-600 font-bold">http://</span><span>hero-arena-gift2026.net/claim</span>
+              </div>
+            </div>
+            <!-- 釣魚表單內容 -->
+            <div class="p-4 sm:p-5 bg-gradient-to-b from-purple-900 to-slate-900 text-white space-y-3.5">
+              <div class="text-center space-y-1">
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-black animate-pulse">
+                  🔥 限時福利！僅剩最後 3 個名額
+                </span>
+                <h4 class="font-black text-base sm:text-lg text-amber-300">《英雄競技場》5,000 點券免費發送中心</h4>
+                <p class="text-xs text-slate-300">請登入您的遊戲帳號與密碼，系統將自動把點券派發到倉庫！</p>
+              </div>
+              <div class="space-y-2.5 bg-white/10 p-3.5 rounded-xl border border-white/15">
+                <div>
+                  <label class="block text-[11px] text-slate-300 mb-1">遊戲登入帳號 / 電子信箱</label>
+                  <div class="w-full px-3 py-1.5 rounded-lg bg-slate-800/90 border border-slate-600 text-xs text-slate-400">請輸入您的帳號...</div>
+                </div>
+                <div>
+                  <label class="block text-[11px] text-rose-300 font-bold mb-1">遊戲登入密碼（必填）</label>
+                  <div class="w-full px-3 py-1.5 rounded-lg bg-slate-800/90 border border-rose-500/60 text-xs text-slate-400">••••••••••••</div>
+                </div>
+                <div class="pt-1 text-center">
+                  <span class="block w-full py-2 rounded-lg bg-amber-400 text-slate-950 font-black text-xs">立即綁定並領取 5,000 點券</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 4,
+        title: "線上客服小幫手私訊要求補發驗證",
+        category: "簡訊驗證碼詐騙",
+        isScam: true,
+        safeBtnText: "把 6 位數驗證碼傳給客服補發",
+        scamBtnText: "這是詐騙！絕不轉交驗證碼",
+        verdictBadge: "高風險詐騙（竊取 OTP 驗證碼）",
+        summary: "這是非常危險的「驗證碼劫持」手法！詐騙集團正在後台嘗試登入或修改你的帳號密碼，所以你的手機才會收到簡訊驗證碼。一旦把驗證碼念給對方，帳號與綁定支付工具都會被瞬間奪走！",
+        clues: [
+          { type: "danger", text: "索取手機「6 位數簡訊驗證碼（OTP）」：官方客服永遠不會向玩家索取簡訊驗證碼。" },
+          { type: "danger", text: "簡訊內容通常寫著「您正在進行密碼重設或登入驗證」，根本不是領取禮包。" },
+          { type: "danger", text: "要求「在 3 分鐘內回傳」是為了在驗證碼過期前完成盜號操作。" }
+        ],
+        renderHTML: () => `
+          <div class="max-w-lg mx-auto space-y-3">
+            <!-- 模擬私訊視窗 -->
+            <div class="rounded-2xl bg-white shadow-md border border-slate-200 overflow-hidden">
+              <div class="px-4 py-2.5 bg-blue-600 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <i class="fa-solid fa-headset"></i>
+                  <span class="font-bold text-xs sm:text-sm">官方線上客服小幫手_09</span>
+                </div>
+                <span class="text-[11px] bg-blue-800/70 px-2 py-0.5 rounded">私訊對話</span>
+              </div>
+              <div class="p-4 text-xs sm:text-sm text-slate-700 space-y-2 bg-slate-50">
+                <p>您好！系統偵測到您的「免費豪華禮包」發放失敗 😥</p>
+                <p>為了協助您手動補發獎勵，系統已發送一組 <strong class="text-rose-600">6 位數認證碼</strong> 到您的手機簡訊，請在 <strong class="text-rose-600">3 分鐘內</strong> 截圖或打字回傳給我核對！</p>
+              </div>
+            </div>
+
+            <!-- 模擬手機收到的真實簡訊通知 -->
+            <div class="rounded-2xl bg-slate-900 text-slate-100 p-3.5 border-l-4 border-amber-400 shadow flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+                <i class="fa-solid fa-comment-sms text-lg"></i>
+              </div>
+              <div class="text-xs space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-amber-300">手機系統簡訊通知</span>
+                  <span class="text-[10px] text-slate-400">剛剛</span>
+                </div>
+                <p class="text-slate-200 leading-relaxed">
+                  【帳號安全中心】您的驗證碼為 <span class="font-mono-code font-bold text-white bg-slate-700 px-1.5 py-0.5 rounded">849201</span>，您正在進行<strong>「變更綁定手機與重設密碼」</strong>，切勿將此驗證碼告知任何人！
+                </p>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 5,
+        title: "官方藍勾勾粉專公開通用禮包碼",
+        category: "官方社群活動",
+        isScam: false,
+        safeBtnText: "安全！自行開啟遊戲輸入序號",
+        scamBtnText: "這是詐騙！序號不能亂輸",
+        verdictBadge: "安全活動（官方公開通用序號）",
+        summary: "這是安全且常見的官方行銷方式！官方擁有平台認證藍勾勾，貼文中直接公開所有人都能使用的「通用禮包碼」，並且引導玩家「自行打開官方遊戲 App」在設定內兌換，完全不經由任何外部釣魚連結。",
+        clues: [
+          { type: "safe", text: "帳號具備平台官方認證藍勾勾，且歷史貼文紀錄完整。" },
+          { type: "safe", text: "公開通用兌換碼（VIP2026GIFT），沒有要求私訊索取個資或付費。" },
+          { type: "safe", text: "引導玩家「自行開啟遊戲 App 內建兌換功能」，無提供可疑外部登入連結。" }
+        ],
+        renderHTML: () => `
+          <div class="max-w-lg mx-auto rounded-2xl bg-white shadow-lg border border-slate-200 overflow-hidden">
+            <!-- 模擬社群貼文標頭 -->
+            <div class="p-4 flex items-center justify-between border-b border-slate-100">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-cyan-500 to-blue-600 text-white flex items-center justify-center font-black shadow-sm">
+                  賽博
+                </div>
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-black text-sm text-slate-900">《賽博衝刺》台灣官方粉絲團</span>
+                    <i class="fa-solid fa-circle-check text-blue-500 text-sm" title="官方認證帳號"></i>
+                  </div>
+                  <div class="text-[11px] text-slate-400">2 小時前 · 公開貼文</div>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-600 font-bold text-[11px]">官方公告</span>
+            </div>
+            <!-- 貼文內容 -->
+            <div class="p-4 sm:p-5 space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+              <p>🎊 感謝突破 100 萬下載！全服歡慶禮包碼大公開！</p>
+              <div class="p-3 rounded-xl bg-slate-100 border border-dashed border-indigo-400 text-center">
+                <div class="text-[11px] text-slate-500 mb-0.5">全服通用兌換序號</div>
+                <div class="font-mono-code font-black text-lg text-indigo-600 tracking-widest">VIP2026GIFT</div>
+              </div>
+              <p class="text-slate-600">
+                📌 <strong>領取方式：</strong>無需點擊任何外部網址，請大家直接開啟手機裡的《賽博衝刺》遊戲 App ➔ 點擊右上角「設定」➔「禮包兌換」輸入上方序號即可領取！
+              </p>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 6,
+        title: "中獎通知要求轉帳「帳號驗證金」",
+        category: "假中獎保證金詐騙",
+        isScam: true,
+        safeBtnText: "先轉帳 NT$500 驗證並等退款",
+        scamBtnText: "這是詐騙！拒絕轉帳任何費用",
+        verdictBadge: "高風險詐騙（保證金／驗證金話術）",
+        summary: "這是網路購物與遊戲抽獎最常見的「保證金詐騙」！詐騙集團會先讓你以為自己中了大獎，再編造「防機器人驗證金、解凍金、稅金」等藉口要求匯款，並謊稱「之後會一併退還」，一旦匯款就會被封鎖消失。",
+        clues: [
+          { type: "danger", text: "要求先轉帳 NT$500 作為「防機器人帳號驗證金」：任何先匯款才給獎的都是詐騙。" },
+          { type: "danger", text: "聲稱「領獎後連同獎勵一併退還」是經典安撫話術，目的就是讓你放下戒心匯出第一筆錢。" },
+          { type: "danger", text: "合法遊戲活動驗證身份只需綁定官方帳號，絕不會透過銀行轉帳來驗證真人。" }
+        ],
+        renderHTML: () => `
+          <div class="max-w-lg mx-auto rounded-2xl bg-white shadow-lg border border-amber-300 overflow-hidden">
+            <div class="bg-gradient-to-r from-amber-500 to-orange-500 px-4 py-3 text-white flex items-center justify-between">
+              <span class="font-black text-sm sm:text-base flex items-center gap-2">
+                <i class="fa-solid fa-award"></i> 《賽博衝刺》幸運大抽獎領獎中心
+              </span>
+              <span class="text-xs bg-black/20 px-2 py-0.5 rounded font-mono-code">NO.2026-998</span>
+            </div>
+            <div class="p-4 sm:p-5 space-y-3.5 text-xs sm:text-sm text-slate-700">
+              <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-center space-y-1">
+                <div class="text-amber-800 font-bold">🎉 恭喜您成為本期特等獎幸運得主！</div>
+                <div class="text-xl sm:text-2xl font-black text-orange-600">10,000 遊戲點幣（價值 NT$3,000）</div>
+              </div>
+              <p class="leading-relaxed">
+                ⚠️ <strong>領獎資格審核說明：</strong><br/>
+                為防止惡意工作室與機器人程式重複領獎，得獎者須先轉帳 <strong class="text-rose-600 underline">NT$500 元「帳號真人驗證金」</strong> 至指定核銷帳戶。系統核對款項無誤後，將在 10 分鐘內把獎勵與 <strong>NT$500 驗證金全額一併退還</strong>給您！
+              </p>
+              <div class="p-3 rounded-xl bg-slate-100 font-mono-code text-xs text-slate-600 flex justify-between items-center">
+                <span>指定核銷代碼：(822) 9012-XXXX-XXXX</span>
+                <span class="text-rose-600 font-bold">待繳納</span>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 7,
+        title: "遊戲好友私訊借帳號抽雙人神裝",
+        category: "假冒親友／盜號連鎖",
+        isScam: true,
+        safeBtnText: "好兄弟沒問題！借帳號並傳驗證碼",
+        scamBtnText: "這是詐騙！好友帳號可能被盜了",
+        verdictBadge: "高風險詐騙（假冒好友連鎖盜號）",
+        summary: "這是最容易讓人鬆懈的「熟人社交工程詐騙」！你的遊戲好友帳號很可能已經先被盜走了，現在背後打字的是詐騙集團。他們會利用朋友之間的信任，騙取你的帳密或簡訊驗證碼，把你變成下一個受害者！",
+        clues: [
+          { type: "danger", text: "平常不會突然借帳號的朋友，突然傳來「雙人免費抽頂級神裝」活動並索取帳密。" },
+          { type: "danger", text: "同時索取「簡訊驗證碼拍照」，一旦傳給對方，你的帳號也會立刻易主並被用來騙其他朋友。" },
+          { type: "danger", text: "遇到親友在網路上借錢、借帳號或要驗證碼，務必透過電話或當面等「其他管道」親自確認！" }
+        ],
+        renderHTML: () => `
+          <div class="max-w-lg mx-auto rounded-2xl bg-slate-800 text-white shadow-lg border border-slate-700 overflow-hidden">
+            <!-- 模擬通訊軟體 / 好友對話 -->
+            <div class="px-4 py-3 bg-slate-900 border-b border-slate-700 flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-emerald-500 flex items-center justify-center font-black text-slate-900 text-xs">
+                  阿凱
+                </div>
+                <div>
+                  <div class="font-bold text-xs sm:text-sm flex items-center gap-1.5">
+                    <span>公會戰友－阿凱</span>
+                    <span class="text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300">好友名單</span>
+                  </div>
+                  <div class="text-[10px] text-slate-400">線上中</div>
+                </div>
+              </div>
+              <i class="fa-solid fa-ellipsis-vertical text-slate-400"></i>
+            </div>
+
+            <div class="p-4 sm:p-5 space-y-3 text-xs sm:text-sm">
+              <div class="bg-slate-700/80 rounded-2xl rounded-tl-none p-3.5 max-w-[90%] space-y-2 leading-relaxed">
+                <p>欸！在嗎？我這邊剛拿到一個隱藏版的「雙人組隊免費抽頂級神裝」名額，只差一個人就能直接領保底大獎！🔥</p>
+                <p>你把你的<strong>遊戲帳號跟密碼</strong>借我登一下綁定隊伍，或是把剛寄到你手機的<strong>簡訊驗證碼拍給我看</strong>，我們一起拿免費神裝！快點快點！</p>
+              </div>
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    /**
+     * 遊戲核心狀態管理
+     */
+    const gameState = {
+      currentIndex: 0,
+      score: 0,
+      shields: 3,
+      combo: 0,
+      maxCombo: 0,
+      correctCount: 0,
+      answeredCurrent: false,
+      history: [] // 紀錄每關作答情況
+    };
+
+    // DOM 元素快取
+    const screens = {
+      start: document.getElementById("screen-start"),
+      game: document.getElementById("screen-game"),
+      result: document.getElementById("screen-result")
+    };
+
+    function switchScreen(targetName) {
+      Object.values(screens).forEach(el => el.classList.add("hidden"));
+      screens[targetName].classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /**
+     * 更新頂部 HUD 狀態列
+     */
+    function updateHUD() {
+      const total = LEVELS.length;
+      const currentNum = gameState.currentIndex + 1;
+      const levelData = LEVELS[gameState.currentIndex];
+
+      document.getElementById("hud-current-level").textContent = currentNum;
+      document.getElementById("hud-total-levels").textContent = total;
+      document.getElementById("hud-category-tag").textContent = levelData.category;
+      document.getElementById("hud-score").textContent = gameState.score;
+
+      // 更新進度條
+      const progressPct = (currentNum / total) * 100;
+      document.getElementById("hud-progress-bar").style.width = `${progressPct}%`;
+
+      // 更新護盾圖示
+      const shieldsContainer = document.getElementById("hud-shields");
+      shieldsContainer.innerHTML = "";
+      for (let i = 0; i < 3; i++) {
+        const icon = document.createElement("i");
+        if (i < gameState.shields) {
+          icon.className = "fa-solid fa-shield-heart text-rose-500 text-sm transition-transform duration-300";
+        } else {
+          icon.className = "fa-solid fa-shield text-slate-300 text-sm";
+        }
+        shieldsContainer.appendChild(icon);
+      }
+
+      // 更新連勝 Combo 徽章
+      const comboBadge = document.getElementById("hud-combo-badge");
+      if (gameState.combo >= 2) {
+        comboBadge.classList.remove("hidden");
+        comboBadge.classList.add("flex");
+        document.getElementById("hud-combo-count").textContent = gameState.combo;
+      } else {
+        comboBadge.classList.add("hidden");
+        comboBadge.classList.remove("flex");
+      }
+    }
+
+    /**
+     * 載入並渲染指定關卡
+     */
+    function loadLevel(index) {
+      gameState.currentIndex = index;
+      gameState.answeredCurrent = false;
+      const level = LEVELS[index];
+
+      updateHUD();
+
+      // 重置卡片動畫
+      const card = document.getElementById("scenario-card");
+      card.classList.remove("animate-card-in", "animate-shake");
+      void card.offsetWidth; // 觸發重繪
+      card.classList.add("animate-card-in");
+
+      // 填入情境模擬 UI
+      document.getElementById("scenario-render-area").innerHTML = level.renderHTML();
+
+      // 設定抉擇按鈕文字與顯示狀態
+      document.getElementById("label-choice-safe").textContent = level.safeBtnText;
+      document.getElementById("label-choice-scam").textContent = level.scamBtnText;
+
+      const decisionArea = document.getElementById("decision-buttons-area");
+      decisionArea.classList.remove("hidden");
+
+      // 隱藏解析面板
+      document.getElementById("feedback-panel").classList.add("hidden");
+    }
+
+    /**
+     * 處理玩家作答邏輯
+     * @param {boolean} playerChoseScam - 玩家是否選擇「這是詐騙」
+     */
+    function handlePlayerDecision(playerChoseScam) {
+      if (gameState.answeredCurrent) return;
+      gameState.answeredCurrent = true;
+
+      const level = LEVELS[gameState.currentIndex];
+      const isCorrect = (playerChoseScam === level.isScam);
+
+      // 隱藏抉擇按鈕
+      document.getElementById("decision-buttons-area").classList.add("hidden");
+
+      const banner = document.getElementById("feedback-banner");
+      const iconBox = document.getElementById("feedback-icon-box");
+      const icon = document.getElementById("feedback-icon");
+      const title = document.getElementById("feedback-title");
+      const scorePill = document.getElementById("feedback-score-pill");
+      const subtitle = document.getElementById("feedback-subtitle");
+      const verdictBadge = document.getElementById("feedback-verdict-badge");
+
+      if (isCorrect) {
+        soundFX.playCorrect();
+        gameState.correctCount++;
+        gameState.combo++;
+        if (gameState.combo > gameState.maxCombo) {
+          gameState.maxCombo = gameState.combo;
+        }
+
+        // 基礎 100 分 + 連勝加分 (第2連勝起每連勝 +20 分)
+        const bonus = gameState.combo >= 2 ? (gameState.combo - 1) * 20 : 0;
+        const earned = 100 + bonus;
+        gameState.score += earned;
+
+        banner.className = "p-4 sm:p-5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-emerald-50 border border-emerald-200 text-emerald-950";
+        iconBox.className = "w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0 shadow-sm bg-emerald-500 text-white";
+        icon.className = "fa-solid fa-circle-check";
+        title.textContent = level.isScam ? "判斷正確！成功識破詐騙陷阱" : "判斷正確！安心領取官方福利";
+        scorePill.className = "px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-600 text-white";
+        scorePill.textContent = bonus > 0 ? `+${earned} 分 (含連勝 +${bonus})` : `+${earned} 分`;
+        subtitle.textContent = level.isScam
+          ? "你成功守住了帳號與錢包，沒有掉入詐騙集團的圈套！"
+          : "你精準辨識出這是合法安全的遊戲內建／官方社群活動，不會錯失正常福利！";
+      } else {
+        soundFX.playWrong();
+        gameState.combo = 0;
+        if (gameState.shields > 0) {
+          gameState.shields--;
+        }
+
+        // 觸發卡片震動回饋
+        const card = document.getElementById("scenario-card");
+        card.classList.remove("animate-shake");
+        void card.offsetWidth;
+        card.classList.add("animate-shake");
+
+        banner.className = "p-4 sm:p-5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-rose-50 border border-rose-200 text-rose-950";
+        iconBox.className = "w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shrink-0 shadow-sm bg-rose-500 text-white";
+        icon.className = "fa-solid fa-shield-virus";
+        title.textContent = level.isScam ? "警報！差點掉入詐騙陷阱" : "太緊張啦！這是真正的官方安全活動";
+        scorePill.className = "px-2.5 py-0.5 rounded-full text-xs font-black bg-rose-600 text-white";
+        scorePill.textContent = "防詐護盾受損";
+        subtitle.textContent = level.isScam
+          ? "如果真的照做，你的點數、金錢或整個遊戲帳號都會被盜走！"
+          : "只要確認沒有要求付費、給密碼或交出驗證碼，官方正常活動是可以放心參與的喔！";
+      }
+
+      // 紀錄本關結果
+      gameState.history.push({
+        id: level.id,
+        title: level.title,
+        isScam: level.isScam,
+        isCorrect: isCorrect
+      });
+
+      // 更新頂部數據
+      updateHUD();
+
+      // 設定風險雷達解析內容
+      if (level.isScam) {
+        verdictBadge.className = "px-3 py-1 rounded-full text-xs font-black bg-rose-100 text-rose-700 border border-rose-200";
+      } else {
+        verdictBadge.className = "px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-700 border border-emerald-200";
+      }
+      verdictBadge.textContent = level.verdictBadge;
+      document.getElementById("feedback-summary").textContent = level.summary;
+
+      const cluesList = document.getElementById("feedback-clues-list");
+      cluesList.innerHTML = "";
+      level.clues.forEach(clue => {
+        const li = document.createElement("li");
+        li.className = "flex items-start gap-2.5 bg-white p-2.5 rounded-xl border border-slate-200/80";
+        const badgeIcon = clue.type === "danger"
+          ? `<i class="fa-solid fa-flag text-rose-500 mt-0.5 shrink-0"></i>`
+          : `<i class="fa-solid fa-check-double text-emerald-500 mt-0.5 shrink-0"></i>`;
+        li.innerHTML = `${badgeIcon}<span>${clue.text}</span>`;
+        cluesList.appendChild(li);
+      });
+
+      // 設定下一關按鈕文字
+      const nextBtnLabel = document.getElementById("btn-next-label");
+      if (gameState.currentIndex + 1 >= LEVELS.length) {
+        nextBtnLabel.textContent = "查看最終防詐評級";
+      } else {
+        nextBtnLabel.textContent = `前往第 ${gameState.currentIndex + 2} 關`;
+      }
+
+      // 展開解析面板
+      const feedbackPanel = document.getElementById("feedback-panel");
+      feedbackPanel.classList.remove("hidden");
+      setTimeout(() => {
+        feedbackPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }, 100);
+    }
+
+    /**
+     * 顯示最終結算畫面
+     */
+    function showResults() {
+      soundFX.playWin();
+      switchScreen("result");
+
+      document.getElementById("result-total-score").textContent = gameState.score;
+      document.getElementById("result-correct-count").textContent = gameState.correctCount;
+      document.getElementById("result-max-combo").textContent = gameState.maxCombo;
+
+      // 根據答對題數評定稱號
+      const rankBadge = document.getElementById("result-rank-badge");
+      const rankDesc = document.getElementById("result-rank-desc");
+      const headerBg = document.getElementById("result-header-bg");
+
+      if (gameState.correctCount === LEVELS.length) {
+        rankBadge.textContent = "🏆 SSS級 數位防詐大師";
+        rankDesc.textContent = "滿分通關！你具備火眼金睛，既能識破所有詐騙花招，也能安心享受真正安全的官方福利！";
+        headerBg.className = "bg-gradient-to-r from-indigo-600 via-blue-600 to-emerald-500 p-6 sm:p-10 text-white text-center relative overflow-hidden";
+      } else if (gameState.correctCount >= 5) {
+        rankBadge.textContent = "🛡️ A級 謹慎冒險家";
+        rankDesc.textContent = "表現非常優秀！你已經掌握了絕大多數的防詐關鍵，再複習一下失誤的關卡就無懈可擊了！";
+        headerBg.className = "bg-gradient-to-r from-indigo-600 via-purple-600 to-blue-600 p-6 sm:p-10 text-white text-center relative overflow-hidden";
+      } else if (gameState.correctCount >= 3) {
+        rankBadge.textContent = "⚔️ B級 見習守護者";
+        rankDesc.textContent = "還不錯，但面對假客服或好友帳號被盜的陷阱時仍有一點風險，牢記三大防詐鐵則再挑戰一次吧！";
+        headerBg.className = "bg-gradient-to-r from-amber-600 via-orange-600 to-indigo-600 p-6 sm:p-10 text-white text-center relative overflow-hidden";
+      } else {
+        rankBadge.textContent = "⚠️ C級 容易上當的初心者";
+        rankDesc.textContent = "危險警報！你的虛擬寶物與帳號很容易被免費獎勵誘餌騙走，快把下方「三大防詐鐵則」記熟再來挑戰！";
+        headerBg.className = "bg-gradient-to-r from-rose-600 via-red-600 to-orange-600 p-6 sm:p-10 text-white text-center relative overflow-hidden";
+      }
+
+      // 渲染本局關卡回顧列表
+      const historyList = document.getElementById("result-history-list");
+      historyList.innerHTML = "";
+      gameState.history.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "flex items-center justify-between p-2.5 rounded-xl bg-white border border-slate-200/80";
+        const typeTag = item.isScam
+          ? `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-bold text-[11px]">詐騙陷阱</span>`
+          : `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold text-[11px]">安全活動</span>`;
+        const statusIcon = item.isCorrect
+          ? `<span class="text-emerald-600 font-black flex items-center gap-1"><i class="fa-solid fa-check"></i> 答對</span>`
+          : `<span class="text-rose-600 font-black flex items-center gap-1"><i class="fa-solid fa-xmark"></i> 答錯</span>`;
+
+        row.innerHTML = `
+          <div class="flex items-center gap-2 truncate pr-2">
+            <span class="font-bold text-slate-400">#${item.id}</span>
+            ${typeTag}
+            <span class="font-medium text-slate-800 truncate">${item.title}</span>
+          </div>
+          <div class="shrink-0">${statusIcon}</div>
+        `;
+        historyList.appendChild(row);
+      });
+    }
+
+    /**
+     * 初始化與重新開始遊戲
+     */
+    function startNewGame() {
+      soundFX.playClick();
+      gameState.currentIndex = 0;
+      gameState.score = 0;
+      gameState.shields = 3;
+      gameState.combo = 0;
+      gameState.maxCombo = 0;
+      gameState.correctCount = 0;
+      gameState.answeredCurrent = false;
+      gameState.history = [];
+
+      switchScreen("game");
+      loadLevel(0);
+    }
+
+    // ==================== 事件監聽綁定 ====================
+    document.getElementById("btn-start-game").addEventListener("click", startNewGame);
+    document.getElementById("btn-restart-game").addEventListener("click", startNewGame);
+
+    document.getElementById("btn-choice-safe").addEventListener("click", () => {
+      handlePlayerDecision(false); // 玩家認為是安全的
+    });
+
+    document.getElementById("btn-choice-scam").addEventListener("click", () => {
+      handlePlayerDecision(true); // 玩家認為是詐騙
+    });
+
+    document.getElementById("btn-next-level").addEventListener("click", () => {
+      soundFX.playClick();
+      if (gameState.currentIndex + 1 < LEVELS.length) {
+        loadLevel(gameState.currentIndex + 1);
+      } else {
+        showResults();
+      }
+    });
+
+    // 音效開關按鈕控制
+    document.getElementById("toggle-sound-btn").addEventListener("click", () => {
+      soundFX.enabled = !soundFX.enabled;
+      const label = document.getElementById("sound-status-label");
+      const bars = document.querySelectorAll(".sound-bar");
+      if (soundFX.enabled) {
+        label.textContent = "音效開啟";
+        bars.forEach(b => b.style.animationPlayState = "running");
+        soundFX.playClick();
+      } else {
+        label.textContent = "音效靜音";
+        bars.forEach(b => b.style.animationPlayState = "paused");
+      }
+    });
+  </script>
+</body>
+</html>

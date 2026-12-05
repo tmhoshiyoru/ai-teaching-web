@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C++ 邏輯防衛隊：網路防詐大冒險</title>
+    <style>
+        /* === 基礎全域視覺設定 === */
+        :root {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --primary: #38bdf8;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --text-light: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --code-bg: #090d16;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-light);
+            line-height: 1.5;
+            padding: 12px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .game-wrapper {
+            max-width: 800px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* 頁首標題 */
+        header {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 12px 16px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        header h1 {
+            font-size: 1.2rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 15px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        .stat-item {
+            background: rgba(15, 23, 42, 0.6);
+            padding: 4px 10px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        /* === 上方：遊戲主畫面 Canvas === */
+        .canvas-area {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            max-height: 380px;
+            background: radial-gradient(circle at center, #1e293b 0%, #0b1120 100%);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid var(--border-color);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* 畫面上方的題目卡片蓋板 */
+        .question-card-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-height: 85%;
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid var(--primary);
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.2);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            backdrop-filter: blur(4px);
+            overflow-y: auto;
+        }
+
+        .q-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 6px;
+        }
+
+        .q-tag {
+            background: var(--primary);
+            color: #0f172a;
+            font-size: 0.75rem;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        .q-sender {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .q-content {
+            font-size: 1rem;
+            line-height: 1.5;
+            color: #f1f5f9;
+            background: rgba(255,255,255,0.05);
+            padding: 10px;
+            border-radius: 8px;
+            border-left: 3px solid var(--primary);
+        }
+
+        /* === 下方：控制按鈕區 === */
+        .controls-area {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 14px;
+            border-radius: 10px;
+            border: none;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(2px);
+        }
+
+        .btn-fraud {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+
+        .btn-fraud:hover:not(:disabled) {
+            background: linear-gradient(135deg, #f87171 0%, #ef4444 100%);
+            box-shadow: 0 0 12px rgba(239, 68, 68, 0.5);
+        }
+
+        .btn-safe {
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+            color: white;
+        }
+
+        .btn-safe:hover:not(:disabled) {
+            background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
+            box-shadow: 0 0 12px rgba(34, 197, 94, 0.5);
+        }
+
+        .btn-cpp-info {
+            grid-column: span 2;
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid var(--border-color);
+            color: var(--primary);
+            font-size: 0.9rem;
+            padding: 8px;
+        }
+
+        .btn-cpp-info:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: rgba(56, 189, 248, 0.1);
+        }
+
+        /* === 結果彈窗 (Modal) 與解析 === */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.85);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            padding: 15px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-card {
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 14px;
+            max-width: 550px;
+            width: 100%;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transform: scale(0.95);
+            transition: transform 0.25s ease;
+        }
+
+        .modal-overlay.active .modal-card {
+            transform: scale(1);
+        }
+
+        .result-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-correct { color: var(--success); }
+        .result-wrong { color: var(--danger); }
+
+        .explanation-text {
+            font-size: 0.95rem;
+            color: #cbd5e1;
+            background: rgba(15, 23, 42, 0.5);
+            padding: 10px 12px;
+            border-radius: 8px;
+        }
+
+        .cpp-logic-box {
+            background: var(--code-bg);
+            border: 1px solid #1e3a8a;
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: #facc15;
+        }
+
+        .cpp-logic-box h4 {
+            color: var(--primary);
+            margin-bottom: 4px;
+            font-family: -apple-system, sans-serif;
+        }
+
+        .modal-next-btn {
+            background: var(--primary);
+            color: #0f172a;
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+
+        .modal-next-btn:hover {
+            background: #7dd3fc;
+        }
+
+        /* 遊戲結束與重新開始 */
+        .game-over-panel {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-wrapper">
+    <!-- 頂部防護狀態列 -->
+    <header>
+        <h1>🛡️ 網路防詐大冒險</h1>
+        <div class="stats-bar">
+            <div class="stat-item">關卡: <span id="currentLevel" style="color: var(--primary);">1 / 8</span></div>
+            <div class="stat-item">防火牆血量: <span id="healthVal" style="color: var(--success);">100%</span></div>
+            <div class="stat-item">得分: <span id="scoreVal" style="color: var(--warning);">0</span></div>
+        </div>
+    </header>
+
+    <!-- 上方：遊戲視覺與題目呈現 Canvas 區域 -->
+    <div class="canvas-area" id="canvasContainer">
+        <canvas id="gameCanvas"></canvas>
+        
+        <!-- 動態題目卡片 overlay -->
+        <div class="question-card-overlay" id="questionOverlay">
+            <div class="q-header">
+                <span class="q-tag" id="qCategory">類別：投資通訊</span>
+                <span class="q-sender" id="qSender">來自: 未知號碼 / LINE 訊息</span>
+            </div>
+            <div class="q-content" id="qContent">
+                載入題目中...
+            </div>
+        </div>
+    </div>
+
+    <!-- 下方：操作按鈕區 -->
+    <div class="controls-area">
+        <div class="action-buttons">
+            <button id="btnFraud" class="btn btn-fraud">
+                <span>🚨 這是詐騙！</span>
+            </button>
+            <button id="btnSafe" class="btn btn-safe">
+                <span>✅ 安全正常</span>
+            </button>
+            <button id="btnCppLogic" class="btn btn-cpp-info">
+                <span>💻 顯示 C++ 邏輯防衛程式碼說明</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- 答題解析與結果彈窗 Modal -->
+<div class="modal-overlay" id="resultModal">
+    <div class="modal-card">
+        <div class="result-title" id="resultTitle">
+            <span>判定結果</span>
+        </div>
+
+        <div class="explanation-text" id="resultExplanation">
+            詳細解析內容...
+        </div>
+
+        <div class="cpp-logic-box">
+            <h4>💡 C++ 迴圈與條件防禦觀念：</h4>
+            <div id="cppCodeText">
+                // C++ Logic Demonstration
+            </div>
+        </div>
+
+        <button class="modal-next-btn" id="btnNextQuestion">下一題 (Next Step) ➔</button>
+    </div>
+</div>
+
+<script>
+    /* === 題目資料庫 (包含詐騙與混淆的正常題目) === */
+    const QUESTION_BANK = [
+        {
+            id: 1,
+            category: "投資陷阱",
+            sender: "簡訊 / 陌生 LINE 帳號",
+            content: "【飆股推薦】台股極密內部消息！專業導師帶盤，保證獲利 300%，無風險翻倍！請點擊連結加入 VIP 獲利社群：http://bit.ly/fake-stock-x89",
+            isFraud: true,
+            explanation: "【詐騙特徵】宣稱「保證獲利」、「無風險」、「高報酬」都是經典詐騙關鍵字！合法機構絕不會保證獲利，且網址為縮網址未知連結。",
+            cppLogic: `// 詐騙特徵：條件必定觸發陷阱
+bool guaranteedProfit = true;
+bool zeroRisk = true;
+if (guaranteedProfit && zeroRisk) {
+    cout << "警示：違背經濟規律！判定為 Scam!" << endl;
+}`
+        },
+        {
+            id: 2,
+            category: "購物與信用卡",
+            sender: "知名電商網購平台簡訊",
+            content: "【出貨通知】您訂購的『C++程式設計入門』課本已送達指定超商。請於7天內憑取件簡訊及付款金額 $450 元前往取貨。查詢訂單可登入官方 APP。",
+            isFraud: false,
+            explanation: "【正常訊息】這是標準的物流通知，未要求點擊未知外部連結、未要求匯款至個人私密帳戶，並提示使用官方 APP 查詢訂單。",
+            cppLogic: `// 正常流程：驗證官方管道
+if (isOfficialAPP && !hasSuspiciousLink) {
+    cout << "狀態：安全取貨訊息" << endl;
+}`
+        },
+        {
+            id: 3,
+            category: "解除分期詐騙",
+            sender: "自稱電商客服電話 (+886...)",
+            content: "您好！因為系統工作人員操作失誤，將您上個月的訂單設成了『重複扣款 12 期團購』！請立刻配合我們前往 ATM 操作『解除設定』，否則今晚會被扣款！",
+            isFraud: true,
+            explanation: "【詐騙特徵】ATM 只有「轉帳與提款」功能，完全沒有任何「取消設定」或「解約」功能！接到帶有 +886 的電話宣稱操作 ATM 必為詐騙。",
+            cppLogic: `// 迴圈詐騙：利用恐懼威脅強制匯款
+while (userIsPanicked) {
+    // ATM 功能只有轉帳(TRANSFER)，沒有解除(CANCEL)
+    if (requestedAction == "ATM_CANCEL") {
+        triggerSecurityAlert("騙局！ATM 無法解除扣款！");
+        break;
+    }
+}`
+        },
+        {
+            id: 4,
+            category: "網購假買家/賣家",
+            sender: "二手拍賣平台聊聊訊息",
+            content: "買家：『你好，我想買這個商品！但我結帳時系統顯示「賣家尚未簽署金流保障協定」，導致我無法付款！請點這連結找客服簽署驗證：http://seller-verify-service.net』",
+            isFraud: true,
+            explanation: "【詐騙特徵】這是目前非常流行的「假買家騙賣家」手法。拍賣平台不會要求賣家透過外部連結進行第三方驗證或轉帳保證金。",
+            cppLogic: `// 條件判定：是否為平台內管道
+if (linkUrl.find("official-domain.com") == string::npos) {
+    cout << "攔截：外部釣魚網址！請勿點擊！" << endl;
+}`
+        },
+        {
+            id: 5,
+            category: "雙重驗證資訊Security",
+            sender: "Google 官方安全團隊",
+            content: "【Google 帳號安全警訊】您的 Google 帳號嘗試從新裝置登入。您的一次性驗證碼 (OTP) 為：[ 839201 ]。如非本人操作，請立刻更改密碼。注意：請勿將此碼告知任何人。",
+            isFraud: false,
+            explanation: "【正常訊息】這是真實的二階段驗證簡訊，簡訊中特別提醒「請勿告知任何人」，官方不會向您索取驗證碼。",
+            cppLogic: `// 安全原則：OTP 密碼不可洩漏
+int otp = 839201;
+if (askedByOthers(otp)) {
+    denyAccess(); // 絕不傳給任何人
+}`
+        },
+        {
+            id: 6,
+            category: "社交求職與打工",
+            sender: "社團徵才貼文",
+            content: "【輕鬆兼職】在家打字/整理資料，日領 $3,000 元！無需經驗，時間自由！只需先提供您的銀行存摺與提款卡進行「薪資轉帳帳戶登記」即可上工。",
+            isFraud: true,
+            explanation: "【詐騙特徵】要求提供「提款卡與密碼」或「存摺正本」就是詐騙！這會讓你變成洗錢的人頭帳戶（人頭戶犯罪）。正式工作絕不會索取提款卡。",
+            cppLogic: `// 危險防衛機制
+if (requestItem == "BANK_CARD" || requestItem == "CARD_PASSWORD") {
+    reportToPolice165(); // 觸發 165 反詐騙報告
+}`
+        },
+        {
+            id: 7,
+            category: "政府/公共服務",
+            sender: "電子發票整合服務平台",
+            content: "【載具中獎通知】恭喜您！113年7-8月期統一發票中獎 $500 元。請於 11/05 前登入財政部電子發票整合服務平台官方網站 (https://einvoice.nat.gov.tw) 進行獎金領取與儲值。",
+            isFraud: false,
+            explanation: "【正常訊息】提供的網址為政府官方網址 `.gov.tw`，且未隨附奇特的縮網址或要求先支付手續費。",
+            cppLogic: `// 網域名稱檢驗 (Domain check)
+if (domain.substr(domain.length() - 7) == ".gov.tw") {
+    cout << "官方政府單位網址，通過驗證" << endl;
+}`
+        },
+        {
+            id: 8,
+            category: "點數與詐騙通訊",
+            sender: "熟識朋友的 LINE 帳號",
+            content: "『嗨！在嗎？我現在手機門號收不到簡訊，可以借用你的手機號碼幫我收一個簡訊認證碼嗎？收到了傳給我，拜託很急！』",
+            isFraud: true,
+            explanation: "【詐騙特徵】朋友的帳號已被盜用！協助接收並提供認證碼會導致你自己的帳號（如 LINE、電信小額付款）被盜用或刷退。",
+            cppLogic: `// 社交工程判定
+for (int attempt = 0; attempt < 1; attempt++) {
+    if (request == "HELP_RECEIVE_OTP") {
+        cout << "警告：朋友帳號已被盜用，請先打電話確認本人！" << endl;
+    }
+}`
+        }
+    ];
+
+    /* === 遊戲狀態變數 === */
+    let currentQIndex = 0;
+    let score = 0;
+    let health = 100;
+    let canvas, ctx;
+    let animFrameId = null;
+    let animTime = 0;
+
+    // DOM 元素引用
+    const currentLevelEl = document.getElementById('currentLevel');
+    const healthValEl = document.getElementById('healthVal');
+    const scoreValEl = document.getElementById('scoreVal');
+    
+    const qCategoryEl = document.getElementById('qCategory');
+    const qSenderEl = document.getElementById('qSender');
+    const qContentEl = document.getElementById('qContent');
+    const questionOverlay = document.getElementById('questionOverlay');
+
+    const btnFraud = document.getElementById('btnFraud');
+    const btnSafe = document.getElementById('btnSafe');
+    const btnCppLogic = document.getElementById('btnCppLogic');
+
+    const resultModal = document.getElementById('resultModal');
+    const resultTitle = document.getElementById('resultTitle');
+    const resultExplanation = document.getElementById('resultExplanation');
+    const cppCodeText = document.getElementById('cppCodeText');
+    const btnNextQuestion = document.getElementById('btnNextQuestion');
+
+    window.onload = function() {
+        canvas = document.getElementById('gameCanvas');
+        ctx = canvas.getContext('2d');
+        resizeCanvas();
+
+        window.addEventListener('resize', resizeCanvas);
+
+        // 按鈕監聽
+        btnFraud.addEventListener('click', () => handleAnswer(true));
+        btnSafe.addEventListener('click', () => handleAnswer(false));
+        btnCppLogic.addEventListener('click', toggleCppModalPreview);
+        btnNextQuestion.addEventListener('click', nextQuestion);
+
+        loadQuestion(currentQIndex);
+        animate();
+    };
+
+    function resizeCanvas() {
+        const container = document.getElementById('canvasContainer');
+        canvas.width = container.clientWidth;
+        canvas.height = container.clientHeight;
+    }
+
+    /* === 載入與呈現題目 === */
+    function loadQuestion(index) {
+        if (index >= QUESTION_BANK.length) {
+            showGameOver();
+            return;
+        }
+
+        const q = QUESTION_BANK[index];
+        currentLevelEl.innerText = `${index + 1} / ${QUESTION_BANK.length}`;
+        qCategoryEl.innerText = `類別：${q.category}`;
+        qSenderEl.innerText = `來自: ${q.sender}`;
+        qContentEl.innerText = q.content;
+
+        questionOverlay.style.display = 'flex';
+        btnFraud.disabled = false;
+        btnSafe.disabled = false;
+    }
+
+    /* === 處理玩家回答 === */
+    function handleAnswer(userThoughtFraud) {
+        btnFraud.disabled = true;
+        btnSafe.disabled = true;
+
+        const q = QUESTION_BANK[currentQIndex];
+        const isCorrect = (userThoughtFraud === q.isFraud);
+
+        if (isCorrect) {
+            score += 125;
+            scoreValEl.innerText = score;
+            resultTitle.innerHTML = `<span class="result-correct">🎉 判定正確！(Correct)</span>`;
+        } else {
+            health = Math.max(0, health - 25);
+            healthValEl.innerText = `${health}%`;
+            if (health <= 50) healthValEl.style.color = "var(--warning)";
+            if (health <= 25) healthValEl.style.color = "var(--danger)";
+            resultTitle.innerHTML = `<span class="result-wrong">⚠️ 判定錯誤！(Warning)</span>`;
+        }
+
+        resultExplanation.innerHTML = `<b>【判定答案】</b>：${q.isFraud ? "🚨 這確定是詐騙！" : "✅ 這是安全正常的訊息。"}<br><br>${q.explanation}`;
+        cppCodeText.innerText = q.cppLogic;
+
+        resultModal.classList.add('active');
+    }
+
+    function toggleCppModalPreview() {
+        const q = QUESTION_BANK[currentQIndex];
+        resultTitle.innerHTML = `<span style="color: var(--primary);">💻 C++ 邏輯防衛檢查碼</span>`;
+        resultExplanation.innerHTML = `<b>當前題目觀念：</b> 透過 C++ 條件判斷式 <code>if / else</code> 與迴圈 <code>while</code> 模擬安全驗證機制。`;
+        cppCodeText.innerText = q.cppLogic;
+        resultModal.classList.add('active');
+    }
+
+    function nextQuestion() {
+        resultModal.classList.remove('active');
+
+        if (health <= 0) {
+            showGameOver();
+            return;
+        }
+
+        currentQIndex++;
+        if (currentQIndex < QUESTION_BANK.length) {
+            loadQuestion(currentQIndex);
+        } else {
+            showGameOver();
+        }
+    }
+
+    function showGameOver() {
+        questionOverlay.style.display = 'none';
+
+        let rank = "網路防詐實習生";
+        if (score >= 900) rank = "🛡️ C++ 網絡資安大師";
+        else if (score >= 600) rank = "🔍 警覺防衛專家";
+
+        resultTitle.innerHTML = `<span style="color: var(--primary);">🎮 遊戲結束！防護評估總結</span>`;
+        resultExplanation.innerHTML = `
+            <div class="game-over-panel">
+                <h3 style="color: var(--warning); font-size: 1.4rem;">最終稱號：${rank}</h3>
+                <p>最終得分：<b>${score}</b> 分</p>
+                <p>防火牆剩餘血量：<b>${health}%</b></p>
+                <p>${health > 0 ? "恭喜您成功保護了數位資產與網路安全！" : "防火牆已被攻破！請重新加強防詐意識！"}</p>
+            </div>
+        `;
+        cppCodeText.innerText = `// 遊戲循環 (Game Loop) 結束\nwhile(userAlive) {\n    stayAlert(); // 隨時保持警覺，遠離詐騙！\n}`;
+        
+        btnNextQuestion.innerText = "🔄 重新開始挑戰";
+        btnNextQuestion.onclick = () => {
+            location.reload();
+        };
+
+        resultModal.classList.add('active');
+    }
+
+    /* === Canvas 視覺動畫繪製 (防衛塔與網路數據流) === */
+    function animate() {
+        animTime += 0.02;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const w = canvas.width;
+        const h = canvas.height;
+
+        // 繪製背景科技風格網格
+        drawCyberGrid(w, h);
+
+        // 繪製中央防火牆 shield 視覺
+        drawShieldCore(w / 2, h / 2, animTime);
+
+        animFrameId = requestAnimationFrame(animate);
+    }
+
+    function drawCyberGrid(w, h) {
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.08)";
+        ctx.lineWidth = 1;
+        const gridSize = 40;
+
+        for (let x = 0; x < w; x += gridSize) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, h);
+            ctx.stroke();
+        }
+        for (let y = 0; y < h; y += gridSize) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(w, y);
+            ctx.stroke();
+        }
+    }
+
+    function drawShieldCore(cx, cy, time) {
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        // 旋轉外圈數據環
+        ctx.beginPath();
+        ctx.arc(0, 0, 70 + Math.sin(time * 2) * 4, 0, Math.PI * 2);
+        ctx.strokeStyle = health > 30 ? "rgba(56, 189, 248, 0.4)" : "rgba(239, 68, 68, 0.4)";
+        ctx.lineWidth = 3;
+        ctx.setLineDash([12, 8]);
+        ctx.stroke();
+
+        // 護盾圖示 (SVG 繪製)
+        ctx.beginPath();
+        ctx.moveTo(0, -35);
+        ctx.quadraticCurveTo(30, -30, 30, 5);
+        ctx.quadraticCurveTo(30, 35, 0, 45);
+        ctx.quadraticCurveTo(-30, 35, -30, 5);
+        ctx.quadraticCurveTo(-30, -30, 0, -35);
+        ctx.closePath();
+
+        ctx.fillStyle = health > 30 ? "rgba(34, 197, 94, 0.2)" : "rgba(239, 68, 68, 0.2)";
+        ctx.strokeStyle = health > 30 ? "rgba(34, 197, 94, 0.8)" : "rgba(239, 68, 68, 0.8)";
+        ctx.lineWidth = 3;
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.restore();
+    }
+</script>
+</body>
+</html>

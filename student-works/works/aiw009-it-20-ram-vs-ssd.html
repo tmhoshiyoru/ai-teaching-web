@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>電腦基礎｜記憶體 (RAM) 與儲存空間 (SSD) 互動教材</title>
+  <style>
+    /* ==========================================================================
+       設計系統與 CSS 變數 (支援亮色/暗色系統主題自動適應，無外部依賴)
+       ========================================================================== */
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-color: #cbd5e1;
+      
+      /* RAM (工作桌) 主色系 - 活力藍 */
+      --ram-primary: #0284c7;
+      --ram-bg: #e0f2fe;
+      --ram-border: #7dd3fc;
+      
+      /* SSD (文件櫃) 主色系 - 沉穩綠 */
+      --ssd-primary: #059669;
+      --ssd-bg: #d1fae5;
+      --ssd-border: #6ee7b7;
+      
+      /* 狀態提示色 */
+      --warning-bg: #fef3c7;
+      --warning-text: #b45309;
+      --danger-primary: #e11d48;
+      --danger-bg: #ffe4e6;
+      --danger-text: #be123c;
+      --success-bg: #dcfce7;
+      --success-text: #15803d;
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-page: #0f172a;
+        --bg-card: #1e293b;
+        --bg-subtle: #334155;
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+        --border-color: #475569;
+
+        --ram-primary: #38bdf8;
+        --ram-bg: rgba(2, 132, 199, 0.2);
+        --ram-border: #0369a1;
+
+        --ssd-primary: #34d399;
+        --ssd-bg: rgba(5, 150, 105, 0.2);
+        --ssd-border: #047857;
+
+        --warning-bg: rgba(245, 158, 11, 0.2);
+        --warning-text: #fbbf24;
+        --danger-primary: #fb7185;
+        --danger-bg: rgba(225, 29, 72, 0.2);
+        --danger-text: #fda4af;
+        --success-bg: rgba(34, 197, 94, 0.2);
+        --success-text: #4ade80;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 16px;
+      /* 確保不鎖死整頁高度，讓手機與桌面皆可自然捲動 */
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* 頁首區 */
+    header {
+      background: var(--bg-card);
+      padding: 20px 24px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .header-title h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .header-title p {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* 按鈕通用樣式 */
+    button {
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 42px; /* 符合觸控友善高度 */
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-outline {
+      background: var(--bg-card);
+      border-color: var(--border-color);
+      color: var(--text-main);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: var(--bg-subtle);
+    }
+
+    .btn-ram {
+      background: var(--ram-primary);
+      color: #ffffff;
+    }
+
+    .btn-ram:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .btn-ssd {
+      background: var(--ssd-primary);
+      color: #ffffff;
+    }
+
+    .btn-ssd:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .btn-danger {
+      background: var(--danger-primary);
+      color: #ffffff;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    /* 操作說明折疊區 */
+    .guide-box {
+      background: var(--bg-card);
+      border: 1px solid var(--ram-border);
+      border-left: 5px solid var(--ram-primary);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .guide-box h2 {
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+      color: var(--ram-primary);
+    }
+
+    .guide-box ul {
+      padding-left: 20px;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .guide-box li {
+      margin-bottom: 4px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* 系統訊息橫幅 (取代 alert) */
+    .status-banner {
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .status-info {
+      background: var(--bg-subtle);
+      border-color: var(--border-color);
+      color: var(--text-main);
+    }
+
+    .status-warning {
+      background: var(--warning-bg);
+      border-color: var(--warning-text);
+      color: var(--warning-text);
+    }
+
+    .status-danger {
+      background: var(--danger-bg);
+      border-color: var(--danger-primary);
+      color: var(--danger-text);
+    }
+
+    .status-success {
+      background: var(--success-bg);
+      border-color: var(--ssd-primary);
+      color: var(--success-text);
+    }
+
+    /* 主互動工作區：桌面左右排列，手機上下排列 */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 900px) {
+      .workspace-grid {
+        grid-template-columns: 380px 1fr;
+        align-items: start;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* 左側：操作設定面板 */
+    .control-section {
+      margin-bottom: 20px;
+    }
+
+    .control-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text-muted);
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    select, input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    select:focus, input[type="text"]:focus {
+      outline: 2px solid var(--ram-primary);
+      border-color: transparent;
+    }
+
+    .input-error-msg {
+      color: var(--danger-primary);
+      font-size: 0.85rem;
+      margin-top: 6px;
+      font-weight: 500;
+    }
+
+    /* 程式啟動按鈕清單 */
+    .app-launcher-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .app-item-btn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      color: var(--text-main);
+    }
+
+    .app-item-btn:hover:not(:disabled) {
+      border-color: var(--ram-primary);
+      background: var(--ram-bg);
+    }
+
+    .app-meta {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .badge-ram {
+      background: var(--ram-bg);
+      color: var(--ram-primary);
+      border: 1px solid var(--ram-border);
+    }
+
+    .badge-ssd {
+      background: var(--ssd-bg);
+      color: var(--ssd-primary);
+      border: 1px solid var(--ssd-border);
+    }
+
+    /* 自訂資料建立表單 */
+    .custom-doc-box {
+      background: var(--bg-subtle);
+      padding: 14px;
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .custom-doc-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* 電源模擬區 */
+    .power-box {
+      border-top: 1px dashed var(--border-color);
+      padding-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* 右側：視覺化比喻區 (工作桌 vs 櫃子) */
+    .visual-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .storage-zone {
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      border: 2px solid;
+      transition: all 0.25s ease;
+    }
+
+    .zone-ram {
+      background: var(--ram-bg);
+      border-color: var(--ram-border);
+    }
+
+    .zone-ssd {
+      background: var(--ssd-bg);
+      border-color: var(--ssd-border);
+    }
+
+    .zone-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .zone-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .zone-ram .zone-title { color: var(--ram-primary); }
+    .zone-ssd .zone-title { color: var(--ssd-primary); }
+
+    .zone-tag {
+      font-size: 0.8rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+    }
+
+    /* 容量進度條 */
+    .meter-wrapper {
+      margin-bottom: 14px;
+    }
+
+    .meter-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 14px;
+      background: var(--bg-card);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+    }
+
+    .meter-fill {
+      height: 100%;
+      transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s;
+    }
+
+    .fill-ram { background-color: var(--ram-primary); }
+    .fill-ssd { background-color: var(--ssd-primary); }
+    .fill-danger { background-color: var(--danger-primary) !important; }
+
+    /* 桌面與櫃子內的卡片格子 */
+    .slot-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+      min-height: 110px;
+      background: var(--bg-card);
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--border-color);
+    }
+
+    .empty-placeholder {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .item-card {
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+      animation: popIn 0.2s ease-out;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .item-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .item-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      word-break: break-word;
+    }
+
+    .item-status {
+      font-size: 0.8rem;
+      padding: 3px 6px;
+      border-radius: 4px;
+      display: inline-block;
+      margin-top: 4px;
+    }
+
+    .status-unsaved {
+      background: var(--warning-bg);
+      color: var(--warning-text);
+      font-weight: 600;
+    }
+
+    .status-saved {
+      background: var(--success-bg);
+      color: var(--success-text);
+      font-weight: 600;
+    }
+
+    .item-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      min-height: 34px;
+      flex: 1;
+    }
+
+    /* 下方區域：原理解釋與練習題 */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 900px) {
+      .bottom-grid {
+        grid-template-columns: 1.2fr 1fr;
+      }
+    }
+
+    .concept-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      margin-top: 10px;
+    }
+
+    .concept-table th, .concept-table td {
+      border: 1px solid var(--border-color);
+      padding: 10px 12px;
+      text-align: left;
+    }
+
+    .concept-table th {
+      background: var(--bg-subtle);
+      font-weight: 700;
+    }
+
+    /* 練習題樣式 */
+    .quiz-question {
+      font-weight: 600;
+      font-size: 1rem;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .quiz-option-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      background: var(--bg-page);
+      transition: background 0.15s;
+    }
+
+    .quiz-option-label:hover {
+      background: var(--bg-subtle);
+    }
+
+    .quiz-option-label input[type="radio"] {
+      margin-top: 4px;
+      accent-color: var(--ram-primary);
+      width: 18px;
+      height: 18px;
+    }
+
+    .quiz-feedback {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+
+    /* 斷電閃爍動畫 */
+    .power-off-flash {
+      animation: blackout 0.6s ease;
+    }
+
+    @keyframes blackout {
+      0% { filter: brightness(1); }
+      30% { filter: brightness(0.15); }
+      100% { filter: brightness(1); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container" id="appContainer">
+  <!-- 頁首：標題與功能按鈕 -->
+  <header>
+    <div class="header-title">
+      <h1>🖥️ 電腦基礎｜記憶體 (RAM) 與儲存空間 (SSD)</h1>
+      <p>透過「工作桌」與「文件櫃」的互動操作，親身體驗開程式與存檔的運作原理</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn-outline" id="toggleGuideBtn" aria-expanded="true">
+        📖 隱藏操作說明
+      </button>
+      <button type="button" class="btn-outline" id="resetBtn">
+        🔄 重設所有狀態
+      </button>
+    </div>
+  </header>
+
+  <!-- 操作說明面板 -->
+  <section class="guide-box" id="guideBox" aria-label="操作說明">
+    <h2>💡 互動操作說明（請跟著步驟做實驗）</h2>
+    <ul>
+      <li><strong>比喻設定：</strong>上方<strong>藍色「工作桌」代表主記憶體 (RAM)</strong>，空間較小但拿取極快，正在執行的程式必須放在桌上；下方<strong>綠色「文件櫃」代表儲存空間 (SSD)</strong>，空間很大，用來長期保存軟體與檔案。</li>
+      <li><strong>實驗一（開啟程式）：</strong>點擊左側「開啟程式」，觀察程式如何從「文件櫃 (SSD)」載入到「工作桌 (RAM)」。試著開太多程式，看看桌面滿了會發生什麼事！</li>
+      <li><strong>實驗二（編輯與存檔）：</strong>在工作桌建立或修改文件後，資料最初只存在 RAM 中（顯示「未存檔」）。點擊<strong>「💾 存檔至櫃子」</strong>，才會將資料寫入 SSD 永久保存。</li>
+      <li><strong>實驗三（斷電重開機）：</strong>點擊左側<strong>「⚡ 模擬斷電 / 重開機」</strong>，觀察工作桌 (RAM) 與文件櫃 (SSD) 裡的資料哪一個會全部消失！</li>
+    </ul>
+  </section>
+
+  <!-- 即時系統狀態提示列 (取代 alert) -->
+  <div class="status-banner status-info" id="statusBanner" role="status" aria-live="polite">
+    <span>ℹ️</span>
+    <span id="statusText">系統就緒！目前電腦已開機，作業系統佔用了 2 GB 的工作桌 (RAM) 空間。</span>
+  </div>
+
+  <!-- 主互動工作區：桌面版左控右顯，手機版上下排列 -->
+  <main class="workspace-grid">
+    
+    <!-- 左側：操作設定面板 -->
+    <aside class="card" aria-label="操作設定區">
+      <h2 class="card-title">🎛️ 操作控制台</h2>
+
+      <!-- 1. 硬體規格設定 -->
+      <div class="control-section">
+        <label class="control-label">1. 調整硬體規格（比較容量差異）</label>
+        <div class="spec-grid">
+          <div>
+            <label for="ramCapSelect" style="font-size: 0.82rem; display:block; margin-bottom:4px;">工作桌 (RAM) 大小</label>
+            <select id="ramCapSelect">
+              <option value="8" selected>8 GB (入門文書)</option>
+              <option value="16">16 GB (標準主流)</option>
+              <option value="32">32 GB (專業多工)</option>
+            </select>
+          </div>
+          <div>
+            <label for="ssdCapSelect" style="font-size: 0.82rem; display:block; margin-bottom:4px;">文件櫃 (SSD) 大小</label>
+            <select id="ssdCapSelect">
+              <option value="256">256 GB (基本容量)</option>
+              <option value="512" selected>512 GB (標準容量)</option>
+              <option value="1024">1024 GB / 1TB</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. 從櫃子開啟程式到工作桌 -->
+      <div class="control-section">
+        <label class="control-label">2. 開啟程式（從 SSD 載入至 RAM 執行）</label>
+        <div class="app-launcher-list" id="appLauncherList">
+          <!-- 由 JS 動態渲染程式清單 -->
+        </div>
+      </div>
+
+      <!-- 3. 建立新文件並編輯 (含輸入檢查) -->
+      <div class="control-section">
+        <label class="control-label" for="docNameInput">3. 在工作桌建立新文件（測試未存檔與存檔）</label>
+        <div class="custom-doc-box">
+          <div class="custom-doc-row">
+            <input type="text" id="docNameInput" placeholder="輸入檔名 (例: 資訊報告)" maxlength="15" aria-label="新文件名稱">
+            <button type="button" class="btn-ram" id="createDocBtn" style="white-space: nowrap;">➕ 新增</button>
+          </div>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">
+            * 新增文件將佔用 <strong>1 GB</strong> 工作桌 (RAM)，存檔後佔用 <strong>2 GB</strong> 文件櫃 (SSD)。
+          </div>
+          <div class="input-error-msg hidden" id="inputErrorMsg" role="alert"></div>
+        </div>
+      </div>
+
+      <!-- 4. 電源測試 (揮發性驗證) -->
+      <div class="control-section power-box">
+        <label class="control-label">4. 揮發性實驗（測試斷電影響）</label>
+        <button type="button" class="btn-danger" id="powerCycleBtn" style="width: 100%;">
+          ⚡ 模擬斷電 / 強制重開機
+        </button>
+      </div>
+    </aside>
+
+    <!-- 右側：即時視覺化結果區 -->
+    <section class="visual-stage" aria-label="即時模擬結果區">
+      
+      <!-- 工作桌 (RAM) 視覺區 -->
+      <div class="storage-zone zone-ram">
+        <div class="zone-header">
+          <div class="zone-title">
+            <span>⚡ 工作桌 ＝ 主記憶體 (RAM)</span>
+          </div>
+          <span class="zone-tag">速度極快・容量較小・斷電資料消失 (揮發性)</span>
+        </div>
+
+        <div class="meter-wrapper">
+          <div class="meter-info">
+            <span>工作桌使用空間 (執行中的程式與未存檔資料)</span>
+            <span id="ramUsageText">2 / 8 GB (25%)</span>
+          </div>
+          <div class="meter-track">
+            <div class="meter-fill fill-ram" id="ramMeterFill" style="width: 25%;"></div>
+          </div>
+        </div>
+
+        <div class="slot-container" id="ramSlotContainer" aria-label="工作桌上的項目">
+          <!-- 由 JS 動態渲染 RAM 內的項目 -->
+        </div>
+      </div>
+
+      <!-- 文件櫃 (SSD) 視覺區 -->
+      <div class="storage-zone zone-ssd">
+        <div class="zone-header">
+          <div class="zone-title">
+            <span>🗄️ 文件櫃 ＝ 儲存空間 (SSD / 硬碟)</span>
+          </div>
+          <span class="zone-tag">速度較慢・容量很大・斷電永久保存 (非揮發性)</span>
+        </div>
+
+        <div class="meter-wrapper">
+          <div class="meter-info">
+            <span>文件櫃使用空間 (已安裝的軟體與已存檔的文件)</span>
+            <span id="ssdUsageText">75 / 512 GB (15%)</span>
+          </div>
+          <div class="meter-track">
+            <div class="meter-fill fill-ssd" id="ssdMeterFill" style="width: 15%;"></div>
+          </div>
+        </div>
+
+        <div class="slot-container" id="ssdSlotContainer" aria-label="文件櫃內的項目">
+          <!-- 由 JS 動態渲染 SSD 內的項目 -->
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- 下方區域：核心原理解釋 + 隨堂練習題 -->
+  <section class="bottom-grid">
+    
+    <!-- 原理解釋卡 -->
+    <article class="card">
+      <h2 class="card-title">📚 課本核心原理解析</h2>
+      <p style="font-size: 0.94rem; color: var(--text-muted); margin-bottom: 12px;">
+        為什麼電腦不能只用一種記憶體？因為<strong>「速度越快的記憶體，製造成本越高、容量越小」</strong>。電腦透過階層式架構兼顧效能與容量：
+      </p>
+      <table class="concept-table">
+        <thead>
+          <tr>
+            <th>比較項目</th>
+            <th style="color: var(--ram-primary);">主記憶體 (RAM)</th>
+            <th style="color: var(--ssd-primary);">輔助儲存裝置 (SSD)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>生活比喻</strong></td>
+            <td><strong>工作桌</strong>（攤開正在處理的文件）</td>
+            <td><strong>文件櫃</strong>（整齊收納所有資料與工具）</td>
+          </tr>
+          <tr>
+            <td><strong>資料揮發性</strong></td>
+            <td><strong>揮發性 (Volatile)</strong>：斷電後資料立刻清空</td>
+            <td><strong>非揮發性 (Non-volatile)</strong>：斷電後資料永久保留</td>
+          </tr>
+          <tr>
+            <td><strong>存取速度</strong></td>
+            <td>極快（直接與 CPU 溝通）</td>
+            <td>較慢（需先載入 RAM 才能給 CPU 執行）</td>
+          </tr>
+          <tr>
+            <td><strong>常見容量</strong></td>
+            <td>較小（常見 8 GB ~ 32 GB）</td>
+            <td>很大（常見 256 GB ~ 2 TB）</td>
+          </tr>
+          <tr>
+            <td><strong>主要用途</strong></td>
+            <td>暫存「正在執行」的程式與編輯中的資料</td>
+            <td>長期存放作業系統、安裝好的軟體與個人檔案</td>
+          </tr>
+        </tbody>
+      </table>
+    </article>
+
+    <!-- 隨堂練習卡 -->
+    <article class="card">
+      <h2 class="card-title">✍️ 隨堂觀念檢測（一題練習）</h2>
+      <p class="quiz-question">
+        小華正在電腦上用文書軟體打期末報告，打了 500 字後<strong>「還沒有按下存檔鍵」</strong>，此時家裡突然跳電導致電腦關機。請問重新開機後，這 500 字會發生什麼事？為什麼？
+      </p>
+      
+      <form id="quizForm">
+        <div class="quiz-options">
+          <label class="quiz-option-label">
+            <input type="radio" name="quizOption" value="A">
+            <span><strong>(A) 完整保留</strong>，因為打字時資料會自動直接寫入非揮發性的 SSD 文件櫃中。</span>
+          </label>
+          <label class="quiz-option-label">
+            <input type="radio" name="quizOption" value="B">
+            <span><strong>(B) 全部消失</strong>，因為未存檔的資料暫存在具有「揮發性」的 RAM 工作桌上，斷電即清空。</span>
+          </label>
+          <label class="quiz-option-label">
+            <input type="radio" name="quizOption" value="C">
+            <span><strong>(C) 保留一半</strong>，因為 CPU 會把來不及存進 SSD 的資料備份在顯示卡裡。</span>
+          </label>
+          <label class="quiz-option-label">
+            <input type="radio" name="quizOption" value="D">
+            <span><strong>(D) 全部消失</strong>，因為跳電會把 SSD 儲存空間裡的所有軟體一起格式化清除。</span>
+          </label>
+        </div>
+
+        <button type="submit" class="btn-ram" style="width: 100%;">✅ 送出答案並查看解析</button>
+      </form>
+
+      <div class="quiz-feedback hidden" id="quizFeedback" role="region" aria-live="polite"></div>
+    </article>
+
+  </section>
+</div>
+
+<script>
+  /**
+   * ==========================================================================
+   * 電腦基礎｜記憶體 (RAM) 與儲存空間 (SSD) 互動模擬器核心邏輯
+   * 設計原則：無外部依賴、狀態驅動渲染、完整輸入驗證與防呆機制
+   * ==========================================================================
+   */
+
+  // 預設預裝在 SSD (文件櫃) 內的系統與軟體清單
+  const PRESET_APPS = [
+    { id: 'os', name: 'Windows 作業系統', icon: '🪟', ramCost: 2, ssdCost: 40, isSystem: true },
+    { id: 'browser', name: 'Chrome 瀏覽器 (分頁全開)', icon: '🌐', ramCost: 3, ssdCost: 5, isSystem: false },
+    { id: 'word', name: 'Word 文書處理器', icon: '📝', ramCost: 1, ssdCost: 5, isSystem: false },
+    { id: 'game', name: '3D 競技遊戲大作', icon: '🎮', ramCost: 4, ssdCost: 25, isSystem: false }
+  ];
+
+  // 應用程式狀態物件
+  let state = {
+    ramCapacity: 8,    // 單位: GB
+    ssdCapacity: 512,  // 單位: GB
+    ramItems: [],      // 正在工作桌 (RAM) 執行的項目
+    ssdItems: []       // 儲存在文件櫃 (SSD) 的項目
+  };
+
+  // DOM 元素快取
+  const dom = {
+    appContainer: document.getElementById('appContainer'),
+    toggleGuideBtn: document.getElementById('toggleGuideBtn'),
+    guideBox: document.getElementById('guideBox'),
+    resetBtn: document.getElementById('resetBtn'),
+    statusBanner: document.getElementById('statusBanner'),
+    statusText: document.getElementById('statusText'),
+    ramCapSelect: document.getElementById('ramCapSelect'),
+    ssdCapSelect: document.getElementById('ssdCapSelect'),
+    appLauncherList: document.getElementById('appLauncherList'),
+    docNameInput: document.getElementById('docNameInput'),
+    createDocBtn: document.getElementById('createDocBtn'),
+    inputErrorMsg: document.getElementById('inputErrorMsg'),
+    powerCycleBtn: document.getElementById('powerCycleBtn'),
+    ramUsageText: document.getElementById('ramUsageText'),
+    ramMeterFill: document.getElementById('ramMeterFill'),
+    ramSlotContainer: document.getElementById('ramSlotContainer'),
+    ssdUsageText: document.getElementById('ssdUsageText'),
+    ssdMeterFill: document.getElementById('ssdMeterFill'),
+    ssdSlotContainer: document.getElementById('ssdSlotContainer'),
+    quizForm: document.getElementById('quizForm'),
+    quizFeedback: document.getElementById('quizFeedback')
+  };
+
+  /**
+   * 初始化或重設系統狀態
+   */
+  function initSystem() {
+    state.ramCapacity = parseInt(dom.ramCapSelect.value, 10) || 8;
+    state.ssdCapacity = parseInt(dom.ssdCapSelect.value, 10) || 512;
+
+    // 文件櫃 (SSD) 預設包含作業系統與三個應用程式
+    state.ssdItems = PRESET_APPS.map(app => ({
+      id: app.id,
+      name: app.name,
+      icon: app.icon,
+      ssdCost: app.ssdCost,
+      ramCost: app.ramCost,
+      type: 'app',
+      isSystem: app.isSystem
+    }));
+
+    // 開機後，作業系統自動從 SSD 載入到工作桌 (RAM)
+    const osApp = PRESET_APPS[0];
+    state.ramItems = [{
+      id: osApp.id,
+      name: osApp.name,
+      icon: osApp.icon,
+      ramCost: osApp.ramCost,
+      ssdCost: osApp.ssdCost,
+      type: 'app',
+      isSystem: true,
+      saved: true
+    }];
+
+    clearInputError();
+    dom.docNameInput.value = '';
+    setStatus('info', '系統已重設並完成開機！作業系統已從文件櫃 (SSD) 載入至工作桌 (RAM) 運作。');
+    renderAll();
+  }
+
+  /**
+   * 計算目前 RAM 與 SSD 的已使用空間
+   */
+  function getUsedSpace() {
+    const usedRam = state.ramItems.reduce((sum, item) => sum + item.ramCost, 0);
+    const usedSsd = state.ssdItems.reduce((sum, item) => sum + item.ssdCost, 0);
+    return { usedRam, usedSsd };
+  }
+
+  /**
+   * 更新頂部狀態提示列 (取代原生 alert)
+   * @param {'info'|'warning'|'danger'|'success'} type
+   * @param {string} message
+   */
+  function setStatus(type, message) {
+    const icons = {
+      info: 'ℹ️',
+      warning: '⚠️',
+      danger: '🚨',
+      success: '✅'
+    };
+    dom.statusBanner.className = `status-banner status-${type}`;
+    dom.statusBanner.innerHTML = `<span>${icons[type] || 'ℹ️'}</span><span>${message}</span>`;
+  }
+
+  /**
+   * 顯示/清除輸入驗證錯誤訊息
+   */
+  function showInputError(msg) {
+    dom.inputErrorMsg.textContent = msg;
+    dom.inputErrorMsg.classList.remove('hidden');
+  }
+
+  function clearInputError() {
+    dom.inputErrorMsg.textContent = '';
+    dom.inputErrorMsg.classList.add('hidden');
+  }
+
+  /**
+   * 開啟程式：從 SSD 讀取並載入到 RAM
+   */
+  function launchApp(appId) {
+    clearInputError();
+    const app = PRESET_APPS.find(a => a.id === appId);
+    if (!app) return;
+
+    // 檢查是否已經在工作桌上開啟
+    const alreadyRunning = state.ramItems.some(item => item.id === appId);
+    if (alreadyRunning) {
+      setStatus('warning', `「${app.name}」已經在工作桌 (RAM) 上執行中囉！無需重複開啟。`);
+      return;
+    }
+
+    // 檢查工作桌 (RAM) 剩餘空間是否足夠
+    const { usedRam } = getUsedSpace();
+    if (usedRam + app.ramCost > state.ramCapacity) {
+      setStatus('danger', `記憶體不足 (Out of Memory)！工作桌只剩 ${state.ramCapacity - usedRam} GB，無法開啟需要 ${app.ramCost} GB 的「${app.name}」。請先關閉其他程式或加大 RAM 規格！`);
+      return;
+    }
+
+    // 載入至 RAM
+    state.ramItems.push({
+      id: app.id,
+      name: app.name,
+      icon: app.icon,
+      ramCost: app.ramCost,
+      ssdCost: app.ssdCost,
+      type: 'app',
+      isSystem: false,
+      saved: true
+    });
+
+    setStatus('info', `已將「${app.name}」從文件櫃 (SSD) 載入工作桌 (RAM)，佔用 ${app.ramCost} GB 記憶體。`);
+    renderAll();
+  }
+
+  /**
+   * 關閉工作桌上的程式或文件
+   */
+  function closeRamItem(itemId) {
+    clearInputError();
+    const itemIndex = state.ramItems.findIndex(i => i.id === itemId);
+    if (itemIndex === -1) return;
+
+    const item = state.ramItems[itemIndex];
+    if (item.isSystem) {
+      setStatus('warning', '作業系統是維持電腦運作的核心，無法在開機狀態下直接關閉！');
+      return;
+    }
+
+    state.ramItems.splice(itemIndex, 1);
+
+    if (item.type === 'doc' && !item.saved) {
+      setStatus('warning', `已關閉「${item.name}」並釋放 ${item.ramCost} GB 工作桌空間。因為未存檔，該文件修改內容已遺失！`);
+    } else {
+      setStatus('info', `已關閉「${item.name}」，成功釋放 ${item.ramCost} GB 工作桌 (RAM) 空間。（原檔案仍安全留在文件櫃 SSD 中）`);
+    }
+    renderAll();
+  }
+
+  /**
+   * 在工作桌建立新文件 (僅存在 RAM，尚未寫入 SSD)
+   */
+  function handleCreateDocument() {
+    const rawName = dom.docNameInput.value.trim();
+
+    // 輸入驗證 1：不可為空
+    if (!rawName) {
+      showInputError('請輸入文件名稱（不可為空白）。');
+      dom.docNameInput.focus();
+      return;
+    }
+
+    // 輸入驗證 2：防止特殊符號造成混淆或 XSS
+    const validPattern = /^[a-zA-Z0-9\u4e00-\u9fa5_\-\s]+$/;
+    if (!validPattern.test(rawName)) {
+      showInputError('檔名僅能包含中英文、數字、底線 (_) 或減號 (-)。');
+      dom.docNameInput.focus();
+      return;
+    }
+
+    const docFullName = rawName.endsWith('.docx') ? rawName : `${rawName}.docx`;
+
+    // 輸入驗證 3：檢查工作桌是否已有同名文件
+    const duplicateInRam = state.ramItems.some(item => item.name === docFullName);
+    if (duplicateInRam) {
+      showInputError(`工作桌上已經有一份「${docFullName}」正在編輯中！`);
+      return;
+    }
+
+    // 檢查 RAM 空間是否足夠 (新文件預設佔用 1 GB RAM)
+    const { usedRam } = getUsedSpace();
+    const docRamCost = 1;
+    const docSsdCost = 2;
+
+    if (usedRam + docRamCost > state.ramCapacity) {
+      showInputError(`工作桌 (RAM) 空間已滿！請先關閉部分程式再建立新文件。`);
+      setStatus('danger', '工作桌 (RAM) 空間不足，無法建立新文件！');
+      return;
+    }
+
+    clearInputError();
+    const newDocId = 'doc_' + Date.now();
+
+    state.ramItems.push({
+      id: newDocId,
+      name: docFullName,
+      icon: '📄',
+      ramCost: docRamCost,
+      ssdCost: docSsdCost,
+      type: 'doc',
+      isSystem: false,
+      saved: false // 剛建立時尚未寫入 SSD
+    });
+
+    dom.docNameInput.value = '';
+    setStatus('warning', `已在工作桌 (RAM) 建立「${docFullName}」（狀態：未存檔）。注意：目前它只存在記憶體中，尚未寫入文件櫃 (SSD)！`);
+    renderAll();
+  }
+
+  /**
+   * 將工作桌上的文件「存檔」寫入文件櫃 (SSD)
+   */
+  function saveDocToSsd(docId) {
+    clearInputError();
+    const ramDoc = state.ramItems.find(i => i.id === docId);
+    if (!ramDoc) return;
+
+    const existingSsdIndex = state.ssdItems.findIndex(i => i.name === ramDoc.name);
+    const { usedSsd } = getUsedSpace();
+
+    // 若是新檔案，需檢查 SSD 剩餘容量
+    if (existingSsdIndex === -1 && usedSsd + ramDoc.ssdCost > state.ssdCapacity) {
+      setStatus('danger', `儲存空間不足！文件櫃 (SSD) 空間已滿，無法將「${ramDoc.name}」存檔。`);
+      return;
+    }
+
+    // 標記 RAM 上的文件為已存檔
+    ramDoc.saved = true;
+
+    // 寫入或更新 SSD 內的檔案
+    if (existingSsdIndex === -1) {
+      state.ssdItems.push({
+        id: ramDoc.id,
+        name: ramDoc.name,
+        icon: '📄',
+        ssdCost: ramDoc.ssdCost,
+        ramCost: ramDoc.ramCost,
+        type: 'doc',
+        isSystem: false
+      });
+    }
+
+    setStatus('success', `存檔成功！已將「${ramDoc.name}」從工作桌 (RAM) 寫入文件櫃 (SSD) 永久保存（佔用 ${ramDoc.ssdCost} GB 儲存空間）。`);
+    renderAll();
+  }
+
+  /**
+   * 在工作桌編輯已存檔的文件（使其變回「未存檔」狀態，模擬修改後尚未存檔）
+   */
+  function editDocInRam(docId) {
+    const ramDoc = state.ramItems.find(i => i.id === docId);
+    if (!ramDoc) return;
+    ramDoc.saved = false;
+    setStatus('warning', `你修改了工作桌上的「${ramDoc.name}」內容，最新進度尚未寫入文件櫃 (SSD)！`);
+    renderAll();
+  }
+
+  /**
+   * 從文件櫃 (SSD) 重新開啟先前已存檔的文件到工作桌 (RAM)
+   */
+  function openDocFromSsd(docId) {
+    const ssdDoc = state.ssdItems.find(i => i.id === docId);
+    if (!ssdDoc) return;
+
+    const alreadyInRam = state.ramItems.some(i => i.name === ssdDoc.name);
+    if (alreadyInRam) {
+      setStatus('info', `「${ssdDoc.name}」已經在工作桌 (RAM) 上開啟了。`);
+      return;
+    }
+
+    const { usedRam } = getUsedSpace();
+    if (usedRam + ssdDoc.ramCost > state.ramCapacity) {
+      setStatus('danger', `工作桌 (RAM) 空間不足，無法開啟「${ssdDoc.name}」！`);
+      return;
+    }
+
+    state.ramItems.push({
+      id: ssdDoc.id,
+      name: ssdDoc.name,
+      icon: '📄',
+      ramCost: ssdDoc.ramCost,
+      ssdCost: ssdDoc.ssdCost,
+      type: 'doc',
+      isSystem: false,
+      saved: true
+    });
+
+    setStatus('info', `已從文件櫃 (SSD) 讀取「${ssdDoc.name}」放到工作桌 (RAM) 繼續編輯。`);
+    renderAll();
+  }
+
+  /**
+   * 刪除文件櫃 (SSD) 內的使用者文件
+   */
+  function deleteSsdDoc(docId) {
+    const idx = state.ssdItems.findIndex(i => i.id === docId);
+    if (idx === -1) return;
+    const removed = state.ssdItems[idx];
+    state.ssdItems.splice(idx, 1);
+
+    // 若工作桌上剛好也開著這份文件，狀態改為未存檔
+    const ramDoc = state.ramItems.find(i => i.name === removed.name);
+    if (ramDoc) {
+      ramDoc.saved = false;
+    }
+
+    setStatus('info', `已從文件櫃 (SSD) 永久刪除「${removed.name}」，釋放 ${removed.ssdCost} GB 儲存空間。`);
+    renderAll();
+  }
+
+  /**
+   * 模擬斷電 / 重開機：清空 RAM，保留 SSD，再重新載入作業系統
+   */
+  function simulatePowerCycle() {
+    clearInputError();
+
+    // 觸發視覺閃爍效果
+    dom.appContainer.classList.remove('power-off-flash');
+    void dom.appContainer.offsetWidth; // 強制 reflow 以重新觸發動畫
+    dom.appContainer.classList.add('power-off-flash');
+
+    // 檢查斷電前有哪些未存檔的項目
+    const unsavedDocs = state.ramItems.filter(i => i.type === 'doc' && !i.saved).map(i => i.name);
+
+    // 斷電瞬間：RAM 揮發性記憶體全部清空，只剩開機重新載入的作業系統
+    const osApp = PRESET_APPS[0];
+    state.ramItems = [{
+      id: osApp.id,
+      name: osApp.name,
+      icon: osApp.icon,
+      ramCost: osApp.ramCost,
+      ssdCost: osApp.ssdCost,
+      type: 'app',
+      isSystem: true,
+      saved: true
+    }];
+
+    if (unsavedDocs.length > 0) {
+      setStatus('danger', `⚡ 斷電重開機完成！工作桌 (RAM) 已全部清空，未存檔的【${unsavedDocs.join('、')}】已永久遺失！但已存入文件櫃 (SSD) 的資料全數安好。`);
+    } else {
+      setStatus('warning', '⚡ 斷電重開機完成！工作桌 (RAM) 執行中的程式已全部清空並重新開機；所有已存入文件櫃 (SSD) 的程式與檔案都完整保留！');
+    }
+
+    renderAll();
+  }
+
+  /**
+   * 變更硬體規格 (RAM 或 SSD 容量)
+   */
+  function handleSpecChange() {
+    const newRamCap = parseInt(dom.ramCapSelect.value, 10);
+    const newSsdCap = parseInt(dom.ssdCapSelect.value, 10);
+    const { usedRam, usedSsd } = getUsedSpace();
+
+    // 防呆檢查：不可將規格調小到低於目前佔用空間
+    if (newRamCap < usedRam) {
+      setStatus('warning', `無法將工作桌 (RAM) 調降為 ${newRamCap} GB，因為目前正佔用 ${usedRam} GB！請先關閉部分程式。`);
+      dom.ramCapSelect.value = state.ramCapacity;
+      return;
+    }
+
+    if (newSsdCap < usedSsd) {
+      setStatus('warning', `無法將文件櫃 (SSD) 調降為 ${newSsdCap} GB，因為目前已儲存 ${usedSsd} GB 資料！`);
+      dom.ssdCapSelect.value = state.ssdCapacity;
+      return;
+    }
+
+    state.ramCapacity = newRamCap;
+    state.ssdCapacity = newSsdCap;
+    setStatus('info', `硬體規格已更新為：工作桌 (RAM) ${state.ramCapacity} GB、文件櫃 (SSD) ${state.ssdCapacity} GB。`);
+    renderAll();
+  }
+
+  /**
+   * 渲染左側程式啟動按鈕清單
+   */
+  function renderLauncher() {
+    dom.appLauncherList.innerHTML = '';
+    // 排除作業系統 (已自動開機啟動)
+    const launchableApps = PRESET_APPS.filter(a => !a.isSystem);
+
+    launchableApps.forEach(app => {
+      const isRunning = state.ramItems.some(i => i.id === app.id);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'app-item-btn';
+      btn.disabled = isRunning;
+
+      btn.innerHTML = `
+        <div>
+          <strong>${app.icon} ${app.name}</strong>
+          <span class="app-meta">${isRunning ? '✅ 目前正在工作桌執行中' : '點擊從 SSD 載入工作桌執行'}</span>
+        </div>
+        <span class="badge badge-ram">需 ${app.ramCost} GB RAM</span>
+      `;
+
+      btn.addEventListener('click', () => launchApp(app.id));
+      dom.appLauncherList.appendChild(btn);
+    });
+  }
+
+  /**
+   * 渲染右側工作桌 (RAM) 與文件櫃 (SSD) 視覺狀態
+   */
+  function renderVisualZones() {
+    const { usedRam, usedSsd } = getUsedSpace();
+
+    // 1. 更新 RAM 容量條
+    const ramPercent = Math.min(100, Math.round((usedRam / state.ramCapacity) * 100));
+    dom.ramUsageText.textContent = `${usedRam} / ${state.ramCapacity} GB (${ramPercent}%)`;
+    dom.ramMeterFill.style.width = `${ramPercent}%`;
+    dom.ramMeterFill.classList.toggle('fill-danger', ramPercent >= 85);
+
+    // 2. 更新 SSD 容量條
+    const ssdPercent = Math.min(100, Math.round((usedSsd / state.ssdCapacity) * 100));
+    dom.ssdUsageText.textContent = `${usedSsd} / ${state.ssdCapacity} GB (${ssdPercent}%)`;
+    dom.ssdMeterFill.style.width = `${ssdPercent}%`;
+    dom.ssdMeterFill.classList.toggle('fill-danger', ssdPercent >= 85);
+
+    // 3. 渲染工作桌 (RAM) 卡片
+    dom.ramSlotContainer.innerHTML = '';
+    if (state.ramItems.length === 0) {
+      dom.ramSlotContainer.innerHTML = '<div class="empty-placeholder">工作桌目前空無一物</div>';
+    } else {
+      state.ramItems.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'item-card';
+
+        let statusBadgeHtml = '';
+        let actionButtonsHtml = '';
+
+        if (item.type === 'doc') {
+          if (item.saved) {
+            statusBadgeHtml = `<span class="item-status status-saved">✅ 已同步至文件櫃 (SSD)</span>`;
+            actionButtonsHtml = `
+              <button type="button" class="btn-outline btn-sm" data-action="edit" data-id="${item.id}">✏️ 繼續編輯</button>
+              <button type="button" class="btn-outline btn-sm" data-action="close" data-id="${item.id}">✖ 關閉</button>
+            `;
+          } else {
+            statusBadgeHtml = `<span class="item-status status-unsaved">⚠️ 未存檔 (僅在 RAM 中)</span>`;
+            actionButtonsHtml = `
+              <button type="button" class="btn-ssd btn-sm" data-action="save" data-id="${item.id}">💾 存檔至櫃子</button>
+              <button type="button" class="btn-outline btn-sm" data-action="close" data-id="${item.id}">✖ 關閉</button>
+            `;
+          }
+        } else {
+          statusBadgeHtml = `<span class="item-status" style="background:var(--ram-bg); color:var(--ram-primary);">⚡ 程式執行中</span>`;
+          if (!item.isSystem) {
+            actionButtonsHtml = `<button type="button" class="btn-outline btn-sm" data-action="close" data-id="${item.id}">✖ 關閉程式 (釋放 RAM)</button>`;
+          } else {
+            actionButtonsHtml = `<span style="font-size:0.78rem; color:var(--text-muted);">開機常駐核心系統</span>`;
+          }
+        }
+
+        card.innerHTML = `
+          <div>
+            <div class="item-card-header">
+              <span class="item-name">${item.icon} ${item.name}</span>
+              <span class="badge badge-ram">${item.ramCost} GB</span>
+            </div>
+            ${statusBadgeHtml}
+          </div>
+          <div class="item-actions">${actionButtonsHtml}</div>
+        `;
+        dom.ramSlotContainer.appendChild(card);
+      });
+    }
+
+    // 4. 渲染文件櫃 (SSD) 卡片
+    dom.ssdSlotContainer.innerHTML = '';
+    state.ssdItems.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'item-card';
+
+      let actionsHtml = '';
+      if (item.type === 'doc') {
+        actionsHtml = `
+          <button type="button" class="btn-ram btn-sm" data-ssd-action="open" data-id="${item.id}">📂 開啟至工作桌</button>
+          <button type="button" class="btn-outline btn-sm" data-ssd-action="delete" data-id="${item.id}">🗑️ 刪除</button>
+        `;
+      } else {
+        actionsHtml = `<span style="font-size:0.78rem; color:var(--text-muted);">已安裝軟體 (斷電不消失)</span>`;
+      }
+
+      card.innerHTML = `
+        <div>
+          <div class="item-card-header">
+            <span class="item-name">${item.icon} ${item.name}</span>
+            <span class="badge badge-ssd">${item.ssdCost} GB</span>
+          </div>
+          <span class="item-status status-saved">🔒 非揮發性永久儲存</span>
+        </div>
+        <div class="item-actions">${actionsHtml}</div>
+      `;
+      dom.ssdSlotContainer.appendChild(card);
+    });
+  }
+
+  /**
+   * 統一畫面重繪入口
+   */
+  function renderAll() {
+    renderLauncher();
+    renderVisualZones();
+  }
+
+  // ==========================================================================
+  // 事件監聽器綁定
+  // ==========================================================================
+
+  // 切換操作說明顯示/隱藏
+  dom.toggleGuideBtn.addEventListener('click', () => {
+    const isHidden = dom.guideBox.classList.toggle('hidden');
+    dom.toggleGuideBtn.textContent = isHidden ? '📖 顯示操作說明' : '📖 隱藏操作說明';
+    dom.toggleGuideBtn.setAttribute('aria-expanded', String(!isHidden));
+  });
+
+  // 重設按鈕
+  dom.resetBtn.addEventListener('click', () => {
+    dom.ramCapSelect.value = '8';
+    dom.ssdCapSelect.value = '512';
+    dom.quizFeedback.classList.add('hidden');
+    dom.quizForm.reset();
+    initSystem();
+  });
+
+  // 規格下拉選單變更
+  dom.ramCapSelect.addEventListener('change', handleSpecChange);
+  dom.ssdCapSelect.addEventListener('change', handleSpecChange);
+
+  // 建立新文件按鈕與 Enter 鍵支援
+  dom.createDocBtn.addEventListener('click', handleCreateDocument);
+  dom.docNameInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleCreateDocument();
+    }
+  });
+
+  // 斷電模擬按鈕
+  dom.powerCycleBtn.addEventListener('click', simulatePowerCycle);
+
+  // 工作桌 (RAM) 卡片內按鈕事件委派
+  dom.ramSlotContainer.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    const action = btn.getAttribute('data-action');
+    const id = btn.getAttribute('data-id');
+
+    if (action === 'save') saveDocToSsd(id);
+    if (action === 'edit') editDocInRam(id);
+    if (action === 'close') closeRamItem(id);
+  });
+
+  // 文件櫃 (SSD) 卡片內按鈕事件委派
+  dom.ssdSlotContainer.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-ssd-action]');
+    if (!btn) return;
+    const action = btn.getAttribute('data-ssd-action');
+    const id = btn.getAttribute('data-id');
+
+    if (action === 'open') openDocFromSsd(id);
+    if (action === 'delete') deleteSsdDoc(id);
+  });
+
+  // 隨堂練習表單送出與回饋
+  dom.quizForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const selected = dom.quizForm.querySelector('input[name="quizOption"]:checked');
+
+    if (!selected) {
+      dom.quizFeedback.className = 'quiz-feedback status-warning';
+      dom.quizFeedback.innerHTML = '⚠️ <strong>請先選擇一個答案選項</strong>再送出喔！';
+      dom.quizFeedback.classList.remove('hidden');
+      return;
+    }
+
+    const answer = selected.value;
+    dom.quizFeedback.classList.remove('hidden');
+
+    if (answer === 'B') {
+      dom.quizFeedback.className = 'quiz-feedback status-success';
+      dom.quizFeedback.innerHTML = `
+        <strong>🎉 答對了！正確答案是 (B)！</strong><br>
+        <strong>觀念解析：</strong>主記憶體 (RAM) 屬於<strong>「揮發性記憶體 (Volatile Memory)」</strong>，必須依賴電力才能維持資料。在按下「存檔」之前，打字的內容都只暫放在工作桌 (RAM) 上；一旦跳電，RAM 裡的資料會瞬間清空，因此必須養成隨時存檔（寫入非揮發性的 SSD）的好習慣！
+      `;
+    } else {
+      const wrongReasons = {
+        A: '❌ <strong>答錯囉！</strong>打字編輯時為了追求極高反應速度，資料是暫存在工作桌 (RAM) 而非直接寫入 SSD；必須執行「存檔」才會寫入 SSD。',
+        C: '❌ <strong>答錯囉！</strong>顯示卡記憶體同樣屬於揮發性記憶體，且不會自動幫文書軟體備份未存檔的文字。',
+        D: '❌ <strong>答錯囉！</strong>SSD 屬於「非揮發性儲存裝置」，斷電後原本已安裝的軟體與已存檔的檔案都會完整保留，不會被清除。'
+      };
+      dom.quizFeedback.className = 'quiz-feedback status-danger';
+      dom.quizFeedback.innerHTML = `
+        ${wrongReasons[answer]}<br><br>
+        <strong>💡 提示：</strong>請試著在上方模擬器「新增一份文件（不要按存檔）」，然後點擊左側的「⚡ 模擬斷電 / 強制重開機」，觀察看看會發生什麼事，再重新作答！
+      `;
+    }
+  });
+
+  // 啟動教材
+  window.addEventListener('DOMContentLoaded', initSystem);
+</script>
+</body>
+</html>

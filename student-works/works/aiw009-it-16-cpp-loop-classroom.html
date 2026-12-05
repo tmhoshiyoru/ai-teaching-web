@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C++ 初學者互動學習教室：親切歡樂版</title>
+    <style>
+        /* 溫暖親切的馬卡龍色系與卡片風 */
+        :root {
+            --bg-color: #f0f4f9;
+            --card-bg: #ffffff;
+            --text-main: #334155;
+            --text-muted: #64748b;
+            --accent-blue: #38bdf8;
+            --accent-green: #4ade80;
+            --accent-yellow: #fbbf24;
+            --accent-pink: #f472b6;
+            --accent-purple: #c084fc;
+            --code-bg: #1e293b;
+            --highlight-line: rgba(56, 189, 248, 0.2);
+            --border-color: #e2e8f0;
+            --shadow-soft: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.03);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Microsoft JhengHei", sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 15px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* 頂部標題與可愛吉祥物 */
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #ffffff, #f0f9ff);
+            border: 2px solid #e0f2fe;
+            border-radius: 20px;
+            box-shadow: var(--shadow-soft);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .mascot-avatar {
+            font-size: 2.8rem;
+            background: #e0f2fe;
+            width: 65px;
+            height: 65px;
+            line-height: 65px;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 4px 10px rgba(56, 189, 248, 0.2);
+            animation: bounce 2s infinite ease-in-out;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .header-text h1 {
+            font-size: 1.8rem;
+            color: #0284c7;
+            margin-bottom: 4px;
+        }
+
+        .header-text p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* 吉祥物對話框 (Coach Bubble) */
+        .coach-bubble {
+            background: #fff;
+            border: 2px solid #bae6fd;
+            border-radius: 16px;
+            padding: 12px 18px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: var(--shadow-soft);
+            transition: all 0.3s ease;
+        }
+
+        .coach-bubble .icon {
+            font-size: 1.8rem;
+        }
+
+        .coach-bubble .msg {
+            color: #0369a1;
+            font-weight: bold;
+            font-size: 1.05rem;
+        }
+
+        /* 頁籤切換按鈕 */
+        .tab-container {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background-color: var(--card-bg);
+            color: var(--text-muted);
+            border: 2px solid var(--border-color);
+            padding: 12px 24px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+        }
+
+        .tab-btn:hover {
+            color: #0284c7;
+            border-color: #38bdf8;
+            transform: translateY(-2px);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #38bdf8, #0284c7);
+            color: #ffffff;
+            border-color: #0284c7;
+            box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);
+        }
+
+        /* 主頁面版型 */
+        .module-panel {
+            display: none;
+        }
+
+        .module-panel.active {
+            display: block;
+        }
+
+        .main-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        @media (min-width: 900px) {
+            .main-layout {
+                display: grid;
+                grid-template-columns: 1fr 2fr;
+                align-items: start;
+            }
+        }
+
+        /* 卡片設計 */
+        .card {
+            background-color: var(--card-bg);
+            border: 2px solid #f1f5f9;
+            border-radius: 18px;
+            padding: 22px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            color: #0369a1;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 2px dashed #e2e8f0;
+            padding-bottom: 10px;
+            font-weight: bold;
+        }
+
+        /* 控制組件 */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-main);
+            font-weight: bold;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 12px;
+            border: 2px solid #cbd5e1;
+            background-color: #f8fafc;
+            color: var(--text-main);
+            font-size: 1.05rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-control:focus {
+            border-color: var(--accent-blue);
+            background-color: #fff;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .btn {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            filter: brightness(1.05);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .btn-play { background: linear-gradient(135deg, #4ade80, #22c55e); color: #ffffff; }
+        .btn-step { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #ffffff; }
+        .btn-reset { background-color: #94a3b8; color: #ffffff; }
+
+        .speed-control {
+            margin-top: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            background: #f8fafc;
+            padding: 10px 14px;
+            border-radius: 10px;
+        }
+
+        /* 親切提示框 */
+        .alert-box {
+            margin-top: 15px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            display: none;
+            line-height: 1.5;
+            font-weight: 500;
+        }
+
+        .alert-error {
+            background-color: #fef2f2;
+            border: 2px solid #fca5a5;
+            color: #991b1b;
+        }
+
+        .alert-info {
+            background-color: #f0f9ff;
+            border: 2px solid #bae6fd;
+            color: #075985;
+        }
+
+        .alert-success {
+            background-color: #f0fdf4;
+            border: 2px solid #86efac;
+            color: #166534;
+        }
+
+        /* 慶祝動畫 Pop-up */
+        .celebration-badge {
+            display: none;
+            text-align: center;
+            margin-top: 12px;
+            padding: 12px;
+            background: linear-gradient(135deg, #fef08a, #fde047);
+            color: #854d0e;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 1.05rem;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.7); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* 右側程式區與表格 */
+        .right-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .code-block {
+            background-color: var(--code-bg);
+            border-radius: 12px;
+            padding: 18px;
+            font-family: "Courier New", Courier, monospace;
+            font-size: 1rem;
+            overflow-x: auto;
+            color: #f8fafc;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.2);
+        }
+
+        .code-line {
+            display: block;
+            padding: 4px 10px;
+            border-radius: 6px;
+            transition: background-color 0.2s;
+        }
+
+        .code-line.active {
+            background-color: var(--highlight-line);
+            border-left: 4px solid var(--accent-blue);
+            font-weight: bold;
+        }
+
+        /* C++ 語法色彩標註 */
+        .syn-kw { color: #f472b6; font-weight: bold; }
+        .syn-type { color: #38bdf8; }
+        .syn-var { color: #f8fafc; }
+        .syn-num { color: #fb923c; }
+        .syn-op { color: #4ade80; }
+        .syn-cm { color: #94a3b8; font-style: italic; }
+
+        /* 追蹤表 */
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .trace-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+            text-align: center;
+        }
+
+        .trace-table th, .trace-table td {
+            border: 1px solid #e2e8f0;
+            padding: 10px 12px;
+        }
+
+        .trace-table th {
+            background-color: #f8fafc;
+            color: #0369a1;
+            font-weight: bold;
+        }
+
+        .trace-table tr.current-row {
+            background-color: #fef9c3;
+            font-weight: bold;
+        }
+
+        .val-highlight {
+            color: #d97706;
+            font-weight: bold;
+        }
+
+        /* 下方觀念解析 */
+        .concept-card {
+            margin-top: 20px;
+            grid-column: 1 / -1;
+            background: #faf5ff;
+            border: 2px solid #f3e8ff;
+        }
+
+        .concept-card h3 {
+            color: #7e22ce;
+            margin-bottom: 12px;
+            font-size: 1.15rem;
+        }
+
+        .concept-card ul {
+            padding-left: 20px;
+            color: #475569;
+        }
+
+        .concept-card li {
+            margin-bottom: 8px;
+        }
+
+        .concept-card code {
+            background-color: #fff;
+            color: #c084fc;
+            padding: 2px 8px;
+            border: 1px solid #e9d5ff;
+            border-radius: 6px;
+            font-family: monospace;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="mascot-avatar">🐱</div>
+        <div class="header-text">
+            <h1>C++ 程式設計小教室</h1>
+            <p>跟著小導師 Code-y 一起輕鬆學會條件判斷與迴圈吧！</p>
+        </div>
+    </header>
+
+    <!-- 吉祥物親切對話框 -->
+    <div class="coach-bubble" id="global-coach">
+        <span class="icon">💡</span>
+        <span class="msg" id="coach-text">嗨！我是導師 Code-y！準備好一起探索 1 加到 n 的神奇迴圈了嗎？選個主題開始吧！</span>
+    </div>
+
+    <!-- 頁籤選擇 -->
+    <div class="tab-container">
+        <button class="tab-btn active" onclick="switchTab('for-loop')">✨ 1. for 迴圈累加 (1加到n)</button>
+        <button class="tab-btn" onclick="switchTab('if-else')">🎯 2. if / else 條件判斷</button>
+        <button class="tab-btn" onclick="switchTab('while-loop')">🚀 3. while 迴圈倒數</button>
+    </div>
+
+    <!-- 模組 1：for 迴圈累加 -->
+    <div id="for-loop" class="module-panel active">
+        <div class="main-layout">
+            <!-- 左側控制面板 -->
+            <div class="card">
+                <div class="card-title">⚙️ 設定與操作</div>
+                <div class="form-group">
+                    <label for="for-input-n">想要加到多少呢？(請輸入 1 ~ 100)：</label>
+                    <input type="number" id="for-input-n" class="form-control" value="5" min="1" max="100" placeholder="例如：5">
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn btn-play" id="for-btn-play" onclick="forModule.startPlay()">▶ 套用並自動播放</button>
+                    <button class="btn btn-step" id="for-btn-step" onclick="forModule.stepNext()">⏭ 單步執行 (下一步)</button>
+                    <button class="btn btn-reset" id="for-btn-reset" onclick="forModule.reset()">🔄 重設歸零</button>
+                </div>
+
+                <div class="speed-control">
+                    <span>播放速度：</span>
+                    <input type="range" id="for-speed" min="300" max="2000" value="800" step="100" style="width: 100%;">
+                </div>
+
+                <div id="for-alert" class="alert-box"></div>
+                <div id="for-celebration" class="celebration-badge"></div>
+            </div>
+
+            <!-- 右側展示面板 -->
+            <div class="right-section">
+                <!-- C++ 程式碼區塊 -->
+                <div class="card">
+                    <div class="card-title">💻 C++ 程式碼現場</div>
+                    <div class="code-block" id="for-code-display">
+<span class="code-line" id="for-line-1"><span class="syn-type">int</span> <span class="syn-var">n</span> <span class="syn-op">=</span> <span class="syn-num" id="code-val-n">5</span>;</span>
+<span class="code-line" id="for-line-2"><span class="syn-type">int</span> <span class="syn-var">sum</span> <span class="syn-op">=</span> <span class="syn-num">0</span>; <span class="syn-cm">// 歸零！準備拿來裝累加的結果</span></span>
+<span class="code-line" id="for-line-3"><span class="syn-kw">for</span> (<span class="syn-type">int</span> <span class="syn-var">i</span> <span class="syn-op">=</span> <span class="syn-num">1</span>; <span class="syn-var">i</span> <span class="syn-op">&lt;=</span> <span class="syn-var">n</span>; <span class="syn-var">i</span><span class="syn-op">++</span>) {</span>
+<span class="code-line" id="for-line-4">    <span class="syn-var">sum</span> <span class="syn-op">+=</span> <span class="syn-var">i</span>; <span class="syn-cm">// 把當前數字 i 丟進 sum 大包包</span></span>
+<span class="code-line" id="for-line-5">}</span>
+                    </div>
+                </div>
+
+                <!-- 變數追蹤表 -->
+                <div class="card">
+                    <div class="card-title">📊 變數神奇變化表 (Trace Table)</div>
+                    <div class="table-wrapper">
+                        <table class="trace-table">
+                            <thead>
+                                <tr>
+                                    <th>步驟 (Step)</th>
+                                    <th>當前數字 i</th>
+                                    <th>檢查 (i &lt;= n)</th>
+                                    <th>加之前的 sum</th>
+                                    <th>進行動作</th>
+                                    <th>加之後的 sum</th>
+                                </tr>
+                            </thead>
+                            <tbody id="for-trace-body">
+                                <tr>
+                                    <td colspan="6" style="color: var(--text-muted);">按下「單步執行」或「自動播放」，看看神奇變化吧！✨</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 下方重點整理 -->
+            <div class="card concept-card">
+                <h3>💡 Code-y 的重點隨堂筆記</h3>
+                <ul>
+                    <li><code>累加器 sum</code>：就像一個<b>空籃子</b>，開始加之前一定要設定為 0，不然裡面會有舊雜物喔！</li>
+                    <li><code>計數器 i</code>：紀錄現在加到第幾個數字了，每做完一次迴圈就會自動加 1 (<code>i++</code>)。</li>
+                    <li><code>sum += i</code>：這句好用的指令意思是<b>「把目前的 sum 加上 i，再放回 sum 裡」</b>。</li>
+                    <li><code>停止條件 (i &lt;= n)</code>：只要 <code>i</code> 超過 <code>n</code>，迴圈就會功成身退自動停止！</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模組 2：if / else 條件判斷 -->
+    <div id="if-else" class="module-panel">
+        <div class="main-layout">
+            <div class="card">
+                <div class="card-title">⚙️ 設定與操作</div>
+                <div class="form-group">
+                    <label for="if-input-score">請輸入測試成績 (0 ~ 100)：</label>
+                    <input type="number" id="if-input-score" class="form-control" value="75" min="0" max="100">
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-play" id="if-btn-play" onclick="ifModule.startPlay()">▶ 開始判定！</button>
+                    <button class="btn btn-step" id="if-btn-step" onclick="ifModule.stepNext()">⏭ 單步觀看</button>
+                    <button class="btn btn-reset" id="if-btn-reset" onclick="ifModule.reset()">🔄 重設</button>
+                </div>
+                <div id="if-alert" class="alert-box"></div>
+                <div id="if-celebration" class="celebration-badge"></div>
+            </div>
+
+            <div class="right-section">
+                <div class="card">
+                    <div class="card-title">💻 C++ 程式碼現場</div>
+                    <div class="code-block" id="if-code-display">
+<span class="code-line" id="if-line-1"><span class="syn-type">int</span> <span class="syn-var">score</span> <span class="syn-op">=</span> <span class="syn-num" id="code-val-score">75</span>;</span>
+<span class="code-line" id="if-line-2"><span class="syn-kw">if</span> (<span class="syn-var">score</span> <span class="syn-op">&gt;=</span> <span class="syn-num">60</span>) {</span>
+<span class="code-line" id="if-line-3">    <span class="syn-cm">// 條件成立！達到 60 分囉</span></span>
+<span class="code-line" id="if-line-4">    <span class="syn-var">status</span> <span class="syn-op">=</span> <span class="syn-num">"及格 (Pass)"</span>;</span>
+<span class="code-line" id="if-line-5">} <span class="syn-kw">else</span> {</span>
+<span class="code-line" id="if-line-6">    <span class="syn-cm">// 條件不成立，走這裡</span></span>
+<span class="code-line" id="if-line-7">    <span class="syn-var">status</span> <span class="syn-op">=</span> <span class="syn-num">"再接再厲 (Fail)"</span>;</span>
+<span class="code-line" id="if-line-8">}</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">📊 執行分支追蹤</div>
+                    <div class="table-wrapper">
+                        <table class="trace-table">
+                            <thead>
+                                <tr>
+                                    <th>輸入分數 (score)</th>
+                                    <th>檢查條件 (score &gt;= 60)</th>
+                                    <th>選擇的分支路線</th>
+                                    <th>最終結果</th>
+                                </tr>
+                            </thead>
+                            <tbody id="if-trace-body">
+                                <tr>
+                                    <td colspan="4" style="color: var(--text-muted);">點擊「開始判定」看看電腦怎麼選！🎯</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card concept-card">
+                <h3>💡 Code-y 的重點隨堂筆記</h3>
+                <ul>
+                    <li><code>if (條件)</code>：就像路口的指標！如果條件為<b>真 (true)</b>，就走上面的路。</li>
+                    <li><code>else</code>：如果條件為<b>假 (false)</b>，就走下面的備用路線。</li>
+                    <li><b>二選一原則</b>：每次執行，電腦只會選擇 <code>if</code> 或 <code>else</code> 其中一條路走，絕不會兩條都走喔！</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模組 3：while 迴圈倒數 -->
+    <div id="while-loop" class="module-panel">
+        <div class="main-layout">
+            <div class="card">
+                <div class="card-title">⚙️ 設定與操作</div>
+                <div class="form-group">
+                    <label for="while-input-count">火箭發射倒數秒數 (1 ~ 20)：</label>
+                    <input type="number" id="while-input-count" class="form-control" value="5" min="1" max="20">
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-play" id="while-btn-play" onclick="whileModule.startPlay()">🚀 開始倒數發射！</button>
+                    <button class="btn btn-step" id="while-btn-step" onclick="whileModule.stepNext()">⏭ 單步倒數</button>
+                    <button class="btn btn-reset" id="while-btn-reset" onclick="whileModule.reset()">🔄 重設</button>
+                </div>
+                <div id="while-alert" class="alert-box"></div>
+                <div id="while-celebration" class="celebration-badge"></div>
+            </div>
+
+            <div class="right-section">
+                <div class="card">
+                    <div class="card-title">💻 C++ 程式碼現場</div>
+                    <div class="code-block" id="while-code-display">
+<span class="code-line" id="while-line-1"><span class="syn-type">int</span> <span class="syn-var">count</span> <span class="syn-op">=</span> <span class="syn-num" id="code-val-count">5</span>;</span>
+<span class="code-line" id="while-line-2"><span class="syn-kw">while</span> (<span class="syn-var">count</span> <span class="syn-op">&gt;</span> <span class="syn-num">0</span>) {</span>
+<span class="code-line" id="while-line-3">    <span class="syn-cm">// 只要 count 還有剩，就繼續倒數</span></span>
+<span class="code-line" id="while-line-4">    <span class="syn-var">count</span><span class="syn-op">--</span>; <span class="syn-cm">// 每做完一次，秒數少 1</span></span>
+<span class="code-line" id="while-line-5">}</span>
+<span class="code-line" id="while-line-6"><span class="syn-cm">// 倒數結束，火箭成功升空！🚀</span></span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">📊 倒數狀態追蹤</div>
+                    <div class="table-wrapper">
+                        <table class="trace-table">
+                            <thead>
+                                <tr>
+                                    <th>倒數輪次</th>
+                                    <th>檢查條件 (count &gt; 0)</th>
+                                    <th>扣減前秒數</th>
+                                    <th>動作 (count--)</th>
+                                    <th>扣減後秒數</th>
+                                </tr>
+                            </thead>
+                            <tbody id="while-trace-body">
+                                <tr>
+                                    <td colspan="5" style="color: var(--text-muted);">準備好了嗎？點擊按鈕開啟發射倒數！🔥</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card concept-card">
+                <h3>💡 Code-y 的重點隨堂筆記</h3>
+                <ul>
+                    <li><code>while (條件)</code>：就像<b>「只要...就一直做」</b>，只要條件滿足就會不停重複。</li>
+                    <li><code>遞減 count--</code>：代表把秒數少 1。<b>重要提醒！</b>如果在迴圈裡忘記寫 <code>count--</code>，就會變成停不下來的「無窮迴圈」喔！</li>
+                    <li><code>發射時機</code>：當 <code>count</code> 減到 0 時，<code>0 > 0</code> 變成假 (false)，迴圈就結束順利發射了！</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* --------------------------------------------------
+         * 導師與全域頁籤邏輯
+         * -------------------------------------------------- */
+        function updateCoach(text, icon = '💡') {
+            const globalCoach = document.getElementById('global-coach');
+            const coachText = document.getElementById('coach-text');
+            globalCoach.querySelector('.icon').innerText = icon;
+            coachText.innerText = text;
+        }
+
+        function switchTab(tabId) {
+            forModule.reset();
+            ifModule.reset();
+            whileModule.reset();
+
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.module-panel').forEach(panel => panel.classList.remove('active'));
+
+            event.target.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+
+            if (tabId === 'for-loop') {
+                updateCoach('讓我們來玩 1 加到 n 的累加迴圈吧！試著輸入不同的數字看看！✨', '🐱');
+            } else if (tabId === 'if-else') {
+                updateCoach('條件判斷就跟做選擇題一樣簡單！輸入分數來測試看看吧！🎯', '🎓');
+            } else if (tabId === 'while-loop') {
+                updateCoach('準備好火箭升空了嗎？設定秒數，看看 while 迴圈如何倒數！🚀', '🤖');
+            }
+        }
+
+        function showAlert(elementId, message, type = 'error') {
+            const alertBox = document.getElementById(elementId);
+            alertBox.style.display = 'block';
+            alertBox.className = `alert-box alert-${type}`;
+            alertBox.innerHTML = message;
+        }
+
+        function hideAlert(elementId) {
+            const alertBox = document.getElementById(elementId);
+            alertBox.style.display = 'none';
+        }
+
+        function showCelebration(elementId, message) {
+            const badge = document.getElementById(elementId);
+            badge.style.display = 'block';
+            badge.innerHTML = message;
+        }
+
+        function hideCelebration(elementId) {
+            const badge = document.getElementById(elementId);
+            badge.style.display = 'none';
+        }
+
+        /* --------------------------------------------------
+         * 模組 1：for 迴圈累加 (親切鼓勵版)
+         * -------------------------------------------------- */
+        const forModule = {
+            timer: null,
+            stepIndex: 0,
+            n: 0,
+            steps: [],
+
+            validateInput() {
+                const inputValStr = document.getElementById('for-input-n').value.trim();
+                if (inputValStr === '') {
+                    showAlert('for-alert', '😊 哎呀！輸入框不可以留空白喔，請輸入 1 到 100 之間的整數！');
+                    updateCoach('別著急，輸入一個 1 到 100 之間的數字，我們再試一次！💪', '🐱');
+                    return false;
+                }
+
+                const val = Number(inputValStr);
+                if (isNaN(val)) {
+                    showAlert('for-alert', '😯 這好像不是數字耶，請輸入阿拉伯數字（1 ~ 100）喔！');
+                    return false;
+                }
+                if (!Number.isInteger(val)) {
+                    showAlert('for-alert', '🌱 這次先練習整數吧！請輸入沒有小數點的整數喔！');
+                    return false;
+                }
+                if (val < 1 || val > 100) {
+                    showAlert('for-alert', '🌟 為了方便觀察，請輸入 1 到 100 之間的數字喔！');
+                    updateCoach('輸入數字太小或太大的話，觀察追蹤表會比較辛苦喔！試試 1~100 吧！👍', '🐱');
+                    return false;
+                }
+
+                hideAlert('for-alert');
+                return val;
+            },
+
+            prepareSteps(n) {
+                const steps = [];
+                let currentSum = 0;
+
+                steps.push({
+                    lineId: 'for-line-2',
+                    i: '-',
+                    cond: '-',
+                    prevSum: 0,
+                    action: '初始化 sum = 0',
+                    nextSum: 0,
+                    coachMsg: `準備好囉！我們先把 sum 籃子清空成 0！`,
+                    icon: '🧹'
+                });
+
+                for (let i = 1; i <= n; i++) {
+                    steps.push({
+                        lineId: 'for-line-3',
+                        i: i,
+                        cond: `${i} <= ${n} (成立)`,
+                        prevSum: currentSum,
+                        action: '檢查條件',
+                        nextSum: currentSum,
+                        coachMsg: `檢查：目前 i=${i} 有沒有小於等於 ${n} 呢？有！繼續前進！`,
+                        icon: '🔍'
+                    });
+
+                    const newSum = currentSum + i;
+                    steps.push({
+                        lineId: 'for-line-4',
+                        i: i,
+                        cond: `${i} <= ${n}`,
+                        prevSum: currentSum,
+                        action: `sum += ${i}`,
+                        nextSum: newSum,
+                        coachMsg: `太棒了！把 ${i} 加進去，sum 從 ${currentSum} 變成 ${newSum} 囉！`,
+                        icon: '⭐'
+                    });
+
+                    currentSum = newSum;
+                }
+
+                steps.push({
+                    lineId: 'for-line-3',
+                    i: n + 1,
+                    cond: `${n + 1} <= ${n} (不成立)`,
+                    prevSum: currentSum,
+                    action: '結束迴圈',
+                    nextSum: currentSum,
+                    coachMsg: `此時 i 變成 ${n + 1} 超過 ${n} 了！條件不成立，完美結束！🎉`,
+                    icon: '🏆'
+                });
+
+                return steps;
+            },
+
+            highlightLine(lineId) {
+                for (let i = 1; i <= 5; i++) {
+                    const line = document.getElementById(`for-line-${i}`);
+                    if (line) line.classList.remove('active');
+                }
+                if (lineId) {
+                    const target = document.getElementById(lineId);
+                    if (target) target.classList.add('active');
+                }
+            },
+
+            renderTable() {
+                const tbody = document.getElementById('for-trace-body');
+                tbody.innerHTML = '';
+
+                for (let idx = 1; idx <= this.stepIndex; idx++) {
+                    const step = this.steps[idx - 1];
+                    const tr = document.createElement('tr');
+                    if (idx === this.stepIndex) tr.className = 'current-row';
+
+                    tr.innerHTML = `
+                        <td>第 ${idx} 步</td>
+                        <td><span class="val-highlight">${step.i}</span></td>
+                        <td>${step.cond}</td>
+                        <td>${step.prevSum}</td>
+                        <td><code>${step.action}</code></td>
+                        <td><b style="color: #16a34a;">${step.nextSum}</b></td>
+                    `;
+                    tbody.appendChild(tr);
+                }
+            },
+
+            stepNext() {
+                if (this.steps.length === 0) {
+                    const validatedN = this.validateInput();
+                    if (!validatedN) return;
+                    this.n = validatedN;
+                    document.getElementById('code-val-n').innerText = this.n;
+                    this.steps = this.prepareSteps(this.n);
+                    this.stepIndex = 0;
+                }
+
+                if (this.stepIndex < this.steps.length) {
+                    const currentStep = this.steps[this.stepIndex];
+                    this.highlightLine(currentStep.lineId);
+                    updateCoach(currentStep.coachMsg, currentStep.icon);
+                    this.stepIndex++;
+                    this.renderTable();
+
+                    if (this.stepIndex >= this.steps.length) {
+                        this.stopPlay();
+                        document.getElementById('for-btn-step').disabled = true;
+                        document.getElementById('for-btn-play').disabled = true;
+                        const finalSum = this.steps[this.steps.length - 1].nextSum;
+                        showCelebration('for-celebration', `🎉 太厲害了！你成功算出了 1 加到 ${this.n} 的總和為 ${finalSum}！完全掌握了迴圈精髓！🌟`);
+                    }
+                }
+            },
+
+            startPlay() {
+                if (this.timer) return;
+                const validatedN = this.validateInput();
+                if (!validatedN) return;
+
+                if (this.stepIndex >= this.steps.length && this.steps.length > 0) {
+                    this.reset();
+                }
+
+                document.getElementById('for-btn-play').disabled = true;
+                const speed = 2300 - Number(document.getElementById('for-speed').value);
+
+                this.stepNext();
+                this.timer = setInterval(() => {
+                    if (this.stepIndex < this.steps.length) {
+                        this.stepNext();
+                    } else {
+                        this.stopPlay();
+                    }
+                }, speed);
+            },
+
+            stopPlay() {
+                if (this.timer) {
+                    clearInterval(this.timer);
+                    this.timer = null;
+                }
+                document.getElementById('for-btn-play').disabled = false;
+            },
+
+            reset() {
+                this.stopPlay();
+                this.stepIndex = 0;
+                this.steps = [];
+                this.highlightLine(null);
+                document.getElementById('for-trace-body').innerHTML = '<tr><td colspan="6" style="color: var(--text-muted);">已將變數重設歸零囉！隨時可以再次挑戰！✨</td></tr>';
+                document.getElementById('for-btn-step').disabled = false;
+                document.getElementById('for-btn-play').disabled = false;
+                hideAlert('for-alert');
+                hideCelebration('for-celebration');
+                updateCoach('按下「單步執行」或「自動播放」，我們重新觀察 1 加到 n 吧！', '🐱');
+            }
+        };
+
+        /* --------------------------------------------------
+         * 模組 2：if / else 條件判斷 (親切鼓勵版)
+         * -------------------------------------------------- */
+        const ifModule = {
+            timer: null,
+            stepIndex: 0,
+            steps: [],
+
+            validateInput() {
+                const valStr = document.getElementById('if-input-score').value.trim();
+                if (valStr === '') {
+                    showAlert('if-alert', '😊 請輸入一個 0 到 100 之間的分數喔！');
+                    return false;
+                }
+                const score = Number(valStr);
+                if (isNaN(score) || score < 0 || score > 100) {
+                    showAlert('if-alert', '🌈 請輸入合理的成績範圍（0 到 100 分）喔！');
+                    return false;
+                }
+                hideAlert('if-alert');
+                return score;
+            },
+
+            prepareSteps(score) {
+                const isPass = score >= 60;
+                return [
+                    { lineId: 'if-line-1', desc: `設定 score = ${score}`, coachMsg: `首先把分數設定為 ${score} 分！`, icon: '📝' },
+                    { 
+                        lineId: 'if-line-2', 
+                        desc: `檢查 (${score} >= 60)`, 
+                        coachMsg: `電腦問：「${score} 分有沒有達到 60 分呢？」答案是：${isPass ? '有 (true)！' : '還沒有 (false)'}`, 
+                        icon: '🔍' 
+                    },
+                    { 
+                        lineId: isPass ? 'if-line-4' : 'if-line-7', 
+                        desc: isPass ? '進入 if 區塊' : '進入 else 區塊', 
+                        coachMsg: isPass ? `太棒了！符合及格條件，走 if 區塊路線！🎉` : `雖然沒達標，但別灰心！走 else 備用路線，繼續加油！💪`, 
+                        icon: isPass ? '🌟' : '🌱' 
+                    }
+                ];
+            },
+
+            highlightLine(lineId) {
+                for (let i = 1; i <= 8; i++) {
+                    const line = document.getElementById(`if-line-${i}`);
+                    if (line) line.classList.remove('active');
+                }
+                if (lineId) {
+                    const target = document.getElementById(lineId);
+                    if (target) target.classList.add('active');
+                }
+            },
+
+            stepNext() {
+                if (this.steps.length === 0) {
+                    const score = this.validateInput();
+                    if (score === false) return;
+                    document.getElementById('code-val-score').innerText = score;
+                    this.steps = this.prepareSteps(score);
+                    this.stepIndex = 0;
+                }
+
+                if (this.stepIndex < this.steps.length) {
+                    const step = this.steps[this.stepIndex];
+                    this.highlightLine(step.lineId);
+                    updateCoach(step.coachMsg, step.icon);
+                    this.stepIndex++;
+
+                    const score = document.getElementById('if-input-score').value;
+                    const isPass = score >= 60;
+                    const tbody = document.getElementById('if-trace-body');
+                    
+                    tbody.innerHTML = `
+                        <tr class="current-row">
+                            <td><span class="val-highlight">${score}</span></td>
+                            <td>${score} &gt;= 60 (${isPass ? 'true' : 'false'})</td>
+                            <td>${this.stepIndex >= 2 ? (isPass ? 'if 路線' : 'else 路線') : '判斷中...'}</td>
+                            <td><b style="color: ${isPass ? '#16a34a' : '#ea580c'}">${this.stepIndex >= 3 ? (isPass ? '及格 (Pass)' : '再接再厲 (Fail)') : '計算中...'}</b></td>
+                        </tr>
+                    `;
+
+                    if (this.stepIndex >= this.steps.length) {
+                        this.stopPlay();
+                        document.getElementById('if-btn-step').disabled = true;
+                        document.getElementById('if-btn-play').disabled = true;
+                        showCelebration('if-celebration', isPass ? '🎉 判定完成：及格通過！你已經學會 if 條件的判斷方式囉！' : '👏 判定完成：雖然這次未及格，但你已經成功學會 else 的運作原理囉！');
+                    }
+                }
+            },
+
+            startPlay() {
+                if (this.timer) return;
+                const score = this.validateInput();
+                if (score === false) return;
+
+                if (this.stepIndex >= this.steps.length && this.steps.length > 0) {
+                    this.reset();
+                }
+
+                document.getElementById('if-btn-play').disabled = true;
+                this.stepNext();
+                this.timer = setInterval(() => {
+                    if (this.stepIndex < this.steps.length) {
+                        this.stepNext();
+                    } else {
+                        this.stopPlay();
+                    }
+                }, 1000);
+            },
+
+            stopPlay() {
+                if (this.timer) {
+                    clearInterval(this.timer);
+                    this.timer = null;
+                }
+                document.getElementById('if-btn-play').disabled = false;
+            },
+
+            reset() {
+                this.stopPlay();
+                this.stepIndex = 0;
+                this.steps = [];
+                this.highlightLine(null);
+                document.getElementById('if-trace-body').innerHTML = '<tr><td colspan="4" style="color: var(--text-muted);">已重設條件狀態！輸入新分數再試一次吧！</td></tr>';
+                document.getElementById('if-btn-step').disabled = false;
+                document.getElementById('if-btn-play').disabled = false;
+                hideAlert('if-alert');
+                hideCelebration('if-celebration');
+                updateCoach('輸入任意分數，我們來觀察電腦怎麼做選擇！', '🎓');
+            }
+        };
+
+        /* --------------------------------------------------
+         * 模組 3：while 迴圈倒數 (親切鼓勵版)
+         * -------------------------------------------------- */
+        const whileModule = {
+            timer: null,
+            stepIndex: 0,
+            steps: [],
+
+            validateInput() {
+                const valStr = document.getElementById('while-input-count').value.trim();
+                if (valStr === '') {
+                    showAlert('while-alert', '😊 輸入框不能留空喔，請輸入 1 到 20 秒！');
+                    return false;
+                }
+                const count = Number(valStr);
+                if (isNaN(count) || !Number.isInteger(count) || count < 1 || count > 20) {
+                    showAlert('while-alert', '🚀 為了順利升空，請輸入 1 到 20 之間的整數秒數喔！');
+                    return false;
+                }
+                hideAlert('while-alert');
+                return count;
+            },
+
+            prepareSteps(startCount) {
+                const steps = [];
+                let c = startCount;
+
+                while (c > 0) {
+                    steps.push({
+                        lineId: 'while-line-2',
+                        countBefore: c,
+                        cond: `${c} > 0 (true)`,
+                        action: '檢查剩餘秒數',
+                        countAfter: c,
+                        coachMsg: `倒數檢查：秒數 ${c} 還大於 0，火箭繼續倒數！`,
+                        icon: '⏱️'
+                    });
+
+                    steps.push({
+                        lineId: 'while-line-4',
+                        countBefore: c,
+                        cond: `${c} > 0`,
+                        action: `count-- (${c} -> ${c - 1})`,
+                        countAfter: c - 1,
+                        coachMsg: `嗶！執行 count--，秒數減少 1，變成 ${c - 1} 秒！`,
+                        icon: '⚡'
+                    });
+                    c--;
+                }
+
+                steps.push({
+                    lineId: 'while-line-6',
+                    countBefore: 0,
+                    cond: `0 > 0 (false)`,
+                    action: '火箭發射 🚀',
+                    countAfter: 0,
+                    coachMsg: `0 大於 0 不成立！跳出 while 迴圈！火箭順利升空！🔥`,
+                    icon: '🚀'
+                });
+
+                return steps;
+            },
+
+            highlightLine(lineId) {
+                for (let i = 1; i <= 6; i++) {
+                    const line = document.getElementById(`while-line-${i}`);
+                    if (line) line.classList.remove('active');
+                }
+                if (lineId) {
+                    const target = document.getElementById(lineId);
+                    if (target) target.classList.add('active');
+                }
+            },
+
+            renderTable() {
+                const tbody = document.getElementById('while-trace-body');
+                tbody.innerHTML = '';
+
+                for (let idx = 1; idx <= this.stepIndex; idx++) {
+                    const step = this.steps[idx - 1];
+                    const tr = document.createElement('tr');
+                    if (idx === this.stepIndex) tr.className = 'current-row';
+
+                    tr.innerHTML = `
+                        <td>第 ${idx} 步</td>
+                        <td>${step.cond}</td>
+                        <td>${step.countBefore}</td>
+                        <td><code>${step.action}</code></td>
+                        <td><b style="color: #d97706;">${step.countAfter}</b></td>
+                    `;
+                    tbody.appendChild(tr);
+                }
+            },
+
+            stepNext() {
+                if (this.steps.length === 0) {
+                    const count = this.validateInput();
+                    if (count === false) return;
+                    document.getElementById('code-val-count').innerText = count;
+                    this.steps = this.prepareSteps(count);
+                    this.stepIndex = 0;
+                }
+
+                if (this.stepIndex < this.steps.length) {
+                    const step = this.steps[this.stepIndex];
+                    this.highlightLine(step.lineId);
+                    updateCoach(step.coachMsg, step.icon);
+                    this.stepIndex++;
+                    this.renderTable();
+
+                    if (this.stepIndex >= this.steps.length) {
+                        this.stopPlay();
+                        document.getElementById('while-btn-step').disabled = true;
+                        document.getElementById('while-btn-play').disabled = true;
+                        showCelebration('while-celebration', '🚀 完美發射！你已經成功掌握 while 迴圈與遞減 count-- 的運作原理！大成功！🎉');
+                    }
+                }
+            },
+
+            startPlay() {
+                if (this.timer) return;
+                const count = this.validateInput();
+                if (count === false) return;
+
+                if (this.stepIndex >= this.steps.length && this.steps.length > 0) {
+                    this.reset();
+                }
+
+                document.getElementById('while-btn-play').disabled = true;
+                this.stepNext();
+                this.timer = setInterval(() => {
+                    if (this.stepIndex < this.steps.length) {
+                        this.stepNext();
+                    } else {
+                        this.stopPlay();
+                    }
+                }, 850);
+            },
+
+            stopPlay() {
+                if (this.timer) {
+                    clearInterval(this.timer);
+                    this.timer = null;
+                }
+                document.getElementById('while-btn-play').disabled = false;
+            },
+
+            reset() {
+                this.stopPlay();
+                this.stepIndex = 0;
+                this.steps = [];
+                this.highlightLine(null);
+                document.getElementById('while-trace-body').innerHTML = '<tr><td colspan="5" style="color: var(--text-muted);">已將秒數與發射台重設完成！</td></tr>';
+                document.getElementById('while-btn-step').disabled = false;
+                document.getElementById('while-btn-play').disabled = false;
+                hideAlert('while-alert');
+                hideCelebration('while-celebration');
+                updateCoach('準備好火箭升空了嗎？設定秒數，開始倒數吧！', '🤖');
+            }
+        };
+    </script>
+</body>
+</html>

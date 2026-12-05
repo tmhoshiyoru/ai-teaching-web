@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>檔案格式教學：網頁檔、網址捷徑與對話紀錄</title>
+    <style>
+        /* --- 視覺設計系統 (Modern Dark/Light Slate Palette) --- */
+        :root {
+            --bg-main: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-sub: #f1f5f9;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --primary-light: #eef2ff;
+            
+            --success: #10b981;
+            --success-bg: #ecfdf5;
+            --warning: #f59e0b;
+            --warning-bg: #fffbeb;
+            --danger: #ef4444;
+            --danger-bg: #fef2f2;
+            
+            --border: #e2e8f0;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+            
+            --font-code: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 16px;
+        }
+
+        /* 容器佈局 */
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* 頁首標題 */
+        header {
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+            color: #ffffff;
+            padding: 24px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+        }
+
+        header .badge {
+            display: inline-block;
+            background-color: rgba(255, 255, 255, 0.2);
+            color: #e0e7ff;
+            font-size: 0.8rem;
+            padding: 2px 10px;
+            border-radius: 20px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        header h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        header p {
+            color: #c7d2fe;
+            font-size: 0.95rem;
+        }
+
+        /* 操作指引引導 */
+        .guide-box {
+            background-color: var(--primary-light);
+            border: 1px solid #c7d2fe;
+            border-radius: var(--radius-md);
+            padding: 14px 18px;
+            font-size: 0.9rem;
+            color: #3730a3;
+        }
+
+        .guide-box ol {
+            margin-left: 20px;
+            margin-top: 4px;
+        }
+
+        /* 主核心區域（桌面雙欄，手機垂直單欄） */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 900px) {
+            .main-grid {
+                grid-template-columns: 360px 1fr;
+            }
+        }
+
+        /* 卡片通用樣式 */
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: var(--text-primary);
+            border-bottom: 2px solid var(--bg-sub);
+            padding-bottom: 8px;
+        }
+
+        /* 操作控制項 */
+        .control-group {
+            margin-bottom: 18px;
+        }
+
+        .control-label {
+            display: block;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .radio-option, .select-option {
+            display: flex;
+            align-items: center;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background-color: var(--bg-card);
+        }
+
+        .radio-option:hover {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+        }
+
+        .radio-option input {
+            margin-right: 10px;
+            accent-color: var(--primary);
+        }
+
+        .radio-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .radio-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .radio-desc {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* 開關元件 (Switch) */
+        .switch-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            background-color: var(--bg-sub);
+            border-radius: var(--radius-md);
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 46px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #cbd5e1;
+            transition: .3s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--primary);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(22px);
+        }
+
+        select.custom-select {
+            width: 100%;
+            padding: 10px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            background-color: var(--bg-card);
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            outline: none;
+        }
+
+        select.custom-select:focus {
+            border-color: var(--primary);
+        }
+
+        /* 按鈕風格 */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 10px 16px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border-radius: var(--radius-md);
+            border: none;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-sub);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background-color: #e2e8f0;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        /* 右側預覽區 */
+        .status-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            margin-bottom: 16px;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .status-green { background-color: var(--success); box-shadow: 0 0 8px var(--success); }
+        .status-yellow { background-color: var(--warning); box-shadow: 0 0 8px var(--warning); }
+        .status-red { background-color: var(--danger); box-shadow: 0 0 8px var(--danger); }
+
+        .bg-green-light { background-color: var(--success-bg); color: #065f46; border: 1px solid #a7f3d0; }
+        .bg-yellow-light { background-color: var(--warning-bg); color: #92400e; border: 1px solid #fde68a; }
+        .bg-red-light { background-color: var(--danger-bg); color: #991b1b; border: 1px solid #fca5a5; }
+
+        /* 模擬視窗螢幕 */
+        .screen-mock {
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            background-color: #1e293b;
+            color: #f8fafc;
+            margin-bottom: 16px;
+        }
+
+        .screen-topbar {
+            background-color: #0f172a;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+
+        .dot-btn {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .screen-title {
+            margin-left: 10px;
+            font-family: var(--font-code);
+            font-size: 0.8rem;
+            color: #cbd5e1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .screen-body {
+            padding: 20px;
+            min-height: 200px;
+            max-height: 320px;
+            overflow-y: auto;
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: #ffffff;
+            color: #0f172a;
+        }
+
+        .screen-body.raw-code {
+            background-color: #0f172a;
+            color: #38bdf8;
+            font-family: var(--font-code);
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        /* 檔案內涵剖析圖解 */
+        .composition-box {
+            background-color: var(--bg-sub);
+            border-radius: var(--radius-md);
+            padding: 14px;
+        }
+
+        .comp-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .comp-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            font-size: 0.78rem;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .tag-active { background-color: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+        .tag-disabled { background-color: #e2e8f0; color: #94a3b8; text-decoration: line-through; }
+
+        /* 觀念解說區 */
+        .concept-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            margin-top: 10px;
+        }
+
+        @media (min-width: 768px) {
+            .concept-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .concept-card {
+            background-color: var(--bg-main);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 14px;
+        }
+
+        .concept-card h4 {
+            font-size: 0.95rem;
+            color: var(--primary);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .concept-card p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* 測驗區 */
+        .quiz-option {
+            display: flex;
+            align-items: flex-start;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .quiz-option:hover {
+            background-color: var(--primary-light);
+        }
+
+        .quiz-option input {
+            margin-top: 4px;
+            margin-right: 10px;
+            accent-color: var(--primary);
+        }
+
+        .quiz-feedback {
+            margin-top: 14px;
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .quiz-feedback.show {
+            display: block;
+        }
+
+        .code-inline {
+            background-color: #e2e8f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: var(--font-code);
+            font-size: 0.85em;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- 頁首區 -->
+    <header>
+        <span class="badge">高中資訊科技科｜數位檔案與網頁概念</span>
+        <h1>檔案格式探索：網頁檔 vs 網址捷徑 vs 對話紀錄</h1>
+        <p>透過即時模擬操作，理解不同格式檔案的「內容本質」、「網路依賴度」與「獨立開啟能力」。</p>
+    </header>
+
+    <!-- 操作說明 -->
+    <div class="guide-box">
+        <strong>💡 操作指引與任務重點：</strong>
+        <ol>
+            <li>在左側切換不同的<strong>檔案類型</strong>、<strong>網路連線狀態</strong>與<strong>開啟軟體</strong>。</li>
+            <li>觀察右側的<strong>即時預覽畫面</strong>、<strong>檔案結構</strong>與<strong>判定狀態燈</strong>。</li>
+            <li>思考：假設老師要在「完全斷網」的環境下批改作業，哪一種檔案才能正確運作？</li>
+        </ol>
+    </div>
+
+    <!-- 主操作與預覽區 (Grid 雙欄/單欄) -->
+    <div class="main-grid">
+        
+        <!-- 左側：操作設定區 -->
+        <section class="card">
+            <div class="card-title">
+                <span>⚙️ 操作設定區</span>
+                <button class="btn btn-secondary" style="width: auto; padding: 4px 10px; font-size: 0.78rem;" onclick="resetSimulation()">🔄 重設</button>
+            </div>
+
+            <!-- 1. 選擇檔案類型 -->
+            <div class="control-group">
+                <label class="control-label">1. 選擇測試檔案格式：</label>
+                
+                <label class="radio-option">
+                    <input type="radio" name="fileType" value="html" checked onchange="updateView()">
+                    <div class="radio-info">
+                        <span class="radio-title">網頁作品檔 (<span class="code-inline">index.html</span>)</span>
+                        <span class="radio-desc">前端網頁原創檔，含 HTML/CSS/JS 指令</span>
+                    </div>
+                </label>
+
+                <label class="radio-option">
+                    <input type="radio" name="fileType" value="url" onchange="updateView()">
+                    <div class="radio-info">
+                        <span class="radio-title">網址捷徑檔 (<span class="code-inline">project.url</span>)</span>
+                        <span class="radio-desc">僅儲存遠端網站 URL 連結地址</span>
+                    </div>
+                </label>
+
+                <label class="radio-option">
+                    <input type="radio" name="fileType" value="chat" onchange="updateView()">
+                    <div class="radio-info">
+                        <span class="radio-title">對話紀錄檔 (<span class="code-inline">chat_history.json</span>)</span>
+                        <span class="radio-desc">ChatGPT / AI 對話匯出的文字資料</span>
+                    </div>
+                </label>
+            </div>
+
+            <!-- 2. 模擬網路狀態 -->
+            <div class="control-group">
+                <label class="control-label">2. 模擬本機網路連線狀態：</label>
+                <div class="switch-container">
+                    <span id="network-status-text" style="font-size: 0.88rem; font-weight: 600; color: var(--success);">🌐 網路已連線 (Online)</span>
+                    <label class="switch">
+                        <input type="checkbox" id="networkToggle" checked onchange="updateView()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 3. 開啟軟體選擇 -->
+            <div class="control-group">
+                <label class="control-label">3. 選擇開啟檔案的應用程式：</label>
+                <select id="appSelect" class="custom-select" onchange="updateView()">
+                    <option value="browser">🌐 網頁瀏覽器 (Chrome / Edge / Safari)</option>
+                    <option value="notepad">📝 純文字編輯器 (Notepad / VS Code)</option>
+                </select>
+            </div>
+        </section>
+
+        <!-- 右側：即時結果預覽區 -->
+        <section class="card">
+            <div class="card-title">
+                <span>🖥️ 即時結果預覽區</span>
+                <span style="font-size: 0.8rem; font-weight: normal; color: var(--text-muted);" id="current-file-name">index.html</span>
+            </div>
+
+            <!-- 狀態判定燈 -->
+            <div id="statusHeader" class="status-header bg-green-light">
+                <div class="status-indicator">
+                    <span id="statusDot" class="status-dot status-green"></span>
+                    <span id="statusText">可完全獨立開啟並正確呈現作品</span>
+                </div>
+                <span id="statusBadge" style="font-size: 0.78rem; opacity: 0.9;">[可獨立作品檔]</span>
+            </div>
+
+            <!-- 模擬螢幕預覽 -->
+            <div class="screen-mock">
+                <div class="screen-topbar">
+                    <span class="dot-btn" style="background: #ef4444;"></span>
+                    <span class="dot-btn" style="background: #f59e0b;"></span>
+                    <span class="dot-btn" style="background: #10b981;"></span>
+                    <span class="screen-title" id="browserAddressBar">file:///C:/Users/Student/Desktop/index.html</span>
+                </div>
+                <div id="screenContent" class="screen-body">
+                    <!-- JavaScript 動態渲染內部畫面 -->
+                </div>
+            </div>
+
+            <!-- 檔案內部結構分析 -->
+            <div class="composition-box">
+                <div class="comp-title">🧩 該檔案包含的技術結構成分：</div>
+                <div class="comp-tags" id="compTags">
+                    <!-- 動態標籤 -->
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- 原理詳細解釋區 -->
+    <section class="card">
+        <div class="card-title">
+            <span>📚 核心原理剖析：檔案本質差異</span>
+        </div>
+        <div class="concept-grid">
+            <div class="concept-card">
+                <h4>📄 網頁作品檔 (.html)</h4>
+                <p><strong>本質：</strong>包含 DOM 結構 (`&lt;html&gt;`)、樣式 (`&lt;style&gt;`) 與邏輯 (`&lt;script&gt;`) 的程式碼文字檔。</p>
+                <p style="margin-top: 6px;"><strong>開啟特性：</strong>瀏覽器可直接解析執行。若未引用外部網址資源，<strong>完全不需要網路即可獨立運作</strong>。</p>
+            </div>
+            <div class="concept-card">
+                <h4>🔗 網址捷徑檔 (.url / .webloc)</h4>
+                <p><strong>本質：</strong>這只是一個「指標 (Pointer)」，內部僅記載一串 URL 網址（例如 <span class="code-inline">URL=https://...</span>）。</p>
+                <p style="margin-top: 6px;"><strong>開啟特性：</strong>雙擊後是命令瀏覽器去連線遠端伺服器。<strong>若沒有網路，會直接顯示「找不到網路連線」</strong>。</p>
+            </div>
+            <div class="concept-card">
+                <h4>💬 對話紀錄檔 (.json / .txt)</h4>
+                <p><strong>本質：</strong>僅保存文字資料（如發言者、對話時間與內容），不具備繪製 UI 介面與互動邏輯的指令。</p>
+                <p style="margin-top: 6px;"><strong>開啟特性：</strong>用瀏覽器開啟只會呈現純文字或 JSON 結構；用記事本開啟則為純文字，<strong>無法作為互動作品呈現</strong>。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 隨堂小測驗區 -->
+    <section class="card">
+        <div class="card-title">
+            <span>✏️ 隨堂實戰小測驗</span>
+        </div>
+        <div style="font-size: 0.95rem; margin-bottom: 12px; font-weight: 600;">
+            情境題：小明設計了一個「打字速度測驗」的互動網頁，他要將作業交給老師批改。老師會在無網路的評分專用電腦上進行測試，請問小明應該繳交哪一個檔案？
+        </div>
+
+        <form id="quizForm" onsubmit="handleQuizSubmit(event)">
+            <label class="quiz-option">
+                <input type="radio" name="quiz" value="A">
+                <div>
+                    <strong>(A) <span class="code-inline">typing_test.url</span></strong>
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">把作品上傳到網路後，從桌面拖出來的網址捷徑</div>
+                </div>
+            </label>
+
+            <label class="quiz-option">
+                <input type="radio" name="quiz" value="B">
+                <div>
+                    <strong>(B) <span class="code-inline">index.html</span></strong>
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">包含 HTML 結構、CSS 樣式與 JavaScript 測驗邏輯的單一網頁檔</div>
+                </div>
+            </label>
+
+            <label class="quiz-option">
+                <input type="radio" name="quiz" value="C">
+                <div>
+                    <strong>(C) <span class="code-inline">chat_history.json</span></strong>
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">請 ChatGPT 幫忙寫程式時，匯出的 AI 對話紀錄備份檔</div>
+                </div>
+            </label>
+
+            <div style="margin-top: 14px; display: flex; gap: 10px;">
+                <button type="submit" class="btn btn-primary" style="width: 140px;">提交答案</button>
+            </div>
+        </form>
+
+        <div id="quizFeedback" class="quiz-feedback"></div>
+    </section>
+
+</div>
+
+<script>
+    // 狀態模擬資料庫
+    const state = {
+        fileType: 'html',  // html | url | chat
+        isOnline: true,    // true | false
+        app: 'browser'     // browser | notepad
+    };
+
+    // 頁面初始化
+    window.onload = function() {
+        updateView();
+    };
+
+    // 重設功能
+    function resetSimulation() {
+        document.querySelector('input[name="fileType"][value="html"]').checked = true;
+        document.getElementById('networkToggle').checked = true;
+        document.getElementById('appSelect').value = 'browser';
+        
+        // 重設測驗
+        document.getElementById('quizForm').reset();
+        const feedback = document.getElementById('quizFeedback');
+        feedback.className = 'quiz-feedback';
+        feedback.style.display = 'none';
+
+        updateView();
+    }
+
+    // 更新畫面狀態核心邏輯
+    function updateView() {
+        // 讀取 UI 輸入狀態
+        state.fileType = document.querySelector('input[name="fileType"]:checked').value;
+        state.isOnline = document.getElementById('networkToggle').checked;
+        state.app = document.getElementById('appSelect').value;
+
+        // 1. 更新網路標籤
+        const netText = document.getElementById('network-status-text');
+        if (state.isOnline) {
+            netText.innerHTML = '🌐 網路已連線 (Online)';
+            netText.style.color = 'var(--success)';
+        } else {
+            netText.innerHTML = '🔌 離線狀態 (Offline)';
+            netText.style.color = 'var(--danger)';
+        }
+
+        // 2. 取得 UI 元素
+        const currentFileName = document.getElementById('current-file-name');
+        const statusHeader = document.getElementById('statusHeader');
+        const statusDot = document.getElementById('statusDot');
+        const statusText = document.getElementById('statusText');
+        const statusBadge = document.getElementById('statusBadge');
+        const addressBar = document.getElementById('browserAddressBar');
+        const screenContent = document.getElementById('screenContent');
+        const compTags = document.getElementById('compTags');
+
+        // 重設預覽容器樣式
+        screenContent.className = 'screen-body';
+
+        // 根據組合計算預覽情境
+        if (state.app === 'notepad') {
+            // 用記事本開啟所有檔案
+            statusHeader.className = 'status-header bg-yellow-light';
+            statusDot.className = 'status-dot status-yellow';
+            statusText.innerText = '僅開啟原始碼，瀏覽器尚未渲染介面與執行程式';
+            statusBadge.innerText = '[文字編輯模式]';
+
+            screenContent.classList.add('raw-code');
+
+            if (state.fileType === 'html') {
+                currentFileName.innerText = 'index.html';
+                addressBar.innerText = 'Notepad - C:\\Users\\Student\\Desktop\\index.html';
+                screenContent.textContent = `<!DOCTYPE html>\n<html>\n<head>\n  <style>body { background: #e0e7ff; }</style>\n</head>\n<body>\n  <h1>歡迎來到我的作品</h1>\n  <button onclick="alert('Hello!')">點擊我</button>\n</body>\n</html>`;
+                updateTags(['HTML 結構', 'CSS 樣式', 'JS 腳本']);
+            } else if (state.fileType === 'url') {
+                currentFileName.innerText = 'project.url';
+                addressBar.innerText = 'Notepad - C:\\Users\\Student\\Desktop\\project.url';
+                screenContent.textContent = `[InternetShortcut]\nURL=https://my-awesome-project.vercel.app/\nIDList=\nHotKey=0\nIconFile=C:\\Windows\\System32\\shell32.dll`;
+                updateTags(['僅儲存 URL 網址']);
+            } else {
+                currentFileName.innerText = 'chat_history.json';
+                addressBar.innerText = 'Notepad - C:\\Users\\Student\\Desktop\\chat_history.json';
+                screenContent.textContent = `{\n  "title": "網頁專案討論",\n  "messages": [\n    {"role": "user", "content": "請幫我寫一個按鈕"},\n    {"role": "assistant", "content": "好的，請使用 <button>標籤"}\n  ]\n}`;
+                updateTags(['JSON 文字資料']);
+            }
+
+        } else {
+            // 用瀏覽器開啟 (Browser)
+            if (state.fileType === 'html') {
+                currentFileName.innerText = 'index.html';
+                addressBar.innerText = 'file:///C:/Users/Student/Desktop/index.html';
+
+                // HTML 檔不論有網路或無網路都能獨立運作
+                statusHeader.className = 'status-header bg-green-light';
+                statusDot.className = 'status-dot status-green';
+                statusText.innerText = '完美運作！可離線獨立開啟並完整呈現作品';
+                statusBadge.innerText = '[完全獨立作品]';
+
+                screenContent.innerHTML = `
+                    <div style="text-align: center; padding: 20px;">
+                        <h2 style="color: #4f46e5; margin-bottom: 8px;">🎮 互動打字測驗作品</h2>
+                        <p style="color: #64748b; font-size: 0.9rem; margin-bottom: 16px;">這是一個完整的互動網頁檔，不需網路即可運行！</p>
+                        <button style="padding: 8px 16px; background: #4f46e5; color: white; border: none; border-radius: 6px; cursor: pointer;" onclick="demoClick()">點我測試互動效果</button>
+                        <p id="demoMsg" style="margin-top: 12px; font-weight: bold; color: #10b981; min-height: 24px;"></p>
+                    </div>
+                `;
+                updateTags(['HTML 結構', 'CSS 樣式', 'JS 腳本']);
+
+            } else if (state.fileType === 'url') {
+                currentFileName.innerText = 'project.url';
+                
+                if (state.isOnline) {
+                    addressBar.innerText = 'https://my-awesome-project.vercel.app/';
+                    statusHeader.className = 'status-header bg-yellow-light';
+                    statusDot.className = 'status-dot status-yellow';
+                    statusText.innerText = '連線成功，但注意：此檔僅為「捷徑」，本機無作品實體內容';
+                    statusBadge.innerText = '[遠端網址捷徑]';
+
+                    screenContent.innerHTML = `
+                        <div style="text-align: center; padding: 20px;">
+                            <span style="background: #e0e7ff; color: #3730a3; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem;">雲端遠端網站</span>
+                            <h2 style="color: #0f172a; margin-top: 8px;">🌐 Vercel 託管的作品網站</h2>
+                            <p style="color: #64748b; font-size: 0.85rem; margin-top: 8px;">目前透過網路上載入 distant 雲端伺服器資源...</p>
+                        </div>
+                    `;
+                } else {
+                    addressBar.innerText = 'https://my-awesome-project.vercel.app/';
+                    statusHeader.className = 'status-header bg-red-light';
+                    statusDot.className = 'status-dot status-red';
+                    statusText.innerText = '無法開啟！離線狀態下，網址捷徑無法連線至遠端伺服器';
+                    statusBadge.innerText = '[連線失敗]';
+
+                    screenContent.innerHTML = `
+                        <div style="text-align: center; padding: 30px; color: #ef4444;">
+                            <div style="font-size: 2.5rem; margin-bottom: 10px;">🚫</div>
+                            <h3>無法存取網際網路</h3>
+                            <p style="color: #64748b; font-size: 0.85rem; margin-top: 6px;">ERR_INTERNET_DISCONNECTED</p>
+                            <p style="color: #94a3b8; font-size: 0.8rem; margin-top: 10px;">因為 .url 檔裡面沒有網頁程式碼，斷網時無法載入任何內容。</p>
+                        </div>
+                    `;
+                }
+                updateTags(['僅儲存 URL 網址']);
+
+            } else if (state.fileType === 'chat') {
+                currentFileName.innerText = 'chat_history.json';
+                addressBar.innerText = 'file:///C:/Users/Student/Desktop/chat_history.json';
+
+                statusHeader.className = 'status-header bg-yellow-light';
+                statusDot.className = 'status-dot status-yellow';
+                statusText.innerText = '無法作為作品呈現！瀏覽器僅將其視為純文字/JSON資料記錄';
+                statusBadge.innerText = '[僅資料備份]';
+
+                screenContent.classList.add('raw-code');
+                screenContent.textContent = `{\n  "export_date": "2026-11-03",\n  "conversation": [\n    {"user": "請幫我寫一個 HTML 按鈕"},\n    {"assistant": "可以使用 <button>Hello</button>"}\n  ]\n}`;
+                
+                updateTags(['JSON 文字資料']);
+            }
+        }
+    }
+
+    // 示範按鈕互動
+    function demoClick() {
+        const msg = document.getElementById('demoMsg');
+        if (msg) {
+            msg.innerText = "🎉 JavaScript 程式碼在本地端成功執行！";
+        }
+    }
+
+    // 更新成分標籤
+    function updateTags(activeList) {
+        const compTags = document.getElementById('compTags');
+        const allTags = ['HTML 結構', 'CSS 樣式', 'JS 腳本', '僅儲存 URL 網址', 'JSON 文字資料'];
+
+        compTags.innerHTML = allTags.map(tag => {
+            if (activeList.includes(tag)) {
+                return `<span class="tag tag-active">✓ ${tag}</span>`;
+            } else {
+                return `<span class="tag tag-disabled">✕ ${tag}</span>`;
+            }
+        }).join('');
+    }
+
+    // 小測驗邏輯
+    function handleQuizSubmit(e) {
+        e.preventDefault();
+        const selected = document.querySelector('input[name="quiz"]:checked');
+        const feedback = document.getElementById('quizFeedback');
+
+        if (!selected) {
+            feedback.className = 'quiz-feedback bg-yellow-light';
+            feedback.style.display = 'block';
+            feedback.innerText = '⚠️ 請先選擇一個選項再提交！';
+            return;
+        }
+
+        if (selected.value === 'B') {
+            feedback.className = 'quiz-feedback bg-green-light';
+            feedback.style.display = 'block';
+            feedback.innerHTML = '<strong>🎉 答對了！</strong><br>正確答案是 <strong>(B) index.html</strong>。<br>只有 .html 檔案包含完整的構造、樣式與 JavaScript 執行邏輯，即使在老師斷網的電腦上，也能被瀏覽器完整解析並流暢運行！';
+        } else if (selected.value === 'A') {
+            feedback.className = 'quiz-feedback bg-red-light';
+            feedback.style.display = 'block';
+            feedback.innerHTML = '<strong>❌ 觀念有誤喔！</strong><br><span class="code-inline">.url</span> 只是網址捷徑。老師的電腦在無網路狀態下開啟它，瀏覽器會顯示「無法連線至網際網路」，無法批改你的作業。';
+        } else {
+            feedback.className = 'quiz-feedback bg-red-light';
+            feedback.style.display = 'block';
+            feedback.innerHTML = '<strong>❌ 答錯囉！</strong><br><span class="code-inline">chat_history.json</span> 只是你跟 AI 的文字對話紀錄，裡面沒有渲染瀏覽器介面的指令，老師開啟後只會看到一堆對話文字 JSON，無法進行打字測驗。';
+        }
+    }
+</script>
+</body>
+</html>

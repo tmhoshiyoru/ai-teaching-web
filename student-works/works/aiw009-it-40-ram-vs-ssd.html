@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>電腦基礎｜記憶體 (RAM) 與儲存空間 (SSD) 互動教材</title>
+    <style>
+        /* 全域樣式與設計變數：夢幻粉紅泡泡感 + 亮晶晶特效（完全離線可用） */
+        :root {
+            --bg-page: #fff0f6;
+            --bg-card: rgba(255, 255, 255, 0.88);
+            --text-main: #4a154b;
+            --text-muted: #863876;
+            --border-color: #fbcfe8;
+            
+            /* RAM (工作桌) 主題色 - 草莓糖霜粉 */
+            --ram-primary: #ec4899;
+            --ram-hover: #db2777;
+            --ram-bg: rgba(253, 242, 248, 0.92);
+            --ram-border: #f9a8d4;
+
+            /* SSD (檔案櫃) 主題色 - 蜜桃櫻花紫粉 */
+            --ssd-primary: #c026d3;
+            --ssd-hover: #a21caf;
+            --ssd-bg: rgba(250, 245, 255, 0.92);
+            --ssd-border: #e879f9;
+
+            /* 警告與狀態色 */
+            --warn-bg: #fef3c7;
+            --warn-text: #b45309;
+            --danger-primary: #e11d48;
+            --danger-hover: #be123c;
+            --danger-bg: #ffe4e6;
+            --success-bg: #fce7f3;
+            --success-text: #be185d;
+
+            --radius: 22px;
+            --shadow: 0 10px 25px -5px rgba(236, 72, 153, 0.18), 0 4px 10px -4px rgba(244, 114, 182, 0.14);
+        }
+
+        /* 閃爍與漂浮泡泡動畫 */
+        @keyframes floatBubble {
+            0%, 100% {
+                transform: translateY(0px) scale(1);
+            }
+            50% {
+                transform: translateY(-14px) scale(1.04);
+            }
+        }
+
+        @keyframes twinkle {
+            0%, 100% {
+                opacity: 0.25;
+                transform: scale(0.85) rotate(0deg);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.25) rotate(18deg);
+            }
+        }
+
+        @keyframes shimmerSweep {
+            0% {
+                background-position: -200% center;
+            }
+            100% {
+                background-position: 200% center;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "PingFang TC", sans-serif;
+            background: radial-gradient(circle at 12% 18%, #ffe4f1 0%, transparent 42%),
+                        radial-gradient(circle at 88% 22%, #fce7f3 0%, transparent 45%),
+                        radial-gradient(circle at 50% 85%, #f5d0fe 0%, transparent 50%),
+                        linear-gradient(135deg, #fff5f9 0%, #ffe8f3 50%, #fdf2f8 100%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 16px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* 背景夢幻泡泡與亮晶晶裝飾層 */
+        .bubble-decor-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .pink-bubble {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.92), rgba(249, 168, 212, 0.35) 55%, rgba(236, 72, 153, 0.18));
+            box-shadow: inset -4px -4px 10px rgba(236, 72, 153, 0.2), inset 4px 4px 12px rgba(255, 255, 255, 0.95), 0 4px 16px rgba(244, 114, 182, 0.2);
+            animation: floatBubble 5.5s ease-in-out infinite;
+        }
+
+        .sparkle-star {
+            position: absolute;
+            color: #f472b6;
+            text-shadow: 0 0 8px #ffffff, 0 0 14px #f9a8d4;
+            font-size: 1.35rem;
+            user-select: none;
+            animation: twinkle 2.6s ease-in-out infinite;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 頁首區塊：泡泡果凍感 + 亮晶晶光澤 */
+        header {
+            background: linear-gradient(120deg, rgba(255, 255, 255, 0.95), rgba(253, 242, 248, 0.92), rgba(252, 231, 243, 0.95));
+            backdrop-filter: blur(8px);
+            padding: 22px 26px;
+            border-radius: 26px;
+            box-shadow: var(--shadow), inset 0 2px 6px rgba(255, 255, 255, 0.95);
+            border: 2px solid #f9a8d4;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::after {
+            content: "✨ 💖 🫧 ✨";
+            position: absolute;
+            top: 14px;
+            right: 20px;
+            font-size: 1.15rem;
+            letter-spacing: 3px;
+            animation: twinkle 3s ease-in-out infinite;
+        }
+
+        header h1 {
+            font-size: 1.55rem;
+            margin-bottom: 6px;
+            background: linear-gradient(90deg, #db2777, #ec4899, #c026d3, #ec4899);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmerSweep 4.5s linear infinite;
+            padding-right: 110px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* 操作說明橫幅 */
+        .guide-banner {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(252, 231, 243, 0.88));
+            border: 2px dashed #f472b6;
+            border-radius: 20px;
+            padding: 14px 18px;
+            font-size: 0.92rem;
+            color: #9d174d;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            box-shadow: 0 4px 14px rgba(244, 114, 182, 0.14);
+        }
+
+        /* 響應式主佈局：手機上下排列，桌面左側設定、右側結果 */
+        .main-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        @media (min-width: 900px) {
+            .main-layout {
+                flex-direction: row;
+                align-items: flex-start;
+            }
+            .control-panel {
+                flex: 0 0 360px;
+                position: sticky;
+                top: 16px;
+            }
+            .visual-panel {
+                flex: 1 1 auto;
+                min-width: 0;
+            }
+        }
+
+        /* 通用卡片樣式：圓潤蓬鬆泡泡感 */
+        .card {
+            background: var(--bg-card);
+            backdrop-filter: blur(8px);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow), inset 0 2px 5px rgba(255, 255, 255, 0.9);
+            border: 2px solid var(--border-color);
+        }
+
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 2px dashed #f9a8d4;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            color: #be185d;
+        }
+
+        /* 控制面板表單與按鈕 */
+        .section-label {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .control-group {
+            margin-bottom: 18px;
+        }
+
+        .spec-selectors {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        select, input[type="text"] {
+            width: 100%;
+            padding: 9px 14px;
+            border: 2px solid #f9a8d4;
+            border-radius: 16px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.95);
+            color: var(--text-main);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        select:focus, input[type="text"]:focus {
+            border-color: var(--ram-primary);
+            box-shadow: 0 0 0 4px rgba(244, 114, 182, 0.22);
+        }
+
+        /* 提示與錯誤訊息框 */
+        .feedback-toast {
+            padding: 11px 14px;
+            border-radius: 16px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .feedback-toast.error {
+            display: block;
+            background: var(--danger-bg);
+            color: var(--danger-primary);
+            border: 2px solid #fda4af;
+        }
+
+        .feedback-toast.info {
+            display: block;
+            background: #fdf2f8;
+            color: #db2777;
+            border: 2px solid #f9a8d4;
+        }
+
+        .feedback-toast.success {
+            display: block;
+            background: var(--success-bg);
+            color: var(--success-text);
+            border: 2px solid #f472b6;
+        }
+
+        /* 按鈕樣式：澎潤糖果泡泡感 + 亮晶晶高光 */
+        button {
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 700;
+            border-radius: 999px;
+            border: none;
+            transition: all 0.18s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.7), 0 4px 10px rgba(236, 72, 153, 0.2);
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.85), 0 6px 14px rgba(236, 72, 153, 0.32);
+        }
+
+        button:active:not(:disabled) {
+            transform: scale(0.97);
+        }
+
+        button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        button:focus-visible {
+            outline: 3px solid #f472b6;
+            outline-offset: 2px;
+        }
+
+        .app-launch-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 9px;
+        }
+
+        .btn-app {
+            background: linear-gradient(135deg, #fff0f7, #fce7f3);
+            color: #be185d;
+            border: 2px solid #f9a8d4;
+            padding: 10px 14px;
+            font-size: 0.92rem;
+            justify-content: space-between;
+        }
+
+        .btn-app:hover:not(:disabled) {
+            background: linear-gradient(135deg, #fce7f3, #fbcfe8);
+        }
+
+        .app-tag {
+            font-size: 0.8rem;
+            background: white;
+            color: #db2777;
+            padding: 2px 10px;
+            border-radius: 999px;
+            border: 1px solid #f9a8d4;
+            box-shadow: 0 2px 5px rgba(244, 114, 182, 0.15);
+        }
+
+        /* 新增自訂文件列 */
+        .custom-doc-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .btn-create {
+            background: linear-gradient(135deg, #f472b6, #ec4899);
+            color: white;
+            padding: 9px 16px;
+            white-space: nowrap;
+            font-size: 0.92rem;
+        }
+
+        .btn-create:hover:not(:disabled) {
+            background: linear-gradient(135deg, #ec4899, #db2777);
+        }
+
+        /* 系統電源與重設按鈕列 */
+        .system-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            padding-top: 14px;
+            border-top: 2px dashed #f9a8d4;
+        }
+
+        .btn-power {
+            background: linear-gradient(135deg, #fb7185, #e11d48);
+            color: white;
+            padding: 11px 12px;
+            font-size: 0.95rem;
+        }
+
+        .btn-power:hover:not(:disabled) {
+            background: linear-gradient(135deg, #f43f5e, #be123c);
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #ffffff, #fdf2f8);
+            color: #9d174d;
+            border: 2px solid #f9a8d4;
+            padding: 11px 12px;
+            font-size: 0.95rem;
+        }
+
+        .btn-reset:hover:not(:disabled) {
+            background: #fce7f3;
+        }
+
+        /* 右側即時視覺模擬區 */
+        .visual-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .hardware-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        @media (min-width: 680px) {
+            .hardware-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        /* 工作桌 (RAM) 與 檔案櫃 (SSD) 視覺容器 */
+        .zone-box {
+            border-radius: 24px;
+            padding: 18px;
+            border: 2px solid;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-height: 320px;
+            transition: background-color 0.3s, opacity 0.3s;
+            box-shadow: var(--shadow), inset 0 3px 8px rgba(255, 255, 255, 0.9);
+            position: relative;
+        }
+
+        .zone-ram {
+            background: linear-gradient(160deg, rgba(255, 245, 250, 0.95), rgba(252, 231, 243, 0.9));
+            border-color: #f472b6;
+        }
+
+        .zone-ssd {
+            background: linear-gradient(160deg, rgba(253, 244, 255, 0.95), rgba(245, 208, 254, 0.85));
+            border-color: #e879f9;
+        }
+
+        .zone-box.power-off {
+            background: linear-gradient(160deg, #3b1d36, #271224);
+            border-color: #831843;
+            color: #fce7f3;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        .zone-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .zone-title {
+            font-size: 1.08rem;
+            font-weight: 800;
+        }
+
+        .zone-badge {
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 4px 11px;
+            border-radius: 999px;
+            box-shadow: 0 2px 6px rgba(236, 72, 153, 0.16);
+        }
+
+        .badge-volatile {
+            background: #fbcfe8;
+            color: #9d174d;
+        }
+
+        .badge-nonvolatile {
+            background: #f5d0fe;
+            color: #86198f;
+        }
+
+        /* 容量進度條 */
+        .meter-wrapper {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 11px 12px;
+            border-radius: 16px;
+            border: 1px solid #fbcfe8;
+            color: var(--text-main);
+        }
+
+        .meter-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 14px;
+            background: #fce7f3;
+            border-radius: 999px;
+            overflow: hidden;
+            padding: 2px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            transition: width 0.3s ease, background-color 0.3s ease;
+            box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.8);
+        }
+
+        .fill-ram {
+            background: linear-gradient(90deg, #f472b6, #ec4899);
+        }
+
+        .fill-ssd {
+            background: linear-gradient(90deg, #e879f9, #c026d3);
+        }
+
+        .fill-danger {
+            background: linear-gradient(90deg, #fb7185, #e11d48) !important;
+        }
+
+        /* 項目卡片清單（工作桌上的程式 / 櫃子裡的檔案） */
+        .item-list {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            flex: 1;
+        }
+
+        .empty-placeholder {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            border: 2px dashed #f9a8d4;
+            border-radius: 18px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.45);
+        }
+
+        .zone-box.power-off .empty-placeholder {
+            color: #f9a8d4;
+            border-color: #9d174d;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .slot-item {
+            background: rgba(255, 255, 255, 0.95);
+            color: var(--text-main);
+            border: 2px solid #fbcfe8;
+            border-radius: 18px;
+            padding: 11px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            box-shadow: 0 4px 10px rgba(244, 114, 182, 0.14), inset 0 2px 4px #ffffff;
+        }
+
+        .slot-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .slot-name {
+            font-weight: 700;
+            font-size: 0.95rem;
+            word-break: break-all;
+        }
+
+        .slot-meta {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .status-pill {
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.75rem;
+        }
+
+        .pill-unsaved {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .pill-saved {
+            background: #fce7f3;
+            color: #be185d;
+        }
+
+        .slot-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .btn-mini {
+            padding: 5px 11px;
+            font-size: 0.8rem;
+            border-radius: 999px;
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, #e879f9, #c026d3);
+            color: white;
+        }
+
+        .btn-save:hover {
+            background: linear-gradient(135deg, #d946ef, #a21caf);
+        }
+
+        .btn-edit {
+            background: linear-gradient(135deg, #f472b6, #db2777);
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background: linear-gradient(135deg, #ec4899, #be185d);
+        }
+
+        .btn-close {
+            background: #fce7f3;
+            color: #9d174d;
+        }
+
+        .btn-close:hover {
+            background: #fbcfe8;
+        }
+
+        .btn-open-ssd {
+            background: linear-gradient(135deg, #f472b6, #ec4899);
+            color: white;
+        }
+
+        .btn-open-ssd:hover {
+            background: linear-gradient(135deg, #ec4899, #db2777);
+        }
+
+        .btn-del-ssd {
+            background: #ffe4e6;
+            color: #e11d48;
+        }
+
+        .btn-del-ssd:hover {
+            background: #fecdd3;
+        }
+
+        /* 系統操作日誌 */
+        .log-box {
+            background: linear-gradient(145deg, #4a154b, #320d36);
+            color: #fdf2f8;
+            border-radius: 16px;
+            padding: 13px 15px;
+            font-family: "Consolas", "Microsoft JhengHei", monospace;
+            font-size: 0.88rem;
+            max-height: 150px;
+            overflow-y: auto;
+            border: 2px solid #f472b6;
+        }
+
+        .log-entry {
+            margin-bottom: 5px;
+            border-bottom: 1px dashed rgba(249, 168, 212, 0.35);
+            padding-bottom: 5px;
+        }
+
+        .log-entry:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .log-time {
+            color: #f9a8d4;
+            margin-right: 6px;
+        }
+
+        /* 下方原理解釋與隨堂練習區 */
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 900px) {
+            .bottom-grid {
+                grid-template-columns: 1.3fr 1fr;
+            }
+        }
+
+        .compare-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+            margin-top: 8px;
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .compare-table th, .compare-table td {
+            border: 1px solid #fbcfe8;
+            padding: 10px 12px;
+            text-align: left;
+        }
+
+        .compare-table th {
+            background: #fdf2f8;
+            font-weight: 700;
+            color: #9d174d;
+        }
+
+        /* 隨堂練習題樣式 */
+        .quiz-question {
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--text-main);
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .quiz-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px 14px;
+            border: 2px solid #fbcfe8;
+            border-radius: 16px;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.8);
+            transition: background-color 0.15s, border-color 0.15s;
+            font-size: 0.92rem;
+        }
+
+        .quiz-option:hover {
+            background: #fdf2f8;
+            border-color: #f472b6;
+        }
+
+        /* 可愛星星單選按鈕造型 */
+        .quiz-option input[type="radio"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            min-width: 24px;
+            margin-top: 1px;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+        }
+
+        .quiz-option input[type="radio"]::before {
+            content: "☆";
+            font-size: 1.45rem;
+            line-height: 1;
+            color: #f472b6;
+            text-shadow: 0 2px 6px rgba(244, 114, 182, 0.35);
+            transition: all 0.25s ease;
+        }
+
+        .quiz-option:hover input[type="radio"]::before {
+            transform: scale(1.18) rotate(-10deg);
+            color: #ec4899;
+        }
+
+        .quiz-option input[type="radio"]:checked {
+            transform: scale(1.22) rotate(12deg);
+        }
+
+        .quiz-option input[type="radio"]:checked::before {
+            content: "⭐";
+            font-size: 1.35rem;
+            filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.85)) drop-shadow(0 0 10px rgba(236, 72, 153, 0.5));
+        }
+
+        .quiz-option:has(input[type="radio"]:checked) {
+            background: linear-gradient(135deg, #fdf2f8, #fce7f3);
+            border-color: #ec4899;
+            box-shadow: 0 4px 12px rgba(236, 72, 153, 0.18);
+        }
+
+        .btn-submit-quiz {
+            background: linear-gradient(135deg, #f472b6, #ec4899, #c026d3);
+            color: white;
+            padding: 11px 18px;
+            font-size: 0.95rem;
+            width: 100%;
+        }
+
+        .btn-submit-quiz:hover {
+            background: linear-gradient(135deg, #ec4899, #db2777, #a21caf);
+        }
+
+        .quiz-result {
+            margin-top: 12px;
+            padding: 12px 14px;
+            border-radius: 16px;
+            font-size: 0.92rem;
+            display: none;
+        }
+
+        .quiz-result.correct {
+            display: block;
+            background: #fdf2f8;
+            color: #be185d;
+            border: 2px solid #f472b6;
+        }
+
+        .quiz-result.wrong {
+            display: block;
+            background: #ffe4e6;
+            color: #e11d48;
+            border: 2px solid #fda4af;
+        }
+
+        /* 可愛粉嫩伊布小幫手樣式 */
+        @keyframes eeveeBounce {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-6px) rotate(2deg); }
+        }
+
+        .eevee-mascot-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(252, 231, 243, 0.92));
+            border: 2px solid #f472b6;
+            border-radius: 22px;
+            padding: 12px 18px;
+            box-shadow: 0 6px 18px rgba(236, 72, 153, 0.16), inset 0 2px 5px #ffffff;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .eevee-mascot-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .eevee-svg-wrap {
+            width: 78px;
+            height: 78px;
+            flex-shrink: 0;
+            animation: eeveeBounce 2.8s ease-in-out infinite;
+            filter: drop-shadow(0 4px 8px rgba(236, 72, 153, 0.25));
+        }
+
+        .pals-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .eevee-speech {
+            background: #fff0f7;
+            border: 2px dashed #f9a8d4;
+            border-radius: 16px;
+            padding: 10px 14px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #9d174d;
+            flex: 1;
+            position: relative;
+        }
+    </style>
+</head>
+<body>
+
+<!-- 背景粉紅泡泡與亮晶晶裝飾層 -->
+<div class="bubble-decor-layer" aria-hidden="true">
+    <div class="pink-bubble" style="width: 110px; height: 110px; top: 6%; left: 4%; animation-delay: 0s;"></div>
+    <div class="pink-bubble" style="width: 75px; height: 75px; top: 22%; right: 7%; animation-delay: 1.2s;"></div>
+    <div class="pink-bubble" style="width: 140px; height: 140px; bottom: 10%; left: 8%; animation-delay: 2.1s;"></div>
+    <div class="pink-bubble" style="width: 90px; height: 90px; bottom: 18%; right: 5%; animation-delay: 0.8s;"></div>
+    <div class="pink-bubble" style="width: 52px; height: 52px; top: 52%; left: 48%; animation-delay: 1.7s;"></div>
+
+    <span class="sparkle-star" style="top: 10%; left: 26%; animation-delay: 0.3s;">✨</span>
+    <span class="sparkle-star" style="top: 16%; right: 22%; animation-delay: 1.1s;">✦</span>
+    <span class="sparkle-star" style="top: 44%; left: 3%; animation-delay: 1.8s;">✧</span>
+    <span class="sparkle-star" style="top: 64%; right: 3%; animation-delay: 0.6s;">✨</span>
+    <span class="sparkle-star" style="bottom: 8%; left: 35%; animation-delay: 1.4s;">✦</span>
+    <span class="sparkle-star" style="bottom: 14%; right: 28%; animation-delay: 2.2s;">✨</span>
+</div>
+
+<div class="container">
+    <!-- 頁首 -->
+    <header>
+        <h1>🫧 電腦基礎｜記憶體 (RAM) 與儲存空間 (SSD) ✨</h1>
+        <p>透過「粉紅工作桌」與「夢幻檔案櫃」的互動比喻，親手操作開啟程式、編輯文件、儲存檔案與突發斷電，理解兩者的核心差異。</p>
+    </header>
+
+    <!-- 操作說明 -->
+    <div class="guide-banner">
+        <strong>💡 操作說明：</strong>
+        <span>1. 點擊左側程式或新增文件，會從 <strong>SSD（檔案櫃）</strong> 載入到 <strong>RAM（工作桌）</strong> 執行；若工作桌空間已滿則無法再開啟新程式。</span>
+        <span>2. 在工作桌上編輯文件後，必須按下<strong>「存檔至 SSD」</strong>才會寫入檔案櫃；若直接按下<strong>「模擬斷電 / 重開機」</strong>，工作桌上的資料將全部清空！</span>
+    </div>
+
+    <!-- 主互動區：桌面左右兩欄，手機上下排列 -->
+    <div class="main-layout">
+        
+        <!-- 左側：操作設定面板 -->
+        <aside class="control-panel card">
+            <div class="card-title">
+                <span>1. 硬體規格與操作設定</span>
+            </div>
+
+            <!-- 訊息提示區（輸入檢查與操作回饋） -->
+            <div id="feedbackToast" class="feedback-toast" role="alert"></div>
+
+            <!-- 硬體容量設定 -->
+            <div class="control-group">
+                <span class="section-label">調整電腦硬體容量：</span>
+                <div class="spec-selectors">
+                    <div>
+                        <label for="selectRamCap" style="font-size: 0.8rem; color: var(--ram-primary); font-weight: 700;">RAM 工作桌大小</label>
+                        <select id="selectRamCap">
+                            <option value="8" selected>8 GB (一般文書)</option>
+                            <option value="16">16 GB (進階多工)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="selectSsdCap" style="font-size: 0.8rem; color: var(--ssd-primary); font-weight: 700;">SSD 檔案櫃容量</label>
+                        <select id="selectSsdCap">
+                            <option value="256" selected>256 GB (標準)</option>
+                            <option value="512">512 GB (大容量)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 開啟應用程式（載入至 RAM） -->
+            <div class="control-group">
+                <span class="section-label">從 SSD 開啟程式到工作桌 (RAM)：</span>
+                <div class="app-launch-grid">
+                    <button type="button" class="btn-app" data-app="文書報告編輯器" data-ram="2" data-ssd="1">
+                        <span>📄 文書報告編輯器</span>
+                        <span class="app-tag">佔用 RAM 2 GB</span>
+                    </button>
+                    <button type="button" class="btn-app" data-app="網頁瀏覽器 (分頁全開)" data-ram="3" data-ssd="2">
+                        <span>🌐 網頁瀏覽器 (多分頁)</span>
+                        <span class="app-tag">佔用 RAM 3 GB</span>
+                    </button>
+                    <button type="button" class="btn-app" data-app="3D 遊戲大作" data-ram="5" data-ssd="40">
+                        <span>🎮 3D 遊戲大作</span>
+                        <span class="app-tag">佔用 RAM 5 GB</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 建立自訂新文件（測試未存檔狀態與輸入檢查） -->
+            <div class="control-group">
+                <label for="inputDocName" class="section-label">在工作桌建立新文件 (佔用 RAM 1 GB)：</label>
+                <div class="custom-doc-row">
+                    <input type="text" id="inputDocName" maxlength="16" placeholder="輸入檔名，如：期末報告">
+                    <button type="button" id="btnCreateDoc" class="btn-create">建立</button>
+                </div>
+            </div>
+
+            <!-- 電源模擬與重設 -->
+            <div class="system-actions">
+                <button type="button" id="btnPowerToggle" class="btn-power">
+                    ⚡ 模擬斷電
+                </button>
+                <button type="button" id="btnReset" class="btn-reset">
+                    ↺ 全部重設
+                </button>
+            </div>
+        </aside>
+
+        <!-- 右側：即時視覺模擬結果 -->
+        <main class="visual-panel">
+            
+            <!-- 可愛寶可夢小幫手陪伴區（伊布、皮卡丘、傑尼龜） -->
+            <div class="eevee-mascot-card" id="eeveeMascot" title="點點看小幫手們！">
+                <div class="pals-row">
+                    <!-- 伊布 SVG -->
+                    <div class="eevee-svg-wrap">
+                        <svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                            <!-- 左長耳朵 -->
+                            <path d="M42 46 C24 14, 14 10, 22 36 C26 48, 34 52, 42 54 Z" fill="#d99b66" stroke="#7c3f1d" stroke-width="2.5" stroke-linejoin="round"/>
+                            <path d="M38 45 C26 23, 21 20, 26 36 C28 43, 33 46, 38 48 Z" fill="#5c2d16"/>
+                            <!-- 右長耳朵 -->
+                            <path d="M78 46 C96 14, 106 10, 98 36 C94 48, 86 52, 78 54 Z" fill="#d99b66" stroke="#7c3f1d" stroke-width="2.5" stroke-linejoin="round"/>
+                            <path d="M82 45 C94 23, 99 20, 94 36 C92 43, 87 46, 82 48 Z" fill="#5c2d16"/>
+                            <!-- 蓬鬆奶油圍巾毛領 -->
+                            <path d="M30 84 C24 94, 34 106, 46 103 C50 112, 70 112, 74 103 C86 106, 96 94, 90 84 C84 76, 36 76, 30 84 Z" fill="#fffbeb" stroke="#d97706" stroke-width="2.2" stroke-linejoin="round"/>
+                            <!-- 圓滾滾臉蛋 -->
+                            <ellipse cx="60" cy="64" rx="28" ry="24" fill="#e0a976" stroke="#7c3f1d" stroke-width="2.5"/>
+                            <!-- 頭頂呆毛 -->
+                            <path d="M52 41 C56 32, 62 32, 61 40 C65 34, 70 36, 66 42" fill="#e0a976" stroke="#7c3f1d" stroke-width="2.2" stroke-linecap="round"/>
+                            <!-- 水汪汪大眼睛 -->
+                            <g id="eeveeEyesOpen">
+                                <ellipse cx="48" cy="62" rx="4.5" ry="6" fill="#3b1d14"/>
+                                <circle cx="46.5" cy="59.5" r="2" fill="#ffffff"/>
+                                <circle cx="49.5" cy="64" r="1" fill="#fbcfe8"/>
+                                <ellipse cx="72" cy="62" rx="4.5" ry="6" fill="#3b1d14"/>
+                                <circle cx="70.5" cy="59.5" r="2" fill="#ffffff"/>
+                                <circle cx="73.5" cy="64" r="1" fill="#fbcfe8"/>
+                            </g>
+                            <!-- 斷電驚訝眼睛 (預設隱藏) -->
+                            <g id="eeveeEyesShock" style="display:none;">
+                                <path d="M43 58 L52 63 L43 67" fill="none" stroke="#3b1d14" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M77 58 L68 63 L77 67" fill="none" stroke="#3b1d14" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </g>
+                            <!-- 粉紅腮紅 -->
+                            <ellipse cx="40" cy="69" rx="4.5" ry="2.6" fill="#f472b6" opacity="0.75"/>
+                            <ellipse cx="80" cy="69" rx="4.5" ry="2.6" fill="#f472b6" opacity="0.75"/>
+                            <!-- 小鼻子與微笑嘴巴 -->
+                            <ellipse cx="60" cy="68" rx="2" ry="1.3" fill="#4a154b"/>
+                            <path d="M54 73 Q60 78 66 73" fill="none" stroke="#7c3f1d" stroke-width="2.2" stroke-linecap="round"/>
+                            <!-- 頭上小粉紅蝴蝶結 -->
+                            <path d="M76 42 C71 37, 68 44, 75 45 C68 46, 71 52, 76 47 C81 52, 84 46, 77 45 C84 44, 81 37, 76 42 Z" fill="#f472b6" stroke="#be185d" stroke-width="1.5"/>
+                        </svg>
+                    </div>
+
+                    <!-- 皮卡丘 SVG -->
+                    <div class="eevee-svg-wrap" style="animation-delay: 0.45s;">
+                        <svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                            <!-- 左長耳朵 + 黑耳尖 -->
+                            <path d="M40 48 L22 14 L38 22 L48 44 Z" fill="#fde047" stroke="#854d0e" stroke-width="2.4" stroke-linejoin="round"/>
+                            <path d="M22 14 L32 19 L27 26 Z" fill="#1e293b"/>
+                            <!-- 右長耳朵 + 黑耳尖 -->
+                            <path d="M80 48 L98 14 L82 22 L72 44 Z" fill="#fde047" stroke="#854d0e" stroke-width="2.4" stroke-linejoin="round"/>
+                            <path d="M98 14 L88 19 L93 26 Z" fill="#1e293b"/>
+                            <!-- 圓胖黃色身體 -->
+                            <ellipse cx="60" cy="95" rx="22" ry="16" fill="#fde047" stroke="#854d0e" stroke-width="2.4"/>
+                            <!-- 圓滾滾臉蛋 -->
+                            <ellipse cx="60" cy="64" rx="27" ry="23" fill="#fef08a" stroke="#854d0e" stroke-width="2.5"/>
+                            <!-- 亮晶晶大眼睛 -->
+                            <circle cx="48" cy="60" r="4.8" fill="#1e293b"/>
+                            <circle cx="46.5" cy="58.2" r="1.9" fill="#ffffff"/>
+                            <circle cx="72" cy="60" r="4.8" fill="#1e293b"/>
+                            <circle cx="70.5" cy="58.2" r="1.9" fill="#ffffff"/>
+                            <!-- 紅色電氣腮紅 -->
+                            <circle cx="38" cy="69" r="5.5" fill="#fb7185" stroke="#e11d48" stroke-width="1.2"/>
+                            <circle cx="82" cy="69" r="5.5" fill="#fb7185" stroke="#e11d48" stroke-width="1.2"/>
+                            <!-- 小鼻子與波浪微笑嘴 -->
+                            <ellipse cx="60" cy="66" rx="1.8" ry="1.2" fill="#1e293b"/>
+                            <path d="M52 72 Q56 76 60 72 Q64 76 68 72" fill="none" stroke="#854d0e" stroke-width="2.2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+
+                    <!-- 傑尼龜 SVG -->
+                    <div class="eevee-svg-wrap" style="animation-delay: 0.9s;">
+                        <svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                            <!-- 咖啡色龜殼邊緣 -->
+                            <ellipse cx="60" cy="92" rx="25" ry="18" fill="#b45309" stroke="#451a03" stroke-width="2.4"/>
+                            <!-- 淡黃色肚皮 -->
+                            <ellipse cx="60" cy="94" rx="18" ry="14" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+                            <!-- 可愛小手 -->
+                            <ellipse cx="34" cy="88" rx="7" ry="5" fill="#7dd3fc" stroke="#0369a1" stroke-width="2.2"/>
+                            <ellipse cx="86" cy="88" rx="7" ry="5" fill="#7dd3fc" stroke="#0369a1" stroke-width="2.2"/>
+                            <!-- 圓滾滾水藍腦袋 -->
+                            <circle cx="60" cy="60" r="25" fill="#7dd3fc" stroke="#0369a1" stroke-width="2.5"/>
+                            <!-- 可愛大眼睛 -->
+                            <ellipse cx="49" cy="57" rx="4.5" ry="6" fill="#7f1d1d"/>
+                            <circle cx="47.5" cy="54.5" r="2" fill="#ffffff"/>
+                            <ellipse cx="71" cy="57" rx="4.5" ry="6" fill="#7f1d1d"/>
+                            <circle cx="69.5" cy="54.5" r="2" fill="#ffffff"/>
+                            <!-- 粉嫩小腮紅 -->
+                            <ellipse cx="40" cy="64" rx="4" ry="2.4" fill="#f472b6" opacity="0.75"/>
+                            <ellipse cx="80" cy="64" rx="4" ry="2.4" fill="#f472b6" opacity="0.75"/>
+                            <!-- 經典開心彎彎大嘴巴 -->
+                            <path d="M47 68 Q60 79 73 68 Q60 72 47 68 Z" fill="#fda4af" stroke="#0369a1" stroke-width="2" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="eevee-speech" id="eeveeSpeech">
+                    布伊～皮卡丘、傑尼龜也一起來幫忙啦！✨ 快試著開啟程式放到 RAM 工作桌上吧！
+                </div>
+            </div>
+
+            <div class="hardware-grid">
+                <!-- RAM 工作桌區 -->
+                <section class="zone-box zone-ram" id="ramZone">
+                    <div class="zone-header">
+                        <span class="zone-title">🖥️ 記憶體 RAM（工作桌）</span>
+                        <span class="zone-badge badge-volatile">揮發性・斷電消失</span>
+                    </div>
+
+                    <div class="meter-wrapper">
+                        <div class="meter-info">
+                            <span>目前工作桌使用量</span>
+                            <span id="ramUsageText">0 / 8 GB</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill fill-ram" id="ramProgressBar"></div>
+                        </div>
+                    </div>
+
+                    <div class="item-list" id="ramItemList">
+                        <!-- 動態產生工作桌上的程式與文件 -->
+                    </div>
+                </section>
+
+                <!-- SSD 檔案櫃區 -->
+                <section class="zone-box zone-ssd" id="ssdZone">
+                    <div class="zone-header">
+                        <span class="zone-title">🗄️ 儲存空間 SSD（檔案櫃）</span>
+                        <span class="zone-badge badge-nonvolatile">非揮發性・永久保存</span>
+                    </div>
+
+                    <div class="meter-wrapper">
+                        <div class="meter-info">
+                            <span>目前檔案櫃使用量</span>
+                            <span id="ssdUsageText">43 / 256 GB</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill fill-ssd" id="ssdProgressBar"></div>
+                        </div>
+                    </div>
+
+                    <div class="item-list" id="ssdItemList">
+                        <!-- 動態產生檔案櫃裡的程式與已存檔案 -->
+                    </div>
+                </section>
+            </div>
+
+            <!-- 系統即時行為紀錄 -->
+            <section class="card" style="padding: 14px 18px;">
+                <div style="font-size: 0.9rem; font-weight: 700; margin-bottom: 8px; color: var(--text-muted);">
+                    📋 系統運作紀錄（觀察資料如何在 RAM 與 SSD 之間流動）
+                </div>
+                <div class="log-box" id="systemLog"></div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- 下方：原理解釋與隨堂練習 -->
+    <div class="bottom-grid">
+        <!-- 原理解釋卡片 -->
+        <section class="card">
+            <div class="card-title">
+                <span>2. 課本核心觀念對照表</span>
+            </div>
+            <p style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 10px;">
+                CPU 處理資料的速度極快，但直接從硬碟讀取太慢，因此需要<strong>記憶體 (RAM)</strong> 作為高速臨時工作區：
+            </p>
+            <table class="compare-table">
+                <thead>
+                    <tr>
+                        <th>比較項目</th>
+                        <th style="color: var(--ram-primary);">主記憶體 (RAM)</th>
+                        <th style="color: var(--ssd-primary);">儲存空間 (SSD / 硬碟)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>生活比喻</strong></td>
+                        <td>書桌桌面（正在攤開使用的空間）</td>
+                        <td>書櫃 / 檔案櫃（長期收納資料的地方）</td>
+                    </tr>
+                    <tr>
+                        <td><strong>揮發性</strong></td>
+                        <td><strong>揮發性 (Volatile)</strong>：關機或斷電後資料立即清空</td>
+                        <td><strong>非揮發性 (Non-volatile)</strong>：斷電後資料依然完整保留</td>
+                    </tr>
+                    <tr>
+                        <td><strong>主要用途</strong></td>
+                        <td>暫存「正在執行中的程式」與「編輯中的資料」</td>
+                        <td>長期保存作業系統、安裝的軟體與個人檔案</td>
+                    </tr>
+                    <tr>
+                        <td><strong>速度與容量</strong></td>
+                        <td>存取速度極快，容量較小（常見 8GB～32GB）</td>
+                        <td>速度較 RAM 慢，但容量大（常見 256GB～2TB）</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- 隨堂練習題卡片 -->
+        <section class="card">
+            <div class="card-title">
+                <span>3. 隨堂概念檢測（一題練習）</span>
+            </div>
+            <p class="quiz-question">
+                小華正在電腦上用文書軟體撰寫作業（尚未按下「儲存檔案」），此時家中突然停電。重新來電開機後，下列敘述何者正確？
+            </p>
+            <div class="quiz-options" id="quizOptions">
+                <label class="quiz-option">
+                    <input type="radio" name="quiz" value="A">
+                    <span>(A) 剛剛打的作業內容還留在 RAM 裡面，打開軟體就能繼續寫。</span>
+                </label>
+                <label class="quiz-option">
+                    <input type="radio" name="quiz" value="B">
+                    <span>(B) 因為 RAM 具有「揮發性」，斷電後工作桌上的資料會全部消失，未存檔的作業內容會遺失。</span>
+                </label>
+                <label class="quiz-option">
+                    <input type="radio" name="quiz" value="C">
+                    <span>(C) 電腦會自動把 RAM 裡的所有資料永久寫進 SSD，所以文書軟體與作業都不會不見。</span>
+                </label>
+                <label class="quiz-option">
+                    <input type="radio" name="quiz" value="D">
+                    <span>(D) 斷電會連同 SSD 檔案櫃裡的文書軟體一起清空，必須重新購買安裝。</span>
+                </label>
+            </div>
+            <button type="button" id="btnSubmitQuiz" class="btn-submit-quiz">送出答案並檢查</button>
+            <div id="quizResult" class="quiz-result"></div>
+        </section>
+    </div>
+</div>
+
+<script>
+    /**
+     * 電腦基礎：記憶體 (RAM) 與儲存空間 (SSD) 互動模擬器
+     * 完整狀態管理、容量驗證與教學回饋邏輯
+     */
+    (function() {
+        // DOM 參照
+        const selectRamCap = document.getElementById('selectRamCap');
+        const selectSsdCap = document.getElementById('selectSsdCap');
+        const appButtons = document.querySelectorAll('.btn-app');
+        const inputDocName = document.getElementById('inputDocName');
+        const btnCreateDoc = document.getElementById('btnCreateDoc');
+        const btnPowerToggle = document.getElementById('btnPowerToggle');
+        const btnReset = document.getElementById('btnReset');
+        const feedbackToast = document.getElementById('feedbackToast');
+
+        const ramZone = document.getElementById('ramZone');
+        const ramUsageText = document.getElementById('ramUsageText');
+        const ramProgressBar = document.getElementById('ramProgressBar');
+        const ramItemList = document.getElementById('ramItemList');
+
+        const ssdUsageText = document.getElementById('ssdUsageText');
+        const ssdProgressBar = document.getElementById('ssdProgressBar');
+        const ssdItemList = document.getElementById('ssdItemList');
+        const systemLog = document.getElementById('systemLog');
+
+        const eeveeMascot = document.getElementById('eeveeMascot');
+        const eeveeSpeech = document.getElementById('eeveeSpeech');
+        const eeveeEyesOpen = document.getElementById('eeveeEyesOpen');
+        const eeveeEyesShock = document.getElementById('eeveeEyesShock');
+
+        const btnSubmitQuiz = document.getElementById('btnSubmitQuiz');
+        const quizResult = document.getElementById('quizResult');
+
+        // 模擬狀態資料結構
+        let state = {
+            isPoweredOn: true,
+            ramCapacity: 8,   // GB
+            ssdCapacity: 256, // GB
+            // RAM 中的項目：{ id, name, ramSize, ssdSize, isDoc, isSaved, version }
+            ramItems: [],
+            // SSD 中的項目：{ id, name, ssdSize, ramSize, type: 'app' | 'doc', version }
+            ssdItems: []
+        };
+
+        // 預設安裝在 SSD 的軟體清單
+        const defaultSsdApps = [
+            { id: 'app-word', name: '文書報告編輯器', ssdSize: 1, ramSize: 2, type: 'app' },
+            { id: 'app-browser', name: '網頁瀏覽器 (分頁全開)', ssdSize: 2, ramSize: 3, type: 'app' },
+            { id: 'app-game', name: '3D 遊戲大作', ssdSize: 40, ramSize: 5, type: 'app' }
+        ];
+
+        // 顯示上方提示訊息
+        function showToast(msg, type = 'info') {
+            feedbackToast.textContent = msg;
+            feedbackToast.className = `feedback-toast ${type}`;
+        }
+
+        function clearToast() {
+            feedbackToast.textContent = '';
+            feedbackToast.className = 'feedback-toast';
+        }
+
+        // 新增系統運作日誌
+        function addLog(message) {
+            const now = new Date();
+            const timeStr = now.toTimeString().slice(0, 8);
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.innerHTML = `<span class="log-time">[${timeStr}]</span>${message}`;
+            systemLog.prepend(entry);
+        }
+
+        // 計算目前已使用的 RAM 與 SSD 容量
+        function getUsedRam() {
+            return state.ramItems.reduce((sum, item) => sum + item.ramSize, 0);
+        }
+
+        function getUsedSsd() {
+            return state.ssdItems.reduce((sum, item) => sum + item.ssdSize, 0);
+        }
+
+        // 初始化 / 重設系統狀態
+        function resetSystem() {
+            state.isPoweredOn = true;
+            state.ramCapacity = Number(selectRamCap.value);
+            state.ssdCapacity = Number(selectSsdCap.value);
+            state.ramItems = [];
+            state.ssdItems = JSON.parse(JSON.stringify(defaultSsdApps));
+            inputDocName.value = '';
+            clearToast();
+            systemLog.innerHTML = '';
+            addLog('系統已重設並開機完成。軟體已安裝於 SSD 檔案櫃，RAM 工作桌目前為清空狀態。');
+            render();
+        }
+
+        // 從 SSD 載入程式到 RAM
+        function launchApp(name, ramSize, ssdSize) {
+            if (!state.isPoweredOn) {
+                showToast('⚠️ 電腦目前處於斷電狀態，請先按下「重新開機」！', 'error');
+                return;
+            }
+
+            // 檢查是否已在 RAM 中執行
+            const existing = state.ramItems.find(item => item.name === name);
+            if (existing) {
+                showToast(`ℹ️「${name}」已經在 RAM 工作桌上執行中了！`, 'info');
+                return;
+            }
+
+            // 檢查 RAM 剩餘空間是否足夠
+            const usedRam = getUsedRam();
+            if (usedRam + ramSize > state.ramCapacity) {
+                showToast(`❌ 記憶體不足！「${name}」需要 ${ramSize} GB，但工作桌只剩 ${state.ramCapacity - usedRam} GB。請先關閉其他程式或調大 RAM 容量。`, 'error');
+                addLog(`載入失敗：RAM 空間不足，無法開啟「${name}」。`);
+                return;
+            }
+
+            state.ramItems.push({
+                id: 'ram-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                name: name,
+                ramSize: ramSize,
+                ssdSize: ssdSize,
+                isDoc: false,
+                isSaved: true,
+                version: 1
+            });
+
+            clearToast();
+            addLog(`從 SSD 讀取「${name}」載入至 RAM 工作桌（佔用 ${ramSize} GB）。`);
+            render();
+        }
+
+        // 在 RAM 中建立新文件（尚未存入 SSD）
+        function createNewDocument() {
+            if (!state.isPoweredOn) {
+                showToast('⚠️ 電腦目前處於斷電狀態，請先按下「重新開機」！', 'error');
+                return;
+            }
+
+            const rawName = inputDocName.value.trim();
+            if (rawName === '') {
+                showToast('⚠️ 請先輸入文件名稱（不可為空白）！', 'error');
+                inputDocName.focus();
+                return;
+            }
+
+            // 避免特殊符號導致顯示異常
+            const safeName = rawName.replace(/[<>]/g, '') + '.docx';
+
+            if (state.ramItems.some(item => item.name === safeName)) {
+                showToast(`⚠️ 工作桌上已經有「${safeName}」正在編輯中，請換個檔名！`, 'error');
+                return;
+            }
+
+            const usedRam = getUsedRam();
+            if (usedRam + 1 > state.ramCapacity) {
+                showToast(`❌ RAM 工作桌空間已滿（${usedRam}/${state.ramCapacity} GB），無法建立新文件！`, 'error');
+                return;
+            }
+
+            state.ramItems.push({
+                id: 'doc-' + Date.now(),
+                name: safeName,
+                ramSize: 1,
+                ssdSize: 1,
+                isDoc: true,
+                isSaved: false, // 剛建立只在 RAM 裡，尚未存進 SSD
+                version: 1
+            });
+
+            inputDocName.value = '';
+            showToast(`✅ 已在 RAM 工作桌建立「${safeName}」。注意：目前尚未存檔至 SSD！`, 'info');
+            addLog(`在 RAM 工作桌建立新文件「${safeName}」（狀態：未存檔）。`);
+            render();
+        }
+
+        // 在 RAM 中編輯文件（使狀態變為「未存檔的修改」）
+        function editDocumentInRam(itemId) {
+            const item = state.ramItems.find(x => x.id === itemId);
+            if (!item) return;
+            item.version += 1;
+            item.isSaved = false;
+            showToast(`✏️ 已在 RAM 中修改「${item.name}」(第 ${item.version} 版)，請記得按「存檔至 SSD」！`, 'info');
+            addLog(`編輯 RAM 中的「${item.name}」(第 ${item.version} 版)，新內容尚未寫入 SSD。`);
+            render();
+        }
+
+        // 將 RAM 中的文件寫入 SSD（存檔）
+        function saveDocumentToSsd(itemId) {
+            const item = state.ramItems.find(x => x.id === itemId);
+            if (!item) return;
+
+            const existingSsd = state.ssdItems.find(x => x.name === item.name);
+            if (!existingSsd) {
+                const usedSsd = getUsedSsd();
+                if (usedSsd + item.ssdSize > state.ssdCapacity) {
+                    showToast('❌ SSD 檔案櫃空間已滿，無法寫入存檔！', 'error');
+                    return;
+                }
+                state.ssdItems.push({
+                    id: 'ssd-' + Date.now(),
+                    name: item.name,
+                    ssdSize: item.ssdSize,
+                    ramSize: item.ramSize,
+                    type: 'doc',
+                    version: item.version
+                });
+            } else {
+                existingSsd.version = item.version;
+            }
+
+            item.isSaved = true;
+            showToast(`💾 存檔成功！「${item.name}」(第 ${item.version} 版) 已永久寫入 SSD 檔案櫃。`, 'success');
+            addLog(`執行存檔：將 RAM 中的「${item.name}」(第 ${item.version} 版) 寫入 SSD 保存。`);
+            render();
+        }
+
+        // 關閉 RAM 中的程式或文件（釋放記憶體）
+        function closeRamItem(itemId) {
+            const idx = state.ramItems.findIndex(x => x.id === itemId);
+            if (idx === -1) return;
+            const removed = state.ramItems[idx];
+            state.ramItems.splice(idx, 1);
+
+            if (removed.isDoc && !removed.isSaved) {
+                showToast(`⚠️ 已關閉「${removed.name}」，因未存檔，剛剛編輯的內容已從 RAM 釋放遺失！`, 'error');
+                addLog(`關閉未存檔文件「${removed.name}」，RAM 空間已釋放，修改內容未保留。`);
+            } else {
+                showToast(`✅ 已關閉「${removed.name}」，釋放出 ${removed.ramSize} GB 的 RAM 空間。`, 'info');
+                addLog(`關閉「${removed.name}」，釋放 ${removed.ramSize} GB RAM 工作桌空間。`);
+            }
+            render();
+        }
+
+        // 從 SSD 重新開啟已存檔的文件到 RAM
+        function openDocFromSsd(ssdId) {
+            if (!state.isPoweredOn) {
+                showToast('⚠️ 電腦目前處於斷電狀態，請先按下「重新開機」！', 'error');
+                return;
+            }
+            const ssdDoc = state.ssdItems.find(x => x.id === ssdId);
+            if (!ssdDoc) return;
+
+            if (state.ramItems.some(x => x.name === ssdDoc.name)) {
+                showToast(`ℹ️「${ssdDoc.name}」已經開啟在 RAM 工作桌上了！`, 'info');
+                return;
+            }
+
+            const usedRam = getUsedRam();
+            if (usedRam + ssdDoc.ramSize > state.ramCapacity) {
+                showToast(`❌ RAM 工作桌空間不足，無法開啟「${ssdDoc.name}」！`, 'error');
+                return;
+            }
+
+            state.ramItems.push({
+                id: 'ram-' + Date.now(),
+                name: ssdDoc.name,
+                ramSize: ssdDoc.ramSize,
+                ssdSize: ssdDoc.ssdSize,
+                isDoc: true,
+                isSaved: true,
+                version: ssdDoc.version
+            });
+
+            showToast(`📂 已從 SSD 檔案櫃讀取「${ssdDoc.name}」(第 ${ssdDoc.version} 版) 到 RAM 工作桌。`, 'info');
+            addLog(`從 SSD 檔案櫃開啟「${ssdDoc.name}」(第 ${ssdDoc.version} 版) 至 RAM。`);
+            render();
+        }
+
+        // 從 SSD 刪除已存檔的個人文件
+        function deleteDocFromSsd(ssdId) {
+            const idx = state.ssdItems.findIndex(x => x.id === ssdId);
+            if (idx === -1) return;
+            const target = state.ssdItems[idx];
+            state.ssdItems.splice(idx, 1);
+
+            // 若 RAM 裡還開著同一份文件，標記為未存檔
+            const inRam = state.ramItems.find(x => x.name === target.name);
+            if (inRam) {
+                inRam.isSaved = false;
+            }
+
+            showToast(`🗑️ 已從 SSD 檔案櫃刪除「${target.name}」。`, 'info');
+            addLog(`從 SSD 檔案櫃刪除檔案「${target.name}」。`);
+            render();
+        }
+
+        // 模擬斷電 / 重新開機
+        function togglePower() {
+            if (state.isPoweredOn) {
+                // 斷電：RAM 具有揮發性，所有資料瞬間清空！SSD 完整保留
+                const lostCount = state.ramItems.length;
+                const unsavedDocs = state.ramItems.filter(x => x.isDoc && !x.isSaved).map(x => x.name);
+                state.isPoweredOn = false;
+                state.ramItems = [];
+
+                let msg = '⚡ 模擬斷電！因為 RAM 具有「揮發性」，工作桌上的所有程式與資料已瞬間清空！';
+                if (unsavedDocs.length > 0) {
+                    msg += `（未存檔的 ${unsavedDocs.join('、')} 已永久遺失）`;
+                }
+                showToast(msg, 'error');
+                addLog(`⚡ 發生斷電：RAM 工作桌清空（共清除 ${lostCount} 個執行中項目）；SSD 檔案櫃資料完好無損。`);
+            } else {
+                // 重新開機
+                state.isPoweredOn = true;
+                showToast('🔌 電腦已重新開機！RAM 工作桌為全新空白狀態，請檢查右側 SSD 檔案櫃保留了哪些資料。', 'success');
+                addLog('🔌 電腦重新開機完成。');
+            }
+            render();
+        }
+
+        // 點擊畫面時產生小小亮晶晶泡泡粒子特效
+        document.addEventListener('click', (e) => {
+            const sparkle = document.createElement('span');
+            const icons = ['✨', '🫧', '💖', '✦'];
+            sparkle.textContent = icons[Math.floor(Math.random() * icons.length)];
+            sparkle.style.position = 'fixed';
+            sparkle.style.left = (e.clientX - 8) + 'px';
+            sparkle.style.top = (e.clientY - 8) + 'px';
+            sparkle.style.pointerEvents = 'none';
+            sparkle.style.fontSize = '1.1rem';
+            sparkle.style.zIndex = '9999';
+            sparkle.style.transition = 'transform 0.75s ease-out, opacity 0.75s ease-out';
+            document.body.appendChild(sparkle);
+
+            requestAnimationFrame(() => {
+                sparkle.style.transform = 'translateY(-28px) scale(1.35)';
+                sparkle.style.opacity = '0';
+            });
+
+            setTimeout(() => sparkle.remove(), 780);
+        });
+
+        // 渲染整個畫面
+        function render() {
+            const usedRam = getUsedRam();
+            const usedSsd = getUsedSsd();
+
+            // 更新伊布小幫手的表情與狀態台詞
+            if (!state.isPoweredOn) {
+                eeveeEyesOpen.style.display = 'none';
+                eeveeEyesShock.style.display = 'inline';
+                eeveeSpeech.textContent = '布伊咿！！⚡ 停電了！RAM 工作桌上的東西全部變不見了，幸好有存進 SSD 檔案櫃的都還在！';
+            } else {
+                eeveeEyesOpen.style.display = 'inline';
+                eeveeEyesShock.style.display = 'none';
+                const hasUnsaved = state.ramItems.some(item => item.isDoc && !item.isSaved);
+                if (hasUnsaved) {
+                    eeveeSpeech.textContent = '布伊～📝 工作桌上有還沒存檔的文件喔！記得按「存檔至 SSD」，才不會一停電就消失！';
+                } else if (usedRam > 0) {
+                    eeveeSpeech.textContent = `布伊✨ 目前工作桌使用了 ${usedRam} / ${state.ramCapacity} GB，程式正在 RAM 裡面快速運作中！`;
+                } else {
+                    eeveeSpeech.textContent = '布伊～💖 工作桌現在乾乾淨淨的！點左邊按鈕開啟程式或建立新文件吧！';
+                }
+            }
+
+            // 更新電源按鈕與區域外觀
+            if (state.isPoweredOn) {
+                ramZone.classList.remove('power-off');
+                btnPowerToggle.innerHTML = '⚡ 模擬斷電';
+                btnPowerToggle.style.background = 'linear-gradient(135deg, #fb7185, #e11d48)';
+                appButtons.forEach(b => b.disabled = false);
+                btnCreateDoc.disabled = false;
+                inputDocName.disabled = false;
+            } else {
+                ramZone.classList.add('power-off');
+                btnPowerToggle.innerHTML = '🔌 重新開機';
+                btnPowerToggle.style.background = 'linear-gradient(135deg, #e879f9, #c026d3)';
+                appButtons.forEach(b => b.disabled = true);
+                btnCreateDoc.disabled = true;
+                inputDocName.disabled = true;
+            }
+
+            // 更新 RAM 進度條
+            ramUsageText.textContent = `${usedRam} / ${state.ramCapacity} GB`;
+            const ramPercent = Math.min(100, Math.round((usedRam / state.ramCapacity) * 100));
+            ramProgressBar.style.width = ramPercent + '%';
+            if (ramPercent >= 90) {
+                ramProgressBar.classList.add('fill-danger');
+            } else {
+                ramProgressBar.classList.remove('fill-danger');
+            }
+
+            // 更新 SSD 進度條
+            ssdUsageText.textContent = `${usedSsd} / ${state.ssdCapacity} GB`;
+            const ssdPercent = Math.min(100, Math.round((usedSsd / state.ssdCapacity) * 100));
+            ssdProgressBar.style.width = ssdPercent + '%';
+
+            // 渲染 RAM 項目清單
+            if (!state.isPoweredOn) {
+                ramItemList.innerHTML = `
+                    <div class="empty-placeholder">
+                        <div>
+                            <strong>⚡ 目前處於斷電狀態</strong><br>
+                            RAM 沒有電力供應，工作桌上的資料已全數清空。
+                        </div>
+                    </div>
+                `;
+            } else if (state.ramItems.length === 0) {
+                ramItemList.innerHTML = `
+                    <div class="empty-placeholder">
+                        工作桌目前空無一物。<br>請從左側開啟程式或建立新文件！
+                    </div>
+                `;
+            } else {
+                ramItemList.innerHTML = state.ramItems.map(item => {
+                    const statusHtml = item.isDoc
+                        ? (item.isSaved
+                            ? `<span class="status-pill pill-saved">已同步至 SSD (v${item.version})</span>`
+                            : `<span class="status-pill pill-unsaved">⚠️ 僅在 RAM (v${item.version} 未存檔)</span>`)
+                        : `<span class="status-pill" style="background:#e0e7ff;color:#3730a3;">程式執行中</span>`;
+
+                    const docButtons = item.isDoc
+                        ? `<button type="button" class="btn-mini btn-edit" data-action="edit" data-id="${item.id}">✏️ 繼續編輯</button>
+                           <button type="button" class="btn-mini btn-save" data-action="save" data-id="${item.id}">💾 存檔至 SSD</button>`
+                        : '';
+
+                    return `
+                        <div class="slot-item">
+                            <div class="slot-top">
+                                <span class="slot-name">${item.isDoc ? '📝' : '⚙️'} ${item.name}</span>
+                                <span style="font-weight:700; color:var(--ram-primary); font-size:0.85rem;">${item.ramSize} GB</span>
+                            </div>
+                            <div class="slot-meta">${statusHtml}</div>
+                            <div class="slot-actions">
+                                ${docButtons}
+                                <button type="button" class="btn-mini btn-close" data-action="close" data-id="${item.id}">✖ 關閉程式</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 渲染 SSD 項目清單
+            ssdItemList.innerHTML = state.ssdItems.map(item => {
+                const isApp = item.type === 'app';
+                const actionButtons = isApp
+                    ? `<span style="font-size:0.78rem; color:var(--text-muted);">已安裝軟體（永久保存）</span>`
+                    : `<button type="button" class="btn-mini btn-open-ssd" data-action="open-ssd" data-id="${item.id}">📂 載入至 RAM</button>
+                       <button type="button" class="btn-mini btn-del-ssd" data-action="del-ssd" data-id="${item.id}">🗑️ 刪除檔案</button>`;
+
+                return `
+                    <div class="slot-item">
+                        <div class="slot-top">
+                            <span class="slot-name">${isApp ? '📦' : '📄'} ${item.name} ${!isApp ? `(v${item.version})` : ''}</span>
+                            <span style="font-weight:700; color:var(--ssd-primary); font-size:0.85rem;">${item.ssdSize} GB</span>
+                        </div>
+                        <div class="slot-actions">
+                            ${actionButtons}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 綁定事件監聽
+        appButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const name = btn.getAttribute('data-app');
+                const ramSize = Number(btn.getAttribute('data-ram'));
+                const ssdSize = Number(btn.getAttribute('data-ssd'));
+                launchApp(name, ramSize, ssdSize);
+            });
+        });
+
+        btnCreateDoc.addEventListener('click', createNewDocument);
+        inputDocName.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                createNewDocument();
+            }
+        });
+
+        // 事件委派處理 RAM 與 SSD 卡片上的按鈕
+        ramItemList.addEventListener('click', (e) => {
+            const btn = e.target.closest('button');
+            if (!btn) return;
+            const action = btn.getAttribute('data-action');
+            const id = btn.getAttribute('data-id');
+            if (action === 'edit') editDocumentInRam(id);
+            else if (action === 'save') saveDocumentToSsd(id);
+            else if (action === 'close') closeRamItem(id);
+        });
+
+        ssdItemList.addEventListener('click', (e) => {
+            const btn = e.target.closest('button');
+            if (!btn) return;
+            const action = btn.getAttribute('data-action');
+            const id = btn.getAttribute('data-id');
+            if (action === 'open-ssd') openDocFromSsd(id);
+            else if (action === 'del-ssd') deleteDocFromSsd(id);
+        });
+
+        // 調整 RAM / SSD 容量檢查
+        selectRamCap.addEventListener('change', () => {
+            const newCap = Number(selectRamCap.value);
+            const usedRam = getUsedRam();
+            if (newCap < usedRam) {
+                showToast(`⚠️ 目前工作桌已使用 ${usedRam} GB，無法縮小為 ${newCap} GB！請先關閉部分程式。`, 'error');
+                selectRamCap.value = String(state.ramCapacity);
+                return;
+            }
+            state.ramCapacity = newCap;
+            showToast(`✅ 已將 RAM 工作桌容量調整為 ${newCap} GB。`, 'info');
+            addLog(`硬體變更：RAM 工作桌容量調整為 ${newCap} GB。`);
+            render();
+        });
+
+        selectSsdCap.addEventListener('change', () => {
+            const newCap = Number(selectSsdCap.value);
+            const usedSsd = getUsedSsd();
+            if (newCap < usedSsd) {
+                showToast(`⚠️ 目前檔案櫃已使用 ${usedSsd} GB，無法縮小為 ${newCap} GB！`, 'error');
+                selectSsdCap.value = String(state.ssdCapacity);
+                return;
+            }
+            state.ssdCapacity = newCap;
+            showToast(`✅ 已將 SSD 檔案櫃容量調整為 ${newCap} GB。`, 'info');
+            addLog(`硬體變更：SSD 檔案櫃容量調整為 ${newCap} GB。`);
+            render();
+        });
+
+        btnPowerToggle.addEventListener('click', togglePower);
+        btnReset.addEventListener('click', resetSystem);
+
+        // 點擊伊布小幫手互動撒嬌
+        eeveeMascot.addEventListener('click', () => {
+            const cheers = [
+                '布伊布伊～💖 伊布提醒你：RAM 就像大書桌，越大張就能同時開越多程式喔！',
+                '皮卡皮卡～⚡ 皮卡丘說：沒有電的時候 RAM 會瞬間清空，重要作業一定要存進 SSD！',
+                '傑尼傑尼～🫧 傑尼龜噴出亮晶晶泡泡陪伴你學習，點擊畫面任何地方都有驚喜喔！'
+            ];
+            eeveeSpeech.textContent = cheers[Math.floor(Math.random() * cheers.length)];
+        });
+
+        // 隨堂練習題作答檢查
+        btnSubmitQuiz.addEventListener('click', () => {
+            const selected = document.querySelector('input[name="quiz"]:checked');
+            if (!selected) {
+                quizResult.className = 'quiz-result wrong';
+                quizResult.innerHTML = '⚠️ 請先選擇一個選項再送出答案！';
+                return;
+            }
+
+            if (selected.value === 'B') {
+                quizResult.className = 'quiz-result correct';
+                quizResult.innerHTML = `
+                    <strong>🎉 答對了！觀念非常正確！</strong><br>
+                    <strong>解析：</strong>主記憶體 (RAM) 屬於「揮發性記憶體」，必須仰賴持續供電才能維持資料；一旦斷電，尚未透過「存檔」寫入非揮發性儲存裝置 (SSD) 的資料就會全部遺失，但原本安裝在 SSD 裡的文書軟體本身仍會完整保留。
+                `;
+            } else {
+                quizResult.className = 'quiz-result wrong';
+                quizResult.innerHTML = `
+                    <strong>❌ 再想一想喔！答案是 (B)。</strong><br>
+                    <strong>解析：</strong>RAM（工作桌）具有「揮發性」，斷電後內容會立刻清空；只有按下「儲存檔案」寫入 SSD（檔案櫃）的資料，才能在斷電後永久保留。你可以到上方操作區建立文件並按「模擬斷電」親自驗證看看！
+                `;
+            }
+        });
+
+        // 啟動初始化
+        resetSystem();
+    })();
+</script>
+
+</body>
+</html>

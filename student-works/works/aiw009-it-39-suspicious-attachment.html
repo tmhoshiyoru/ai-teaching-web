@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>u.6vu4 設計師教學工坊｜資訊安全：可疑附件與下載陷阱</title>
+    <style>
+        /* CSS Reset & Variable Definitions - Light Theme */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --card-border: #e2e8f0;
+            --primary: #0284c7;
+            --primary-hover: #0369a1;
+            --danger: #dc2626;
+            --danger-bg: rgba(220, 38, 38, 0.08);
+            --warning: #d97706;
+            --warning-bg: rgba(217, 119, 6, 0.08);
+            --success: #16a34a;
+            --success-bg: rgba(22, 163, 74, 0.08);
+            --text-main: #0f172a;
+            --text-sub: #475569;
+            --radius: 12px;
+            --font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-family);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        /* App Container Layout */
+        .app-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Header Styling */
+        header {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid var(--card-border);
+            padding: 20px 24px;
+            border-radius: var(--radius);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+        }
+
+        .header-title h1 {
+            font-size: 1.5rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-title p {
+            font-size: 0.9rem;
+            color: var(--text-sub);
+            margin-top: 4px;
+        }
+
+        /* Modal Overlay Styling */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+            width: 90%;
+            max-width: 600px;
+            padding: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            transform: scale(0.9);
+            transition: transform 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        /* Danger Theme for Modal Popup */
+        .modal-content.modal-danger {
+            background-color: #fef2f2;
+            border: 2px solid #fca5a5;
+        }
+
+        .modal-content.modal-danger .risk-gauge-container {
+            background-color: #ffffff;
+            border-color: #fca5a5;
+        }
+
+        .modal-content.modal-danger .scenario-concept-box {
+            background-color: #ffe4e6;
+            border-color: #fecdd3;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 12px;
+        }
+
+        .modal-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        /* Unified Single Panel Layout */
+        .unified-panel {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .panel-header {
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Instructions Block */
+        .instruction-box {
+            background-color: rgba(2, 132, 199, 0.08);
+            border-left: 4px solid var(--primary);
+            padding: 12px 16px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            color: var(--text-sub);
+        }
+
+        .instruction-box strong {
+            color: var(--text-main);
+        }
+
+        /* Inner Split Layout inside Unified Panel */
+        .unified-body {
+            display: grid;
+            grid-template-columns: 0.8fr 1.2fr; /* Swapped column sizes for Decision (left) and Mail (right) */
+            gap: 24px;
+        }
+
+        .section-box {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .section-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Controls Form */
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-sub);
+        }
+
+        select {
+            width: 100%;
+            padding: 10px 14px;
+            background-color: #f8fafc;
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        select:focus {
+            border-color: var(--primary);
+        }
+
+        /* Buttons */
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background-color: #f1f5f9;
+            border: 1px solid var(--card-border);
+            color: var(--text-sub);
+        }
+
+        .btn-secondary:hover {
+            background-color: #e2e8f0;
+            color: var(--text-main);
+        }
+
+        /* Modern Email Web Client Simulation Interface - Light Mode */
+        .email-client {
+            background-color: #ffffff;
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .email-toolbar {
+            background-color: #f8fafc;
+            padding: 8px 16px;
+            border-bottom: 1px solid var(--card-border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.8rem;
+            color: var(--text-sub);
+        }
+
+        .email-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .email-header {
+            background-color: #f1f5f9;
+            padding: 16px;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .email-subject-line {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .email-tag {
+            background-color: rgba(2, 132, 199, 0.12);
+            color: var(--primary);
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: normal;
+        }
+
+        .email-sender-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sender-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .sender-details {
+            display: flex;
+            flex-direction: column;
+            font-size: 0.85rem;
+        }
+
+        .sender-name {
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        .sender-email {
+            color: var(--text-sub);
+        }
+
+        .email-date {
+            margin-left: auto;
+            font-size: 0.75rem;
+            color: var(--text-sub);
+        }
+
+        .email-body {
+            padding: 20px 16px;
+            font-size: 0.95rem;
+            color: #334155;
+            line-height: 1.7;
+        }
+
+        .email-body-text {
+            white-space: pre-line;
+            margin-bottom: 20px;
+        }
+
+        /* Attachment Mock Box in Email */
+        .email-attachments-section {
+            border-top: 1px solid var(--card-border);
+            padding-top: 14px;
+            margin-top: 10px;
+        }
+
+        .attachments-title {
+            font-size: 0.85rem;
+            color: var(--text-sub);
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .attachments-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .attachment-card {
+            background-color: #f8fafc;
+            border: 2px dashed var(--card-border);
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .attachment-card:hover {
+            border-color: var(--primary);
+            background-color: rgba(2, 132, 199, 0.03);
+        }
+
+        .attachment-card.selected {
+            border-style: solid;
+            border-color: var(--primary);
+            background-color: rgba(2, 132, 199, 0.08);
+        }
+
+        .attachment-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .file-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 6px;
+            background-color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.8rem;
+            color: var(--primary);
+            flex-shrink: 0;
+        }
+
+        .file-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .file-name {
+            font-weight: 600;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            word-break: break-all;
+        }
+
+        .file-size {
+            font-size: 0.75rem;
+            color: var(--text-sub);
+        }
+
+        .fake-download-btn {
+            background-color: #e2e8f0;
+            color: var(--text-main);
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            pointer-events: none;
+        }
+
+        /* Scenario Dynamic Concept Description inside Modal */
+        .scenario-concept-box {
+            background-color: rgba(2, 132, 199, 0.06);
+            border: 1px solid rgba(2, 132, 199, 0.2);
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        .scenario-concept-title {
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Risk Inspector Dashboard Details */
+        .risk-gauge-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #f8fafc;
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid var(--card-border);
+        }
+
+        .risk-score {
+            font-size: 1.8rem;
+            font-weight: 800;
+        }
+
+        .risk-status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .status-safe {
+            background-color: var(--success-bg);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .status-warning {
+            background-color: var(--warning-bg);
+            color: var(--warning);
+            border: 1px solid var(--warning);
+        }
+
+        .status-danger {
+            background-color: var(--danger-bg);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+
+        .clue-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .clue-item {
+            background-color: #f8fafc;
+            border: 1px solid var(--card-border);
+            border-left: 4px solid var(--card-border);
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .clue-item.found-danger {
+            border-left-color: var(--danger);
+            background-color: rgba(220, 38, 38, 0.04);
+        }
+
+        .clue-item.found-warning {
+            border-left-color: var(--warning);
+            background-color: rgba(217, 119, 6, 0.04);
+        }
+
+        .clue-title {
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+
+        .clue-desc {
+            color: var(--text-sub);
+            font-size: 0.85rem;
+        }
+
+        /* Custom Notification Toast */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #ffffff;
+            color: var(--text-main);
+            border: 1px solid var(--primary);
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+            z-index: 1000;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Mobile Responsive Layout Override */
+        @media (max-width: 900px) {
+            body {
+                padding: 12px;
+            }
+
+            .unified-body {
+                grid-template-columns: 1fr; /* Switch to vertical stacked layout */
+            }
+
+            .header-title h1 {
+                font-size: 1.25rem;
+            }
+            
+            .btn-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Top Navigation Header -->
+        <header>
+            <div class="header-title">
+                <h1>🔍 資訊安全｜可疑附件與下載陷阱偵探</h1>
+                <p>高中資訊科技課程專用互動教具：認識雙重副檔名、社交工程與惡意檔案特徵</p>
+            </div>
+        </header>
+
+        <!-- UNIFIED SINGLE PANEL (Contains both Mail Simulation and Risk Inspector) -->
+        <main class="unified-panel">
+            <div class="panel-header">
+                <span class="panel-title">🛡️ 安全下載偵探工作台（模擬情境與關卡挑戰）</span>
+                <button id="reset-btn" class="btn btn-secondary" onclick="resetScenario()">🔄 重設關卡</button>
+            </div>
+
+            <div class="instruction-box">
+                <strong>💡 操作說明：</strong><br>
+                請切換關卡並審視模擬電子郵件內容與附件卡片。做出「檢舉」或「開啟」處置後，系統將<strong>跳出彈出視窗</strong>，揭示安全風險評分並提供課本資安原理解說！
+            </div>
+
+            <div class="unified-body">
+                <!-- SWAPPED LEFT SECTION: 1. Interactive Decision & Level Selector Panel -->
+                <section class="section-box">
+                    <span class="section-title">🔍 1. 偵探決策中心</span>
+
+                    <!-- Level Selector -->
+                    <div class="control-group">
+                        <label for="scenario-select">選擇挑戰關卡：</label>
+                        <select id="scenario-select" onchange="loadScenario(this.value)">
+                            <option value="level1">關卡 1</option>
+                            <option value="level2">關卡 2</option>
+                            <option value="level3">關卡 3</option>
+                            <option value="level4">關卡 4</option>
+                            <option value="level5">關卡 5</option>
+                            <option value="level6">關卡 6</option>
+                            <option value="level7">關卡 7</option>
+                            <option value="level8">關卡 8</option>
+                            <option value="level9">關卡 9</option>
+                            <option value="level10">關卡 10</option>
+                        </select>
+                    </div>
+
+                    <div style="background-color: #f8fafc; padding: 20px; border-radius: 8px; border: 1px solid var(--card-border); text-align: center;">
+                        <div style="font-size: 2.5rem; margin-bottom: 8px;">🕵️‍♂️</div>
+                        <div style="font-size: 1rem; font-weight: 700; color: var(--text-main); margin-bottom: 6px;">請審視右側信件與附件</div>
+                        <div style="font-size: 0.85rem; color: var(--text-sub); line-height: 1.5;">
+                            觀察寄件者網域、催促用語與副檔名組合，判斷附件是否包含陷阱。<br>回答後將跳出診斷報告與概念解說！
+                        </div>
+                    </div>
+
+                    <!-- Interactive Decision Action -->
+                    <div style="margin-top: auto; padding-top: 16px; border-top: 1px solid var(--card-border);">
+                        <label id="decision-label" style="font-weight: 700; color: var(--primary);">作為安全偵探，你會採取什麼處置？</label>
+                        <div class="btn-group" style="margin-top: 12px;">
+                            <button class="btn btn-primary" style="padding: 14px; background-color: var(--danger);" onclick="makeDecision('report')">🚨 判定為危險並檢舉</button>
+                            <button class="btn btn-primary" style="padding: 14px; background-color: var(--success);" onclick="makeDecision('safe')">✅ 判定為安全並開啟</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SWAPPED RIGHT SECTION: 2. Electronic Mail Receiver Simulation -->
+                <section class="section-box">
+                    <span class="section-title">📩 2. 電子郵件收件匣</span>
+
+                    <!-- Email Mock Interface (Simulating Desktop Webmail Client) -->
+                    <div class="email-client">
+                        <div class="email-toolbar">
+                            <span class="email-dot" style="background:#ef4444;"></span>
+                            <span class="email-dot" style="background:#f59e0b;"></span>
+                            <span class="email-dot" style="background:#10b981;"></span>
+                            <span style="margin-left: 8px;">Mail Client - 收件匣</span>
+                        </div>
+
+                        <div class="email-header">
+                            <div class="email-subject-line">
+                                <span id="email-subject">【資訊課】本週作業說明與參考範例</span>
+                                <span class="email-tag">收件匣</span>
+                            </div>
+                            <div class="email-sender-info">
+                                <div class="sender-avatar" id="email-avatar">張</div>
+                                <div class="sender-details">
+                                    <span class="sender-name" id="email-sender-name">資訊科 張老師</span>
+                                    <span class="sender-email" id="email-sender-address">teacher@school.edu.tw</span>
+                                </div>
+                                <span class="email-date" id="email-time">今天 10:15</span>
+                            </div>
+                        </div>
+
+                        <div class="email-body">
+                            <div class="email-body-text" id="email-content">
+                                同學們好，這是本週課堂作業的參考範例簡報，請下載後參閱。
+                            </div>
+                            
+                            <!-- Attachments Mock Area -->
+                            <div class="email-attachments-section">
+                                <div class="attachments-title">📎 附件 (1個檔案)</div>
+                                <div class="attachments-container" id="attachments-list">
+                                    <!-- Dynamic generated via JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- POPUP MODAL FOR RESULT & DIAGNOSIS -->
+    <div id="result-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-title" id="modal-feedback-title">🔍 資安診斷結果報告</span>
+                <button class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.8rem;" onclick="closeModal()">✕ 關閉</button>
+            </div>
+
+            <!-- Modal Body Content -->
+            <div class="risk-gauge-container">
+                <div>
+                    <div style="font-size: 0.85rem; color: var(--text-sub);">當前附件風險指數</div>
+                    <div class="risk-score" id="risk-score-display">0 / 100</div>
+                </div>
+                <div id="risk-badge" class="risk-status status-safe">🛡️ 相對安全</div>
+            </div>
+
+            <!-- Scenario Detailed Concept Description inside Modal -->
+            <div class="scenario-concept-box" id="scenario-concept-container">
+                <div class="scenario-concept-title">📘 關卡資安重點解析：</div>
+                <div id="scenario-concept-text">概念說明區域</div>
+            </div>
+
+            <div style="font-size: 0.95rem; font-weight: 600; color: var(--text-main);">
+                🕵️ 偵檢到的可疑特徵線索：
+            </div>
+
+            <!-- Detected Clues List inside Modal -->
+            <div class="clue-list" id="clue-list-container">
+                <!-- Dynamic clues rendered via JS -->
+            </div>
+
+            <div style="margin-top: 8px; text-align: right;">
+                <button class="btn btn-primary" onclick="closeModalAndNextLevel()">了解，繼續挑戰其他關卡</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast">提示訊息</div>
+
+    <script>
+        /* Preset Scenarios Data (Levels 1 to 10 - Mix of Safe & Dangerous Scenarios) */
+        const scenarios = {
+            level1: {
+                senderName: "資訊科 張老師",
+                senderAddress: "teacher@school.edu.tw",
+                avatar: "張",
+                time: "今天 10:15",
+                subject: "【資訊課】本週作業說明與參考範例",
+                content: "同學們好：\n\n這是本週資訊科技課堂作業的參考範例簡報，請大家下載後參閱內容並完成對應練習題。\n如有任何問題請於課堂提出。\n\n祝 學習順利\n張老師",
+                concept: "【綠色通道：標準安全檔案】標準的校園官方 `.edu.tw` 網域，搭配單一副檔名文檔（如 `.pdf`），語氣平實正常，屬於標準安全的檔案傳遞情境。",
+                attachments: [
+                    { name: "資訊安全單元範例.pdf", size: "1.2 MB", type: "PDF 文件", icon: "PDF", riskScore: 5, clues: [
+                        { title: "✅ 副檔名與來源正常", desc: "副檔名為標準文件格式 `.pdf`，且寄件者為校園官方 `.edu.tw` 網域。", level: "safe" },
+                        { title: "✅ 語氣無壓迫催促感", desc: "信件內容為常態教學說明，無威脅或誘惑性語言。", level: "safe" }
+                    ]}
+                ]
+            },
+            level2: {
+                senderName: "教務處成績檢核組",
+                senderAddress: "admin-office@school-edu-check.com",
+                avatar: "教",
+                time: "今天 08:30",
+                subject: "【緊急通知】請於今日 17:00 前核對期末成績修正檔！",
+                content: "同學好：\n\n教務處發現本學期部分科目成績登記有誤，請儘速下載附件確認補考資格。\n時間緊迫，若未於今日 17:00 前登記回覆將視同放棄複查權利！",
+                concept: "【雙重副檔名陷阱】檔名最後的副檔名決定了系統如何執行該檔案。此處利用 `.pdf.exe` 讓使用者誤以為是 PDF，實際上會執行 `.exe` 惡意程式。配合「緊急」與「時間限制」等社交工程手法催促使用者降低戒心。",
+                attachments: [
+                    { name: "113學期成績預警名單.pdf.exe", size: "2.4 MB", type: "可執行檔", icon: "EXE", riskScore: 95, clues: [
+                        { title: "🚨 發現雙重副檔名！", desc: "檔名包含 `.pdf.exe`，作業系統只採納最後一個副檔名 `.exe`，這是典型的木馬病毒偽裝機制。", level: "danger" },
+                        { title: "⚠️ 社交工程心理暗示", desc: "內文使用「緊急」、「今日 17:00 前」、「放棄權利」等字眼建立時間壓力，意圖讓人失去戒心。", level: "warning" },
+                        { title: "🌐 偽造的可疑寄件網域", desc: "寄件者網域 `@school-edu-check.com` 為偽造的民間網域，非官方教育部 `.edu.tw`。", level: "danger" }
+                    ]}
+                ]
+            },
+            level3: {
+                senderName: "圖書館 幹事陳先生",
+                senderAddress: "library@school.edu.tw",
+                avatar: "圖",
+                time: "昨天 15:40",
+                subject: "【借書通知】您預約的《運算思維與資安》書籍已到館",
+                content: "同學你好：\n\n您於系統預約的書籍已到達圖書館櫃檯，請於本週五閉館前憑學生證至一樓借閱窗口領取。\n詳細借閱規則與開放時間可參考隨附 Word 須知說明。",
+                concept: "【綠色通道：正當文件與一般通知】信件發自官方圖書館系統，隨附標準單一副檔名 `.docx` 文檔，無可疑催促或外掛腳本特徵。",
+                attachments: [
+                    { name: "圖書館借閱須知事項.docx", size: "840 KB", type: "Word 文件", icon: "DOC", riskScore: 10, clues: [
+                        { title: "✅ 標準單一副檔名", desc: "標準 `.docx` 文件，無雙重副檔名或巨集副檔名 (非 `.docm`)。", level: "safe" },
+                        { title: "✅ 官方校園寄件者", desc: "寄件者電子郵件來源完全符合校園 Domain `@school.edu.tw`。", level: "safe" }
+                    ]}
+                ]
+            },
+            level4: {
+                senderName: "神裝禮包客服小幫手",
+                senderAddress: "service@free-game-rewards.net",
+                avatar: "遊",
+                time: "昨天 22:10",
+                subject: "🎁 恭喜！您獲得限時封測資格與免費神裝虛寶卡",
+                content: "親愛的玩家您好：\n\n感謝您參加本月的抽獎活動！您已幸運獲得專屬特權資格。\n請立即下載隨附的專用登入器與外掛補丁解鎖獎勵，限時 24 小時內領取完畢，逾期不補！",
+                concept: "【偽裝圖示與貪念誘誘】駭客常利用免費外掛、遊戲虛寶等利益吸引玩家，將 `.exe` 執行檔的圖示改為圖片或壓縮檔圖示，引誘玩家關閉防毒軟體下載。",
+                attachments: [
+                    { name: "遊戲特權禮包登入器.jpg.exe", size: "15.8 MB", type: "可執行檔", icon: "EXE", riskScore: 90, clues: [
+                        { title: "🚨 假圖片夾帶執行檔", desc: "看似 `.jpg` 圖片，實際副檔名為 `.exe`，執行後可能遭植入遠端操控木馬或後門。", level: "danger" },
+                        { title: "⚠️ 誘惑性貪念吸引", desc: "利用免費虛寶、限時獎勵誘惑目標主動繞過防毒軟體檢查。", level: "warning" }
+                    ]}
+                ]
+            },
+            level5: {
+                senderName: "校園系統資安中心",
+                senderAddress: "system-security@school-portal-update.org",
+                avatar: "安",
+                time: "今天 06:00",
+                subject: "【重大通告】您的學生 Portal 帳號密碼即將過期！",
+                content: "學生 Portal 使用者您好：\n\n系統檢測到您的密碼強度不足，請下載隨附的帳號安全檢測工具或開啟驗證巨集以保護個人資料，避免帳號被停權。",
+                concept: "【巨集文件 (Macro Virus)】Office 文件（如 `.docm`, `.xlsm`）可以內藏自動執行的 VBA 巨集程式。一旦使用者點選「啟用內容」，巨集就會自動在背景下載並安裝勒索軟體。",
+                attachments: [
+                    { name: "學生帳號安全修復工具.docm", size: "3.1 MB", type: "啟用巨集 Word 文件", icon: "DOC", riskScore: 85, clues: [
+                        { title: "🚨 啟用巨集程式檔 (.docm)", desc: "副檔名 `.docm` 支援啟用 Word 巨集程式，開啟後若點擊「啟用內容」將給予巨集執行腳本的權限。", level: "danger" },
+                        { title: "⚠️ 恐慌心理誘導", desc: "製造「密碼過期」、「帳號停權」的恐慌感，誘使使用者繞過安全規範。", level: "warning" }
+                    ]}
+                ]
+            },
+            level6: {
+                senderName: "系統管理員",
+                senderAddress: "admin-notice@online-verify-portal.cc",
+                avatar: "管",
+                time: "今天 09:12",
+                subject: "【請立即驗證】學生校務系統密碼強制更換認證頁面",
+                content: "同學：\n\n由於近期校園網路受到攻擊，請立即開啟隨附離線認證網頁檔並完成學生帳號與身分證字號雙重認證，否則將影響離校手續！",
+                concept: "【離線 HTML 釣魚頁面】附件隨附 `.html` / `.htm` 檔案，開啟後會在瀏覽器打開偽造的登入畫面，誘騙輸入帳號密碼或信用卡資料以竊取憑證。",
+                attachments: [
+                    { name: "校務系統身份驗證頁面.html", size: "128 KB", type: "HTML 網頁檔", icon: "HTM", riskScore: 92, clues: [
+                        { title: "🚨 可疑的可執行 HTML 附件", desc: "信件夾帶離線 `.html` 檔案通常為偽造的 Phishing 釣魚登入頁面，專門偷取使用者密碼。", level: "danger" },
+                        { title: "🌐 假冒的管理者郵件網域", desc: "寄件者採用 `.cc` 頂級網域，並非學校官方的 `.edu.tw`。", level: "danger" }
+                    ]}
+                ]
+            },
+            level7: {
+                senderName: "資訊社 班長小明",
+                senderAddress: "s112001@school.edu.tw",
+                avatar: "明",
+                time: "前天 18:00",
+                subject: "【分組簡報】我們第四組的資訊科技報告投影片草稿",
+                content: "大家嗨！\n\n我已經把我們這組的簡報架構做好了，附件是 PowerPoint 檔案。\n請大家有空幫忙看一下內容有沒有需要修正的地方，謝謝！",
+                concept: "【綠色通道：常見的作業投影片】同學之間的正常課務討論，寄件者為同學的學生信箱（`@school.edu.tw`），且附件為標準投影片 `.pptx`，無巨集或雙重副檔名特徵。",
+                attachments: [
+                    { name: "第四組_資訊安全報告.pptx", size: "4.5 MB", type: "PowerPoint 簡報", icon: "PPT", riskScore: 5, clues: [
+                        { title: "✅ 標準 PowerPoint 格式", desc: "副檔名為 `.pptx`（不含巨集腳本），屬於安全無虞的常用簡報格式。", level: "safe" },
+                        { title: "✅ 校內學生信箱發送", desc: "來自校內標準學生信箱帳號，內容為同儕作業討論。", level: "safe" }
+                    ]}
+                ]
+            },
+            level8: {
+                senderName: "全民英檢考務中心",
+                senderAddress: "gept-verify@score-service-check.net",
+                avatar: "英",
+                time: "昨天 11:05",
+                subject: "【成績複查】高中全民英檢複試合格證書電子檔簽收",
+                content: "應試者您好：\n\n隨附信件提供您的全民英檢初檢合格證書檔案，請開啟附件並依系統提示點擊確定以列印個人證書檔。",
+                concept: "【特殊副檔名 (.scr 螢幕保護檔/執行檔)】`.scr` 檔雖然名為螢幕保護程式，但本質與 `.exe` 完全相同，擁有完整的作業系統執行權限，經常被惡意軟體偽裝運用。",
+                attachments: [
+                    { name: "英檢初檢合格證明書.scr", size: "7.8 MB", type: "螢幕保護 / 腳本程式", icon: "SCR", riskScore: 96, clues: [
+                        { title: "🚨 高危險副檔名 (.scr)", desc: "`.scr` 屬於具有可執行權限的程式腳本，絕非純文字或圖片 PDF 證明檔！", level: "danger" },
+                        { title: "⚠️ 偽造第三方檢定機構", desc: "寄件者網域非官方考務網站，意圖透過假證書誘騙點擊執行。", level: "danger" }
+                    ]}
+                ]
+            },
+            level9: {
+                senderName: "社團聯誼會 總幹事",
+                senderAddress: "club-leader@school.edu.tw",
+                avatar: "社",
+                time: "3天前",
+                subject: "【活動紀錄】迎新社團活動高清照片打包檔",
+                content: "各社團幹部好：\n\n附件是上週社團迎新大會活動紀錄照片集，已整理壓縮為 `.zip` 檔案，請下載後自行解壓縮取用。",
+                concept: "【綠色通道：正當壓縮檔】社團幹部透過學校信箱發送的標準相片打包檔 `.zip`。雖然壓縮檔需留意解壓後檔案副檔名，但整體信件來源與情境為常見的安全情境。",
+                attachments: [
+                    { name: "2026迎新社團照片集.zip", size: "45.2 MB", type: "ZIP 壓縮檔案", icon: "ZIP", riskScore: 15, clues: [
+                        { title: "✅ 校內正當信件來源", desc: "發送自校內社團幹部官方信箱，信件目的清晰明確。", level: "safe" },
+                        { title: "ℹ️ 提醒：解壓縮後仍需留意", desc: "ZIP 本身為常見壓縮格式，下載解壓後仍應確認內部是否均為圖片格式（如 `.jpg`, `.png`）。", level: "safe" }
+                    ]}
+                ]
+            },
+            level10: {
+                senderName: "資訊設備維修小組",
+                senderAddress: "repair-support@pc-fix-free.org",
+                avatar: "維",
+                time: "今天 07:45",
+                subject: "【電腦急救】校園電腦防毒軟體漏洞自動更新修正補丁",
+                content: "全校師生：\n\n系統管理員發現部分電腦防毒軟體存在嚴重資安漏洞，請立即執行附件的修正批次檔以進行修補。",
+                concept: "【批次腳本檔 (.bat) 陷阱】`.bat` 批次檔包含一連串的系統指令，執行後可以未授權下載惡意檔案、修改系統登錄檔或刪除重要檔案，極具危險性。",
+                attachments: [
+                    { name: "系統漏洞修復與更新.bat", size: "45 KB", type: "Windows 批次檔", icon: "BAT", riskScore: 99, clues: [
+                        { title: "🚨 自動化系統批次檔 (.bat)", desc: "`.bat` 檔會直接調用命令提示字元 (CMD) 執行系統級指令，非常容易隱藏刪除檔案或下載木馬的語法！", level: "danger" },
+                        { title: "⚠️ 未經認證的系統修正檔", desc: "學校官方資訊更新通常經由域控 (AD) 或系統後台自動推播，絕不會以信件附件要求學生手動執行 `.bat` 檔。", level: "danger" }
+                    ]}
+                ]
+            }
+        };
+
+        let currentScenario = null;
+        let currentSelectedAttachment = null;
+
+        // Initialize application on load
+        window.onload = function() {
+            loadScenario('level1');
+        };
+
+        // Load targeted scenario
+        function loadScenario(scenarioKey) {
+            const data = scenarios[scenarioKey];
+            if (!data) return;
+
+            currentScenario = data;
+
+            document.getElementById('email-sender-name').innerText = data.senderName;
+            document.getElementById('email-sender-address').innerText = data.senderAddress;
+            document.getElementById('email-avatar').innerText = data.avatar;
+            document.getElementById('email-time').innerText = data.time;
+            document.getElementById('email-subject').innerText = data.subject;
+            document.getElementById('email-content').innerText = data.content;
+
+            const container = document.getElementById('attachments-list');
+            container.innerHTML = '';
+
+            data.attachments.forEach((att) => {
+                const card = document.createElement('div');
+                card.className = 'attachment-card';
+                card.onclick = () => selectAttachment(att, card);
+                
+                card.innerHTML = `
+                    <div class="attachment-info">
+                        <div class="file-icon">${att.icon}</div>
+                        <div class="file-details">
+                            <span class="file-name">${escapeHtml(att.name)}</span>
+                            <span class="file-size">${att.size} • ${att.type}</span>
+                        </div>
+                    </div>
+                    <span class="fake-download-btn">🔍 選擇檔案</span>
+                `;
+                container.appendChild(card);
+            });
+
+            // Default select first attachment
+            if (data.attachments.length > 0) {
+                const firstCard = container.children[0];
+                selectAttachment(data.attachments[0], firstCard);
+            }
+        }
+
+        // Handle attachment card click
+        function selectAttachment(attachment, cardElement) {
+            currentSelectedAttachment = attachment;
+
+            // Highlight border state
+            const allCards = document.querySelectorAll('.attachment-card');
+            allCards.forEach(c => c.classList.remove('selected'));
+            if (cardElement) cardElement.classList.add('selected');
+        }
+
+        // Render Inspector Dashboard inside Popup Modal
+        function revealModalResults(att, action) {
+            const modal = document.getElementById('result-modal');
+            const modalContent = modal.querySelector('.modal-content');
+            const feedbackTitle = document.getElementById('modal-feedback-title');
+            const scoreDisplay = document.getElementById('risk-score-display');
+            const badge = document.getElementById('risk-badge');
+            const conceptText = document.getElementById('scenario-concept-text');
+            const clueContainer = document.getElementById('clue-list-container');
+
+            const isHighRisk = att.riskScore >= 70;
+            scoreDisplay.innerText = `${att.riskScore} / 100`;
+
+            // If the attachment is high risk, apply light-red background theme to modal
+            if (isHighRisk) {
+                modalContent.classList.add('modal-danger');
+            } else {
+                modalContent.classList.remove('modal-danger');
+            }
+
+            // Display scenario-specific learning concept inside Modal
+            if (currentScenario && currentScenario.concept) {
+                conceptText.innerText = currentScenario.concept;
+            }
+
+            // Style Feedback Title & Badges
+            if (action === 'report') {
+                if (isHighRisk) {
+                    feedbackTitle.innerText = '🎉 判定正確！成功攔截危險檔案';
+                    feedbackTitle.style.color = 'var(--success)';
+                } else {
+                    feedbackTitle.innerText = 'ℹ️ 警覺性高（該檔案其實相對安全）';
+                    feedbackTitle.style.color = 'var(--primary)';
+                }
+            } else { // safe
+                if (isHighRisk) {
+                    feedbackTitle.innerText = '💥 警告！已觸發惡意程式陷阱';
+                    feedbackTitle.style.color = 'var(--danger)';
+                } else {
+                    feedbackTitle.innerText = '👍 判斷正確！成功開啟安全檔案';
+                    feedbackTitle.style.color = 'var(--success)';
+                }
+            }
+
+            if (att.riskScore >= 70) {
+                badge.innerText = '⚠️ 高度危險陷阱';
+                badge.className = 'risk-status status-danger';
+            } else if (att.riskScore >= 30) {
+                badge.innerText = '⚡ 中度可疑疑慮';
+                badge.className = 'risk-status status-warning';
+            } else {
+                badge.innerText = '🛡️ 相對安全';
+                badge.className = 'risk-status status-safe';
+            }
+
+            // Render Clues
+            clueContainer.innerHTML = '';
+            att.clues.forEach(clue => {
+                const item = document.createElement('div');
+                let borderClass = 'clue-item';
+                if (clue.level === 'danger') borderClass += ' found-danger';
+                if (clue.level === 'warning') borderClass += ' found-warning';
+
+                item.className = borderClass;
+                item.innerHTML = `
+                    <div class="clue-title">
+                        <span>${clue.title}</span>
+                    </div>
+                    <div class="clue-desc">${clue.desc}</div>
+                `;
+                clueContainer.appendChild(item);
+            });
+
+            // Show Modal
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('result-modal');
+            const modalContent = modal.querySelector('.modal-content');
+            modal.classList.remove('active');
+            modalContent.classList.remove('modal-danger');
+        }
+
+        // Close modal and automatically advance to the next level
+        function closeModalAndNextLevel() {
+            closeModal();
+            
+            const levelKeys = Object.keys(scenarios);
+            const selectElem = document.getElementById('scenario-select');
+            const currentIndex = levelKeys.indexOf(selectElem.value);
+            
+            if (currentIndex !== -1 && currentIndex < levelKeys.length - 1) {
+                const nextLevelKey = levelKeys[currentIndex + 1];
+                selectElem.value = nextLevelKey;
+                loadScenario(nextLevelKey);
+                showToast(`🚀 已自動進入第 ${currentIndex + 2} 關！`);
+            } else {
+                // Completed all levels
+                selectElem.value = 'level1';
+                loadScenario('level1');
+                showToast('🎉 恭喜完成所有關卡挑戰！已重置回關卡 1');
+            }
+        }
+
+        // Decision Action Trigger
+        function makeDecision(action) {
+            if (!currentSelectedAttachment) {
+                showToast('請先選擇要評估的附件檔案！');
+                return;
+            }
+            revealModalResults(currentSelectedAttachment, action);
+        }
+
+        // Reset Scenario
+        function resetScenario() {
+            document.getElementById('scenario-select').value = 'level1';
+            loadScenario('level1');
+            closeModal();
+            showToast('🔄 情境與關卡已重設為關卡 1');
+        }
+
+        // Toast Helper
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3500);
+        }
+
+        // Helper to escape HTML characters
+        function escapeHtml(text) {
+            return text.replace(/&/g, "&amp;")
+                       .replace(/</g, "&lt;")
+                       .replace(/>/g, "&gt;")
+                       .replace(/"/g, "&quot;")
+                       .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>

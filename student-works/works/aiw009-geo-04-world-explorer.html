@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>World Explorer - 世界國家探索百科</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+
+  <!-- D3.js & TopoJSON -->
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+  <script src="https://unpkg.com/topojson-client@3"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@1.88.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    /* 隱藏橫向滾動條但保留滑動功能 */
+    .scrollbar-none::-webkit-scrollbar {
+      display: none;
+    }
+    .scrollbar-none {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    
+    /* 彈窗淡入動畫 */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-modal {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen transition-colors duration-200 font-sans bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 selection:bg-indigo-500 selection:text-white">
+
+  <!-- ==================== 頂部導覽列 ==================== -->
+  <header class="sticky top-0 z-30 backdrop-blur-md border-b bg-white/85 border-slate-200 dark:bg-slate-900/85 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+      
+      <!-- Logo 區塊 -->
+      <div id="logo-btn" class="flex items-center gap-2.5 cursor-pointer shrink-0">
+        <div class="p-2 sm:p-2.5 rounded-xl bg-gradient-to-tr from-indigo-500 to-cyan-400 text-white shadow-lg shadow-indigo-500/20">
+          <i data-lucide="globe" class="w-5 h-5 sm:w-6 sm:h-6 animate-pulse"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-base sm:text-xl tracking-tight bg-gradient-to-r from-indigo-500 via-cyan-500 to-teal-400 dark:from-indigo-400 dark:via-cyan-400 dark:to-teal-300 bg-clip-text text-transparent">
+            World Explorer
+          </h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">D3 幾何向量世界國家探索百科</p>
+        </div>
+      </div>
+
+      <!-- 導覽頁籤（支援手機橫向滑動） -->
+      <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto scrollbar-none py-1 max-w-[62vw] sm:max-w-none">
+        <button data-tab="map" class="nav-tab-btn flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all shrink-0 bg-indigo-600 text-white shadow-md">
+          <i data-lucide="compass" class="w-4 h-4"></i>
+          <span>地圖</span>
+        </button>
+
+        <button data-tab="grid" class="nav-tab-btn flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all shrink-0 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">
+          <i data-lucide="layout-grid" class="w-4 h-4"></i>
+          <span>列表</span>
+        </button>
+
+        <button data-tab="compare" class="nav-tab-btn flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all shrink-0 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">
+          <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+          <span>比對</span>
+        </button>
+
+        <button data-tab="favorites" class="nav-tab-btn flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all shrink-0 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">
+          <i data-lucide="heart" class="w-4 h-4"></i>
+          <span>收藏 (<span id="fav-count">0</span>)</span>
+        </button>
+
+        <button data-tab="dashboard" class="nav-tab-btn flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all shrink-0 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">
+          <i data-lucide="trending-up" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">數據儀表板</span>
+        </button>
+
+        <button id="random-country-btn" class="flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all shrink-0 bg-amber-50 text-amber-700 hover:bg-amber-100 dark:bg-amber-500/10 dark:text-amber-400 dark:hover:bg-amber-500/20" title="隨機探索國家">
+          <i data-lucide="shuffle" class="w-4 h-4"></i>
+        </button>
+
+        <button id="theme-toggle-btn" class="p-1.5 sm:p-2 rounded-lg transition-all shrink-0 bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-amber-400 dark:hover:bg-slate-700" title="切換深色/淺色主題">
+          <i id="theme-icon" data-lucide="sun" class="w-4 h-4"></i>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== 主要內容區 ==================== -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-6">
+    
+    <!-- 搜尋與大洲篩選列（地圖與列表模式顯示） -->
+    <div id="filter-bar" class="flex flex-col sm:grid sm:grid-cols-12 gap-2.5">
+      <div class="relative w-full sm:col-span-6">
+        <i data-lucide="search" class="w-4 h-4 sm:w-5 sm:h-5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+        <input
+          id="search-input"
+          type="text"
+          placeholder="搜尋國家名稱、英文、首都或名勝..."
+          class="w-full pl-9 pr-8 py-2 text-sm rounded-xl outline-none border transition-all bg-white border-slate-200 focus:border-indigo-500 text-slate-800 placeholder-slate-400 shadow-sm dark:bg-slate-900/90 dark:border-slate-800 dark:focus:border-indigo-500 dark:text-slate-100 dark:placeholder-slate-500"
+        />
+        <button id="clear-search-btn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:col-span-6 gap-2">
+        <div class="relative">
+          <i data-lucide="filter" class="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"></i>
+          <select id="region-select" class="w-full pl-8 pr-6 py-2 text-xs sm:text-sm rounded-xl outline-none border appearance-none transition-all cursor-pointer bg-white border-slate-200 focus:border-indigo-500 text-slate-800 shadow-sm dark:bg-slate-900/90 dark:border-slate-800 dark:focus:border-indigo-500 dark:text-slate-100">
+            <option value="All">🌍 全部大洲</option>
+            <option value="Asia">🌏 亞洲</option>
+            <option value="Europe">🌍 歐洲</option>
+            <option value="Americas">🌎 美洲</option>
+            <option value="Africa">🌍 非洲</option>
+            <option value="Oceania">🌏 大洋洲</option>
+          </select>
+        </div>
+
+        <div class="relative">
+          <select id="sort-select" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl outline-none border appearance-none transition-all cursor-pointer bg-white border-slate-200 focus:border-indigo-500 text-slate-800 shadow-sm dark:bg-slate-900/90 dark:border-slate-800 dark:focus:border-indigo-500 dark:text-slate-100">
+            <option value="name">依名稱排序</option>
+            <option value="population">依人口數量</option>
+            <option value="area">依國土面積</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 視圖 1：D3 高精度世界地圖 ==================== -->
+    <section id="view-map" class="space-y-3">
+      <div class="flex justify-between items-center">
+        <div>
+          <h2 class="text-lg sm:text-2xl font-bold flex items-center gap-2">
+            <i data-lucide="compass" class="w-5 h-5 text-indigo-500 dark:text-indigo-400"></i>
+            D3 幾何世界地圖
+          </h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            手勢拖拽或滾輪縮放，藍色區塊代表收錄詳細百科資訊（共 60 國）。
+          </p>
+        </div>
+
+        <!-- 地圖縮放與重設控制按鈕 -->
+        <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-900/80 p-1 rounded-xl border border-slate-200 dark:border-slate-800 shadow-inner">
+          <button id="zoom-in-btn" class="p-1.5 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg text-slate-600 dark:text-slate-300 transition-colors" title="放大">
+            <i data-lucide="zoom-in" class="w-4 h-4"></i>
+          </button>
+          <button id="zoom-out-btn" class="p-1.5 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg text-slate-600 dark:text-slate-300 transition-colors" title="縮小">
+            <i data-lucide="zoom-out" class="w-4 h-4"></i>
+          </button>
+          <button id="zoom-reset-btn" class="p-1.5 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg text-slate-600 dark:text-slate-300 transition-colors" title="重設視角">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- SVG 地圖畫布容器 -->
+      <div id="map-container" class="relative h-[360px] sm:h-[520px] w-full rounded-2xl sm:rounded-3xl border overflow-hidden select-none transition-colors bg-gradient-to-b from-sky-50 via-indigo-50/30 to-blue-50 border-slate-200 shadow-lg dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 dark:border-slate-800">
+        
+        <!-- 載入動畫 -->
+        <div id="map-loading" class="absolute inset-0 z-20 flex flex-col items-center justify-center bg-slate-50/80 dark:bg-slate-950/80 backdrop-blur-sm">
+          <div class="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mb-3"></div>
+          <p class="text-xs font-medium text-slate-600 dark:text-slate-300">載入 110m 精確幾何地圖圖資中...</p>
+        </div>
+
+        <!-- D3 向量畫布 -->
+        <svg id="world-svg" viewBox="0 0 960 500" class="w-full h-full cursor-grab active:cursor-grabbing touch-pan-x touch-pan-y">
+          <g id="world-g"></g>
+        </svg>
+
+        <!-- 地圖圖例 (Legend) -->
+        <div class="absolute bottom-3 left-3 p-2.5 rounded-xl bg-white/90 dark:bg-slate-900/85 backdrop-blur-md border border-slate-200 dark:border-slate-800 text-[11px] space-y-1.5 shadow-md">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-blue-600 dark:bg-blue-500 inline-block"></span>
+            <span class="text-slate-700 dark:text-slate-300 font-medium">含有詳細百科資訊 (60國)</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-slate-300 dark:bg-slate-700 inline-block"></span>
+            <span class="text-slate-500 dark:text-slate-400">尚未建立詳細數據</span>
+          </div>
+        </div>
+
+        <!-- 懸浮提示框 (Hover Tooltip) -->
+        <div id="map-tooltip" class="hidden absolute pointer-events-none z-20 w-52 sm:w-64 p-3 rounded-2xl border shadow-2xl backdrop-blur-md transition-opacity duration-75 transform -translate-x-1/2 -translate-y-full mb-3 bg-white/95 border-slate-200 text-slate-800 dark:bg-slate-900/95 dark:border-slate-700 dark:text-slate-100">
+          <!-- 由 JS 動態填充 -->
+        </div>
+      </div>
+
+      <!-- 熱門國家快捷標籤區 -->
+      <div class="pt-1">
+        <h3 class="text-xs font-semibold mb-2 text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-500 dark:text-amber-400"></i> 熱門國家快捷探索
+        </h3>
+        <div id="quick-tags-container" class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+          <!-- 由 JS 動態填充 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 視圖 2：卡片列表模式 ==================== -->
+    <section id="view-grid" class="hidden">
+      <div id="grid-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        <!-- 由 JS 動態填充 -->
+      </div>
+      <div id="grid-empty" class="hidden text-center py-12 text-slate-400">
+        找不到符合條件的國家，請嘗試其他關鍵字或篩選條件。
+      </div>
+    </section>
+
+    <!-- ==================== 視圖 3：國家雙向比對模式 ==================== -->
+    <section id="view-compare" class="hidden space-y-6">
+      <h2 class="text-xl font-bold flex items-center gap-2">
+        <i data-lucide="arrow-left-right" class="w-5 h-5 text-indigo-500 dark:text-indigo-400"></i> 國家指標雙向對比
+      </h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- 國家 A -->
+        <div class="p-5 rounded-2xl border bg-white border-slate-200 shadow-sm dark:bg-slate-900/80 dark:border-slate-800">
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">選擇國家 A</label>
+          <select id="compare-select-a" class="w-full p-2.5 rounded-xl border text-sm outline-none bg-slate-50 border-slate-200 text-slate-800 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100">
+            <!-- 由 JS 填充 -->
+          </select>
+          <div id="compare-card-a" class="mt-5 space-y-3"></div>
+        </div>
+
+        <!-- 國家 B -->
+        <div class="p-5 rounded-2xl border bg-white border-slate-200 shadow-sm dark:bg-slate-900/80 dark:border-slate-800">
+          <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">選擇國家 B</label>
+          <select id="compare-select-b" class="w-full p-2.5 rounded-xl border text-sm outline-none bg-slate-50 border-slate-200 text-slate-800 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100">
+            <!-- 由 JS 填充 -->
+          </select>
+          <div id="compare-card-b" class="mt-5 space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 視圖 4：收藏清單 ==================== -->
+    <section id="view-favorites" class="hidden space-y-4">
+      <h2 class="text-xl font-bold flex items-center gap-2 text-rose-500">
+        <i data-lucide="heart" class="w-5 h-5 fill-rose-500"></i> 我的珍藏國家 (<span id="fav-title-count">0</span>)
+      </h2>
+      <div id="favorites-empty" class="hidden text-center py-12 text-slate-400 bg-white dark:bg-slate-900/50 rounded-2xl border border-slate-200 dark:border-slate-800">
+        尚未點擊愛心收藏任何國家，快去地圖或列表中探索吧！
+      </div>
+      <div id="favorites-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        <!-- 由 JS 動態填充 -->
+      </div>
+    </section>
+
+    <!-- ==================== 視圖 5：數據儀表板 ==================== -->
+    <section id="view-dashboard" class="hidden space-y-6">
+      <h2 class="text-xl font-bold flex items-center gap-2">
+        <i data-lucide="trending-up" class="w-5 h-5 text-indigo-500 dark:text-indigo-400"></i> 全球收錄數據指標分析
+      </h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="p-5 rounded-2xl border bg-white border-slate-200 shadow-sm dark:bg-slate-900/80 dark:border-slate-800">
+          <span class="text-xs text-slate-500 dark:text-slate-400">總收錄國家數量</span>
+          <div id="dash-total-countries" class="text-2xl sm:text-3xl font-black mt-1 text-indigo-500 dark:text-indigo-400">60 國</div>
+        </div>
+        <div class="p-5 rounded-2xl border bg-white border-slate-200 shadow-sm dark:bg-slate-900/80 dark:border-slate-800">
+          <span class="text-xs text-slate-500 dark:text-slate-400">總收錄人口規模</span>
+          <div id="dash-total-pop" class="text-2xl sm:text-3xl font-black mt-1 text-cyan-500 dark:text-cyan-400">0 億人</div>
+        </div>
+        <div class="p-5 rounded-2xl border bg-white border-slate-200 shadow-sm dark:bg-slate-900/80 dark:border-slate-800">
+          <span class="text-xs text-slate-500 dark:text-slate-400">全球人口第一大國</span>
+          <div class="text-2xl sm:text-3xl font-black mt-1 text-emerald-500 dark:text-emerald-400">🇮🇳 印度 (14.76 億)</div>
+        </div>
+      </div>
+
+      <!-- 各洲分佈長條圖 -->
+      <div class="p-5 sm:p-6 rounded-2xl border bg-white border-slate-200 shadow-sm dark:bg-slate-900/80 dark:border-slate-800 space-y-4">
+        <h3 class="font-bold text-base">各洲收錄國家數量分佈</h3>
+        <div id="dash-region-bars" class="space-y-3">
+          <!-- 由 JS 動態生成 -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 多頁籤國家詳細資訊 Modal ==================== -->
+  <div id="country-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm">
+    <div id="modal-box" class="animate-modal relative w-full max-w-3xl h-[88vh] sm:h-auto sm:max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border-t sm:border p-5 sm:p-8 shadow-2xl transition-all bg-white border-slate-200 text-slate-800 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-100">
+      
+      <!-- 關閉按鈕 -->
+      <button id="modal-close-btn" class="absolute top-4 right-4 p-2 rounded-full transition-colors bg-slate-100 hover:bg-slate-200 text-slate-600 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-400">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <!-- Modal 頂部國家標題 -->
+      <div id="modal-header" class="flex items-center gap-3.5 mb-5 pr-8">
+        <!-- 由 JS 填充 -->
+      </div>
+
+      <!-- Modal 子分頁切換 -->
+      <div class="flex border-b border-slate-200 dark:border-slate-800/80 mb-5 space-x-4">
+        <button data-subtab="overview" class="modal-subtab-btn pb-2.5 text-xs sm:text-sm font-bold border-b-2 transition-all border-indigo-500 text-indigo-500 dark:text-indigo-400">
+          基本概況
+        </button>
+        <button data-subtab="history" class="modal-subtab-btn pb-2.5 text-xs sm:text-sm font-bold border-b-2 transition-all border-transparent text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+          歷史人文
+        </button>
+        <button data-subtab="culture" class="modal-subtab-btn pb-2.5 text-xs sm:text-sm font-bold border-b-2 transition-all border-transparent text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+          景點美食
+        </button>
+      </div>
+
+      <!-- Modal 子分頁內容容器 -->
+      <div id="modal-body" class="min-h-[220px]">
+        <!-- 由 JS 動態渲染 -->
+      </div>
+
+      <!-- Modal 底部功能按鈕 -->
+      <div class="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800/80 flex justify-between items-center">
+        <button id="modal-fav-btn" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all">
+          <!-- 由 JS 動態設定 -->
+        </button>
+
+        <button id="modal-bottom-close-btn" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs sm:text-sm shadow-md transition-all">
+          關閉視窗
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 核心應用程式邏輯 (JavaScript) ==================== -->
+  <script>
+    // ----------------------------------------------------------------------
+    // 全球 60 個主要國家的完整資料庫
+    // ----------------------------------------------------------------------
+    const COUNTRIES_METADATA = [
+      {
+        code: 'TWN', numericCode: '158', name: '台灣', englishName: 'Taiwan', capital: '台北', region: 'Asia',
+        population: 23570000, area: 36197, gdp: '$7900 億美元', languages: ['繁體中文'], currency: '新台幣 (TWD)', callingCode: '+886', flag: '🇹🇼',
+        description: '位於東亞的島嶼國家，以高科技半導體產業、豐富的自然山林風光及熱情友善的夜市美食文化聞名全球。',
+        history: '經歷南島語族開墾、荷西時期、明鄭、清領、日治時代至戰後現代化發展，孕育出包容多元的民主自由社會。',
+        funFact: '台灣擁有全球高密度的 24 小時便利商店與半導體供應鏈，玉山為東北亞最高峰 (3,952m)。',
+        landmarks: ['台北 101', '日月潭', '太魯閣國家公園', '阿里山'], foods: ['牛肉麵', '珍珠奶茶', '小籠包', '滷肉飯']
+      },
+      {
+        code: 'JPN', numericCode: '392', name: '日本', englishName: 'Japan', capital: '東京', region: 'Asia',
+        population: 125100000, area: 377975, gdp: '$4.2 兆美元', languages: ['日語'], currency: '日圓 (JPY)', callingCode: '+81', flag: '🇯🇵',
+        description: '東亞島國，融合千年神道神社傳統與前衛動漫科技，為全球重要經濟大國。',
+        history: '從繩文、彌生時代發展至平安幕府時期，明治維新後迅速崛起為近代化強國。',
+        funFact: '日本擁有超過 500 萬台自動販賣機，且長壽人口比例居世界前列。',
+        landmarks: ['富士山', '京都金閣寺', '東京晴空塔', '嚴島神社'], foods: ['拉麵', '壽司', '天婦羅', '和牛壽喜燒']
+      },
+      {
+        code: 'IND', numericCode: '356', name: '印度', englishName: 'India', capital: '新德里', region: 'Asia',
+        population: 1476000000, area: 3287263, gdp: '$3.7 兆美元', languages: ['印地語', '英語'], currency: '印度盧比 (INR)', callingCode: '+91', flag: '🇮🇳',
+        description: '南亞次大陸大國，目前為全球人口最多的國家。擁有古老文明、多樣宗教文化與蓬勃發展的 IT 科技業。',
+        history: '印度河流域文明發源地，歷經孔雀王朝、莫臥兒帝國與英屬印度時期，1947年非暴力抗爭後獨立。',
+        funFact: '印度發明了數字「0」的概念，並且是象棋 (Chaturanga) 的古老發源地。',
+        landmarks: ['泰姬瑪哈陵', '風之宮殿', '恆河聖城瓦拉納西', '阿格拉堡'], foods: ['咖哩香料飯 (Biryani)', '烤餅 (Naan)', '印度拉茶 (Chai)', '奶油咖哩雞']
+      },
+      {
+        code: 'USA', numericCode: '840', name: '美國', englishName: 'United States', capital: '華盛頓特區', region: 'Americas',
+        population: 333200000, area: 9833517, gdp: '$26.9 兆美元', languages: ['英語'], currency: '美元 (USD)', callingCode: '+1', flag: '🇺🇸',
+        description: '北美洲憲政共和國，全球最大經濟體與軍事文化影響力大國。',
+        history: '1776 年十三州發表《獨立宣言》脱離英國，經過南北戰爭與兩次世界大戰成為世界超級大國。',
+        funFact: '美國黃石國家公園是世界上第一個成立的國家公園 (1872年)。',
+        landmarks: ['自由女神像', '大峽谷國家公園', '黃石國家公園', '金門大橋'], foods: ['美式漢堡', '美式烤肋排', '紐約起司蛋糕', '蘋果派']
+      },
+      {
+        code: 'CHN', numericCode: '156', name: '中國', englishName: 'China', capital: '北京', region: 'Asia',
+        population: 1409000000, area: 9596961, gdp: '$17.7 兆美元', languages: ['普通話'], currency: '人民幣 (CNY)', callingCode: '+86', flag: '🇨🇳',
+        description: '東亞歷史古國，擁有世界歷史最悠久的連貫文明之一與全球第二大經濟體。',
+        history: '從夏商周朝代演進至秦漢大一統，經歷唐宋元明清，1949 年建立中華人民共和國。',
+        funFact: '大熊貓是中國特有珍稀動物，且古代四大發明（造紙、指南針、火藥、印刷術）起源於此。',
+        landmarks: ['萬里長城', '北京故宮', '秦始皇兵馬俑', '桂林山水'], foods: ['北京烤鴨', '麻婆豆腐', '廣式點心', '四川火鍋']
+      },
+      {
+        code: 'KOR', numericCode: '410', name: '韓國', englishName: 'South Korea', capital: '首爾', region: 'Asia',
+        population: 51740000, area: 100210, gdp: '$1.7 兆美元', languages: ['韓語'], currency: '韓元 (KRW)', callingCode: '+82', flag: '🇰🇷',
+        description: '朝鮮半島南部國家，以漢江奇蹟經濟成就與席捲全球的 K-Pop 韓流文化著稱。',
+        history: '歷經古朝鮮、三國時代、高麗王朝與朝鮮王朝，韓戰後實現經濟發展與民主化。',
+        funFact: '世宗大王於 1443 年發明的「訓民正音（韓字）」是世界上少數科學創制的文字系統。',
+        landmarks: ['景福宮', '濟州島漢拏山', 'N首爾塔', '釜山海雲台'], foods: ['韓國泡菜', '韓式泡菜鍋', '韓式炸雞', '石鍋拌飯']
+      },
+      {
+        code: 'GBR', numericCode: '826', name: '英國', englishName: 'United Kingdom', capital: '倫敦', region: 'Europe',
+        population: 67080000, area: 242495, gdp: '$3.1 兆美元', languages: ['英語'], currency: '英鎊 (GBP)', callingCode: '+44', flag: '🇬🇧',
+        description: '西北歐島國，由英格蘭、蘇格蘭、威爾斯與北愛爾蘭組成，工業革命發源地。',
+        history: '大英帝國時期影響遍及全球，推動近現代議會民主制度與科學技術革命。',
+        funFact: '大英博物館收藏超過 800 萬件跨越人類歷史的珍貴文物。',
+        landmarks: ['大笨鐘', '巨石陣', '愛丁堡城堡', '倫敦塔橋'], foods: ['炸魚薯條', '英式下午茶', '約克郡布丁', '英式早餐']
+      },
+      {
+        code: 'FRA', numericCode: '250', name: '法國', englishName: 'France', capital: '巴黎', region: 'Europe',
+        population: 67750000, area: 551695, gdp: '$3.0 兆美元', languages: ['法語'], currency: '歐元 (EUR)', callingCode: '+33', flag: '🇫🇷',
+        description: '西歐浪漫之都，藝術、時尚、高檔葡萄酒與哲學思想的核心象徵。',
+        history: '法蘭克王國演進，1789 年法國大革命確立自由、平等、博愛普世價值。',
+        funFact: '法國是全世界每年接待外國觀光旅客最多的國家。',
+        landmarks: ['埃菲爾鐵塔', '羅浮宮', '凡爾賽宮', '聖米歇爾山'], foods: ['法式長棍麵包', '鵝肝醬', '可頌', '油封鴨']
+      },
+      {
+        code: 'DEU', numericCode: '276', name: '德國', englishName: 'Germany', capital: '柏林', region: 'Europe',
+        population: 83200000, area: 357022, gdp: '$4.4 兆美元', languages: ['德語'], currency: '歐元 (EUR)', callingCode: '+49', flag: '🇩🇪',
+        description: '中歐經濟巨頭，以精密的機械製造、經典音樂家與高效率科技著稱。',
+        history: '神聖羅馬帝國歷史背景，1871 年俾斯麥統一，經歷兩次大戰與冷戰柏林牆倒塌再統一。',
+        funFact: '德國高速公路 (Autobahn) 的許多路段沒有法定最高速度限制。',
+        landmarks: ['新天鵝堡', '勃蘭登堡門', '科隆大教堂', '黑森林'], foods: ['德式豬腳', '德國啤酒', '咖哩香腸', '紐倫堡香腸']
+      },
+      {
+        code: 'CAN', numericCode: '124', name: '加拿大', englishName: 'Canada', capital: '渥太華', region: 'Americas',
+        population: 38250000, area: 9984670, gdp: '$2.1 兆美元', languages: ['英語', '法語'], currency: '加幣 (CAD)', callingCode: '+1', flag: '🇨🇦',
+        description: '全球面積第二大國，以壯麗的落基山脈自然景觀與多元文化政策聞名。',
+        history: '英法殖民背景，1867 年成立聯邦自治領，發展為和平穩定的先進民主國家。',
+        funFact: '加拿大擁有全球超過半數的天然湖泊，且楓糖產量佔全球約 70%。',
+        landmarks: ['尼加拉瀑布', '班夫國家公園', '賈斯珀國家公園', 'CN塔'], foods: ['楓糖漿', '普丁 (Poutine) 乾酪薯條', '蒙特婁熏肉', '楓糖煎餅']
+      },
+      {
+        code: 'AUS', numericCode: '036', name: '澳洲', englishName: 'Australia', capital: '堪培拉', region: 'Oceania',
+        population: 25690000, area: 7692024, gdp: '$1.7 兆美元', languages: ['英語'], currency: '澳幣 (AUD)', callingCode: '+61', flag: '🇦🇺',
+        description: '獨佔澳洲大陸的國家，擁有袋鼠、無尾熊等特有種生物與綿延海岸線。',
+        history: '原住民居住數萬年，18 世紀末英國建立殖民地，1901 年成立聯邦。',
+        funFact: '澳洲的大堡礁是世界上最大的人造或自然單體生物構造，太空亦可清晰看見。',
+        landmarks: ['雪梨歌劇院', '烏魯魯 (紅石)', '大堡礁', '墨爾本皇家展覽館'], foods: ['Vegemite 醬', '澳洲肉餅', '蛋白霜蛋糕 (Pavlova)', '澳洲牛排']
+      },
+      {
+        code: 'BRA', numericCode: '076', name: '巴西', englishName: 'Brazil', capital: '巴西利亞', region: 'Americas',
+        population: 214300000, area: 8515767, gdp: '$2.0 兆美元', languages: ['葡萄牙語'], currency: '巴西雷亞爾 (BRL)', callingCode: '+55', flag: '🇧🇷',
+        description: '南美洲最大國家，亞馬遜熱帶雨林所在地，以足球文化與狂歡節聞名。',
+        history: '1500 年葡萄牙人登陸殖民，1822 年宣布獨立成立帝國，後改為共和制。',
+        funFact: '亞馬遜雨林常被稱為「地球之肺」，但它產生的氧氣大多被雨林生物自身呼吸與分解消耗，對大氣的淨氧氣貢獻接近零；它真正關鍵的角色是儲存大量碳與孕育極高的生物多樣性。',
+        landmarks: ['救世基督像', '伊瓜蘇瀑布', '亞馬遜雨林', 'Copacabana 沙灘'], foods: ['巴西烤肉 (Churrasco)', '黑豆燉肉 (Feijoada)', '巴西莓碗 (Açaí)', '起司麵包']
+      },
+      {
+        code: 'ITA', numericCode: '380', name: '義大利', englishName: 'Italy', capital: '羅馬', region: 'Europe',
+        population: 59110000, area: 301338, gdp: '$2.2 兆美元', languages: ['義大利語'], currency: '歐元 (EUR)', callingCode: '+39', flag: '🇮🇹',
+        description: '南歐靴形半島國家，古羅馬帝國核心與歐洲文藝復興搖籃。',
+        history: '古羅馬建城，文藝復興時期誕生達文西與米開朗基羅，1861 年完成統一。',
+        funFact: '義大利擁有聯合國教科文組織 (UNESCO) 世界遺產數量全球領先。',
+        landmarks: ['羅馬競技場', '水都威尼斯', '比薩斜塔', '佛羅倫斯大教堂'], foods: ['義大利麵', '拿坡里披薩', '提拉米蘇', '義式 gelato 冰淇淋']
+      },
+      {
+        code: 'ESP', numericCode: '724', name: '西班牙', englishName: 'Spain', capital: '馬德里', region: 'Europe',
+        population: 47420000, area: 505990, gdp: '$1.6 兆美元', languages: ['西班牙語'], currency: '歐元 (EUR)', callingCode: '+34', flag: '🇪🇸',
+        description: '伊比利半島國家，以弗朗明哥舞、鬥牛文化、高第建築與溫暖陽光著稱。',
+        history: '大航海時代建立跨大西洋帝國，西班牙語成為全球使用人口廣泛的語言之一。',
+        funFact: '高第設計的巴塞隆納「聖家堂」自 1882 年開工至今仍未完全竣工。',
+        landmarks: ['聖家堂', '阿爾罕布拉宮', '馬德里皇宮', '奎爾公園'], foods: ['西班牙海鮮燉飯 (Paella)', 'Tapas 小吃', '伊比利火腿', '吉事果 (Churros)']
+      },
+      {
+        code: 'EGY', numericCode: '818', name: '埃及', englishName: 'Egypt', capital: '開羅', region: 'Africa',
+        population: 109300000, area: 1002450, gdp: '$4700 億美元', languages: ['阿拉伯語'], currency: '埃及鎊 (EGP)', callingCode: '+20', flag: '🇪🇬',
+        description: '跨越亞非兩洲的古文明發源地，尼羅河灌溉出悠久的人類文明與金字塔奇觀。',
+        history: '古埃及法老時代留下金字塔與象形文字，歷經希臘羅馬、伊斯蘭文明統治。',
+        funFact: '吉薩大金字塔是古代世界七大奇蹟中唯一至今依然完整保存的建築。',
+        landmarks: ['吉薩金字塔群', '人面獅身像', '阿布辛貝神殿', '帝王谷'], foods: ['庫沙利 (Koshary)', '埃及烤肉 (Kebab)', '鷹嘴豆泥 (Hummus)', '法拉費 (Falafel)']
+      },
+      {
+        code: 'ZAF', numericCode: '710', name: '南非', englishName: 'South Africa', capital: '比勒陀利亞 (行政)', region: 'Africa',
+        population: 59390000, area: 1221037, gdp: '$4000 億美元', languages: ['南非語', '英語', '祖魯語等11種'], currency: '南非蘭特 (ZAR)', callingCode: '+27', flag: '🇿🇦',
+        description: '非洲最南端國家，擁有多元族群文化與彩虹之國美譽，野生動物資源豐富。',
+        history: '原住民曼達族與祖魯族居住，荷英殖民後，曼德拉帶領廢除種族隔離制度。',
+        funFact: '南非是世界上唯一擁有三個首都（行政、立法、司法）的國家。',
+        landmarks: ['桌山 (Table Mountain)', '克魯格國家公園', '好望角', '花園大道'], foods: ['南非烤肉 (Braai)', '風乾肉乾 (Biltong)', '波波提 (Bobotie)', '魯依伯斯茶']
+      },
+      {
+        code: 'THA', numericCode: '764', name: '泰國', englishName: 'Thailand', capital: '曼谷', region: 'Asia',
+        population: 71600000, area: 513120, gdp: '$5360 億美元', languages: ['泰語'], currency: '泰銖 (THB)', callingCode: '+66', flag: '🇹🇭',
+        description: '東南亞熱帶王國，以虔誠的小乘佛教文化、美麗的度假海島與酸辣開胃的泰式料理吸引世界遊客。',
+        history: '歷經素可泰王朝、阿瑜陀耶王朝至拉瑪王朝，是東南亞少數在西方列強殖民浪潮中保持獨立的國家。',
+        funFact: '曼谷的泰語官方全名長達 168 個字母，是世界上名稱最長的地名。',
+        landmarks: ['曼谷大皇宮', '鄭王廟', '清邁古城', '普吉島'], foods: ['冬蔭功酸辣蝦湯', '泰式炒河粉 (Pad Thai)', '綠咖哩', '芒果糯米飯']
+      },
+      {
+        code: 'VNM', numericCode: '704', name: '越南', englishName: 'Vietnam', capital: '河內', region: 'Asia',
+        population: 98180000, area: 331212, gdp: '$4090 億美元', languages: ['越南語'], currency: '越南盾 (VND)', callingCode: '+84', flag: '🇻🇳',
+        description: '東南亞中南半島東側國家，具有狹長海岸線與豐富的法式風情遺跡，經濟發展迅速。',
+        history: '千年間深受中華文化影響，19 世紀末遭法國殖民，經歷越南戰爭後於 1976 年實現全國統一。',
+        funFact: '越南是全球第二大咖啡出口國，並衍生出特色雞蛋咖啡與煉乳冰咖啡文化。',
+        landmarks: ['下龍灣', '峴港黃金橋', '會安古鎮', '陸龍灣'], foods: ['越南河粉 (Phở)', '越南法國麵包 (Bánh mì)', '春捲', '滴漏咖啡']
+      },
+      {
+        code: 'SGP', numericCode: '702', name: '新加坡', englishName: 'Singapore', capital: '新加坡', region: 'Asia',
+        population: 5640000, area: 728, gdp: '$3970 億美元', languages: ['英語', '華語', '馬來語', '淡米爾語'], currency: '新加坡元 (SGD)', callingCode: '+65', flag: '🇸🇬',
+        description: '東南亞熱帶島嶼城市國家，為全球金融中心與國際物流樞紐，花園城市代表。',
+        history: '曾為英國貿易站與馬來西亞聯邦成員，1965 年獨立後在李光耀領導下打造為經濟強國。',
+        funFact: '新加坡樟宜機場連續多年獲評為世界最佳機場，內有全球最高的室內瀑布。',
+        landmarks: ['濱海灣金沙', '魚尾獅公園', '濱海灣花園', '聖淘沙島'], foods: ['海南雞飯', '辣椒螃蟹', '肉骨茶', '咖哩叻沙 (Laksa)']
+      },
+      {
+        code: 'NZL', numericCode: '554', name: '紐西蘭', englishName: 'New Zealand', capital: '惠靈頓', region: 'Oceania',
+        population: 5120000, area: 268021, gdp: '$2490 億美元', languages: ['英語', '毛利語'], currency: '紐西蘭元 (NZD)', callingCode: '+64', flag: '🇳🇿',
+        description: '西南太平洋島國，擁有火山、冰河與峽灣等純淨自然風光，為戶外冒險與電影《魔戒》取景地。',
+        history: '毛利人於 13 世紀抵達，19 世紀英國簽署《懷唐伊條約》建立殖民地，後獨立為英聯邦國家。',
+        funFact: '紐西蘭的綿羊數量遠多於人口，比例約為每人配備 5 頭綿羊。',
+        landmarks: ['哈比村', '米佛峽灣', '皇后鎮', '羅托路亞火山地熱區'], foods: ['毛利傳統杭吉 (Hāngī)', '小白咖啡 (Flat White)', '奇異果', '紐西蘭羔羊排']
+      },
+      {
+        code: 'MEX', numericCode: '484', name: '墨西哥', englishName: 'Mexico', capital: '墨西哥城', region: 'Americas',
+        population: 126700000, area: 1964375, gdp: '$1.41 兆美元', languages: ['西班牙語'], currency: '墨西哥比索 (MXN)', callingCode: '+52', flag: '🇲🇽',
+        description: '北美洲南部古文明大國，擁有瑪雅與阿茲特克遺址、歡快的音樂與世界文化遺產美食。',
+        history: '孕育前哥倫比亞時代多個燦爛文明，16 世紀經西班牙征服，1821 年獲得獨立。',
+        funFact: '巧克力的原料可可豆最早是由墨西哥的古阿茲特克人與瑪雅人開始栽培與飲用的。',
+        landmarks: ['奇琴伊察瑪雅金字塔', '日月金字塔 (特奧蒂瓦坎)', '坎昆海灘', '烏斯馬爾'], foods: ['塔可餅 (Tacos)', '墨西哥玉米餅 (Quesadilla)', '酪梨醬 (Guacamole)', '莫雷醬 (Mole)']
+      },
+      {
+        code: 'ARG', numericCode: '032', name: '阿根廷', englishName: 'Argentina', capital: '布宜諾斯艾利斯', region: 'Americas',
+        population: 45800000, area: 2780400, gdp: '$6300 億美元', languages: ['西班牙語'], currency: '阿根廷比索 (ARS)', callingCode: '+54', flag: '🇦🇷',
+        description: '南美洲第二大國，以彭巴草原、熱情奔放的探戈舞與球王馬拉度納、梅西的足球文化聞名。',
+        history: '原為西班牙殖民地，1816 年宣布獨立，曾經是 20 世紀初全球最富裕的國家之一。',
+        funFact: '阿根廷人均牛肉消費量長期位居世界前列，烤肉文化根深蒂固。',
+        landmarks: ['伊瓜蘇大瀑布', '莫雷諾冰川', '布宜諾斯艾利斯博卡區', '火地島國家公園'], foods: ['阿根廷炭烤牛肉 (Asado)', '餡餅 (Empanadas)', '馬黛茶 (Mate)', '焦糖牛奶醬 (Dulce de Leche)']
+      },
+      {
+        code: 'CHE', numericCode: '756', name: '瑞士', englishName: 'Switzerland', capital: '伯恩', region: 'Europe',
+        population: 8700000, area: 41285, gdp: '$8070 億美元', languages: ['德語', '法語', '義大利語', '羅曼什語'], currency: '瑞士法郎 (CHF)', callingCode: '+41', flag: '🇨🇭',
+        description: '中歐阿爾卑斯山內陸國，以永恒中立國地位、頂級鐘錶工藝、金融銀行業與雪山壯景享譽全球。',
+        history: '1291 年三州結盟為瑞士聯邦雛形，1815 年維也納會議正式確認其永久中立國地位。',
+        funFact: '瑞士擁有多達 7,000 多個湖泊，且規定飼養金魚等群居寵物不能只養一隻以保障動物福祉。',
+        landmarks: ['馬特洪峰', '少女峰', '琉森卡貝爾橋', '日內瓦湖'], foods: ['起司鍋 (Fondue)', '烤起司 (Raclette)', '瑞士馬鈴薯餅 (Rösti)', '瑞士巧克力']
+      },
+      {
+        code: 'ISL', numericCode: '352', name: '冰島', englishName: 'Iceland', capital: '雷克雅維克', region: 'Europe',
+        population: 376000, area: 103000, gdp: '$270 億美元', languages: ['冰島語'], currency: '冰島克朗 (ISK)', callingCode: '+354', flag: '🇮🇸',
+        description: '北大西洋極圈火山島國，被稱為「冰與火之歌的國度」，擁有極光、溫泉與無數壯麗瀑布。',
+        history: '9 世紀維京人在此登陸定居，成立世界上最古老的議會 Althing，1944 年成立共和國。',
+        funFact: '冰島全境沒有麥當勞，且整個國家完全沒有蚊子生存。',
+        landmarks: ['藍湖溫泉 (Blue Lagoon)', '黃金瀑布', '黑沙灘', '傑古沙龍冰河湖'], foods: ['冰島優格 (Skyr)', '羊肉湯', '發酵鯊魚肉 (Hákarl)', '熱狗 (Bæjarins Beztu Pylsur)']
+      },
+      {
+        code: 'TUR', numericCode: '792', name: '土耳其', englishName: 'Turkey', capital: '安卡拉', region: 'Asia',
+        population: 85000000, area: 783562, gdp: '$9050 億美元', languages: ['土耳其語'], currency: '土耳其里拉 (TRY)', callingCode: '+90', flag: '🇹🇷',
+        description: '橫跨歐亞兩洲的樞紐大國，擁有拜占庭與奧斯曼帝國的深厚歷史底蘊與熱氣球奇觀。',
+        history: '曾為東羅馬帝國核心與奧斯曼帝國中心，1923 年在凱末爾領導下建立現代世俗共和國。',
+        funFact: '伊斯坦堡是世界上唯一一座同時橫跨歐洲與亞洲兩大洲的歷史大都市。',
+        landmarks: ['聖索菲亞大教堂', '卡帕多奇亞熱氣球區', '棉花堡 (Pamukkale)', '藍色清真寺'], foods: ['土耳其烤肉 (Kebab)', '土耳其軟糖 (Lokum)', '土耳其紅茶', '果仁蜜餅 (Baklava)']
+      },
+      {
+        code: 'SAU', numericCode: '682', name: '沙烏地阿拉伯', englishName: 'Saudi Arabia', capital: '利雅德', region: 'Asia',
+        population: 36400000, area: 2149690, gdp: '$1.1 兆美元', languages: ['阿拉伯語'], currency: '沙烏地里亞爾 (SAR)', callingCode: '+966', flag: '🇸🇦',
+        description: '阿拉伯半島最大國家，伊斯蘭教兩大聖地麥加與麥地那所在地，石油儲量居世界領先。',
+        history: '1932 年由伊本·沙烏地統一阿拉伯半島各部落建立王國，現代推動「2030 願景」多元轉型。',
+        funFact: '沙烏地阿拉伯正興建一條長 170 公里、全鏡面無車輛的未來自足城市「The Line」。',
+        landmarks: ['麥加禁寺 (Kaaba)', '埃爾奧拉古城 (Al-Ula)', '利雅德王國中心', '德拉伊耶'], foods: ['沙烏地香料香飯 (Kabsa)', '椰棗', '阿拉伯咖啡', '烤羊肉']
+      },
+      {
+        code: 'ARE', numericCode: '784', name: '阿拉伯聯合大公國', englishName: 'United Arab Emirates', capital: '阿布達比', region: 'Asia',
+        population: 9990000, area: 83600, gdp: '$5070 億美元', languages: ['阿拉伯語'], currency: '阿聯酋迪拉姆 (AED)', callingCode: '+971', flag: '🇦🇪',
+        description: '阿拉伯半島上的七個酋長國聯邦，以杜拜奢華建築、世界第一高樓與先進金融創新聞名。',
+        history: '曾為停戰海岸部落，1971 年由扎耶德蘇丹推動七個酋長國聯合成立現代聯邦。',
+        funFact: '杜拜擁有世界最高建築哈里發塔 (828m)；帆船飯店常被媒體稱為「七星級」，但這只是宣傳說法，飯店官方評等最高為五星。',
+        landmarks: ['哈里發塔', '謝赫扎耶德大清真寺', '棕櫚島', '杜拜框'], foods: ['阿拉伯香料米飯 (Machboos)', '中東烤肉 (Shawarma)', '阿拉伯甜點 (Luqaimat)', '椰棗']
+      },
+      {
+        code: 'NLD', numericCode: '528', name: '荷蘭', englishName: 'Netherlands', capital: '阿姆斯特丹', region: 'Europe',
+        population: 17700000, area: 41543, gdp: '$1.0 兆美元', languages: ['荷蘭語'], currency: '歐元 (EUR)', callingCode: '+31', flag: '🇳🇱',
+        description: '西歐低地國家，以鬱金香花海、古老風車、自行車王國與包容開放的社會政策著稱。',
+        history: '17 世紀黃金時代為海上貿易與金融強權，在對抗海平面上升的填海造陸技術上冠絕全球。',
+        funFact: '荷蘭全國自行車數量比總人口還多，且近四分之一國土位於海平面以下。',
+        landmarks: ['阿姆斯特丹運河區', '庫肯霍夫鬱金香花園', '小孩堤防風車群', '梵谷博物館'], foods: ['荷蘭煎餅 (Stroopwafel)', '荷蘭起司 (Gouda)', '生吃鯡魚 (Haring)', '炸肉丸 (Bitterballen)']
+      },
+      {
+        code: 'PRT', numericCode: '620', name: '葡萄牙', englishName: 'Portugal', capital: '里斯本', region: 'Europe',
+        population: 10300000, area: 92212, gdp: '$2550 億美元', languages: ['葡萄牙語'], currency: '歐元 (EUR)', callingCode: '+351', flag: '🇵🇹',
+        description: '伊比利半島最西端國家，大航海時代的先驅，擁有溫和氣候、歷史海港與著名葡式蛋塔。',
+        history: '15 世紀達伽馬與麥哲倫開啟全球地理大發現時代，建立了跨越亞非美洲的海上帝國。',
+        funFact: '葡萄牙的波爾圖是世界上優質木塞（紅酒塞）的主要供應與生產基地。',
+        landmarks: ['貝倫塔', '佩納宮 (辛特拉)', '路易一世大橋', '羅卡角'], foods: ['葡式蛋塔 (Pasteis de Nata)', '馬介休 (鹽醃鱈魚)', '葡式海鮮飯', '波特酒']
+      },
+      {
+        code: 'GRC', numericCode: '300', name: '希臘', englishName: 'Greece', capital: '雅典', region: 'Europe',
+        population: 10400000, area: 131957, gdp: '$2190 億美元', languages: ['希臘語'], currency: '歐元 (EUR)', callingCode: '+30', flag: '🇬🇷',
+        description: '東南歐地中海古國，西洋文明、民主制度與奧林匹克運動會的偉大發源地。',
+        history: '古希臘城邦時代誕生蘇格拉底、柏拉圖等哲學巨擘，後歷經拜占庭與奧斯曼帝國統治。',
+        funFact: '希臘擁有多達 6,000 多個大小島嶼，是全球海岸線最曲折豐富的國家之一。',
+        landmarks: ['雅典衛城帕德嫩神廟', '聖托里尼藍頂教堂', '邁錫尼遺址', '梅特歐拉天空之城'], foods: ['希臘烤肉捲 (Gyros)', '穆薩卡 (Moussaka)', '希臘優格', '費塔起司沙拉']
+      },
+      {
+        code: 'IRL', numericCode: '372', name: '愛爾蘭', englishName: 'Ireland', capital: '都柏林', region: 'Europe',
+        population: 5030000, area: 70273, gdp: '$5000 億美元', languages: ['英語', '愛爾蘭語'], currency: '歐元 (EUR)', callingCode: '+353', flag: '🇮🇪',
+        description: '西北歐綠色翡翠島國，以熱情的酒吧音樂文化、健力士黑啤酒與科技巨頭歐洲總部聞名。',
+        history: '凱爾特文化傳承，1922 年脱離英國獨立，後快速發展為高科技與製藥重鎮。',
+        funFact: '根據愛爾蘭傳說，聖派翠克將島上所有的蛇都驅趕出境，因此愛爾蘭自然環境中沒有野生蛇。',
+        landmarks: ['莫赫斷崖', '健力士啤酒展覽館', '都柏林聖三一學院圖書館', '基拉尼國家公園'], foods: ['健力士黑啤酒 (Guinness)', '愛爾蘭燉羊肉', '蘇打麵包', '愛爾蘭咖啡']
+      },
+      {
+        code: 'NOR', numericCode: '578', name: '挪威', englishName: 'Norway', capital: '奧斯陸', region: 'Europe',
+        population: 5430000, area: 385207, gdp: '$5790 億美元', languages: ['挪威語'], currency: '挪威克朗 (NOK)', callingCode: '+47', flag: '🇳🇴',
+        description: '北歐斯堪地那維亞國家，擁有壯麗峽灣、北極光、主權財富基金與極高生活品質。',
+        history: '維京海盜時期歷史背景，1905 年脫離瑞典獨立，1969 年發現北海石油後躋身極富國家。',
+        funFact: '挪威的羅浮敦群島與北極圈內地區在夏季會有連續數個星期的「午夜太陽（永晝）」奇觀。',
+        landmarks: ['松恩峽灣', '聖壇岩 (Preikestolen)', '羅浮敦群島', '奧斯陸雕塑公園'], foods: ['挪威鮭魚', '棕起司 (Brunost)', '醃製鮭魚 (Gravlaks)', '鹿肉排']
+      },
+      {
+        code: 'SWE', numericCode: '752', name: '瑞典', englishName: 'Sweden', capital: '斯德哥爾摩', region: 'Europe',
+        population: 10450000, area: 450295, gdp: '$5850 億美元', languages: ['瑞典語'], currency: '瑞典克朗 (SEK)', callingCode: '+46', flag: '🇸🇪',
+        description: '北歐最大國家，以 IKEA 宜家家居、諾貝爾獎、ABBA 樂團與完善的福利國家制度聞名。',
+        history: '強盛的瑞典帝國時期曾掌控波羅的海，近兩百年來保持和平與中立，經濟高度發達。',
+        funFact: '每年 12 月 10 日的諾貝爾頒獎典禮盛宴皆在斯德哥爾摩市政廳藍廳隆重舉行。',
+        landmarks: ['斯德哥爾摩老城 (Gamla Stan)', '瓦薩沉船博物館', '冰飯店 (Jukkasjärvi)', '皇家領地卓寧霍姆宮'], foods: ['瑞典肉丸', '肉桂捲 (Kanelbulle)', '鹽漬鯡魚', '越橘醬']
+      },
+      {
+        code: 'FIN', numericCode: '246', name: '芬蘭', englishName: 'Finland', capital: '赫爾辛基', region: 'Europe',
+        population: 5540000, area: 338424, gdp: '$2800 億美元', languages: ['芬蘭語', '瑞典語'], currency: '歐元 (EUR)', callingCode: '+358', flag: '🇫🇮',
+        description: '北歐千湖之國，連續多年獲評為「全球最幸福國家」，以芬蘭浴 (Sauna)、極光與聖誕老人故鄉著稱。',
+        history: '曾先後受瑞典與沙俄統治，1917 年俄國革命之際正式獨立，發展出頂尖的教育與高科技體系。',
+        funFact: '芬蘭全國擁有超過 300 萬個桑拿浴室，數量比全國的私家車數量還要多。',
+        landmarks: ['拉普蘭聖誕老人村', '赫爾辛基大教堂', '芬蘭堡', '岩石教堂'], foods: ['芬蘭黑麥麵包', '鮭魚湯 (Lohikeitto)', '卡累利阿派', '鹹甘草糖 (Salmiakki)']
+      },
+      {
+        code: 'DNK', numericCode: '208', name: '丹麥', englishName: 'Denmark', capital: '哥本哈根', region: 'Europe',
+        population: 5850000, area: 42933, gdp: '$3950 億美元', languages: ['丹麥語'], currency: '丹麥克朗 (DKK)', callingCode: '+45', flag: '🇩🇰',
+        description: '北歐童話王國，安徒生故鄉、樂高 (LEGO) 發源地，推崇舒適愜意的「Hygge」生活哲學。',
+        history: '維京時代強權，曾建立卡爾馬聯盟統治北歐，現代轉型為風力發電與綠能創新大國。',
+        funFact: '丹麥國旗「丹尼布洛 (Dannebrog)」誕生於 1219 年，是世界上歷史最悠久並持續使用的國旗。',
+        landmarks: ['小美人魚銅像', '新港 (Nyhavn)', '蒂沃利花園', '樂高樂園 (Billund)'], foods: ['開放式黑麥麵包三明治 (Smørrebrød)', '丹麥酥餅', '丹麥肉丸', '豬皮脆肉']
+      },
+      {
+        code: 'POL', numericCode: '616', name: '波蘭', englishName: 'Poland', capital: '華沙', region: 'Europe',
+        population: 37750000, area: 312696, gdp: '$6880 億美元', languages: ['波蘭語'], currency: '波蘭茲羅提 (PLN)', callingCode: '+48', flag: '🇵🇱',
+        description: '中東歐歷史大國，鋼琴詩人蕭邦與居禮夫人的故鄉，擁有保存完好的中世紀古城與城堡。',
+        history: '波蘭立陶宛聯邦曾為歐洲大國，18世紀遭三國瓜分，二戰受創深重後於 1989 年實現民主化轉型。',
+        funFact: '波蘭的天主教徒比例非常高，且其境內的「維利奇卡鹽礦」內設有由鹽岩雕刻而成的水晶教堂。',
+        landmarks: ['克拉科夫老城', '維利奇卡鹽礦', '華沙皇家城堡', '奧斯威辛集中營紀念館'], foods: ['波蘭餃子 (Pierogi)', '波蘭獵人燉肉 (Bigos)', '甜甜圈 (Pączki)', '酸黑麥湯 (Żurek)']
+      },
+      {
+        code: 'CZE', numericCode: '203', name: '捷克', englishName: 'Czech Republic', capital: '布拉格', region: 'Europe',
+        population: 10510000, area: 78867, gdp: '$2900 億美元', languages: ['捷克語'], currency: '捷克克朗 (CZK)', callingCode: '+420', flag: '🇨🇿',
+        description: '中歐童話心臟，布拉格百塔之城所在地，以精緻哥德與巴洛克建築及啤酒人均消費世界第一聞名。',
+        history: '波希米亞王國歷史背景，捷克斯洛伐克時期於 1989 年通過「天鵝絨革命」和平轉型，1993 年捷斯分立。',
+        funFact: '捷克人均啤酒消費量連續 30 年高居世界第一，皮爾森啤酒 (Pilsner) 即發源於此。',
+        landmarks: ['布拉格城堡', '查理大橋', '庫倫洛夫 (CK小鎮)', '天文鐘'], foods: ['捷克燉牛肉 (Goulash)', '皮爾森啤酒', '煙囪卷 (Trdelník)', '烤豬腳']
+      },
+      {
+        code: 'AUT', numericCode: '040', name: '奧地利', englishName: 'Austria', capital: '維也納', region: 'Europe',
+        population: 8950000, area: 83879, gdp: '$4710 億美元', languages: ['德語'], currency: '歐元 (EUR)', callingCode: '+43', flag: '🇦🇹',
+        description: '中歐音樂之都，莫扎特與貝多芬的舞台，阿爾卑斯山環繞的典雅古典文化大國。',
+        history: '哈布斯堡王朝核心地，曾建立強大的奧地利帝國與奧匈帝國，二戰後確立永久中立國地位。',
+        funFact: '維也納的薩赫蛋糕 (Sachertorte) 與咖啡館文化被聯合國教科文組織列為非物質文化遺產。',
+        landmarks: ['美泉宮 (Schönbrunn)', '維也納國家歌劇院', '哈爾施塔特 (Hallstatt)', '霍夫堡皇宮'], foods: ['維也納炸牛排 (Wiener Schnitzel)', '薩赫巧克力蛋糕', '薩爾斯堡煎餅', '維也納咖啡']
+      },
+      {
+        code: 'BEL', numericCode: '056', name: '比利時', englishName: 'Belgium', capital: '布魯塞爾', region: 'Europe',
+        population: 11590000, area: 30528, gdp: '$5990 億美元', languages: ['荷蘭語', '法語', '德語'], currency: '歐元 (EUR)', callingCode: '+32', flag: '🇧🇪',
+        description: '西歐樞紐，歐盟與北約總部所在地，以頂級手作巧克力、精釀啤酒與法式薯條發源地聞名。',
+        history: '1830 年脫離荷蘭王國獨立成立君主立憲國，由於地理位置關鍵，歷史上被稱為「歐洲的戰場」。',
+        funFact: '雖然名字叫「法式薯條 (French Fries)」，但這項美食實際上起源於比利時。',
+        landmarks: ['布魯塞爾大廣場', '尿尿小童像', '原子球塔', '布魯日古城運河'], foods: ['比利時鬆餅 (Waffles)', '比利時手作巧克力', '淡菜薯條 (Moules-Frites)', '精釀修道院啤酒']
+      },
+      {
+        code: 'IDN', numericCode: '360', name: '印度尼西亞', englishName: 'Indonesia', capital: '雅加達', region: 'Asia',
+        population: 275500000, area: 1904569, gdp: '$1.37 兆美元', languages: ['印尼語'], currency: '印尼盾 (IDR)', callingCode: '+62', flag: '🇮🇩',
+        description: '全球最大群島國家，擁有 17,000 多個島嶼、峇里島渡假天堂與科莫多巨蜥特有種。',
+        history: '歷經三佛齊與滿者伯夷海洋帝國，300 多年荷蘭殖民後於二次大戰結束後獨立。',
+        funFact: '印尼是世界上穆斯林人口最多的國家，也是世界珍稀科莫多巨蜥的唯一原生棲息地。',
+        landmarks: ['峇里島海神廟', '婆羅浮屠佛塔', '科莫多國家公園', '布羅莫火山'], foods: ['印尼炒飯 (Nasi Goreng)', '沙嗲烤肉串 (Satay)', '巴東燉牛肉 (Rendang)', '印尼炒麵']
+      },
+      {
+        code: 'PHL', numericCode: '608', name: '菲律賓', englishName: 'Philippines', capital: '馬尼拉', region: 'Asia',
+        population: 115500000, area: 300000, gdp: '$4040 億美元', languages: ['菲律賓語', '英語'], currency: '菲律賓比索 (PHP)', callingCode: '+63', flag: '🇵🇭',
+        description: '東南亞群島國，擁有 7,000 多個熱帶島嶼、粉紅沙灘、吉普尼車文化與熱情音樂天賦。',
+        history: '16 世紀西班牙麥哲倫登陸後殖民 300 多年，後經美西戰爭受美國統治，1946 年獨立。',
+        funFact: '菲律賓是亞洲少數以天主教為主要宗教信仰的國家，且英語為全國官方溝通語言。',
+        landmarks: ['長灘島白沙灘', '薄荷島巧克力山', '巴拉望愛妮島', '馬尼拉市中市 (Intramuros)'], foods: ['蒜香烤乳豬 (Lechon)', '菲式醬燉肉 (Adobo)', 'Halo-Halo 冰品', '鴨仔蛋 (Balut)']
+      },
+      {
+        code: 'MYS', numericCode: '458', name: '馬來西亞', englishName: 'Malaysia', capital: '吉隆坡', region: 'Asia',
+        population: 33900000, area: 329847, gdp: '$4060 億美元', languages: ['馬來語', '英語', '華語', '淡米爾語'], currency: '馬來西亞令吉 (MYR)', callingCode: '+60', flag: '🇲🇾',
+        description: '東南亞多元種族國家，由西馬半島與東馬婆羅洲組成，以雙峰塔與熱帶雨林生態著稱。',
+        history: '馬六甲王朝海上樞紐，歷經葡萄牙、荷蘭與英國殖民，1957 年宣布獨立。',
+        funFact: '馬來西亞的沙巴婆羅洲雨林是世界上最古老的熱帶雨林之一，年齡超過 1.3 億年。',
+        landmarks: ['吉隆坡國油雙峰塔', '檳城喬治市壁畫', '黑風洞 (Batu Caves)', '沙巴神山'], foods: ['椰漿飯 (Nasi Lemak)', '檳城炒粿條', '肉骨茶', '印度煎餅 (Roti Canai)']
+      },
+      {
+        code: 'PER', numericCode: '604', name: '秘魯', englishName: 'Peru', capital: '利馬', region: 'Americas',
+        population: 33700000, area: 1285216, gdp: '$2420 億美元', languages: ['西班牙語', '克丘亞語'], currency: '秘魯新索爾 (PEN)', callingCode: '+51', flag: '🇵🇪',
+        description: '南美洲印加帝國發源地，擁有安地斯山脈天空之城馬丘比丘與世界知名美食文化。',
+        history: '15 世紀印加帝國盛極一時，16 世紀經西班牙征服者皮薩羅殖民，1821 年獲得獨立。',
+        funFact: '秘魯是馬鈴薯的原產地，全國栽種的馬鈴薯品種高達 4,000 多種！',
+        landmarks: ['馬丘比丘 (Machu Picchu)', '庫斯科古城', '納斯卡地畫', '提提卡卡湖'], foods: ['檸檬醃生魚 (Ceviche)', '秘魯烤雞 (Pollo a la Brasa)', '紫玉米汁 (Chicha Morada)', '黃椒土豆泥']
+      },
+      {
+        code: 'CHL', numericCode: '152', name: '智利', englishName: 'Chile', capital: '聖地牙哥', region: 'Americas',
+        population: 19500000, area: 756102, gdp: '$3010 億美元', languages: ['西班牙語'], currency: '智利比索 (CLP)', callingCode: '+56', flag: '🇨🇱',
+        description: '世界上地形最狹長的國家，西臨太平洋東倚安地斯山，擁有沙漠、冰川與復活節島摩艾石像。',
+        history: '原為印地安人居住，16 世紀受西班牙殖民，1818 年在聖馬丁等人帶領下獨立。',
+        funFact: '智利的阿塔卡馬沙漠 (Atacama) 被稱為「地球乾極」，部分區域已有數百年未曾下雨。',
+        landmarks: ['復活節島摩艾石像', '百內國家公園 (Torres del Paine)', '阿塔卡馬沙漠', '瓦爾帕萊索'], foods: ['智利海鮮湯 (Caldillo de Congrio)', '餡餅 (Empanada)', '皮斯科酸酒 (Pisco Sour)', '烤肉海鮮盤']
+      },
+      {
+        code: 'COL', numericCode: '170', name: '哥倫比亞', englishName: 'Colombia', capital: '波哥大', region: 'Americas',
+        population: 51500000, area: 1141748, gdp: '$3430 億美元', languages: ['西班牙語'], currency: '哥倫比亞比索 (COP)', callingCode: '+57', flag: '🇨🇴',
+        description: '南美洲西北端門戶，唯一同時臨太平洋與加勒比海的南美國家，以頂級咖啡與翡翠產量著稱。',
+        history: '1819 年由玻利瓦爾帶領脱離西班牙獨立成立大哥倫比亞共和國，現代經濟轉型成效顯著。',
+        funFact: '哥倫比亞是世界優質阿拉比卡咖啡豆與綠翡翠寶石的主要出口大國。',
+        landmarks: ['卡塔赫納加勒比古城', '鹽教堂 (Zipaquirá)', '瓜塔佩巨岩', '波哥大黃金博物館'], foods: ['哥倫比亞大雜燴盤 (Bandeja Paisa)', '玉米餅 (Arepa)', '哥倫比亞精品咖啡', '雞肉土豆湯']
+      },
+      {
+        code: 'MNG', numericCode: '496', name: '蒙古', englishName: 'Mongolia', capital: '烏蘭巴托', region: 'Asia',
+        population: 3400000, area: 1564116, gdp: '$170 億美元', languages: ['蒙古語'], currency: '蒙古圖格里克 (MNT)', callingCode: '+976', flag: '🇲🇳',
+        description: '東亞內陸遊牧大國，藍天之國，擁有廣袤草原、戈壁沙漠與豪邁的馬背游牧文化。',
+        history: '13 世紀成吉思汗統一蒙古各部建立橫跨歐亞的蒙古帝國，1921 年建立現代國家。',
+        funFact: '蒙古是世界上人口密度最低的獨立主權國家，平均每平方公里僅約 2 人。',
+        landmarks: ['成吉思汗騎馬雕像', '特勒吉國家公園', '戈壁沙漠', '哈爾和林古都'], foods: ['石頭烤肉 (Khorkhog)', '蒙古包子 (Buuz)', '馬奶酒 (Airag)', '手扒肉']
+      },
+      {
+        code: 'KAZ', numericCode: '398', name: '哈薩克', englishName: 'Kazakhstan', capital: '阿斯塔納', region: 'Asia',
+        population: 19800000, area: 2724900, gdp: '$2250 億美元', languages: ['哈薩克語', '俄語'], currency: '哈薩克堅戈 (KZT)', callingCode: '+7', flag: '🇰🇿',
+        description: '全球最大內陸國，跨越中亞與東歐，擁有豐富石油礦產與前衛未來的首都建築。',
+        history: '古絲綢之路要道，歷經哈薩克汗國與蘇聯時期，1991 年蘇聯解體後獨立。',
+        funFact: '蘋果的原始野生品種發源地即位於哈薩克阿拉木圖 (Almaty) 地區。',
+        landmarks: ['阿斯塔納巴伊傑列克觀景塔', '阿拉木圖大峽谷 (Charyn)', '卡因迪湖 (樹幹湖)', '霍賈·阿赫邁德·亞薩維陵墓'], foods: ['手抓馬肉麵 (Beshbarmak)', '馬肉香腸 (Kazy)', '炸麵團 (Baursak)', '駱駝奶 (Shubat)']
+      },
+      {
+        code: 'NPL', numericCode: '524', name: '尼泊爾', englishName: 'Nepal', capital: '加德滿都', region: 'Asia',
+        population: 30000000, area: 147181, gdp: '$400 億美元', languages: ['尼泊爾語'], currency: '尼泊爾盧比 (NPR)', callingCode: '+977', flag: '🇳🇵',
+        description: '喜馬拉雅山脈山國，世界最高峰珠穆朗瑪峰所在地，佛陀釋迦牟尼誕生聖地。',
+        history: '沙阿王朝於 18 世紀統一尼泊爾，長期保持獨立，2008 年廢除君主制改為聯邦民主共和國。',
+        funFact: '尼泊爾是世界上唯一國旗不是矩形（而是由兩個重疊三角形組成）的國家。',
+        landmarks: ['聖母峰 (珠穆朗瑪峰 Base Camp)', '博卡拉費瓦湖', '加德滿都杜巴廣場', '藍毗尼佛陀誕生地'], foods: ['尼泊爾套餐 (Dal Bhat)', '蒸餃 (Momo)', '馬薩拉茶', '尼泊爾甜圈 (Sel Roti)']
+      },
+      {
+        code: 'MAR', numericCode: '504', name: '摩洛哥', englishName: 'Morocco', capital: '拉巴特', region: 'Africa',
+        population: 37000000, area: 446550, gdp: '$1300 億美元', languages: ['阿拉伯語', '柏柏爾語', '法語'], currency: '摩洛哥迪拉姆 (MAD)', callingCode: '+212', flag: '🇲🇦',
+        description: '北非西北端阿拉伯王國，北隔直布羅陀海峽與歐洲相望，以北非花園與藍色小鎮舍夫沙萬著稱。',
+        history: '阿拉伯與柏柏爾王朝歷史交融，1956 年脱離法國與西班牙保護國地位恢復獨立。',
+        funFact: '舍夫沙萬 (Chefchaouen) 的老城房屋全被塗成夢幻的靛藍色，傳說能驅趕蚊蟲與象徵天空。',
+        landmarks: ['舍夫沙萬藍色小鎮', '撒哈拉沙漠門戶 (梅祖卡)', '馬拉喀什不眠廣場', '哈桑二世清真寺'], foods: ['塔吉鍋 (Tagine)', '北非小米 (Couscous)', '摩洛哥薄荷綠茶', 'Pastilla 餡餅']
+      },
+      {
+        code: 'KEN', numericCode: '404', name: '肯亞', englishName: 'Kenya', capital: '奈洛比', region: 'Africa',
+        population: 54000000, area: 580367, gdp: '$1130 億美元', languages: ['斯瓦希里語', '英語'], currency: '肯亞先令 (KES)', callingCode: '+254', flag: '🇰🇪',
+        description: '東非獵遊 (Safari) 天堂，擁有東非大裂谷、馬賽馬拉野生動物大遷徙奇觀與長跑好手。',
+        history: '阿拉伯海運貿易樞紐，19 世紀受英國殖民，1963 年在肯雅塔帶領下獨立。',
+        funFact: '每年 7 至 10 月，數百萬頭角馬與斑馬在馬賽馬拉過河的大遷徙被譽為「世界第七大奇蹟」。',
+        landmarks: ['馬賽馬拉國家保護區', '安博塞利國家公園', '東非大裂谷', '奈洛比長頸鹿莊園'], foods: ['主食烏加利 (Ugali)', '肯亞烤肉 (Nyama Choma)', '肯亞紅茶', 'Samosa 咖哩角']
+      },
+      {
+        code: 'RUS', numericCode: '643', name: '俄羅斯', englishName: 'Russia', capital: '莫斯科', region: 'Europe',
+        population: 144200000, area: 17098246, gdp: '$2.2 兆美元', languages: ['俄語'], currency: '俄羅斯盧布 (RUB)', callingCode: '+7', flag: '🇷🇺',
+        description: '橫跨歐亞兩洲的全球陸地面積最大國家，擁有深厚的芭蕾、文學與太空探索歷史底蘊。',
+        history: '從基輔羅斯與莫斯科大公國演進為俄羅斯帝國與蘇聯，1991 年建立現代俄羅斯聯邦。',
+        funFact: '俄羅斯國土橫跨 11 個時區，且西伯利亞的貝加爾湖是世界上最深、蓄水量最大的淡水湖。',
+        landmarks: ['莫斯科紅場與聖瓦西里大教堂', '冬宮博物館', '貝加爾湖', '西伯利亞鐵路'], foods: ['羅宋湯 (Borscht)', '俄式餃子 (Pelmeni)', '魚子醬與薄餅 (Blini)', '俄式烤肉串']
+      },
+      {
+        code: 'UKR', numericCode: '804', name: '烏克蘭', englishName: 'Ukraine', capital: '基輔', region: 'Europe',
+        population: 38000000, area: 603550, gdp: '$1600 億美元', languages: ['烏克蘭語'], currency: '烏克蘭格里夫納 (UAH)', callingCode: '+380', flag: '🇺🇦',
+        description: '東歐平原重要國家，擁有肥沃黑土地被譽為「歐洲糧倉」，具備豐富東正教建築與民俗藝術。',
+        history: '基輔羅斯文化核心地，歷經波蘭立陶宛、沙俄與蘇聯時期，1991 年獨立。',
+        funFact: '烏克蘭是全球向日葵籽油與小麥的主要生產出口國，藍黃國旗象徵藍天與金色麥田。',
+        landmarks: ['基輔聖索菲亞大教堂', '利沃夫歷史中心', '愛的隧道', '敖德薩歌劇院'], foods: ['烏克蘭紅菜湯', '豬油大蒜黑麵包 (Salo)', '烏克蘭水餃 (Varenyky)', '基輔炸雞']
+      },
+      {
+        code: 'HUN', numericCode: '348', name: '匈牙利', englishName: 'Hungary', capital: '布達佩斯', region: 'Europe',
+        population: 9600000, area: 93028, gdp: '$1880 億美元', languages: ['匈牙利語'], currency: '匈牙利福林 (HUF)', callingCode: '+36', flag: '🇭🇺',
+        description: '中歐多瑙河畔國家，布達佩斯擁有「多瑙河明珠」美譽，以百年溫泉浴場與紅椒粉美食聞名。',
+        history: '馬扎爾人於 9 世紀建國，曾為奧匈帝國二元君主國之一，擁有多位諾貝爾獎得主與發明家。',
+        funFact: '魔術方塊 (Rubik\'s Cube) 是由匈牙利建築學教授厄爾諾·魯比克於 1974 年發明的。',
+        landmarks: ['匈牙利國會大廈', '塞切尼溫泉浴場', '漁人堡', '多瑙河鏈子橋'], foods: ['匈牙利牛肉湯 (Goulash)', '煙囪捲', '鵝肝料理', '托卡伊貴腐甜酒']
+      },
+      {
+        code: 'ROU', numericCode: '642', name: '羅馬尼亞', englishName: 'Romania', capital: '布加勒斯特', region: 'Europe',
+        population: 19000000, area: 238397, gdp: '$3010 億美元', languages: ['羅馬尼亞語'], currency: '羅馬尼亞列伊 (RON)', callingCode: '+40', flag: '🇷🇴',
+        description: '東南歐巴爾幹半島國家，喀爾巴阡山脈環繞，以外西凡尼亞吸血鬼傳說城堡與森林風光著稱。',
+        history: '古羅馬達契亞行省後裔，融合拉丁語系與東歐文化，19 世紀實現統一獨立。',
+        funFact: '羅馬尼亞語是東歐地區唯一屬於羅曼語族（源自拉丁語）的官方語言。',
+        landmarks: ['布蘭城堡 (吸血鬼城堡)', '佩萊什城堡', '錫吉什瓦拉古城', '多瑙河三角洲'], foods: ['羅馬尼亞高麗菜捲 (Sarmale)', '玉米粥 (Mămăligă)', '烤肉捲 (Mititei)', '甜甜圈 (Papanași)']
+      },
+      {
+        code: 'HRV', numericCode: '191', name: '克羅埃西亞', englishName: 'Croatia', capital: '薩格勒布', region: 'Europe',
+        population: 3850000, area: 56594, gdp: '$710 億美元', languages: ['克羅埃西亞語'], currency: '歐元 (EUR)', callingCode: '+385', flag: '🇭🇷',
+        description: '亞得里亞海東岸明珠，擁有千座島嶼、中世紀古城牆與十六湖國家公園絕美瀑布群。',
+        history: '曾屬奧匈帝國與南斯拉夫聯邦，1991 年獨立，2023 年正式加入歐元區與申根區。',
+        funFact: '現代男士西裝佩戴的「領帶 (Cravat)」最早起源於 17 世紀克羅埃西亞騎兵佩戴的領巾。',
+        landmarks: ['杜布羅夫尼克古城牆', '普利特維采湖群 (十六湖)', '斯普利特戴克里先宮', '赫瓦爾島'], foods: ['黑墨魚燉飯', '松露義大利麵', '達爾馬提亞風乾火腿', '亞得里亞海烤海鮮']
+      },
+      {
+        code: 'NGA', numericCode: '566', name: '奈及利亞', englishName: 'Nigeria', capital: '阿布賈', region: 'Africa',
+        population: 218500000, area: 923768, gdp: '$4770 億美元', languages: ['英語'], currency: '奈及利亞奈拉 (NGN)', callingCode: '+234', flag: '🇳🇬',
+        description: '西非人口第一大國，擁有蓬勃發展的 Afrobeats 音樂與「奈萊塢」電影產業。',
+        history: '孕育諾克文化與貝南王國，1960 年脫離英國獨立，是非洲重要能源與經濟大國。',
+        funFact: '奈及利亞電影產業「奈萊塢 (Nollywood)」每年的電影產量僅次於印度寶萊塢，位居世界第二。',
+        landmarks: ['祖瑪岩 (Zuma Rock)', '萊基自然保護中心', '奧孫-奧索博聖林', '拉各斯國家博物館'], foods: ['西非番茄香料飯 (Jollof Rice)', '烤肉串 (Suya)', '搗山藥泥 (Pounded Yam)', 'Egusi 瓜子湯']
+      },
+      {
+        code: 'ETH', numericCode: '231', name: '衣索比亞', englishName: 'Ethiopia', capital: '阿迪斯阿貝巴', region: 'Africa',
+        population: 123400000, area: 1104300, gdp: '$1260 億美元', languages: ['阿姆哈拉語'], currency: '衣索比亞比爾 (ETB)', callingCode: '+251', flag: '🇪🇹',
+        description: '非洲之角文明古國，人類起源化石「露西」發現地，更是世界精品阿拉比卡咖啡的故鄉。',
+        history: '非洲少數從未被歐洲列強正式殖民的國家，擁有獨立的阿克蘇姆帝國歷史與獨特曆法。',
+        funFact: '衣索比亞使用獨特的 13 個月曆法，因此其紀年比公曆晚了約 7 至 8 年！',
+        landmarks: ['拉利貝拉岩石教堂', '達納基爾凹地', '塞米恩山脈國家公園', '阿克蘇姆方尖碑'], foods: ['英傑拉酸餅 (Injera)', '衣索比亞手沖咖啡', '辛辣燉肉 (Doro Wat)', '生牛肉塔塔 (Kitfo)']
+      },
+      {
+        code: 'GHA', numericCode: '288', name: '迦納', englishName: 'Ghana', capital: '阿克拉', region: 'Africa',
+        population: 33500000, area: 238533, gdp: '$730 億美元', languages: ['英語'], currency: '迦納塞地 (GHS)', callingCode: '+233', flag: '🇬🇭',
+        description: '西非幾內亞灣門戶，以穩定民主制度、黃金與優質可可豆產量及色彩斑斕的肯特布聞名。',
+        history: '1957 年成為撒哈拉以南非洲第一個脫離歐洲殖民獲得獨立的國家。',
+        funFact: '迦納的沃爾特水庫 (Lake Volta) 是世界上表面積最大的人工水庫湖泊。',
+        landmarks: ['海岸角城堡', '卡庫姆國家公園樹冠步道', '夸梅·恩克魯瑪紀念館', '沃爾特湖'], foods: ['木薯泥湯 (Fufu)', '西非香料飯 (Jollof)', '炸芭蕉 (Kelewele)', '花生燉湯']
+      },
+      {
+        code: 'TZA', numericCode: '834', name: '坦尚尼亞', englishName: 'Tanzania', capital: '杜篤瑪', region: 'Africa',
+        population: 65500000, area: 945087, gdp: '$750 億美元', languages: ['斯瓦希里語', '英語'], currency: '坦尚尼亞先令 (TZS)', callingCode: '+255', flag: '🇹🇿',
+        description: '東非自然奇觀寶庫，擁有非洲最高峰吉力馬札羅山、塞倫蓋蒂大草原與香料之島桑給巴爾。',
+        history: '1964 年由坦噶尼喀與桑給巴爾聯合組成現代坦尚尼亞聯合共和國。',
+        funFact: '吉力馬札羅山位於赤道附近，卻因海拔高達 5,895 公尺而擁有終年積雪的奇景。',
+        landmarks: ['塞倫蓋蒂國家公園', '吉力馬札羅山', '恩戈羅恩戈羅火山口', '桑給巴爾石頭城'], foods: ['桑給巴爾香料飯 (Pilau)', '烤肉串 (Mishkaki)', '椰漿燉魚', '炸麵團 (Mandazi)']
+      },
+      {
+        code: 'CUB', numericCode: '192', name: '古巴', englishName: 'Cuba', capital: '哈瓦那', region: 'Americas',
+        population: 11200000, area: 109884, gdp: '$1070 億美元', languages: ['西班牙語'], currency: '古巴比索 (CUP)', callingCode: '+53', flag: '🇨🇺',
+        description: '加勒比海最大島國，街頭行駛著 1950 年代復古美式老爺車，充滿騷莎音樂與雪茄文化。',
+        history: '曾為西班牙殖民地，1959 年古巴革命後建立社會主義共和國，保留豐富殖民建築。',
+        funFact: '世界上體型最小的鳥類「吸蜜蜂鳥 (Bee Hummingbird)」僅棲息於古巴，體長僅約 5 公分。',
+        landmarks: ['哈瓦那舊城區', '巴拉德羅海灘', '比尼亞萊斯山谷', '千里達古城'], foods: ['古巴三明治', '手撕燉牛肉 (Ropa Vieja)', '莫希托調酒 (Mojito)', '黑豆飯']
+      },
+      {
+        code: 'FJI', numericCode: '242', name: '斐濟', englishName: 'Fiji', capital: '蘇瓦', region: 'Oceania',
+        population: 930000, area: 18274, gdp: '$49 億美元', languages: ['英語', '斐濟語', '印地語'], currency: '斐濟元 (FJD)', callingCode: '+679', flag: '🇫🇯',
+        description: '南太平洋度假天堂，由 330 多個熱帶火山與珊瑚島組成，以清澈潟湖與熱情「Bula」問候聞名。',
+        history: '美拉尼西亞與玻里尼西亞文化交匯，1874 年成為英國殖民地，1970 年和平獨立。',
+        funFact: '國際換日線 (180度經線) 穿越斐濟群島，使這裡成為地球上最早迎接每天第一道曙光的國度之一。',
+        landmarks: ['瑪瑪努卡群島', '亞薩瓦群島', '珊瑚海岸', '丹娜努島'], foods: ['椰奶檸檬醃生魚 (Kokoda)', '地下石窯烤餐 (Lovo)', '卡瓦胡椒飲 (Kava)', '熱帶海鮮拼盤']
+      }
+    ];
+
+    // ----------------------------------------------------------------------
+    // 應用程式狀態 (State)
+    // ----------------------------------------------------------------------
+    const state = {
+      activeTab: 'map', // 'map' | 'grid' | 'compare' | 'favorites' | 'dashboard'
+      modalSubTab: 'overview', // 'overview' | 'history' | 'culture'
+      searchTerm: '',
+      selectedRegion: 'All',
+      sortBy: 'name',
+      isDarkMode: true,
+      selectedCountry: null,
+      compareCountryA: COUNTRIES_METADATA[0],
+      compareCountryB: COUNTRIES_METADATA[1],
+      favorites: [],
+      topoData: null,
+      zoomBehavior: null
+    };
+
+    // 初始化讀取 localStorage 收藏
+    try {
+      const savedFavs = localStorage.getItem('world_explorer_favs');
+      state.favorites = savedFavs ? JSON.parse(savedFavs) : ['TWN', 'JPN'];
+    } catch (e) {
+      state.favorites = ['TWN', 'JPN'];
+    }
+
+    function saveFavorites() {
+      try {
+        localStorage.setItem('world_explorer_favs', JSON.stringify(state.favorites));
+      } catch (e) {}
+      updateFavoritesUI();
+    }
+
+    // ----------------------------------------------------------------------
+    // 初始化頁面與事件綁定
+    // ----------------------------------------------------------------------
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      initTheme();
+      initEventListeners();
+      initQuickTags();
+      initCompareSelects();
+      updateFavoritesUI();
+      renderDashboard();
+      loadWorldMapData();
+    });
+
+    // 深淺色主題管理
+    function initTheme() {
+      const htmlEl = document.documentElement;
+      const themeIcon = document.getElementById('theme-icon');
+      if (state.isDarkMode) {
+        htmlEl.classList.add('dark');
+        themeIcon.setAttribute('data-lucide', 'sun');
+      } else {
+        htmlEl.classList.remove('dark');
+        themeIcon.setAttribute('data-lucide', 'moon');
+      }
+      lucide.createIcons();
+    }
+
+    function toggleTheme() {
+      state.isDarkMode = !state.isDarkMode;
+      initTheme();
+      if (state.activeTab === 'map' && state.topoData) {
+        renderD3Map();
+      }
+    }
+
+    // 綁定所有 DOM 事件
+    function initEventListeners() {
+      // Logo 點擊回到地圖
+      document.getElementById('logo-btn').addEventListener('click', () => switchTab('map'));
+
+      // 導覽頁籤切換
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // 隨機國家探索
+      document.getElementById('random-country-btn').addEventListener('click', () => {
+        const randomIndex = Math.floor(Math.random() * COUNTRIES_METADATA.length);
+        openCountryModal(COUNTRIES_METADATA[randomIndex]);
+      });
+
+      // 主題切換
+      document.getElementById('theme-toggle-btn').addEventListener('click', toggleTheme);
+
+      // 搜尋輸入框
+      const searchInput = document.getElementById('search-input');
+      const clearSearchBtn = document.getElementById('clear-search-btn');
+      searchInput.addEventListener('input', (e) => {
+        state.searchTerm = e.target.value.trim();
+        clearSearchBtn.classList.toggle('hidden', !state.searchTerm);
+        handleFilterUpdate();
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        state.searchTerm = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        handleFilterUpdate();
+      });
+
+      // 大洲與排序選擇器
+      document.getElementById('region-select').addEventListener('change', (e) => {
+        state.selectedRegion = e.target.value;
+        handleFilterUpdate();
+      });
+
+      document.getElementById('sort-select').addEventListener('change', (e) => {
+        state.sortBy = e.target.value;
+        if (state.activeTab === 'grid') renderGrid();
+      });
+
+      // 地圖縮放按鈕
+      document.getElementById('zoom-in-btn').addEventListener('click', () => handleMapZoom(1.4));
+      document.getElementById('zoom-out-btn').addEventListener('click', () => handleMapZoom(0.7));
+      document.getElementById('zoom-reset-btn').addEventListener('click', handleMapResetZoom);
+
+      // Modal 關閉與子分頁事件
+      document.getElementById('modal-close-btn').addEventListener('click', closeCountryModal);
+      document.getElementById('modal-bottom-close-btn').addEventListener('click', closeCountryModal);
+      document.getElementById('country-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'country-modal') closeCountryModal();
+      });
+
+      document.querySelectorAll('.modal-subtab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.modalSubTab = btn.dataset.subtab;
+          renderModalBody();
+        });
+      });
+
+      document.getElementById('modal-fav-btn').addEventListener('click', (e) => {
+        if (state.selectedCountry) {
+          toggleFavorite(e, state.selectedCountry.code);
+          updateModalFavBtn();
+        }
+      });
+    }
+
+    // 切換主頁籤視圖
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+
+      // 更新按鈕樣式
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        const isTarget = btn.dataset.tab === tabId;
+        if (isTarget) {
+          btn.className = `nav-tab-btn flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all shrink-0 ${
+            tabId === 'favorites' ? 'bg-rose-600 text-white shadow-md' : 'bg-indigo-600 text-white shadow-md'
+          }`;
+        } else {
+          btn.className = 'nav-tab-btn flex items-center gap-1.5 px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all shrink-0 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800';
+        }
+      });
+
+      // 顯示/隱藏篩選欄
+      const filterBar = document.getElementById('filter-bar');
+      if (tabId === 'dashboard' || tabId === 'compare') {
+        filterBar.classList.add('hidden');
+      } else {
+        filterBar.classList.remove('hidden');
+      }
+
+      // 切換視圖容器
+      ['map', 'grid', 'compare', 'favorites', 'dashboard'].forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (v === tabId) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+
+      if (tabId === 'map' && state.topoData) renderD3Map();
+      if (tabId === 'grid') renderGrid();
+      if (tabId === 'favorites') renderFavoritesList();
+      if (tabId === 'dashboard') renderDashboard();
+    }
+
+    function handleFilterUpdate() {
+      if (state.activeTab === 'map' && state.topoData) {
+        renderD3Map();
+      } else if (state.activeTab === 'grid') {
+        renderGrid();
+      }
+    }
+
+    // 取得篩選後的國家陣列
+    function getFilteredCountries() {
+      const term = state.searchTerm.toLowerCase();
+      return COUNTRIES_METADATA.filter(country => {
+        const matchesSearch = !term ||
+          country.name.toLowerCase().includes(term) ||
+          country.englishName.toLowerCase().includes(term) ||
+          country.capital.toLowerCase().includes(term) ||
+          country.landmarks.some(l => l.toLowerCase().includes(term));
+        const matchesRegion = state.selectedRegion === 'All' || country.region === state.selectedRegion;
+        return matchesSearch && matchesRegion;
+      }).sort((a, b) => {
+        if (state.sortBy === 'name') return a.name.localeCompare(b.name, 'zh-TW');
+        if (state.sortBy === 'population') return b.population - a.population;
+        if (state.sortBy === 'area') return b.area - a.area;
+        return 0;
+      });
+    }
+
+    // ----------------------------------------------------------------------
+    // D3.js 世界地圖載入與渲染
+    // ----------------------------------------------------------------------
+    function loadWorldMapData() {
+      const loadingEl = document.getElementById('map-loading');
+      fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
+        .then(res => res.json())
+        .then(data => {
+          state.topoData = data;
+          loadingEl.classList.add('hidden');
+          renderD3Map();
+        })
+        .catch(err => {
+          console.error('地圖圖資載入失敗:', err);
+          loadingEl.innerHTML = `<p class="text-xs text-rose-500 font-medium">地圖圖資載入失敗，請檢查網路連線後重新整理。</p>`;
+        });
+    }
+
+    function renderD3Map() {
+      if (!state.topoData) return;
+
+      const svg = d3.select('#world-svg');
+      const g = d3.select('#world-g');
+      g.selectAll('*').remove();
+
+      const width = 960;
+      const height = 500;
+
+      // Natural Earth 地理投影
+      const projection = d3.geoNaturalEarth1()
+        .scale(165)
+        .translate([width / 2, height / 2]);
+
+      const pathGenerator = d3.geoPath().projection(projection);
+      const countriesGeo = topojson.feature(state.topoData, state.topoData.objects.countries).features;
+
+      // 建立 ISO 數字代碼對照表
+      const codeMap = new Map();
+      COUNTRIES_METADATA.forEach(item => {
+        codeMap.set(item.numericCode, item);
+        codeMap.set(String(Number(item.numericCode)), item); // 兼容無前導零格式
+      });
+
+      const term = state.searchTerm.toLowerCase();
+      const tooltipEl = document.getElementById('map-tooltip');
+      const mapContainer = document.getElementById('map-container');
+
+      const getCountryFill = (cData) => {
+        if (!cData) {
+          // 無詳細資訊：深灰色
+          return state.isDarkMode ? '#334155' : '#cbd5e1';
+        }
+        // 大洲篩選判斷
+        const regionMatch = state.selectedRegion === 'All' || cData.region === state.selectedRegion;
+        if (!regionMatch) {
+          return state.isDarkMode ? '#1e293b' : '#e2e8f0';
+        }
+        // 搜尋關鍵字高亮
+        if (term && (
+          cData.name.toLowerCase().includes(term) ||
+          cData.englishName.toLowerCase().includes(term) ||
+          cData.capital.toLowerCase().includes(term)
+        )) {
+          return '#6366f1'; // 靛藍色高亮
+        }
+        // 有資訊國家：標藍色
+        return state.isDarkMode ? '#3b82f6' : '#2563eb';
+      };
+
+      g.selectAll('path')
+        .data(countriesGeo)
+        .enter()
+        .append('path')
+        .attr('d', pathGenerator)
+        .attr('class', 'transition-colors duration-150 cursor-pointer')
+        .attr('fill', d => getCountryFill(codeMap.get(String(d.id))))
+        .attr('stroke', state.isDarkMode ? '#0f172a' : '#ffffff')
+        .attr('stroke-width', 0.5)
+        .on('mouseenter', function(event, d) {
+          const cData = codeMap.get(String(d.id));
+          d3.select(this)
+            .attr('fill', cData ? '#38bdf8' : '#64748b')
+            .attr('stroke', '#ffffff')
+            .attr('stroke-width', 1.5);
+
+          if (cData) {
+            tooltipEl.innerHTML = `
+              <div class="flex items-center gap-2 mb-1.5">
+                <span class="text-2xl sm:text-3xl">${cData.flag}</span>
+                <div>
+                  <h4 class="font-bold text-xs sm:text-sm leading-snug">${cData.name}</h4>
+                  <p class="text-[10px] sm:text-xs text-indigo-500 dark:text-indigo-400 font-medium">首都：${cData.capital}</p>
+                </div>
+              </div>
+              <div class="text-[10px] sm:text-xs space-y-1 text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-slate-800 pt-1.5">
+                <div class="flex justify-between">
+                  <span>人口：</span>
+                  <strong class="text-slate-800 dark:text-slate-200">${(cData.population / 10000).toFixed(0)} 萬</strong>
+                </div>
+                <div class="flex justify-between">
+                  <span>GDP：</span>
+                  <strong class="text-slate-800 dark:text-slate-200">${cData.gdp}</strong>
+                </div>
+              </div>
+              <div class="mt-1.5 text-[9px] sm:text-[10px] text-center text-indigo-600 dark:text-indigo-400 font-semibold bg-indigo-500/10 py-0.5 rounded-md">
+                點擊展開詳細百科 ➔
+              </div>
+            `;
+            tooltipEl.classList.remove('hidden');
+            updateTooltipPosition(event, mapContainer, tooltipEl);
+          } else {
+            const rawName = d.properties && d.properties.name ? d.properties.name : '未收錄地區';
+            tooltipEl.innerHTML = `
+              <div class="text-xs font-semibold text-slate-600 dark:text-slate-300">${rawName}</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">尚未建立該地區詳細百科資料</div>
+            `;
+            tooltipEl.classList.remove('hidden');
+            updateTooltipPosition(event, mapContainer, tooltipEl);
+          }
+        })
+        .on('mousemove', function(event) {
+          updateTooltipPosition(event, mapContainer, tooltipEl);
+        })
+        .on('mouseleave', function(event, d) {
+          const cData = codeMap.get(String(d.id));
+          d3.select(this)
+            .attr('fill', getCountryFill(cData))
+            .attr('stroke', state.isDarkMode ? '#0f172a' : '#ffffff')
+            .attr('stroke-width', 0.5);
+          tooltipEl.classList.add('hidden');
+        })
+        .on('click', function(event, d) {
+          const cData = codeMap.get(String(d.id));
+          if (cData) {
+            openCountryModal(cData);
+          }
+        });
+
+      // 平移與縮放控制
+      state.zoomBehavior = d3.zoom()
+        .scaleExtent([1, 8])
+        .on('zoom', (event) => {
+          g.attr('transform', event.transform);
+        });
+
+      svg.call(state.zoomBehavior);
+    }
+
+    function updateTooltipPosition(event, container, tooltip) {
+      const rect = container.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      const clampedX = Math.min(Math.max(x, 120), rect.width - 120);
+      const clampedY = Math.max(y, 115);
+      tooltip.style.left = `${clampedX}px`;
+      tooltip.style.top = `${clampedY}px`;
+    }
+
+    function handleMapZoom(factor) {
+      if (!state.zoomBehavior) return;
+      d3.select('#world-svg').transition().duration(300).call(state.zoomBehavior.scaleBy, factor);
+    }
+
+    function handleMapResetZoom() {
+      if (!state.zoomBehavior) return;
+      d3.select('#world-svg').transition().duration(300).call(state.zoomBehavior.transform, d3.zoomIdentity);
+    }
+
+    // ----------------------------------------------------------------------
+    // 熱門快捷標籤渲染
+    // ----------------------------------------------------------------------
+    function initQuickTags() {
+      const container = document.getElementById('quick-tags-container');
+      container.innerHTML = COUNTRIES_METADATA.slice(0, 18).map(c => `
+        <button data-code="${c.code}" class="quick-tag-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium border shrink-0 transition-all active:scale-95 bg-white border-slate-200 shadow-sm hover:border-indigo-500 dark:bg-slate-900/80 dark:border-slate-800 dark:hover:border-indigo-500">
+          <span class="text-base">${c.flag}</span>
+          <span>${c.name.split(' ')[0]}</span>
+        </button>
+      `).join('');
+
+      container.querySelectorAll('.quick-tag-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const country = COUNTRIES_METADATA.find(c => c.code === btn.dataset.code);
+          if (country) openCountryModal(country);
+        });
+      });
+    }
+
+    // ----------------------------------------------------------------------
+    // 卡片列表渲染
+    // ----------------------------------------------------------------------
+    function renderGrid() {
+      const container = document.getElementById('grid-container');
+      const emptyEl = document.getElementById('grid-empty');
+      const list = getFilteredCountries();
+
+      if (list.length === 0) {
+        container.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      container.innerHTML = list.map(country => createCountryCardHTML(country)).join('');
+      bindCardEvents(container);
+      lucide.createIcons();
+    }
+
+    function createCountryCardHTML(country) {
+      const isFav = state.favorites.includes(country.code);
+      return `
+        <div data-code="${country.code}" class="country-card group cursor-pointer rounded-2xl p-4 border transition-all hover:shadow-xl hover:-translate-y-1 relative overflow-hidden bg-white border-slate-200 hover:border-indigo-500/50 shadow-sm dark:bg-slate-900/80 dark:border-slate-800 dark:hover:border-indigo-500/50">
+          <button data-fav-code="${country.code}" class="card-fav-btn absolute top-3 right-3 p-2 rounded-full backdrop-blur-md transition-transform active:scale-125 ${
+            isFav ? 'bg-rose-500/20 text-rose-500' : 'bg-slate-100/80 dark:bg-slate-800/60 text-slate-400 hover:text-rose-400'
+          }">
+            <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'fill-rose-500' : ''}"></i>
+          </button>
+
+          <div class="text-4xl mb-3 transform group-hover:scale-110 transition-transform duration-300 w-fit">
+            ${country.flag}
+          </div>
+
+          <h3 class="font-bold text-base sm:text-lg mb-0.5 leading-tight group-hover:text-indigo-500 dark:group-hover:text-indigo-400 transition-colors">
+            ${country.name}
+          </h3>
+          <p class="text-xs text-slate-400 mb-3">${country.englishName}</p>
+
+          <div class="space-y-1.5 text-xs text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800/60 pt-2.5">
+            <div class="flex justify-between items-center">
+              <span class="flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3 text-rose-400"></i> 首都</span>
+              <strong class="text-slate-700 dark:text-slate-200">${country.capital}</strong>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="flex items-center gap-1"><i data-lucide="users" class="w-3 h-3 text-cyan-500 dark:text-cyan-400"></i> 人口</span>
+              <strong class="text-slate-700 dark:text-slate-200">${(country.population / 10000).toFixed(0)} 萬</strong>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindCardEvents(container) {
+      container.querySelectorAll('.country-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const country = COUNTRIES_METADATA.find(c => c.code === card.dataset.code);
+          if (country) openCountryModal(country);
+        });
+      });
+
+      container.querySelectorAll('.card-fav-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleFavorite(e, btn.dataset.favCode);
+          if (state.activeTab === 'grid') renderGrid();
+          if (state.activeTab === 'favorites') renderFavoritesList();
+        });
+      });
+    }
+
+    // ----------------------------------------------------------------------
+    // 國家雙向比對功能
+    // ----------------------------------------------------------------------
+    function initCompareSelects() {
+      const selectA = document.getElementById('compare-select-a');
+      const selectB = document.getElementById('compare-select-b');
+      const optionsHTML = COUNTRIES_METADATA.map(c => `<option value="${c.code}">${c.flag} ${c.name}</option>`).join('');
+
+      selectA.innerHTML = optionsHTML;
+      selectB.innerHTML = optionsHTML;
+      selectA.value = state.compareCountryA.code;
+      selectB.value = state.compareCountryB.code;
+
+      selectA.addEventListener('change', (e) => {
+        state.compareCountryA = COUNTRIES_METADATA.find(c => c.code === e.target.value);
+        renderCompareCards();
+      });
+
+      selectB.addEventListener('change', (e) => {
+        state.compareCountryB = COUNTRIES_METADATA.find(c => c.code === e.target.value);
+        renderCompareCards();
+      });
+
+      renderCompareCards();
+    }
+
+    function renderCompareCards() {
+      renderSingleCompareCard('compare-card-a', state.compareCountryA);
+      renderSingleCompareCard('compare-card-b', state.compareCountryB);
+    }
+
+    function renderSingleCompareCard(elementId, c) {
+      if (!c) return;
+      document.getElementById(elementId).innerHTML = `
+        <div class="text-5xl text-center py-2">${c.flag}</div>
+        <h3 class="text-center font-bold text-lg">${c.name}</h3>
+        <p class="text-center text-xs text-slate-400 mb-3">${c.englishName}</p>
+        <div class="space-y-2 text-xs sm:text-sm">
+          <div class="flex justify-between p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/50">
+            <span class="text-slate-500 dark:text-slate-400">首都</span>
+            <strong>${c.capital}</strong>
+          </div>
+          <div class="flex justify-between p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/50">
+            <span class="text-slate-500 dark:text-slate-400">總人口</span>
+            <strong>${(c.population / 10000).toFixed(0)} 萬人</strong>
+          </div>
+          <div class="flex justify-between p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/50">
+            <span class="text-slate-500 dark:text-slate-400">陸地面積</span>
+            <strong>${c.area.toLocaleString()} km²</strong>
+          </div>
+          <div class="flex justify-between p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/50">
+            <span class="text-slate-500 dark:text-slate-400">GDP 經濟</span>
+            <strong>${c.gdp}</strong>
+          </div>
+          <div class="flex justify-between p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/50">
+            <span class="text-slate-500 dark:text-slate-400">官方語言</span>
+            <strong>${c.languages.join(', ')}</strong>
+          </div>
+          <div class="flex justify-between p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/50">
+            <span class="text-slate-500 dark:text-slate-400">流通貨幣</span>
+            <strong>${c.currency}</strong>
+          </div>
+        </div>
+      `;
+    }
+
+    // ----------------------------------------------------------------------
+    // 收藏功能管理
+    // ----------------------------------------------------------------------
+    function toggleFavorite(e, code) {
+      if (e) e.stopPropagation();
+      if (state.favorites.includes(code)) {
+        state.favorites = state.favorites.filter(item => item !== code);
+      } else {
+        state.favorites.push(code);
+      }
+      saveFavorites();
+    }
+
+    function updateFavoritesUI() {
+      const count = state.favorites.length;
+      document.getElementById('fav-count').textContent = count;
+      document.getElementById('fav-title-count').textContent = count;
+    }
+
+    function renderFavoritesList() {
+      const container = document.getElementById('favorites-container');
+      const emptyEl = document.getElementById('favorites-empty');
+      const favCountries = COUNTRIES_METADATA.filter(c => state.favorites.includes(c.code));
+
+      if (favCountries.length === 0) {
+        container.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      container.innerHTML = favCountries.map(c => createCountryCardHTML(c)).join('');
+      bindCardEvents(container);
+      lucide.createIcons();
+    }
+
+    // ----------------------------------------------------------------------
+    // 數據儀表板渲染
+    // ----------------------------------------------------------------------
+    function renderDashboard() {
+      const totalCountries = COUNTRIES_METADATA.length;
+      const totalPop = COUNTRIES_METADATA.reduce((acc, c) => acc + c.population, 0);
+
+      document.getElementById('dash-total-countries').textContent = `${totalCountries} 國`;
+      document.getElementById('dash-total-pop').textContent = `${(totalPop / 100000000).toFixed(2)} 億人`;
+
+      const regionNames = {
+        Asia: '🌏 亞洲 (Asia)',
+        Europe: '🌍 歐洲 (Europe)',
+        Americas: '🌎 美洲 (Americas)',
+        Africa: '🌍 非洲 (Africa)',
+        Oceania: '🌏 大洋洲 (Oceania)'
+      };
+
+      const counts = { Asia: 0, Europe: 0, Americas: 0, Africa: 0, Oceania: 0 };
+      COUNTRIES_METADATA.forEach(c => {
+        if (counts[c.region] !== undefined) counts[c.region]++;
+      });
+
+      const barsContainer = document.getElementById('dash-region-bars');
+      barsContainer.innerHTML = Object.entries(counts).map(([key, count]) => {
+        const pct = Math.round((count / totalCountries) * 100);
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs sm:text-sm font-medium">
+              <span>${regionNames[key]}</span>
+              <span class="text-slate-500 dark:text-slate-400">${count} 國 (${pct}%)</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-cyan-400 transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ----------------------------------------------------------------------
+    // 國家詳細資訊 Modal 控制
+    // ----------------------------------------------------------------------
+    function openCountryModal(country) {
+      state.selectedCountry = country;
+      state.modalSubTab = 'overview';
+
+      document.getElementById('modal-header').innerHTML = `
+        <span class="text-5xl sm:text-6xl select-none filter drop-shadow-md">${country.flag}</span>
+        <div>
+          <h2 class="text-xl sm:text-3xl font-black leading-tight">${country.name}</h2>
+          <p class="text-xs sm:text-sm text-indigo-500 dark:text-indigo-400 font-semibold">${country.englishName} • ${country.region}</p>
+        </div>
+      `;
+
+      updateModalFavBtn();
+      renderModalBody();
+      document.getElementById('country-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeCountryModal() {
+      state.selectedCountry = null;
+      document.getElementById('country-modal').classList.add('hidden');
+    }
+
+    function updateModalFavBtn() {
+      if (!state.selectedCountry) return;
+      const isFav = state.favorites.includes(state.selectedCountry.code);
+      const btn = document.getElementById('modal-fav-btn');
+      btn.className = `flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all ${
+        isFav
+          ? 'bg-rose-500/10 text-rose-500 border border-rose-500/20'
+          : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+      }`;
+      btn.innerHTML = `
+        <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'fill-rose-500' : ''}"></i>
+        <span>${isFav ? '已收藏此國家' : '加入收藏'}</span>
+      `;
+      lucide.createIcons();
+    }
+
+    function renderModalBody() {
+      const c = state.selectedCountry;
+      if (!c) return;
+
+      // 更新子分頁頁籤樣式
+      document.querySelectorAll('.modal-subtab-btn').forEach(btn => {
+        const isActive = btn.dataset.subtab === state.modalSubTab;
+        btn.className = `modal-subtab-btn pb-2.5 text-xs sm:text-sm font-bold border-b-2 transition-all ${
+          isActive
+            ? 'border-indigo-500 text-indigo-500 dark:text-indigo-400'
+            : 'border-transparent text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'
+        }`;
+      });
+
+      const bodyEl = document.getElementById('modal-body');
+
+      if (state.modalSubTab === 'overview') {
+        bodyEl.innerHTML = `
+          <div class="space-y-5">
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                <div class="flex items-center gap-1 text-[11px] text-slate-400 mb-0.5">
+                  <i data-lucide="map-pin" class="w-3 h-3 text-rose-400"></i> 首都
+                </div>
+                <div class="font-bold text-xs sm:text-sm">${c.capital}</div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                <div class="flex items-center gap-1 text-[11px] text-slate-400 mb-0.5">
+                  <i data-lucide="users" class="w-3 h-3 text-cyan-400"></i> 總人口
+                </div>
+                <div class="font-bold text-xs sm:text-sm">${(c.population / 10000).toFixed(0)} 萬人</div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                <div class="flex items-center gap-1 text-[11px] text-slate-400 mb-0.5">
+                  <i data-lucide="layers" class="w-3 h-3 text-amber-400"></i> 陸地面積
+                </div>
+                <div class="font-bold text-xs sm:text-sm">${c.area.toLocaleString()} km²</div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                <div class="flex items-center gap-1 text-[11px] text-slate-400 mb-0.5">
+                  <i data-lucide="dollar-sign" class="w-3 h-3 text-indigo-400"></i> GDP 規模
+                </div>
+                <div class="font-bold text-xs sm:text-sm truncate">${c.gdp}</div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                <div class="flex items-center gap-1 text-[11px] text-slate-400 mb-0.5">
+                  <i data-lucide="languages" class="w-3 h-3 text-emerald-400"></i> 官方語言
+                </div>
+                <div class="font-bold text-xs sm:text-sm truncate">${c.languages.join(', ')}</div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                <div class="flex items-center gap-1 text-[11px] text-slate-400 mb-0.5">
+                  <i data-lucide="phone" class="w-3 h-3 text-purple-400"></i> 貨幣 / 國碼
+                </div>
+                <div class="font-bold text-xs sm:text-sm truncate">${c.currency} (${c.callingCode})</div>
+              </div>
+            </div>
+
+            <div>
+              <h4 class="font-bold text-indigo-500 dark:text-indigo-400 mb-1.5 flex items-center gap-1.5 text-xs sm:text-sm">
+                <i data-lucide="book-open" class="w-3.5 h-3.5"></i> 國家綜合簡介
+              </h4>
+              <p class="leading-relaxed text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                ${c.description}
+              </p>
+            </div>
+          </div>
+        `;
+      } else if (state.modalSubTab === 'history') {
+        bodyEl.innerHTML = `
+          <div class="space-y-4 text-xs sm:text-sm">
+            <div>
+              <h4 class="font-bold text-indigo-500 dark:text-indigo-400 mb-1.5 flex items-center gap-1.5">
+                <i data-lucide="clock" class="w-3.5 h-3.5"></i> 歷史演進脈絡
+              </h4>
+              <p class="leading-relaxed text-slate-600 dark:text-slate-300">
+                ${c.history}
+              </p>
+            </div>
+
+            <div class="p-4 rounded-2xl border bg-amber-50 border-amber-200 text-amber-900 dark:bg-amber-500/10 dark:border-amber-500/20 dark:text-amber-200">
+              <h4 class="font-bold mb-1 flex items-center gap-1.5 text-amber-600 dark:text-amber-400">
+                <i data-lucide="help-circle" class="w-4 h-4"></i> 趣味冷知識 (Fun Fact)
+              </h4>
+              <p class="leading-relaxed text-xs sm:text-sm">
+                ${c.funFact}
+              </p>
+            </div>
+          </div>
+        `;
+      } else if (state.modalSubTab === 'culture') {
+        bodyEl.innerHTML = `
+          <div class="space-y-5 text-xs sm:text-sm">
+            <div>
+              <h4 class="font-bold text-indigo-500 dark:text-indigo-400 mb-2 flex items-center gap-1.5">
+                <i data-lucide="landmark" class="w-3.5 h-3.5"></i> 著名地標名勝
+              </h4>
+              <div class="flex flex-wrap gap-2">
+                ${c.landmarks.map(spot => `
+                  <span class="px-3 py-1.5 rounded-xl text-xs font-medium border bg-slate-100 border-slate-200 dark:bg-slate-800 dark:border-slate-700">
+                    📍 ${spot}
+                  </span>
+                `).join('')}
+              </div>
+            </div>
+
+            <div>
+              <h4 class="font-bold text-indigo-500 dark:text-indigo-400 mb-2 flex items-center gap-1.5">
+                <i data-lucide="utensils" class="w-3.5 h-3.5"></i> 代表性國家美食
+              </h4>
+              <div class="flex flex-wrap gap-2">
+                ${c.foods.map(food => `
+                  <span class="px-3 py-1.5 rounded-xl text-xs font-medium border bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-slate-800 dark:border-slate-700 dark:text-emerald-300">
+                    🍲 ${food}
+                  </span>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      lucide.createIcons();
+    }
+  </script>
+</body>
+</html>

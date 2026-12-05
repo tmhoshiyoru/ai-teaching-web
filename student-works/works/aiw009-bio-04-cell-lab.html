@@ -1,0 +1,1922 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>高中生物｜細胞的基本構造互動實驗室</title>
+  <style>
+    /* ==========================================================================
+       1. 設計系統與色彩變數 (純離線內嵌 CSS，無任何外部字型或套件)
+       ========================================================================== */
+    :root {
+      --bg-page: #f0f4f8;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+
+      /* 主題色：植物細胞葉綠素綠 vs 動物細胞海洋紫藍 */
+      --plant-main: #16a34a;
+      --plant-dark: #15803d;
+      --plant-light: #dcfce7;
+      --plant-border: #86efac;
+
+      --animal-main: #2563eb;
+      --animal-dark: #1d4ed8;
+      --animal-light: #dbeafe;
+      --animal-border: #93c5fd;
+
+      --accent-teal: #0d9488;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --warn-border: #fcd34d;
+
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+      --danger-border: #fca5a5;
+
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+
+    /* 動態主題切換類別（掛載於 body） */
+    body.theme-plant {
+      --theme-primary: var(--plant-main);
+      --theme-dark: var(--plant-dark);
+      --theme-light: var(--plant-light);
+      --theme-border: var(--plant-border);
+    }
+
+    body.theme-animal {
+      --theme-primary: var(--animal-main);
+      --theme-dark: var(--animal-dark);
+      --theme-light: var(--animal-light);
+      --theme-border: var(--animal-border);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* 自然捲動，絕不鎖死整頁高度 */
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      padding-bottom: 3rem;
+      transition: background-color 0.25s ease;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    /* ==========================================================================
+       2. 頂部標題列與可折疊操作說明
+       ========================================================================== */
+    .header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      padding: 1.35rem 0;
+      box-shadow: var(--shadow-md);
+      border-bottom: 4px solid var(--theme-primary);
+      transition: border-color 0.25s ease;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .badge-course {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 0.2rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+
+    .header h1 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .header-subtitle {
+      font-size: 0.92rem;
+      color: #cbd5e1;
+      margin-top: 0.2rem;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .btn {
+      cursor: pointer;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 1rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      min-height: 40px;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-outline-light {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.38);
+    }
+
+    .btn-outline-light:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-reset-top {
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    .btn-reset-top:hover {
+      background: #f1f5f9;
+    }
+
+    /* 操作說明折疊盒 */
+    .guide-box {
+      background: #ffffff;
+      color: var(--text-main);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      margin-top: 1rem;
+      border-left: 5px solid var(--theme-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .guide-box.hidden {
+      display: none;
+    }
+
+    .guide-title {
+      font-weight: 800;
+      color: var(--theme-dark);
+      margin-bottom: 0.4rem;
+      font-size: 0.98rem;
+    }
+
+    .guide-steps {
+      padding-left: 1.35rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .guide-steps li {
+      margin-bottom: 0.25rem;
+    }
+
+    /* ==========================================================================
+       3. 主互動區：桌面版（>= 960px）左右雙欄 38% / 62%，手機版上下單欄
+       ========================================================================== */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 38fr 62fr;
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 959px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+      .header h1 {
+        font-size: 1.35rem;
+      }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem;
+      box-shadow: var(--shadow-md);
+      border: 1px solid #e2e8f0;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding-bottom: 0.85rem;
+      margin-bottom: 1rem;
+      border-bottom: 2px solid var(--bg-page);
+    }
+
+    .panel-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    /* ==========================================================================
+       4. 左側欄：細胞切換器、模式切換、構造按鈕清單與配對練習
+       ========================================================================== */
+    .control-group {
+      margin-bottom: 1.15rem;
+    }
+
+    .control-label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 0.45rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    /* 植物 / 動物細胞切換器 */
+    .cell-type-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.55rem;
+    }
+
+    .type-btn {
+      cursor: pointer;
+      padding: 0.7rem 0.6rem;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      background: #ffffff;
+      color: var(--text-muted);
+      font-weight: 800;
+      font-size: 0.92rem;
+      text-align: center;
+      transition: all 0.15s ease;
+      min-height: 48px;
+      line-height: 1.3;
+    }
+
+    .type-btn small {
+      display: block;
+      font-weight: 500;
+      font-size: 0.76rem;
+      margin-top: 0.15rem;
+    }
+
+    .type-btn.active-plant {
+      background: var(--plant-light);
+      border-color: var(--plant-main);
+      color: var(--plant-dark);
+      box-shadow: 0 2px 6px rgba(22, 163, 74, 0.18);
+    }
+
+    .type-btn.active-animal {
+      background: var(--animal-light);
+      border-color: var(--animal-main);
+      color: var(--animal-dark);
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.18);
+    }
+
+    /* 觀察模式切換分頁 */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #e2e8f0;
+      padding: 0.25rem;
+      border-radius: var(--radius-md);
+      gap: 0.25rem;
+    }
+
+    .mode-tab {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      padding: 0.55rem 0.4rem;
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      transition: all 0.15s;
+      min-height: 40px;
+    }
+
+    .mode-tab.active {
+      background: #ffffff;
+      color: var(--theme-dark);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* 顯示輔助開關 */
+    .helper-toggles {
+      background: var(--bg-subtle);
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 0.75rem 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-main);
+      user-select: none;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--theme-primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* 構造探索按鈕網格 */
+    .organelle-btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.5rem;
+    }
+
+    @media (max-width: 480px) {
+      .organelle-btn-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .org-btn {
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+      padding: 0.6rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid #e2e8f0;
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-align: left;
+      transition: all 0.15s;
+      min-height: 42px;
+    }
+
+    .org-btn:hover {
+      border-color: var(--theme-primary);
+      background: var(--bg-subtle);
+    }
+
+    .org-btn.selected {
+      background: var(--theme-light);
+      border-color: var(--theme-primary);
+      color: var(--theme-dark);
+      box-shadow: 0 0 0 1px var(--theme-primary);
+    }
+
+    .org-badge {
+      font-size: 0.7rem;
+      padding: 0.1rem 0.4rem;
+      border-radius: 4px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .badge-plant { background: #dcfce7; color: #15803d; }
+    .badge-animal { background: #dbeafe; color: #1d4ed8; }
+    .badge-common { background: #f1f5f9; color: #475569; }
+
+    /* ==========================================================================
+       5. 左側：機能配對練習模式
+       ========================================================================== */
+    .matching-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .match-item {
+      background: var(--bg-subtle);
+      border: 1.5px solid #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 0.75rem 0.85rem;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .match-item.is-correct {
+      background: #f0fdf4;
+      border-color: #22c55e;
+    }
+
+    .match-item.is-wrong {
+      background: #fef2f2;
+      border-color: #ef4444;
+    }
+
+    .match-clue {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 0.5rem;
+    }
+
+    .match-select {
+      width: 100%;
+      padding: 0.5rem 0.65rem;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-main);
+      min-height: 40px;
+      cursor: pointer;
+    }
+
+    .match-feedback-line {
+      font-size: 0.82rem;
+      margin-top: 0.4rem;
+      font-weight: 700;
+    }
+
+    .match-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-top: 0.35rem;
+    }
+
+    .btn-theme {
+      background: var(--theme-primary);
+      color: #ffffff;
+    }
+
+    .btn-theme:hover {
+      background: var(--theme-dark);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .match-summary {
+      padding: 0.75rem 0.9rem;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: none;
+    }
+
+    .match-summary.show {
+      display: block;
+    }
+
+    /* ==========================================================================
+       6. 右側欄：高精細 SVG 細胞互動圖與即時解析卡
+       ========================================================================== */
+    .svg-stage {
+      background: radial-gradient(circle at center, #ffffff 0%, #f1f5f9 100%);
+      border: 1.5px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 0.75rem;
+      margin-bottom: 1.15rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .svg-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .legend-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .legend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .cell-svg {
+      width: 100%;
+      height: auto;
+      max-height: 440px;
+      display: block;
+      margin: 0 auto;
+      user-select: none;
+    }
+
+    /* SVG 構造互動樣式 */
+    .svg-organelle {
+      cursor: pointer;
+      transition: transform 0.2s ease, filter 0.2s ease, opacity 0.2s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .svg-organelle:hover {
+      filter: drop-shadow(0 0 6px rgba(15, 23, 42, 0.35));
+      transform: scale(1.03);
+    }
+
+    .svg-organelle.active-org {
+      filter: drop-shadow(0 0 10px rgba(234, 179, 8, 0.95));
+      transform: scale(1.05);
+    }
+
+    /* 高亮差異構造時的脈衝外框 */
+    .diff-highlight .is-diff-structure {
+      filter: drop-shadow(0 0 8px rgba(220, 38, 38, 0.75));
+    }
+
+    .svg-label-group {
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .svg-label-group.hidden-labels {
+      opacity: 0;
+    }
+
+    /* 構造即時解析卡 (Instant Inspector) */
+    .inspector-card {
+      border: 2px solid var(--theme-border);
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.15rem;
+      transition: border-color 0.25s ease;
+    }
+
+    .inspector-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid #cbd5e1;
+    }
+
+    .inspector-title {
+      font-size: 1.22rem;
+      font-weight: 800;
+      color: var(--theme-dark);
+    }
+
+    .status-tag {
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+    }
+
+    .status-common { background: #e2e8f0; color: #1e293b; }
+    .status-plant { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .status-animal { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+
+    /* 跨細胞切換時的友善對比提示盒 */
+    .missing-notice {
+      background: var(--warn-bg);
+      border: 1.5px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.9rem;
+      margin-bottom: 0.85rem;
+      font-size: 0.9rem;
+    }
+
+    .missing-notice.hidden {
+      display: none;
+    }
+
+    .inspector-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.7rem;
+    }
+
+    .info-block {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.9rem;
+    }
+
+    .info-block h4 {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 0.2rem;
+      font-weight: 800;
+    }
+
+    .info-block p {
+      font-size: 0.94rem;
+      color: var(--text-main);
+    }
+
+    /* ==========================================================================
+       7. 下方全寬區塊：原理解釋 + 隨堂一題練習
+       ========================================================================== */
+    .bottom-wrapper {
+      margin-top: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .theory-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 959px) {
+      .theory-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pillar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .pillar-card {
+      background: var(--bg-subtle);
+      border-left: 4px solid var(--theme-primary);
+      padding: 0.9rem 1rem;
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    }
+
+    .pillar-card h4 {
+      font-size: 1rem;
+      color: var(--text-main);
+      margin-bottom: 0.25rem;
+    }
+
+    .pillar-card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* 動植物細胞比較表 */
+    .table-responsive {
+      overflow-x: auto;
+    }
+
+    .comp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      min-width: 520px;
+    }
+
+    .comp-table th,
+    .comp-table td {
+      border: 1px solid #cbd5e1;
+      padding: 0.65rem 0.75rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .comp-table th {
+      background: #f1f5f9;
+      color: #0f172a;
+      font-weight: 800;
+    }
+
+    .comp-table tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .yes-plant { color: #15803d; font-weight: 800; }
+    .yes-animal { color: #1d4ed8; font-weight: 800; }
+    .no-cell { color: #94a3b8; font-weight: 600; }
+
+    /* 隨堂練習區 */
+    .quiz-panel {
+      border-top: 4px solid var(--theme-primary);
+    }
+
+    .quiz-stem {
+      background: var(--bg-subtle);
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 1rem 1.15rem;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 1rem;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 768px) {
+      .quiz-options {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .quiz-opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      padding: 0.8rem 0.95rem;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-size: 0.92rem;
+      transition: all 0.15s;
+      background: #ffffff;
+    }
+
+    .quiz-opt:hover {
+      border-color: var(--theme-primary);
+      background: var(--bg-subtle);
+    }
+
+    .quiz-opt input[type="radio"] {
+      margin-top: 0.25rem;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--theme-primary);
+      flex-shrink: 0;
+    }
+
+    .quiz-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+
+    .quiz-feedback {
+      margin-top: 1rem;
+      padding: 1rem 1.15rem;
+      border-radius: var(--radius-md);
+      font-size: 0.93rem;
+      display: none;
+    }
+
+    .quiz-feedback.show {
+      display: block;
+    }
+
+    .quiz-feedback.fb-error {
+      background: var(--danger-bg);
+      border: 1.5px solid var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .quiz-feedback.fb-correct {
+      background: var(--plant-light);
+      border: 1.5px solid var(--plant-border);
+      color: var(--plant-dark);
+    }
+
+    .quiz-feedback.fb-wrong {
+      background: var(--warn-bg);
+      border: 1.5px solid var(--warn-border);
+      color: var(--warn-text);
+    }
+  </style>
+</head>
+<body class="theme-plant">
+
+  <!-- ==========================================================================
+       頂部標題列與操作說明
+       ========================================================================== -->
+  <header class="header">
+    <div class="container">
+      <div class="header-top">
+        <div>
+          <span class="badge-course">高中生物｜細胞與能量：真核細胞構造與功能</span>
+          <h1>🔬 高中生物｜細胞的基本構造互動實驗室</h1>
+          <p class="header-subtitle">透過操作切換植物與動物細胞模型，即時檢視胞器功能、比較構造差異並完成配對測驗</p>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn btn-outline-light" id="toggleGuideBtn" aria-expanded="true">
+            📖 隱藏操作說明
+          </button>
+          <button type="button" class="btn btn-reset-top" id="resetAllBtn">
+            ↺ 全部重設
+          </button>
+        </div>
+      </div>
+
+      <div class="guide-box" id="guideBox">
+        <div class="guide-title">🧭 實驗室操作說明（純離線互動教材）</div>
+        <ol class="guide-steps">
+          <li><strong>切換細胞類型（左上）</strong>：點擊<strong>「🌿 植物細胞」</strong>或<strong>「🧬 動物細胞」</strong>，觀察外型輪廓與內部胞器組成變化；若切換後原選取構造不存在，系統會自動提供跨物種對比提示。</li>
+          <li><strong>點選構造看功能（雙向連動）</strong>：在「🔍 構造探索模式」點擊左側按鈕，或<strong>直接點擊右側細胞圖上的任何構造</strong>，即可高亮放大並於右下角查看化學組成與生理功能。</li>
+          <li><strong>輔助顯示開關</strong>：可勾選「高亮動植物差異構造」，快速辨識植物特有（細胞壁、葉綠體、大型中央液泡）與動物常見/特有（中心粒、溶體）構造。</li>
+          <li><strong>機能配對與隨堂檢核</strong>：切換至「🧩 機能配對練習模式」完成 5 題胞器配對，並於頁面最下方作答情境應用題。</li>
+        </ol>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==========================================================================
+         主互動區：桌面左右雙欄 (38% / 62%)，手機自動轉為上下單欄
+         ========================================================================== -->
+    <div class="main-grid">
+
+      <!-- 左側欄：操作設定與配對面板 -->
+      <section class="panel" aria-labelledby="leftControlTitle">
+        <div class="panel-header">
+          <h2 class="panel-title" id="leftControlTitle">🎛️ 操作控制台</h2>
+        </div>
+
+        <!-- 1. 細胞類型切換器 -->
+        <div class="control-group">
+          <span class="control-label">1. 選擇觀察標本類型</span>
+          <div class="cell-type-switcher" role="group" aria-label="細胞類型切換">
+            <button type="button" class="type-btn active-plant" id="btnPlantCell" data-cell="plant">
+              🌿 植物細胞
+              <small>典型成熟葉肉細胞</small>
+            </button>
+            <button type="button" class="type-btn" id="btnAnimalCell" data-cell="animal">
+              🧬 動物細胞
+              <small>典型哺乳動物細胞</small>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. 顯示輔助開關 -->
+        <div class="helper-toggles">
+          <label class="toggle-row">
+            <input type="checkbox" id="chkShowLabels" checked>
+            <span>🏷️ 在細胞圖上顯示構造標籤名稱</span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="chkHighlightDiff">
+            <span>✨ 高亮動植物差異構造（紅光標示）</span>
+          </label>
+        </div>
+
+        <!-- 3. 觀察模式切換 -->
+        <div class="control-group">
+          <span class="control-label">2. 選擇學習模式</span>
+          <div class="mode-tabs" role="tablist" aria-label="學習模式切換">
+            <button type="button" class="mode-tab active" role="tab" aria-selected="true" id="tabExplore" data-mode="explore">
+              🔍 構造探索模式
+            </button>
+            <button type="button" class="mode-tab" role="tab" aria-selected="false" id="tabMatch" data-mode="match">
+              🧩 機能配對練習
+            </button>
+          </div>
+        </div>
+
+        <!-- 模式 A：構造探索按鈕清單 -->
+        <div id="explorePanel">
+          <span class="control-label" id="listCountLabel">點擊構造檢視詳細解析（共 10 項）：</span>
+          <div class="organelle-btn-grid" id="organelleBtnGrid"></div>
+        </div>
+
+        <!-- 模式 B：機能配對練習模式 -->
+        <div id="matchPanel" style="display: none;">
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+            請根據下列 5 項生理功能描述，從下拉選單配對正確的細胞構造，完成後點擊「送出批改」：
+          </p>
+          <div class="matching-box" id="matchingList"></div>
+          <div class="match-actions">
+            <button type="button" class="btn btn-theme" id="submitMatchBtn">✅ 送出批改</button>
+            <button type="button" class="btn btn-secondary" id="resetMatchBtn">↺ 重設配對</button>
+          </div>
+          <div class="match-summary" id="matchSummary" role="alert"></div>
+        </div>
+      </section>
+
+      <!-- 右側欄：即時結果與高精細 SVG 細胞互動圖 -->
+      <section class="panel" aria-labelledby="rightStageTitle">
+        <div class="panel-header">
+          <h2 class="panel-title" id="rightStageTitle">🔬 即時細胞模型與構造解析</h2>
+        </div>
+
+        <!-- SVG 互動細胞圖舞台 -->
+        <div class="svg-stage" id="svgStage">
+          <div class="svg-topbar">
+            <span id="stageCaption"><strong>目前標本：植物細胞</strong>（直接點擊圖中構造可查看功能）</span>
+            <div class="legend-pills">
+              <span class="legend-pill"><span class="dot" style="background:#16a34a;"></span>植物特有</span>
+              <span class="legend-pill"><span class="dot" style="background:#2563eb;"></span>動物特有/常見</span>
+              <span class="legend-pill"><span class="dot" style="background:#64748b;"></span>動植物共有</span>
+            </div>
+          </div>
+
+          <!-- 純手工內嵌高精細 SVG 細胞圖（植物與動物雙圖層切換） -->
+          <svg class="cell-svg" id="cellSvg" viewBox="0 0 680 460" role="img" aria-label="真核細胞互動構造圖">
+            <defs>
+              <!-- 細胞質漸層 -->
+              <radialGradient id="plantCytoGrad" cx="50%" cy="50%" r="55%">
+                <stop offset="0%" stop-color="#f0fdf4"/>
+                <stop offset="100%" stop-color="#dcfce7"/>
+              </radialGradient>
+              <radialGradient id="animalCytoGrad" cx="50%" cy="50%" r="55%">
+                <stop offset="0%" stop-color="#eff6ff"/>
+                <stop offset="100%" stop-color="#dbeafe"/>
+              </radialGradient>
+              <!-- 液泡漸層 -->
+              <linearGradient id="vacuoleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.92"/>
+                <stop offset="100%" stop-color="#bae6fd" stop-opacity="0.95"/>
+              </linearGradient>
+              <!-- 細胞核漸層 -->
+              <radialGradient id="nucleusGrad" cx="40%" cy="40%" r="60%">
+                <stop offset="0%" stop-color="#c084fc"/>
+                <stop offset="100%" stop-color="#7e22ce"/>
+              </radialGradient>
+            </defs>
+
+            <!-- ==============================================================
+                 圖層 1：植物細胞（多邊形細胞壁 + 大型中央液泡 + 葉綠體）
+                 ============================================================== -->
+            <g id="plantLayer">
+              <!-- 1. 細胞壁 (植物特有) -->
+              <g class="svg-organelle is-diff-structure" data-org="cell_wall">
+                <polygon points="95,38 585,38 638,118 638,342 585,422 95,422 42,342 42,118"
+                         fill="#15803d" stroke="#14532d" stroke-width="4" stroke-linejoin="round"/>
+                <!-- 原生質絲通道示意 -->
+                <line x1="42" y1="230" x2="64" y2="230" stroke="#fef08a" stroke-width="5"/>
+                <line x1="616" y1="230" x2="638" y2="230" stroke="#fef08a" stroke-width="5"/>
+                <line x1="340" y1="38" x2="340" y2="58" stroke="#fef08a" stroke-width="5"/>
+              </g>
+
+              <!-- 2. 細胞膜 (緊貼細胞壁內側) -->
+              <g class="svg-organelle" data-org="cell_membrane">
+                <polygon points="105,52 575,52 622,124 622,336 575,408 105,408 58,336 58,124"
+                         fill="url(#plantCytoGrad)" stroke="#eab308" stroke-width="4.5" stroke-linejoin="round"/>
+              </g>
+
+              <!-- 3. 大型中央液泡 (植物特有，佔據右側中央並將細胞核擠向左側) -->
+              <g class="svg-organelle is-diff-structure" data-org="central_vacuole">
+                <path d="M 305,95 C 395,82 525,105 545,175 C 562,240 545,335 465,355 C 385,375 300,345 292,265 C 285,195 270,105 305,95 Z"
+                      fill="url(#vacuoleGrad)" stroke="#0284c7" stroke-width="3"/>
+                <path d="M 335,125 Q 410,115 475,145" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.75"/>
+              </g>
+
+              <!-- 4. 細胞核與核仁 (被液泡擠向偏左側) -->
+              <g class="svg-organelle" data-org="nucleus">
+                <circle cx="178" cy="215" r="54" fill="url(#nucleusGrad)" stroke="#581c87" stroke-width="3.5" stroke-dasharray="10 3"/>
+                <!-- 核仁 -->
+                <circle cx="172" cy="210" r="18" fill="#4c1d95" opacity="0.9"/>
+                <!-- 染色質細絲 -->
+                <path d="M 150,235 Q 175,245 202,230 M 192,185 Q 208,205 198,222" fill="none" stroke="#f3e8ff" stroke-width="1.8" opacity="0.8"/>
+              </g>
+
+              <!-- 5. 內質網 (環繞細胞核外側) -->
+              <g class="svg-organelle" data-org="er">
+                <path d="M 118,175 C 95,195 95,235 118,258 C 132,272 150,282 175,282" fill="none" stroke="#db2777" stroke-width="6" stroke-linecap="round"/>
+                <path d="M 106,188 C 84,205 84,230 106,248 C 118,260 135,268 156,268" fill="none" stroke="#f472b6" stroke-width="4.5" stroke-linecap="round"/>
+                <path d="M 225,165 C 248,180 255,215 242,245" fill="none" stroke="#db2777" stroke-width="5.5" stroke-linecap="round"/>
+              </g>
+
+              <!-- 6. 葉綠體 x2 (植物特有，含類囊體基粒堆疊) -->
+              <g class="svg-organelle is-diff-structure" data-org="chloroplast">
+                <!-- 左上葉綠體 -->
+                <g transform="translate(215, 96) rotate(-14)">
+                  <ellipse cx="0" cy="0" rx="44" ry="22" fill="#22c55e" stroke="#14532d" stroke-width="2.5"/>
+                  <ellipse cx="0" cy="0" rx="38" ry="17" fill="#4ade80"/>
+                  <!-- 類囊體基粒 (Grana) -->
+                  <rect x="-24" y="-9" width="11" height="18" rx="2" fill="#15803d"/>
+                  <rect x="-5" y="-10" width="11" height="20" rx="2" fill="#15803d"/>
+                  <rect x="14" y="-8" width="11" height="16" rx="2" fill="#15803d"/>
+                  <line x1="-18" y1="0" x2="20" y2="0" stroke="#166534" stroke-width="2"/>
+                </g>
+                <!-- 右下葉綠體 -->
+                <g transform="translate(558, 345) rotate(-32)">
+                  <ellipse cx="0" cy="0" rx="42" ry="20" fill="#22c55e" stroke="#14532d" stroke-width="2.5"/>
+                  <ellipse cx="0" cy="0" rx="36" ry="15" fill="#4ade80"/>
+                  <rect x="-22" y="-8" width="10" height="16" rx="2" fill="#15803d"/>
+                  <rect x="-4" y="-9" width="10" height="18" rx="2" fill="#15803d"/>
+                  <rect x="13" y="-7" width="10" height="14" rx="2" fill="#15803d"/>
+                </g>
+              </g>
+
+              <!-- 7. 粒線體 x2 (雙層膜與內膜褶皺嵴) -->
+              <g class="svg-organelle" data-org="mitochondria">
+                <!-- 左下粒線體 -->
+                <g transform="translate(148, 345) rotate(18)">
+                  <ellipse cx="0" cy="0" rx="38" ry="18" fill="#ea580c" stroke="#7c2d12" stroke-width="2.5"/>
+                  <path d="M -28,0 Q -20,-10 -14,0 T 0,0 T 14,0 T 28,0" fill="none" stroke="#ffedd5" stroke-width="3" stroke-linecap="round"/>
+                </g>
+                <!-- 右上粒線體 -->
+                <g transform="translate(568, 118) rotate(35)">
+                  <ellipse cx="0" cy="0" rx="34" ry="16" fill="#ea580c" stroke="#7c2d12" stroke-width="2.5"/>
+                  <path d="M -24,0 Q -17,-9 -11,0 T 0,0 T 11,0 T 24,0" fill="none" stroke="#ffedd5" stroke-width="2.8" stroke-linecap="round"/>
+                </g>
+              </g>
+
+              <!-- 8. 高基氏體 (扁平囊狀堆疊與分泌囊泡) -->
+              <g class="svg-organelle" data-org="golgi">
+                <g transform="translate(245, 348) rotate(-10)">
+                  <path d="M -28,-12 Q 0,-20 28,-12" fill="none" stroke="#d97706" stroke-width="5" stroke-linecap="round"/>
+                  <path d="M -32,-2 Q 0,-10 32,-2" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+                  <path d="M -26,8 Q 0,0 26,8" fill="none" stroke="#d97706" stroke-width="5" stroke-linecap="round"/>
+                  <circle cx="36" cy="-6" r="4" fill="#f59e0b"/>
+                  <circle cx="-35" cy="6" r="3.5" fill="#d97706"/>
+                </g>
+              </g>
+
+              <!-- 9. 核糖體 (無膜顆粒狀小點，分布於細胞質與內質網旁) -->
+              <g class="svg-organelle" data-org="ribosome">
+                <circle cx="110" cy="145" r="4" fill="#0f172a"/>
+                <circle cx="122" cy="138" r="4" fill="#0f172a"/>
+                <circle cx="134" cy="148" r="4" fill="#0f172a"/>
+                <circle cx="95" cy="285" r="4" fill="#0f172a"/>
+                <circle cx="108" cy="296" r="4" fill="#0f172a"/>
+                <circle cx="268" cy="142" r="4" fill="#0f172a"/>
+                <circle cx="585" cy="220" r="4" fill="#0f172a"/>
+                <circle cx="592" cy="235" r="4" fill="#0f172a"/>
+              </g>
+
+              <!-- 植物細胞構造標籤群組 -->
+              <g class="svg-label-group" id="plantLabels" font-size="12" font-weight="700" fill="#0f172a">
+                <rect x="66" y="22" width="54" height="20" rx="4" fill="#ffffff" stroke="#15803d"/>
+                <text x="93" y="36" text-anchor="middle" fill="#15803d">細胞壁</text>
+
+                <rect x="495" y="42" width="54" height="20" rx="4" fill="#ffffff" stroke="#ca8a04"/>
+                <text x="522" y="56" text-anchor="middle" fill="#a16207">細胞膜</text>
+
+                <rect x="375" y="212" width="92" height="22" rx="4" fill="#ffffff" stroke="#0284c7"/>
+                <text x="421" y="227" text-anchor="middle" fill="#0369a1">大型中央液泡</text>
+
+                <rect x="150" y="142" width="56" height="20" rx="4" fill="#ffffff" stroke="#7e22ce"/>
+                <text x="178" y="156" text-anchor="middle" fill="#6b21a8">細胞核</text>
+
+                <rect x="262" y="84" width="54" height="20" rx="4" fill="#ffffff" stroke="#15803d"/>
+                <text x="289" y="98" text-anchor="middle" fill="#15803d">葉綠體</text>
+
+                <rect x="66" y="210" width="54" height="20" rx="4" fill="#ffffff" stroke="#db2777"/>
+                <text x="93" y="224" text-anchor="middle" fill="#be185d">內質網</text>
+
+                <rect x="118" y="370" width="54" height="20" rx="4" fill="#ffffff" stroke="#ea580c"/>
+                <text x="145" y="384" text-anchor="middle" fill="#c2410c">粒線體</text>
+
+                <rect x="218" y="372" width="64" height="20" rx="4" fill="#ffffff" stroke="#d97706"/>
+                <text x="250" y="386" text-anchor="middle" fill="#b45309">高基氏體</text>
+
+                <rect x="74" y="114" width="54" height="20" rx="4" fill="#ffffff" stroke="#334155"/>
+                <text x="101" y="128" text-anchor="middle">核糖體</text>
+              </g>
+            </g>
+
+            <!-- ==============================================================
+                 圖層 2：動物細胞（不規則圓潤細胞膜 + 中心粒 + 溶體 + 小型液泡）
+                 ============================================================== -->
+            <g id="animalLayer" style="display: none;">
+              <!-- 1. 細胞膜 (動物細胞最外層，無細胞壁) -->
+              <g class="svg-organelle" data-org="cell_membrane">
+                <path d="M 165,68 C 265,35 435,38 525,92 C 608,142 622,258 575,342 C 525,422 375,432 255,412 C 145,392 65,322 72,218 C 78,132 108,86 165,68 Z"
+                      fill="url(#animalCytoGrad)" stroke="#2563eb" stroke-width="5"/>
+              </g>
+
+              <!-- 2. 細胞核與核仁 (位於細胞中央偏左) -->
+              <g class="svg-organelle" data-org="nucleus">
+                <circle cx="315" cy="225" r="64" fill="url(#nucleusGrad)" stroke="#581c87" stroke-width="3.5" stroke-dasharray="10 3"/>
+                <circle cx="308" cy="218" r="21" fill="#4c1d95" opacity="0.9"/>
+                <path d="M 282,248 Q 315,260 345,242 M 332,188 Q 352,215 340,235" fill="none" stroke="#f3e8ff" stroke-width="2" opacity="0.85"/>
+              </g>
+
+              <!-- 3. 中心粒 / 中心體 (動物常見/特有，成對互相垂直的圓柱體) -->
+              <g class="svg-organelle is-diff-structure" data-org="centriole" transform="translate(425, 132)">
+                <rect x="-24" y="-18" width="54" height="44" rx="10" fill="#dbeafe" opacity="0.6"/>
+                <!-- 垂直圓柱 -->
+                <rect x="-12" y="-14" width="12" height="28" rx="2" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="2"/>
+                <line x1="-8" y1="-14" x2="-8" y2="14" stroke="#93c5fd" stroke-width="1.5"/>
+                <!-- 水平圓柱 -->
+                <rect x="4" y="-2" width="26" height="12" rx="2" fill="#2563eb" stroke="#1e3a8a" stroke-width="2"/>
+                <line x1="4" y1="2" x2="30" y2="2" stroke="#93c5fd" stroke-width="1.5"/>
+              </g>
+
+              <!-- 4. 溶體 (動物常見胞器，含水解酵素的單層膜小囊泡) -->
+              <g class="svg-organelle is-diff-structure" data-org="lysosome">
+                <circle cx="485" cy="235" r="20" fill="#f43f5e" stroke="#9f1239" stroke-width="2.5"/>
+                <circle cx="480" cy="230" r="4" fill="#ffe4e6"/>
+                <circle cx="491" cy="238" r="3" fill="#ffe4e6"/>
+                <circle cx="483" cy="243" r="3.5" fill="#ffe4e6"/>
+              </g>
+
+              <!-- 5. 小型液泡 (動物細胞僅有小型暫時性液泡，無大型中央液泡) -->
+              <g class="svg-organelle is-diff-structure" data-org="small_vacuole">
+                <circle cx="165" cy="145" r="22" fill="url(#vacuoleGrad)" stroke="#0284c7" stroke-width="2.5"/>
+                <circle cx="445" cy="335" r="18" fill="url(#vacuoleGrad)" stroke="#0284c7" stroke-width="2.5"/>
+              </g>
+
+              <!-- 6. 內質網 (環繞細胞核) -->
+              <g class="svg-organelle" data-org="er">
+                <path d="M 242,175 C 215,200 215,250 242,278 C 258,295 282,305 310,305" fill="none" stroke="#db2777" stroke-width="6" stroke-linecap="round"/>
+                <path d="M 226,192 C 202,212 202,245 226,266 C 242,280 264,290 290,290" fill="none" stroke="#f472b6" stroke-width="4.5" stroke-linecap="round"/>
+                <path d="M 382,178 C 405,202 405,248 382,274" fill="none" stroke="#db2777" stroke-width="5.5" stroke-linecap="round"/>
+              </g>
+
+              <!-- 7. 粒線體 x2 -->
+              <g class="svg-organelle" data-org="mitochondria">
+                <g transform="translate(175, 315) rotate(25)">
+                  <ellipse cx="0" cy="0" rx="42" ry="19" fill="#ea580c" stroke="#7c2d12" stroke-width="2.5"/>
+                  <path d="M -30,0 Q -22,-11 -15,0 T 0,0 T 15,0 T 30,0" fill="none" stroke="#ffedd5" stroke-width="3" stroke-linecap="round"/>
+                </g>
+                <g transform="translate(515, 155) rotate(48)">
+                  <ellipse cx="0" cy="0" rx="36" ry="16" fill="#ea580c" stroke="#7c2d12" stroke-width="2.5"/>
+                  <path d="M -25,0 Q -18,-9 -12,0 T 0,0 T 12,0 T 25,0" fill="none" stroke="#ffedd5" stroke-width="2.8" stroke-linecap="round"/>
+                </g>
+              </g>
+
+              <!-- 8. 高基氏體 -->
+              <g class="svg-organelle" data-org="golgi">
+                <g transform="translate(325, 358) rotate(-6)">
+                  <path d="M -32,-12 Q 0,-21 32,-12" fill="none" stroke="#d97706" stroke-width="5" stroke-linecap="round"/>
+                  <path d="M -36,-2 Q 0,-11 36,-2" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+                  <path d="M -30,8 Q 0,-1 30,8" fill="none" stroke="#d97706" stroke-width="5" stroke-linecap="round"/>
+                  <circle cx="40" cy="-5" r="4" fill="#f59e0b"/>
+                  <circle cx="-38" cy="6" r="3.5" fill="#d97706"/>
+                </g>
+              </g>
+
+              <!-- 9. 核糖體 -->
+              <g class="svg-organelle" data-org="ribosome">
+                <circle cx="245" cy="118" r="4" fill="#0f172a"/>
+                <circle cx="258" cy="112" r="4" fill="#0f172a"/>
+                <circle cx="270" cy="122" r="4" fill="#0f172a"/>
+                <circle cx="132" cy="235" r="4" fill="#0f172a"/>
+                <circle cx="144" cy="248" r="4" fill="#0f172a"/>
+                <circle cx="535" cy="285" r="4" fill="#0f172a"/>
+                <circle cx="546" cy="296" r="4" fill="#0f172a"/>
+              </g>
+
+              <!-- 動物細胞構造標籤群組 -->
+              <g class="svg-label-group" id="animalLabels" font-size="12" font-weight="700" fill="#0f172a">
+                <rect x="275" y="34" width="56" height="20" rx="4" fill="#ffffff" stroke="#2563eb"/>
+                <text x="303" y="48" text-anchor="middle" fill="#1d4ed8">細胞膜</text>
+
+                <rect x="287" y="140" width="56" height="20" rx="4" fill="#ffffff" stroke="#7e22ce"/>
+                <text x="315" y="154" text-anchor="middle" fill="#6b21a8">細胞核</text>
+
+                <rect x="398" y="88" width="56" height="20" rx="4" fill="#ffffff" stroke="#1d4ed8"/>
+                <text x="426" y="102" text-anchor="middle" fill="#1d4ed8">中心粒</text>
+
+                <rect x="462" y="262" width="48" height="20" rx="4" fill="#ffffff" stroke="#e11d48"/>
+                <text x="486" y="276" text-anchor="middle" fill="#be123c">溶體</text>
+
+                <rect x="132" y="102" width="66" height="20" rx="4" fill="#ffffff" stroke="#0284c7"/>
+                <text x="165" y="116" text-anchor="middle" fill="#0369a1">小型液泡</text>
+
+                <rect x="162" y="218" width="54" height="20" rx="4" fill="#ffffff" stroke="#db2777"/>
+                <text x="189" y="232" text-anchor="middle" fill="#be185d">內質網</text>
+
+                <rect x="145" y="344" width="54" height="20" rx="4" fill="#ffffff" stroke="#ea580c"/>
+                <text x="172" y="358" text-anchor="middle" fill="#c2410c">粒線體</text>
+
+                <rect x="295" y="382" width="64" height="20" rx="4" fill="#ffffff" stroke="#d97706"/>
+                <text x="327" y="396" text-anchor="middle" fill="#b45309">高基氏體</text>
+
+                <rect x="232" y="84" width="54" height="20" rx="4" fill="#ffffff" stroke="#334155"/>
+                <text x="259" y="98" text-anchor="middle">核糖體</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 構造即時解析卡 (Instant Inspector) -->
+        <div class="inspector-card" id="inspectorCard">
+          <!-- 跨物種切換對比友善提示盒 -->
+          <div class="missing-notice hidden" id="missingNotice"></div>
+
+          <div class="inspector-header">
+            <h3 class="inspector-title" id="inspTitle">細胞核（Nucleus）</h3>
+            <span class="status-tag status-common" id="inspBadge">動植物共有</span>
+          </div>
+
+          <div class="inspector-grid">
+            <div class="info-block">
+              <h4>🧬 主要化學組成與結構特徵</h4>
+              <p id="inspStructure"></p>
+            </div>
+            <div class="info-block">
+              <h4>⚙️ 核心生理功能（高中生物課綱重點）</h4>
+              <p id="inspFunction"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==========================================================================
+         下方全寬區域：原理解釋 + 隨堂練習題
+         ========================================================================== -->
+    <div class="bottom-wrapper">
+      <!-- 原理解釋區塊 -->
+      <section class="panel" aria-labelledby="theoryHeading">
+        <div class="panel-header">
+          <h2 class="panel-title" id="theoryHeading">📚 課綱核心原理解釋：真核細胞的架構與分工</h2>
+        </div>
+
+        <div class="theory-grid">
+          <!-- 左側：三大基本構造 -->
+          <div>
+            <h3 style="font-size: 1rem; color: var(--text-main); margin-bottom: 0.75rem;">一、真核細胞的三大基本構造</h3>
+            <div class="pillar-list">
+              <div class="pillar-card">
+                <h4>1. 細胞膜（Plasma Membrane）—— 門戶與通訊介面</h4>
+                <p>符合<strong>流體鑲嵌模型</strong>，以雙層磷脂質為主要骨架，鑲嵌蛋白質與膽固醇（動物細胞）。具有<strong>選擇通透性</strong>，能控制物質進出細胞並接收外界化學訊號。</p>
+              </div>
+              <div class="pillar-card">
+                <h4>2. 細胞質（Cytoplasm）—— 代謝與胞器分工工場</h4>
+                <p>包含膠狀的<strong>細胞質液</strong>與各種<strong>胞器</strong>。真核細胞利用內膜系統（雙層膜：細胞核、粒線體、葉綠體；單層膜：內質網、高基氏體、液泡、溶體）將不同化學反應區隔開來，避免互相干擾並提升代謝效率。</p>
+              </div>
+              <div class="pillar-card">
+                <h4>3. 細胞核（Nucleus）—— 遺傳與代謝控制中心</h4>
+                <p>具有<strong>雙層核膜</strong>與核孔，內部含有攜帶遺傳訊息的<strong>染色質（DNA 與蛋白質）</strong>以及負責合成核糖體 RNA 的<strong>核仁</strong>，調控細胞的生長、代謝與分裂。</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右側：植物 vs 動物細胞比較表 -->
+          <div>
+            <h3 style="font-size: 1rem; color: var(--text-main); margin-bottom: 0.75rem;">二、植物細胞 vs. 動物細胞關鍵構造比較表</h3>
+            <div class="table-responsive">
+              <table class="comp-table">
+                <thead>
+                  <tr>
+                    <th style="width: 22%;">構造名稱</th>
+                    <th style="width: 18%;">植物細胞</th>
+                    <th style="width: 18%;">動物細胞</th>
+                    <th>結構與功能差異重點</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>細胞壁</strong></td>
+                    <td><span class="yes-plant">✔ 有</span></td>
+                    <td><span class="no-cell">✘ 無</span></td>
+                    <td>位於細胞膜外層，主要由<strong>纖維素</strong>組成，具全透性，提供支持與保護並防止細胞吸水脹破。</td>
+                  </tr>
+                  <tr>
+                    <td><strong>葉綠體</strong></td>
+                    <td><span class="yes-plant">✔ 有（綠色部位）</span></td>
+                    <td><span class="no-cell">✘ 無</span></td>
+                    <td>雙層膜胞器，內含類囊體與葉綠素，行光合作用合成葡萄糖（註：植物根部表皮細胞無葉綠體）。</td>
+                  </tr>
+                  <tr>
+                    <td><strong>液泡</strong></td>
+                    <td><span class="yes-plant">✔ 大型中央液泡</span></td>
+                    <td><span class="yes-animal">✔ 僅小型液泡</span></td>
+                    <td>成熟植物細胞常具單一大型中央液泡，儲存水分、無機鹽與花青素，並維持細胞膨壓；動物僅具小型液泡。</td>
+                  </tr>
+                  <tr>
+                    <td><strong>中心粒</strong></td>
+                    <td><span class="no-cell">✘ 無（高等植物）</span></td>
+                    <td><span class="yes-animal">✔ 有（成對）</span></td>
+                    <td>無膜構造，由微管組成，位於中心體內，參與動物細胞有絲分裂與減數分裂時紡錘絲的形成。</td>
+                  </tr>
+                  <tr>
+                    <td><strong>溶體</strong></td>
+                    <td><span class="no-cell">✘ 一般無典型溶體</span></td>
+                    <td><span class="yes-animal">✔ 有</span></td>
+                    <td>單層膜囊泡，內含多種酸性水解酵素，負責細胞內消化、分解老舊胞器與吞噬入侵病原體。</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 隨堂一題練習 -->
+      <section class="panel quiz-panel" aria-labelledby="quizHeading">
+        <div class="panel-header">
+          <h2 class="panel-title" id="quizHeading">✍️ 隨堂檢核：顯微鏡未知標本推理練習</h2>
+        </div>
+
+        <div class="quiz-stem">
+          某生在生物實驗課使用電子顯微鏡觀察一種未知的真核生物細胞標本，觀察結果顯示該細胞<strong>「具有細胞壁與粒線體，但完全找不到葉綠體與中心粒」</strong>。根據高中生物所學的細胞構造知識，此細胞最可能來自下列哪一種組織？
+        </div>
+
+        <form id="quizForm" novalidate>
+          <div class="quiz-options">
+            <label class="quiz-opt">
+              <input type="radio" name="bioQ" value="A">
+              <span><strong>(A)</strong> 榕樹的成熟根部皮層細胞</span>
+            </label>
+            <label class="quiz-opt">
+              <input type="radio" name="bioQ" value="B">
+              <span><strong>(B)</strong> 水蘊草的綠色葉片葉肉細胞</span>
+            </label>
+            <label class="quiz-opt">
+              <input type="radio" name="bioQ" value="C">
+              <span><strong>(C)</strong> 人類的口腔黏膜上皮細胞</span>
+            </label>
+            <label class="quiz-opt">
+              <input type="radio" name="bioQ" value="D">
+              <span><strong>(D)</strong> 藍綠菌（藍綠藻）的營養細胞</span>
+            </label>
+          </div>
+
+          <div class="quiz-btns">
+            <button type="submit" class="btn btn-theme">✅ 送出答案</button>
+            <button type="button" class="btn btn-secondary" id="resetQuizBtn">↺ 重設題目</button>
+          </div>
+        </form>
+
+        <div class="quiz-feedback" id="quizFeedback" role="alert"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    /* ==========================================================================
+       JavaScript 互動邏輯（純原生 ES6+，零外部依賴）
+       ========================================================================== */
+
+    // 1. 完整細胞構造資料庫（涵蓋共有、植物特有與動物常見/特有構造）
+    const ORGANELLES = {
+      nucleus: {
+        id: 'nucleus',
+        name: '細胞核（Nucleus）',
+        presence: 'common', // 'common' | 'plant' | 'animal'
+        badgeText: '動植物共有',
+        inPlant: true,
+        inAnimal: true,
+        structure: '由雙層核膜包圍（膜上有核孔可管制大分子進出），內部含染色質（DNA 與組蛋白組成）及 1 至多個無膜的核仁。',
+        func: '細胞的遺傳與代謝控制中心。DNA 攜帶遺傳訊息並轉錄出 RNA 調控蛋白質合成；核仁則負責合成核糖體 RNA（rRNA）並組裝核糖體次單元。'
+      },
+      cell_membrane: {
+        id: 'cell_membrane',
+        name: '細胞膜（Plasma Membrane）',
+        presence: 'common',
+        badgeText: '動植物共有',
+        inPlant: true,
+        inAnimal: true,
+        structure: '符合「流體鑲嵌模型」，以雙層磷脂質為基本骨架，並鑲嵌多種膜蛋白與醣類（動物細胞膜另含膽固醇以調節流動性）。',
+        func: '界定細胞內外環境，具有「選擇通透性」，透過擴散、運輸蛋白或胞吞/胞吐作用管制物質進出，並進行細胞辨識與訊息傳遞。'
+      },
+      mitochondria: {
+        id: 'mitochondria',
+        name: '粒線體（Mitochondria）',
+        presence: 'common',
+        badgeText: '動植物共有',
+        inPlant: true,
+        inAnimal: true,
+        structure: '雙層膜胞器，外膜平滑，內膜向內高度褶皺形成「嵴（Cristae）」以增加表面積，內部基質含有呼吸作用酵素與自身的環狀 DNA 及核糖體。',
+        func: '細胞進行「有氧呼吸」的主要場所，能將葡萄糖等有機物氧化分解並產生大量 ATP 能量，被稱為細胞的「能量工廠」。'
+      },
+      er: {
+        id: 'er',
+        name: '內質網（Endoplasmic Reticulum, ER）',
+        presence: 'common',
+        badgeText: '動植物共有',
+        inPlant: true,
+        inAnimal: true,
+        structure: '與外層核膜相連的單層膜網狀管道系統，分為表面附著核糖體的「粗糙型內質網（rER）」與無核糖體的「平滑型內質網（sER）」。',
+        func: '細胞內的物質運輸通道。粗糙型內質網協助修飾與運輸新合成的蛋白質；平滑型內質網則負責脂質（如磷脂質、固醇類激素）合成與解毒作用。'
+      },
+      golgi: {
+        id: 'golgi',
+        name: '高基氏體（Golgi Apparatus）',
+        presence: 'common',
+        badgeText: '動植物共有',
+        inPlant: true,
+        inAnimal: true,
+        structure: '由數個扁平單層膜囊（池）平行堆疊而成，兩端常出芽形成許多小型分泌囊泡。',
+        func: '細胞的「加工與物流中心」。接收來自內質網的蛋白質與脂質，進行修飾（如醣基化）、分類與包裝，再以囊泡形式運往細胞膜分泌或送至其他胞器。'
+      },
+      ribosome: {
+        id: 'ribosome',
+        name: '核糖體（Ribosome）',
+        presence: 'common',
+        badgeText: '動植物共有（無膜）',
+        inPlant: true,
+        inAnimal: true,
+        structure: '不具膜結構的微小顆粒，由核糖體 RNA（rRNA）與蛋白質構成大、小兩個次單元，游離於細胞質液中或附著於粗糙型內質網上。',
+        func: '細胞內「合成蛋白質」的場所（進行轉譯作用，將 mRNA 上的遺傳密碼轉譯為多肽鏈）。'
+      },
+      cell_wall: {
+        id: 'cell_wall',
+        name: '細胞壁（Cell Wall）',
+        presence: 'plant',
+        badgeText: '植物細胞特有',
+        inPlant: true,
+        inAnimal: false,
+        structure: '位於植物細胞膜外側的堅韌外殼，主要由「纖維素」多醣纖維交織而成，壁上具有「原生質絲」供相鄰植物細胞溝通。',
+        func: '具有「全透性」（不篩選物質進出），主要提供機械性支持、維持細胞固定形狀，並保護植物細胞在低張溶液中吸水時不致脹破。',
+        missingInAnimalMsg: '動物細胞<strong>不具有細胞壁</strong>，最外層直接由具彈性的細胞膜包圍，因此動物細胞形態較多變，且置於純水中容易因吸水過多而脹破。'
+      },
+      chloroplast: {
+        id: 'chloroplast',
+        name: '葉綠體（Chloroplast）',
+        presence: 'plant',
+        badgeText: '植物細胞特有',
+        inPlant: true,
+        inAnimal: false,
+        structure: '雙層膜胞器，內部有許多扁平膜狀囊（類囊體）堆疊成「基粒（Grana）」，膜上含葉綠素等光合色素；基質中含固碳酵素及自身的環狀 DNA 與核糖體。',
+        func: '植物進行「光合作用」的場所，能吸收太陽能將二氧化碳與水轉化為葡萄糖並釋放氧氣（註：植物根部等不見光組織不含葉綠體）。',
+        missingInAnimalMsg: '動物細胞<strong>不具有葉綠體</strong>，無法自行行光合作用製造有機養分，必須透過攝食獲取能量（屬於異營生物）。'
+      },
+      central_vacuole: {
+        id: 'central_vacuole',
+        name: '大型中央液泡（Central Vacuole）',
+        presence: 'plant',
+        badgeText: '植物細胞特有',
+        inPlant: true,
+        inAnimal: false,
+        structure: '單層膜囊狀構造，在成熟植物細胞中常佔據細胞體積的 50%～90%，將細胞核與細胞質推擠至細胞邊緣。',
+        func: '儲存水分、無機鹽、水溶性色素（如花青素）及代謝廢物；能吸收水分產生「膨壓」，支撐草本植物的莖與葉片保持挺立。',
+        missingInAnimalMsg: '動物細胞<strong>不具有大型中央液泡</strong>，僅有體積小且數量不定的「小型液泡」，因此已為您自動對照動物細胞中的小型液泡構造。',
+        fallbackTo: 'small_vacuole'
+      },
+      small_vacuole: {
+        id: 'small_vacuole',
+        name: '小型液泡（Small Vacuoles）',
+        presence: 'animal',
+        badgeText: '動物細胞形式',
+        inPlant: false,
+        inAnimal: true,
+        structure: '單層膜包圍的小型囊泡，體積遠小於植物細胞的中央液泡，分散於動物細胞質中。',
+        func: '暫時儲存水分、養分或代謝廢物，協助胞內物質運輸（如食泡）。',
+        missingInPlantMsg: '成熟植物細胞中的小液泡會互相融合，形成佔據中央大部分空間的<strong>「大型中央液泡」</strong>，已為您自動切換對照。',
+        fallbackTo: 'central_vacuole'
+      },
+      centriole: {
+        id: 'centriole',
+        name: '中心粒（Centriole）',
+        presence: 'animal',
+        badgeText: '動物常見（高等植物無）',
+        inPlant: false,
+        inAnimal: true,
+        structure: '不具膜構造，由微管蛋白質排列成 9 組三聯微管圓筒狀，通常成對且互相垂直排列於細胞核附近的「中心體」區域。',
+        func: '參與動物細胞分裂（有絲分裂與減數分裂）時紡錘絲的形成與排列，協助染色體平均分配至兩個子細胞；亦參與纖毛與鞭毛的形成。',
+        missingInPlantMsg: '高等植物細胞<strong>不具有中心粒</strong>，但植物細胞分裂時仍可由細胞質中的微管組織中心直接形成紡錘絲完成分裂。'
+      },
+      lysosome: {
+        id: 'lysosome',
+        name: '溶體（Lysosome）',
+        presence: 'animal',
+        badgeText: '動物常見胞器',
+        inPlant: false,
+        inAnimal: true,
+        structure: '由高基氏體出芽形成的單層膜囊泡，內部含有數十種酸性水解酵素，能分解蛋白質、脂質、醣類與核酸。',
+        func: '負責細胞內消化作用：分解吞噬進來的病原體（如白血球吞噬細菌）、清除細胞內老舊受損的胞器（胞器更新），以及參與細胞凋亡。',
+        missingInPlantMsg: '高等植物細胞<strong>一般不具有典型的溶體</strong>，其分解大分子與回收老舊胞器的功能主要由「大型中央液泡」內的水解酵素取代。'
+      }
+    };
+
+    // 2. 機能配對練習題庫（5 道核心配對題）
+    const MATCH_QUESTIONS = [
+      {
+        id: 'm1',
+        clue: '【題 1】雙層膜胞器，內膜高度褶皺形成「嵴」，為有氧呼吸產生 ATP 的能量工廠：',
+        answer: 'mitochondria'
+      },
+      {
+        id: 'm2',
+        clue: '【題 2】由扁平單層膜囊堆疊而成，負責修飾、分類與包裝蛋白質並形成分泌囊泡：',
+        answer: 'golgi'
+      },
+      {
+        id: 'm3',
+        clue: '【題 3】由纖維素組成、具全透性的植物特有構造，可維持細胞形狀並防止吸水脹破：',
+        answer: 'cell_wall'
+      },
+      {
+        id: 'm4',
+        clue: '【題 4】不具膜構造的微小顆粒，為細胞內進行轉譯作用、合成蛋白質的場所：',
+        answer: 'ribosome'
+      },
+      {
+        id: 'm5',
+        clue: '【題 5】動物細胞常見的單層膜囊泡，內含多種酸性水解酵素以分解老舊胞器與病原體：',
+        answer: 'lysosome'
+      }
+    ];
+
+    // 選項清單（供配對下拉選單使用）
+    const MATCH_OPTIONS = [
+      { value: '', label: '-- 請選擇對應的細胞構造 --' },
+      { value: 'nucleus', label: '細胞核' },
+      { value: 'cell_membrane', label: '細胞膜' },
+      { value: 'cell_wall', label: '細胞壁' },
+      { value: 'chloroplast', label: '葉綠體' },
+      { value: 'mitochondria', label: '粒線體' },
+      { value: 'er', label: '內質網' },
+      { value: 'golgi', label: '高基氏體' },
+      { value: 'ribosome', label: '核糖體' },
+      { value: 'central_vacuole', label: '大型中央液泡' },
+      { value: 'centriole', label: '中心粒' },
+      { value: 'lysosome', label: '溶體' }
+    ];
+
+    // 3. 應用程式狀態
+    let currentCellType = 'plant'; // 'plant' | 'animal'
+    let currentMode = 'explore';   // 'explore' | 'match'
+    let selectedOrganelleId = 'nucleus';
+    let showLabels = true;
+    let highlightDiff = false;
+    let pendingCrossNotice = ''; // 儲存跨細胞切換時的友善提示
+
+    // 4. 更新左側構造按鈕網格
+    function renderOrganelleButtons() {
+      const grid = document.getElementById('organelleBtnGrid');
+      const countLabel = document.getElementById('listCountLabel');
+      grid.innerHTML = '';
+
+      const availableList = Object.values(ORGANELLES).filter(org =>
+        currentCellType === 'plant' ? org.inPlant : org.inAnimal
+      );
+
+      countLabel.textContent = `點擊構造檢視詳細解析（目前細胞共 ${availableList.length} 項）：`;
+
+      availableList.forEach(org => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `org-btn ${org.id === selectedOrganelleId ? 'selected' : ''}`;
+        btn.setAttribute('data-org-btn', org.id);
+
+        let badgeClass = 'badge-common';
+        let shortTag = '共有';
+        if (org.presence === 'plant') {
+          badgeClass = 'badge-plant';
+          shortTag = '植物特有';
+        } else if (org.presence === 'animal') {
+          badgeClass = 'badge-animal';
+          shortTag = '動物特徵';
+        }
+
+        btn.innerHTML = `
+          <span>${org.name.split('（')[0]}</span>
+          <span class="org-badge ${badgeClass}">${shortTag}</span>
+        `;
+
+        btn.addEventListener('click', () => {
+          pendingCrossNotice = '';
+          selectOrganelle(org.id);
+        });
+
+        grid.appendChild(btn);
+      });
+    }
+
+    // 5. 選取構造並雙向更新 SVG 高亮與右側即時解析卡
+    function selectOrganelle(orgId) {
+      selectedOrganelleId = orgId;
+      const org = ORGANELLES[orgId];
+      if (!org) return;
+
+      // 更新左側按鈕高亮
+      document.querySelectorAll('.org-btn').forEach(btn => {
+        btn.classList.toggle('selected', btn.getAttribute('data-org-btn') === orgId);
+      });
+
+      // 更新 SVG 圖形高亮
+      document.querySelectorAll('.svg-organelle').forEach(el => {
+        el.classList.toggle('active-org', el.getAttribute('data-org') === orgId);
+      });
+
+      // 更新右側解析卡內容
+      const inspTitle = document.getElementById('inspTitle');
+      const inspBadge = document.getElementById('inspBadge');
+      const inspStructure = document.getElementById('inspStructure');
+      const inspFunction = document.getElementById('inspFunction');
+      const missingNotice = document.getElementById('missingNotice');
+
+      inspTitle.textContent = org.name;
+      inspBadge.textContent = org.badgeText;
+      inspBadge.className = 'status-tag ' + (
+        org.presence === 'plant' ? 'status-plant' :
+        org.presence === 'animal' ? 'status-animal' : 'status-common'
+      );
+
+      inspStructure.textContent = org.structure;
+      inspFunction.textContent = org.func;
+
+      if (pendingCrossNotice) {
+        missingNotice.innerHTML = pendingCrossNotice;
+        missingNotice.classList.remove('hidden');
+      } else {
+        missingNotice.classList.add('hidden');
+        missingNotice.innerHTML = '';
+      }
+    }
+
+    // 6. 切換植物 / 動物細胞（包含智慧跨物種對比提示）
+    function switchCellType(newType) {
+      if (currentCellType === newType) return;
+      const prevOrg = ORGANELLES[selectedOrganelleId];
+      currentCellType = newType;
+
+      // 更新主題色彩與按鈕狀態
+      document.body.className = newType === 'plant' ? 'theme-plant' : 'theme-animal';
+      document.getElementById('btnPlantCell').className = `type-btn ${newType === 'plant' ? 'active-plant' : ''}`;
+      document.getElementById('btnAnimalCell').className = `type-btn ${newType === 'animal' ? 'active-animal' : ''}`;
+
+      // 切換 SVG 圖層與標題
+      document.getElementById('plantLayer').style.display = newType === 'plant' ? 'block' : 'none';
+      document.getElementById('animalLayer').style.display = newType === 'animal' ? 'block' : 'none';
+      document.getElementById('stageCaption').innerHTML = newType === 'plant'
+        ? '<strong>目前標本：植物細胞</strong>（直接點擊圖中構造可查看功能）'
+        : '<strong>目前標本：動物細胞</strong>（直接點擊圖中構造可查看功能）';
+
+      // 檢查原本選中的構造在目標細胞中是否存在
+      const existsInTarget = newType === 'plant' ? prevOrg.inPlant : prevOrg.inAnimal;
+      if (!existsInTarget) {
+        const diffMsg = newType === 'animal' ? prevOrg.missingInAnimalMsg : prevOrg.missingInPlantMsg;
+        const targetId = prevOrg.fallbackTo || 'nucleus';
+        const targetOrgName = ORGANELLES[targetId].name;
+        pendingCrossNotice = `💡 <strong>跨細胞對比提示：</strong>${diffMsg}<br>（系統已自動為您切換顯示「<strong>${targetOrgName}</strong>」供對照觀察）`;
+        selectedOrganelleId = targetId;
+      } else {
+        pendingCrossNotice = '';
+      }
+
+      renderOrganelleButtons();
+      selectOrganelle(selectedOrganelleId);
+    }
+
+    // 7. 渲染機能配對練習列表
+    function renderMatchingQuestions() {
+      const list = document.getElementById('matchingList');
+      list.innerHTML = '';
+
+      MATCH_QUESTIONS.forEach(q => {
+        const item = document.createElement('div');
+        item.className = 'match-item';
+        item.id = `box_${q.id}`;
+
+        const optionsHtml = MATCH_OPTIONS.map(opt =>
+          `<option value="${opt.value}">${opt.label}</option>`
+        ).join('');
+
+        item.innerHTML = `
+          <div class="match-clue">${q.clue}</div>
+          <select class="match-select" id="sel_${q.id}" aria-label="${q.clue}">
+            ${optionsHtml}
+          </select>
+          <div class="match-feedback-line" id="fb_${q.id}"></div>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    // 批改機能配對練習（含輸入檢查）
+    document.getElementById('submitMatchBtn').addEventListener('click', () => {
+      const summaryBox = document.getElementById('matchSummary');
+      let unansweredCount = 0;
+
+      MATCH_QUESTIONS.forEach(q => {
+        const val = document.getElementById(`sel_${q.id}`).value;
+        if (!val) unansweredCount++;
+      });
+
+      // 輸入檢查：若有未作答項目，提醒先完成所有配對
+      if (unansweredCount > 0) {
+        summaryBox.className = 'match-summary show';
+        summaryBox.style.background = 'var(--danger-bg)';
+        summaryBox.style.border = '1.5px solid var(--danger-border)';
+        summaryBox.style.color = 'var(--danger-text)';
+        summaryBox.textContent = `⚠️ 輸入檢查提醒：尚有 ${unansweredCount} 題未選擇對應構造，請全部選好後再送出批改！`;
+        return;
+      }
+
+      let score = 0;
+      MATCH_QUESTIONS.forEach(q => {
+        const selEl = document.getElementById(`sel_${q.id}`);
+        const boxEl = document.getElementById(`box_${q.id}`);
+        const fbEl = document.getElementById(`fb_${q.id}`);
+        const userAns = selEl.value;
+
+        if (userAns === q.answer) {
+          score++;
+          boxEl.className = 'match-item is-correct';
+          fbEl.style.color = '#15803d';
+          fbEl.textContent = '✅ 配對正確！';
+        } else {
+          boxEl.className = 'match-item is-wrong';
+          fbEl.style.color = '#b91c1c';
+          const correctName = ORGANELLES[q.answer].name.split('（')[0];
+          fbEl.textContent = `❌ 配對錯誤，正確構造為「${correctName}」。`;
+        }
+      });
+
+      summaryBox.className = 'match-summary show';
+      if (score === MATCH_QUESTIONS.length) {
+        summaryBox.style.background = 'var(--plant-light)';
+        summaryBox.style.border = '1.5px solid var(--plant-border)';
+        summaryBox.style.color = 'var(--plant-dark)';
+        summaryBox.textContent = `🎉 太棒了！5 題全對（100 分），你已完全掌握各大胞器的核心生理功能！`;
+      } else {
+        summaryBox.style.background = 'var(--warn-bg)';
+        summaryBox.style.border = '1.5px solid var(--warn-border)';
+        summaryBox.style.color = 'var(--warn-text)';
+        summaryBox.textContent = `📊 配對結果：答對 ${score} / ${MATCH_QUESTIONS.length} 題。請查看上方紅框標示的解析，或切換回「構造探索模式」複習！`;
+      }
+    });
+
+    document.getElementById('resetMatchBtn').addEventListener('click', () => {
+      renderMatchingQuestions();
+      const summaryBox = document.getElementById('matchSummary');
+      summaryBox.className = 'match-summary';
+      summaryBox.textContent = '';
+    });
+
+    // 8. 綁定 SVG 構造直接點擊互動
+    document.querySelectorAll('.svg-organelle').forEach(el => {
+      el.addEventListener('click', () => {
+        const orgId = el.getAttribute('data-org');
+        pendingCrossNotice = '';
+        selectOrganelle(orgId);
+      });
+    });
+
+    // 9. 綁定細胞類型與模式切換事件
+    document.getElementById('btnPlantCell').addEventListener('click', () => switchCellType('plant'));
+    document.getElementById('btnAnimalCell').addEventListener('click', () => switchCellType('animal'));
+
+    document.getElementById('tabExplore').addEventListener('click', function () {
+      currentMode = 'explore';
+      this.classList.add('active');
+      this.setAttribute('aria-selected', 'true');
+      const tabMatch = document.getElementById('tabMatch');
+      tabMatch.classList.remove('active');
+      tabMatch.setAttribute('aria-selected', 'false');
+
+      document.getElementById('explorePanel').style.display = 'block';
+      document.getElementById('matchPanel').style.display = 'none';
+    });
+
+    document.getElementById('tabMatch').addEventListener('click', function () {
+      currentMode = 'match';
+      this.classList.add('active');
+      this.setAttribute('aria-selected', 'true');
+      const tabExplore = document.getElementById('tabExplore');
+      tabExplore.classList.remove('active');
+      tabExplore.setAttribute('aria-selected', 'false');
+
+      document.getElementById('explorePanel').style.display = 'none';
+      document.getElementById('matchPanel').style.display = 'block';
+    });
+
+    // 10. 輔助顯示開關（標籤與差異構造高亮）
+    document.getElementById('chkShowLabels').addEventListener('change', function () {
+      showLabels = this.checked;
+      document.querySelectorAll('.svg-label-group').forEach(grp => {
+        grp.classList.toggle('hidden-labels', !showLabels);
+      });
+    });
+
+    document.getElementById('chkHighlightDiff').addEventListener('change', function () {
+      highlightDiff = this.checked;
+      document.getElementById('svgStage').classList.toggle('diff-highlight', highlightDiff);
+    });
+
+    // 11. 操作說明折疊與全部重設
+    document.getElementById('toggleGuideBtn').addEventListener('click', function () {
+      const guideBox = document.getElementById('guideBox');
+      const isHidden = guideBox.classList.toggle('hidden');
+      this.textContent = isHidden ? '📖 顯示操作說明' : '📖 隱藏操作說明';
+      this.setAttribute('aria-expanded', String(!isHidden));
+    });
+
+    document.getElementById('resetAllBtn').addEventListener('click', () => {
+      // 重設細胞類型與選取構造
+      pendingCrossNotice = '';
+      currentCellType = 'animal'; // 先設為 animal 讓 switchCellType('plant') 完整觸發重繪
+      switchCellType('plant');
+      selectOrganelle('nucleus');
+
+      // 重設輔助開關
+      document.getElementById('chkShowLabels').checked = true;
+      document.querySelectorAll('.svg-label-group').forEach(grp => grp.classList.remove('hidden-labels'));
+      document.getElementById('chkHighlightDiff').checked = false;
+      document.getElementById('svgStage').classList.remove('diff-highlight');
+
+      // 切回構造探索模式並清空配對與隨堂題
+      document.getElementById('tabExplore').click();
+      document.getElementById('resetMatchBtn').click();
+      document.getElementById('resetQuizBtn').click();
+    });
+
+    // 12. 隨堂練習題（輸入檢查 + 概念回饋 + 重設）
+    const quizForm = document.getElementById('quizForm');
+    const quizFeedback = document.getElementById('quizFeedback');
+
+    quizForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const selected = quizForm.querySelector('input[name="bioQ"]:checked');
+
+      // 輸入檢查
+      if (!selected) {
+        quizFeedback.className = 'quiz-feedback show fb-error';
+        quizFeedback.innerHTML = '⚠️ <strong>輸入檢查提醒：</strong>請先選擇一個選項再送出答案！';
+        return;
+      }
+
+      const val = selected.value;
+      if (val === 'A') {
+        quizFeedback.className = 'quiz-feedback show fb-correct';
+        quizFeedback.innerHTML = `
+          <strong>🎉 答對了！正確答案是 (A) 榕樹的成熟根部皮層細胞</strong><br>
+          <strong>課本觀念解析：</strong><br>
+          1. <strong>具有細胞壁且缺乏中心粒</strong>：說明此標本屬於<strong>高等植物細胞</strong>（排除動物細胞的 C）。<br>
+          2. <strong>具有粒線體</strong>：所有活的真核細胞都需要粒線體進行有氧呼吸產生 ATP（亦排除原核生物的 D 藍綠菌，藍綠菌無膜狀胞器）。<br>
+          3. <strong>缺乏葉綠體</strong>：植物僅有見光行光合作用的綠色部位（如葉肉細胞）才具有葉綠體；生長在土壤中的<strong>根部細胞</strong>不見光，因此<strong>不具有葉綠體</strong>，但仍保有細胞壁與粒線體！
+        `;
+      } else {
+        const wrongReasons = {
+          B: '選項 (B) 錯誤：水蘊草的綠色葉片葉肉細胞需要行光合作用，因此細胞內含有大量<strong>葉綠體</strong>，與題目「完全找不到葉綠體」不符。',
+          C: '選項 (C) 錯誤：人類口腔黏膜上皮細胞屬於<strong>動物細胞</strong>，動物細胞<strong>沒有細胞壁</strong>，且具有成對的<strong>中心粒</strong>，與題目條件完全相反。',
+          D: '選項 (D) 錯誤：藍綠菌屬於<strong>原核生物</strong>，缺乏核膜及任何膜狀胞器（因此<strong>沒有粒線體</strong>），題幹已明確指出該標本為「真核生物」且具有粒線體。'
+        };
+        quizFeedback.className = 'quiz-feedback show fb-wrong';
+        quizFeedback.innerHTML = `
+          <strong>❌ 再想一想！你選擇了 (${val})</strong><br>
+          ${wrongReasons[val]}<br>
+          <strong>提示：</strong>先根據「有細胞壁、無中心粒」判斷是植物或動物細胞，再思考植物哪個器官不見光、不需要葉綠體？
+        `;
+      }
+    });
+
+    document.getElementById('resetQuizBtn').addEventListener('click', () => {
+      quizForm.reset();
+      quizFeedback.className = 'quiz-feedback';
+      quizFeedback.innerHTML = '';
+    });
+
+    // 初始化實驗室
+    renderOrganelleButtons();
+    selectOrganelle('nucleus');
+    renderMatchingQuestions();
+  </script>
+</body>
+</html>

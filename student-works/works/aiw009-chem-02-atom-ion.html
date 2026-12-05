@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>化學｜原子與離子互動教材</title>
+    <style>
+        :root {
+            --bg-base: #f8fafc;
+            --bg-card: #ffffff;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-light: #dbeafe;
+            --proton-color: #ef4444;
+            --neutron-color: #64748b;
+            --electron-color: #3b82f6;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #cbd5e1;
+            --success: #16a34a;
+            --warning: #d97706;
+            --danger: #dc2626;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            line-height: 1.5;
+            padding: 16px;
+        }
+
+        /* 頂部遊戲化/學習狀態列 */
+        .top-bar {
+            max-width: 1200px;
+            margin: 0 auto 16px auto;
+            background: #1e293b;
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+
+        .top-bar .title {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: #38bdf8;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .top-bar .tag {
+            background: #334155;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-family: monospace;
+            color: #fbbf24;
+        }
+
+        /* 模式切換頁籤 */
+        .tab-menu {
+            max-width: 1200px;
+            margin: 0 auto 16px auto;
+            display: flex;
+            gap: 10px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            background: #e2e8f0;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            cursor: pointer;
+            text-align: center;
+            color: var(--text-muted);
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary-hover);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* 主要雙欄結構 */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        @media (min-width: 880px) {
+            .main-grid {
+                grid-template-columns: 5fr 7fr;
+            }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border: 1px solid var(--border-color);
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid var(--bg-base);
+            padding-bottom: 8px;
+        }
+
+        .instruction-box {
+            background: var(--primary-light);
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 0.88rem;
+            color: #1e40af;
+            margin-bottom: 16px;
+        }
+
+        .instruction-box ul {
+            padding-left: 18px;
+            margin-top: 4px;
+        }
+
+        /* 操作調整控制項 */
+        .particle-control {
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .particle-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .particle-dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .btn-counter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-counter {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: #fff;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+        }
+
+        .btn-counter:hover:not(:disabled) {
+            background: #e2e8f0;
+        }
+
+        .btn-counter:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .counter-val {
+            font-family: monospace;
+            font-size: 1.1rem;
+            font-weight: bold;
+            width: 28px;
+            text-align: center;
+        }
+
+        /* 快捷元素範例按鈕 */
+        .preset-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .preset-btn {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 8px 4px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.15s;
+        }
+
+        .preset-btn:hover {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        /* 右側原子模型與結果顯示區 */
+        .atom-display-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .svg-canvas-wrapper {
+            width: 100%;
+            max-width: 360px;
+            height: 320px;
+            position: relative;
+        }
+
+        #atomSvg {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* 元素符號化學標記 (核種記號) */
+        .nuclide-symbol-card {
+            background: #0f172a;
+            color: #fff;
+            border-radius: 8px;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            margin-top: 10px;
+            width: 100%;
+            justify-content: space-around;
+        }
+
+        .nuclide-box {
+            display: flex;
+            align-items: center;
+            font-family: 'Times New Roman', Times, serif;
+        }
+
+        .nuclide-numbers {
+            display: flex;
+            flex-direction: column;
+            font-size: 0.9rem;
+            text-align: right;
+            line-height: 1.1;
+            margin-right: 4px;
+        }
+
+        .nuclide-element {
+            font-size: 2.2rem;
+            font-weight: bold;
+            line-height: 1;
+        }
+
+        .nuclide-charge {
+            font-size: 1.1rem;
+            vertical-align: super;
+            margin-left: 2px;
+            color: #fbbf24;
+            font-weight: bold;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .badge-neutral { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+        .badge-cation { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+        .badge-anion { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+
+        /* 模型限制警示框 */
+        .model-limit-box {
+            background: #fffbebf5;
+            border: 1px solid #fde68a;
+            border-left: 4px solid #f59e0b;
+            border-radius: 6px;
+            padding: 10px 12px;
+            font-size: 0.82rem;
+            color: #b45309;
+            margin-top: 12px;
+            width: 100%;
+        }
+
+        /* 測驗區與狀態 */
+        .quiz-option {
+            display: block;
+            margin: 8px 0;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+
+        .quiz-option:hover {
+            background-color: #f1f5f9;
+        }
+
+        .quiz-option input {
+            margin-right: 8px;
+        }
+
+        .feedback-box {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 6px;
+            display: none;
+            font-size: 0.88rem;
+        }
+
+        .feedback-success {
+            background-color: #dcfce7;
+            color: #15803d;
+            border: 1px solid #86efac;
+        }
+
+        .feedback-error {
+            background-color: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fca5a5;
+        }
+
+        .btn-reset {
+            background: #64748b;
+            color: #fff;
+            border: none;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .btn-reset:hover {
+            background: #475569;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 頂部學習狀態標題欄 -->
+    <div class="top-bar">
+        <div class="title">
+            <span>⚛️ 化學微觀模擬器：原子、離子與分子幾何結構</span>
+        </div>
+        <div class="tag">HIGH SCHOOL CHEMISTRY</div>
+    </div>
+
+    <!-- 學習單元模式切換 -->
+    <div class="tab-menu">
+        <button class="tab-btn active" id="tabAtom" onclick="switchMode('atom')">1. 原子與離子 (微觀粒子)</button>
+        <button class="tab-btn" id="tabVsepr" onclick="switchMode('vsepr')">2. 分子結構與 VSEPR 模型</button>
+    </div>
+
+    <!-- 模式 1: 原子與離子容器 -->
+    <div class="container" id="atomContainer">
+        <!-- 主要雙欄區 -->
+        <div class="main-grid">
+            
+            <!-- 左欄：1. 操作設定面板 -->
+            <div class="card">
+                <div class="card-title">
+                    <span>1. 粒子數量微調面板</span>
+                    <button class="btn-reset" onclick="resetToAtom(6, 6, 6)">🔄 重置 (碳原子)</button>
+                </div>
+
+                <div class="instruction-box">
+                    <strong>💡 操作說明：</strong>
+                    <ul>
+                        <li>點擊 <kbd>+</kbd> 或 <kbd>-</kbd> 調整質子、中子與電子數量。</li>
+                        <li>觀察**質子數**如何決定元素身分，**電子與質子差**如何影響帶電狀態。</li>
+                    </ul>
+                </div>
+
+                <!-- 質子控制 (Proton) -->
+                <div class="particle-control">
+                    <div class="particle-info">
+                        <span class="particle-dot" style="background: var(--proton-color);"></span>
+                        <div>
+                            <strong>質子 (Proton, p⁺)</strong>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">帶 +1 電荷 | 決定原子序 Z</div>
+                        </div>
+                    </div>
+                    <div class="btn-counter-group">
+                        <button class="btn-counter" onclick="changeParticle('p', -1)">-</button>
+                        <span class="counter-val" id="valProtons">6</span>
+                        <button class="btn-counter" onclick="changeParticle('p', 1)">+</button>
+                    </div>
+                </div>
+
+                <!-- 中子控制 (Neutron) -->
+                <div class="particle-control">
+                    <div class="particle-info">
+                        <span class="particle-dot" style="background: var(--neutron-color);"></span>
+                        <div>
+                            <strong>中子 (Neutron, n⁰)</strong>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">不帶電 | 影響質量數 A</div>
+                        </div>
+                    </div>
+                    <div class="btn-counter-group">
+                        <button class="btn-counter" onclick="changeParticle('n', -1)">-</button>
+                        <span class="counter-val" id="valNeutrons">6</span>
+                        <button class="btn-counter" onclick="changeParticle('n', 1)">+</button>
+                    </div>
+                </div>
+
+                <!-- 電子控制 (Electron) -->
+                <div class="particle-control">
+                    <div class="particle-info">
+                        <span class="particle-dot" style="background: var(--electron-color);"></span>
+                        <div>
+                            <strong>電子 (Electron, e⁻)</strong>
+                            <div style="font-size: 0.75rem; color: var(--text-muted);">帶 -1 電荷 | 繞核運轉</div>
+                        </div>
+                    </div>
+                    <div class="btn-counter-group">
+                        <button class="btn-counter" onclick="changeParticle('e', -1)">-</button>
+                        <span class="counter-val" id="valElectrons">6</span>
+                        <button class="btn-counter" onclick="changeParticle('e', 1)">+</button>
+                    </div>
+                </div>
+
+                <!-- 快捷範例按鈕 -->
+                <div style="margin-top: 14px;">
+                    <span style="font-size: 0.85rem; font-weight: bold; color: var(--text-muted);">⚡ 課本常見範例快捷載入：</span>
+                    <div class="preset-grid">
+                        <button class="preset-btn" onclick="resetToAtom(1, 0, 1)">氫原子 (¹H)</button>
+                        <button class="preset-btn" onclick="resetToAtom(1, 0, 0)">氫離子 (H⁺)</button>
+                        <button class="preset-btn" onclick="resetToAtom(11, 12, 10)">鈉離子 (Na⁺)</button>
+                        <button class="preset-btn" onclick="resetToAtom(8, 8, 10)">氧離子 (O²⁻)</button>
+                        <button class="preset-btn" onclick="resetToAtom(17, 18, 18)">氯離子 (Cl⁻)</button>
+                        <button class="preset-btn" onclick="resetToAtom(2, 2, 2)">氦原子 (He)</button>
+                    </div>
+                </div>
+
+                <div id="validationWarning" class="feedback-box feedback-error" style="margin-top: 12px;"></div>
+            </div>
+
+            <!-- 右欄：2. 即時結果與原子結構模型 -->
+            <div class="card" style="display: flex; flex-direction: column; align-items: center;">
+                <div class="card-title" style="width: 100%;">
+                    <span>2. 即時結構模型與核種狀態</span>
+                    <span id="chargeBadge" class="status-badge badge-neutral">電中性原子</span>
+                </div>
+
+                <!-- SVG 簡化波耳軌道模型繪製區 -->
+                <div class="svg-canvas-wrapper">
+                    <svg id="atomSvg" viewBox="0 0 300 300">
+                        <!-- 由 JS 動態產生波耳軌道與粒子 -->
+                    </svg>
+                </div>
+
+                <!-- 課本規格：核種符號與狀態卡片 -->
+                <div class="nuclide-symbol-card">
+                    <div class="nuclide-box">
+                        <div class="nuclide-numbers">
+                            <span id="symbolA">12</span>
+                            <span id="symbolZ">6</span>
+                        </div>
+                        <span class="nuclide-element" id="symbolElem">C</span>
+                        <span class="nuclide-charge" id="symbolCharge"></span>
+                    </div>
+                    <div style="font-size: 0.85rem; border-left: 1px solid #475569; padding-left: 14px;">
+                        <div><strong>元素名稱：</strong><span id="elemName" style="color:#38bdf8;">碳 (Carbon)</span></div>
+                        <div><strong>電子排列：</strong><span id="electronConfig">2, 4</span></div>
+                        <div><strong>淨電荷數：</strong><span id="netCharge">0</span></div>
+                    </div>
+                </div>
+
+                <!-- 模型限制警示說明卡 -->
+                <div class="model-limit-box">
+                    <strong>⚠️ 課本知識與簡化模型限制說明：</strong>
+                    <ul style="padding-left: 16px; margin-top: 4px;">
+                        <li><strong>空間比例：</strong>真實原子核直徑僅為原子的十萬分之一，若原子如球場大，原子核僅如螞蟻。本圖為利於觀察特意放大原子核。</li>
+                        <li><strong>電子運動：</strong>電子並非在固定軌道上如行星繞行，而是以機率分佈呈現於「電子雲/軌域」中。</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 下方：3. 原理解釋與觀念檢測區 -->
+        <div class="card">
+            <div class="card-title">
+                <span>3. 核心化學觀念與自我檢測</span>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr; gap: 16px;">
+                <!-- 觀念摘要 -->
+                <div style="background: #f8fafc; padding: 14px; border-radius: 8px; border: 1px solid #e2e8f0;">
+                    <h4 style="color: var(--primary); font-size: 0.95rem; margin-bottom: 6px;">📘 高中化學重點摘要</h4>
+                    <ul style="font-size: 0.88rem; color: var(--text-main); padding-left: 20px; line-height: 1.6;">
+                        <li><strong>原子序 ($Z$) = 質子數 ($P$)：</strong>決定元素的化學身分。質子數改變，元素種類即隨之改變。</li>
+                        <li><strong>質量數 ($A$) = 質子數 ($P$) + 中子數 ($N$)：</strong>代表原子核內重粒子的總和（電子質量極小忽略不計）。</li>
+                        <li><strong>電荷 ($Q$) = 質子數 - 電子數：</strong>當質子數 = 電子數時為「中性原子」；失去電子形成「正離子（陽離子）」；得到電子形成「負離子（陰離子）」。</li>
+                    </ul>
+                </div>
+
+                <!-- 觀念題目 -->
+                <div style="background: #ffffff; padding: 14px; border-radius: 8px; border: 1px solid var(--border-color);">
+                    <h4 style="color: var(--primary); font-size: 0.95rem; margin-bottom: 8px;">✏️ 課本觀念自我檢測</h4>
+                    <p style="font-size: 0.9rem; margin-bottom: 10px;">
+                        <strong>題目：</strong>已知某離子含有 <strong>11 個質子</strong>、<strong>12 個中子</strong> 與 <strong>10 個電子</strong>，請問該粒子的核種標示與帶電狀態為何？
+                    </p>
+
+                    <form id="quizForm" onsubmit="checkQuiz(event)">
+                        <label class="quiz-option">
+                            <input type="radio" name="quiz" value="A"> A. 帶電量為 -1 的鈉陰離子 (²³₁₁Na⁻)
+                        </label>
+                        <label class="quiz-option">
+                            <input type="radio" name="quiz" value="B"> B. 帶電量為 +1 的鈉陽離子 (²³₁₁Na⁺)
+                        </label>
+                        <label class="quiz-option">
+                            <input type="radio" name="quiz" value="C"> C. 電中性的鎂原子 (²³₁₂Mg)
+                        </label>
+                        <label class="quiz-option">
+                            <input type="radio" name="quiz" value="D"> D. 帶電量為 +1 的氖陽離子 (²²₁₀Ne⁺)
+                        </label>
+
+                        <button type="submit" class="btn-primary" style="margin-top: 8px; font-size: 0.85rem;">
+                            提交驗證答案
+                        </button>
+                    </form>
+
+                    <div id="quizFeedback" class="feedback-box"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 模式 2: VSEPR 分子結構容器 -->
+    <div class="container" id="vseprContainer" style="display: none;">
+        <div class="main-grid">
+            
+            <!-- 左欄：VSEPR 選擇與參數 -->
+            <div class="card">
+                <div class="card-title">
+                    <span>1. VSEPR 價殼層電子對排斥模型選擇</span>
+                </div>
+
+                <div class="instruction-box">
+                    <strong>💡 標記說明 $(x, y)$：</strong>
+                    <ul>
+                        <li>$x$ = 鍵結電子對 (Bonding Pairs, b.p.)</li>
+                        <li>$y$ = 孤電子對 (Lone Pairs, l.p.，圖中以黃色球呈現)</li>
+                    </ul>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    <label style="font-size: 0.88rem; font-weight: bold;">選擇分子結構類型：</label>
+                    <select id="vseprSelect" onchange="updateVseprModel()" style="padding: 10px; border-radius: 6px; border: 1px solid var(--border-color); font-size: 0.95rem;">
+                        <option value="2,0">(2,0) 直線型 (如 CO₂, BeF₂)</option>
+                        <option value="3,0">(3,0) 平面三角形 (如 BF₃)</option>
+                        <option value="2,1">(2,1) 角型 / 彎曲型 (如 SO₂)</option>
+                        <option value="4,0">(4,0) 四面體型 (如 CH₄)</option>
+                        <option value="3,1">(3,1) 三角錐型 (如 NH₃)</option>
+                        <option value="2,2" selected>(2,2) 角型 (如 H₂O)</option>
+                        <option value="5,0">(5,0) 雙三角錐型 (如 PCl₅)</option>
+                        <option value="4,1">(4,1) 蹺蹺板型 (如 SF₄)</option>
+                        <option value="3,2">(3,2) T型 (如 ClF₃)</option>
+                    </select>
+                </div>
+
+                <div style="margin-top: 16px;">
+                    <span style="font-size: 0.85rem; font-weight: bold; color: var(--text-muted);">⚡ 常見代表分子快速切換：</span>
+                    <div class="preset-grid" style="grid-template-columns: repeat(2, 1fr);">
+                        <button class="preset-btn" onclick="selectVsepr('2,2')">💧 水分子 H₂O (2,2)</button>
+                        <button class="preset-btn" onclick="selectVsepr('3,1')">🧪 氨氣 NH₃ (3,1)</button>
+                        <button class="preset-btn" onclick="selectVsepr('4,0')">🔥 甲烷 CH₄ (4,0)</button>
+                        <button class="preset-btn" onclick="selectVsepr('2,0')">💨 二氧化碳 CO₂ (2,0)</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右欄：分子三維幾何示意圖 -->
+            <div class="card" style="display: flex; flex-direction: column; align-items: center;">
+                <div class="card-title" style="width: 100%;">
+                    <span>2. 分子形狀幾何示意圖</span>
+                    <span id="vseprNameBadge" class="status-badge badge-neutral" style="background:#fef3c7; color:#b45309; border-color:#fde68a;">角型</span>
+                </div>
+
+                <div class="svg-canvas-wrapper">
+                    <svg id="vseprSvg" viewBox="0 0 300 300">
+                        <!-- 由 JS 動態繪製分子結構圖 -->
+                    </svg>
+                </div>
+
+                <div class="nuclide-symbol-card" style="background: #1e293b; margin-top: 10px;">
+                    <div style="font-size: 0.9rem; width: 100%; display: flex; justify-content: space-around; text-align: center;">
+                        <div><strong>鍵結對 (b.p.)：</strong><span id="bpVal" style="color:#38bdf8; font-weight:bold;">2</span></div>
+                        <div><strong>孤電子對 (l.p.)：</strong><span id="lpVal" style="color:#facc15; font-weight:bold;">2</span></div>
+                        <div><strong>幾何構型：</strong><span id="vseprShapeText" style="color:#4ade80; font-weight:bold;">角型</span></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 下方：VSEPR 測驗區 -->
+        <div class="card">
+            <div class="card-title">
+                <span>3. 分子結構 VSEPR 觀念測驗</span>
+            </div>
+
+            <div style="background: #ffffff; padding: 14px; border-radius: 8px; border: 1px solid var(--border-color);">
+                <p style="font-size: 0.9rem; margin-bottom: 10px;">
+                    <strong>題目：</strong>水分子 ($\text{H}_2\text{O}$) 的中心氧原子周圍共有 2 對鍵結電子對與 2 對孤電子對 $(2,2)$，請問水分子的「分子形狀」為何？
+                </p>
+
+                <form id="vseprQuizForm" onsubmit="checkVseprQuiz(event)">
+                    <label class="quiz-option">
+                        <input type="radio" name="vseprQuiz" value="A"> A. 直線型
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="vseprQuiz" value="B"> B. 平面三角形
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="vseprQuiz" value="C"> C. 角型 / 彎曲型
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="vseprQuiz" value="D"> D. 正四面體型
+                    </label>
+
+                    <button type="submit" class="btn-primary" style="margin-top: 8px; font-size: 0.85rem;">
+                        提交驗證答案
+                    </button>
+                </form>
+
+                <div id="vseprQuizFeedback" class="feedback-box"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1~20 號元素週期表數據
+        const elementsData = [
+            { z: 1, symbol: 'H', name: '氫 (Hydrogen)' },
+            { z: 2, symbol: 'He', name: '氦 (Helium)' },
+            { z: 3, symbol: 'Li', name: '鋰 (Lithium)' },
+            { z: 4, symbol: 'Be', name: '鈹 (Beryllium)' },
+            { z: 5, symbol: 'B', name: '硼 (Boron)' },
+            { z: 6, symbol: 'C', name: '碳 (Carbon)' },
+            { z: 7, symbol: 'N', name: '氮 (Nitrogen)' },
+            { z: 8, symbol: 'O', name: '氧 (Oxygen)' },
+            { z: 9, symbol: 'F', name: '氟 (Fluorine)' },
+            { z: 10, symbol: 'Ne', name: '氖 (Neon)' },
+            { z: 11, symbol: 'Na', name: '鈉 (Sodium)' },
+            { z: 12, symbol: 'Mg', name: '鎂 (Magnesium)' },
+            { z: 13, symbol: 'Al', name: '鋁 (Aluminum)' },
+            { z: 14, symbol: 'Si', name: '矽 (Silicon)' },
+            { z: 15, symbol: 'P', name: '磷 (Phosphorus)' },
+            { z: 16, symbol: 'S', name: '硫 (Sulfur)' },
+            { z: 17, symbol: 'Cl', name: '氯 (Chlorine)' },
+            { z: 18, symbol: 'Ar', name: '氬 (Argon)' },
+            { z: 19, symbol: 'K', name: '鉀 (Potassium)' },
+            { z: 20, symbol: 'Ca', name: '鈣 (Calcium)' }
+        ];
+
+        // 系統狀態
+        let protons = 6;
+        let neutrons = 6;
+        let electrons = 6;
+
+        // 初始化
+        window.addEventListener('DOMContentLoaded', () => {
+            updateModel();
+            updateVseprModel();
+        });
+
+        // 頁面模式切換 (原子 vs VSEPR)
+        function switchMode(mode) {
+            const btnAtom = document.getElementById('tabAtom');
+            const btnVsepr = document.getElementById('tabVsepr');
+            const containerAtom = document.getElementById('atomContainer');
+            const containerVsepr = document.getElementById('vseprContainer');
+
+            if (mode === 'atom') {
+                btnAtom.classList.add('active');
+                btnVsepr.classList.remove('active');
+                containerAtom.style.display = 'flex';
+                containerVsepr.style.display = 'none';
+            } else {
+                btnVsepr.classList.add('active');
+                btnAtom.classList.remove('active');
+                containerVsepr.style.display = 'flex';
+                containerAtom.style.display = 'none';
+                updateVseprModel();
+            }
+        }
+
+        // 改變粒子數
+        function changeParticle(type, delta) {
+            const warning = document.getElementById('validationWarning');
+            warning.style.display = 'none';
+
+            if (type === 'p') {
+                if (protons + delta < 1 || protons + delta > 20) {
+                    showWarning('質子數限制在 1 ~ 20 (高中常見主族元素)！');
+                    return;
+                }
+                protons += delta;
+            } else if (type === 'n') {
+                if (neutrons + delta < 0 || neutrons + delta > 25) {
+                    showWarning('中子數限制在 0 ~ 25 之間！');
+                    return;
+                }
+                neutrons += delta;
+            } else if (type === 'e') {
+                if (electrons + delta < 0 || electrons + delta > 20) {
+                    showWarning('電子數限制在 0 ~ 20 之間！');
+                    return;
+                }
+                electrons += delta;
+            }
+
+            updateModel();
+        }
+
+        function showWarning(msg) {
+            const warning = document.getElementById('validationWarning');
+            warning.style.display = 'block';
+            warning.innerHTML = '⚠️ ' + msg;
+        }
+
+        // 載入預設
+        function resetToAtom(p, n, e) {
+            protons = p;
+            neutrons = n;
+            electrons = e;
+            document.getElementById('validationWarning').style.display = 'none';
+            updateModel();
+        }
+
+        // 計算簡化電子殼層排列 (2, 8, 8, 2)
+        function getElectronShells(count) {
+            const capacity = [2, 8, 8, 2];
+            let remaining = count;
+            const shells = [];
+
+            for (let cap of capacity) {
+                if (remaining <= 0) break;
+                const inShell = Math.min(remaining, cap);
+                shells.push(inShell);
+                remaining -= inShell;
+            }
+            return shells;
+        }
+
+        // 更新 UI 與 SVG
+        function updateModel() {
+            // 1. 更新計數器數字
+            document.getElementById('valProtons').textContent = protons;
+            document.getElementById('valNeutrons').textContent = neutrons;
+            document.getElementById('valElectrons').textContent = electrons;
+
+            // 2. 元素資訊計算
+            const elem = elementsData.find(e => e.z === protons) || { symbol: 'X', name: '未知元素' };
+            const massA = protons + neutrons;
+            const charge = protons - electrons;
+
+            // 更新卡片資訊
+            document.getElementById('symbolA').textContent = massA;
+            document.getElementById('symbolZ').textContent = protons;
+            document.getElementById('symbolElem').textContent = elem.symbol;
+            document.getElementById('elemName').textContent = elem.name;
+
+            // 電荷標籤與符號處理
+            const chargeBadge = document.getElementById('chargeBadge');
+            const symbolCharge = document.getElementById('symbolCharge');
+            const netChargeText = document.getElementById('netCharge');
+
+            if (charge === 0) {
+                chargeBadge.textContent = '電中性原子';
+                chargeBadge.className = 'status-badge badge-neutral';
+                symbolCharge.textContent = '';
+                netChargeText.textContent = '0 (中性)';
+            } else if (charge > 0) {
+                const qStr = charge === 1 ? '+' : `${charge}+`;
+                chargeBadge.textContent = `陽離子 (正離子, ${qStr})`;
+                chargeBadge.className = 'status-badge badge-cation';
+                symbolCharge.textContent = qStr;
+                netChargeText.textContent = `+${charge}`;
+            } else {
+                const qStr = Math.abs(charge) === 1 ? '-' : `${Math.abs(charge)}-`;
+                chargeBadge.textContent = `陰離子 (負離子, ${qStr})`;
+                chargeBadge.className = 'status-badge badge-anion';
+                symbolCharge.textContent = qStr;
+                netChargeText.textContent = `${charge}`;
+            }
+
+            // 電子組態文字
+            const shells = getElectronShells(electrons);
+            document.getElementById('electronConfig').textContent = shells.length > 0 ? shells.join(', ') : '0 (完全失去電子)';
+
+            // 3. 繪製 SVG 波耳模型
+            renderSvgAtom(protons, neutrons, shells);
+        }
+
+        // SVG 動態繪製
+        function renderSvgAtom(p, n, shells) {
+            const svg = document.getElementById('atomSvg');
+            const cx = 150;
+            const cy = 150;
+            let html = '';
+
+            // 繪製電子軌道圓圈
+            const shellRadii = [50, 85, 120, 140];
+            shells.forEach((count, sIndex) => {
+                const r = shellRadii[sIndex];
+                html += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 3" />`;
+                
+                // 繪製該殼層電子
+                for (let i = 0; i < count; i++) {
+                    const angle = (2 * Math.PI / count) * i - Math.PI / 2;
+                    const ex = cx + r * Math.cos(angle);
+                    const ey = cy + r * Math.sin(angle);
+
+                    // 電子球體
+                    html += `<circle cx="${ex}" cy="${ey}" r="6" fill="#3b82f6" stroke="#1d4ed8" stroke-width="1" />`;
+                    // 電子 - 號標誌
+                    html += `<text x="${ex}" y="${ey + 3}" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">-</text>`;
+                }
+            });
+
+            // 繪製原子核中心背景圈
+            const coreRadius = 24 + Math.min(p + n, 30) * 0.3;
+            html += `<circle cx="${cx}" cy="${cy}" r="${coreRadius}" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2" />`;
+
+            // 繪製原子核內質子與中子點陣 (簡易圖示)
+            const totalCore = p + n;
+            const particles = [];
+            for (let i = 0; i < p; i++) particles.push({ type: 'p', color: '#ef4444' });
+            for (let i = 0; i < n; i++) particles.push({ type: 'n', color: '#64748b' });
+
+            // 洗牌排列質子中子位置
+            particles.forEach((pt, idx) => {
+                let pr, pAngle;
+                if (idx === 0) {
+                    pr = 0; pAngle = 0;
+                } else {
+                    pr = (Math.sqrt(idx) / Math.sqrt(totalCore)) * (coreRadius - 6);
+                    pAngle = idx * 137.5 * (Math.PI / 180); // 黃金角度交錯
+                }
+                const px = cx + pr * Math.cos(pAngle);
+                const py = cy + pr * Math.sin(pAngle);
+
+                html += `<circle cx="${px}" cy="${py}" r="5" fill="${pt.color}" stroke="#fff" stroke-width="0.8" />`;
+            });
+
+            // 原子核中央文字標記 (避免點過多看不清)
+            html += `<rect x="${cx - 24}" y="${cy - 9}" width="48" height="18" rx="4" fill="rgba(15, 23, 42, 0.75)" />`;
+            html += `<text x="${cx}" y="${cy + 4}" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">${p}p | ${n}n</text>`;
+
+            svg.innerHTML = html;
+        }
+
+        // --- VSEPR 分子結構相關邏輯 ---
+
+        function selectVsepr(val) {
+            document.getElementById('vseprSelect').value = val;
+            updateVseprModel();
+        }
+
+        function updateVseprModel() {
+            const val = document.getElementById('vseprSelect').value;
+            const parts = val.split(',');
+            const bp = parseInt(parts[0]);
+            const lp = parseInt(parts[1]);
+
+            let shapeName = '';
+            switch(val) {
+                case '2,0': shapeName = '直線型'; break;
+                case '3,0': shapeName = '平面三角形'; break;
+                case '2,1': shapeName = '角型 / 彎曲型'; break;
+                case '4,0': shapeName = '正四面體型'; break;
+                case '3,1': shapeName = '三角錐型'; break;
+                case '2,2': shapeName = '角型'; break;
+                case '5,0': shapeName = '雙三角錐型'; break;
+                case '4,1': shapeName = '蹺蹺板型'; break;
+                case '3,2': shapeName = 'T型'; break;
+                default: shapeName = '未知構型';
+            }
+
+            document.getElementById('bpVal').textContent = bp;
+            document.getElementById('lpVal').textContent = lp;
+            document.getElementById('vseprShapeText').textContent = shapeName;
+            document.getElementById('vseprNameBadge').textContent = `(${bp},${lp}) ${shapeName}`;
+
+            renderVseprSvg(bp, lp, val);
+        }
+
+        // 繪製 VSEPR 分子幾何 SVG
+        function renderVseprSvg(bp, lp, key) {
+            const svg = document.getElementById('vseprSvg');
+            const cx = 150;
+            const cy = 150;
+            let html = '';
+
+            // 結構點座標 (相對於中心點 cx, cy)
+            let bonds = [];
+            let lps = [];
+
+            if (key === '2,0') {
+                bonds = [{x: -80, y: 0}, {x: 80, y: 0}];
+            } else if (key === '3,0') {
+                bonds = [{x: 0, y: -80}, {x: -70, y: 40}, {x: 70, y: 40}];
+            } else if (key === '2,1') {
+                bonds = [{x: -65, y: 45}, {x: 65, y: 45}];
+                lps = [{x: 0, y: -75}];
+            } else if (key === '4,0') {
+                bonds = [{x: 0, y: -80}, {x: -75, y: 35}, {x: 0, y: 65}, {x: 75, y: 35}];
+            } else if (key === '3,1') {
+                bonds = [{x: -65, y: 45}, {x: 0, y: 65}, {x: 65, y: 45}];
+                lps = [{x: 0, y: -75}];
+            } else if (key === '2,2') {
+                bonds = [{x: -65, y: 55}, {x: 65, y: 55}];
+                lps = [{x: -45, y: -65}, {x: 45, y: -65}];
+            } else if (key === '5,0') {
+                bonds = [{x: 0, y: -85}, {x: 0, y: 85}, {x: -75, y: 0}, {x: 45, y: -25}, {x: 45, y: 25}];
+            } else if (key === '4,1') {
+                bonds = [{x: 0, y: -80}, {x: 0, y: 80}, {x: -70, y: 20}, {x: 65, y: 20}];
+                lps = [{x: 50, y: -60}];
+            } else if (key === '3,2') {
+                bonds = [{x: 0, y: -80}, {x: 0, y: 80}, {x: 75, y: 0}];
+                lps = [{x: -60, y: -40}, {x: -60, y: 40}];
+            }
+
+            // 繪製孤對電子 (黃色鍵結與球體)
+            lps.forEach(pt => {
+                const px = cx + pt.x;
+                const py = cy + pt.y;
+                html += `<line x1="${cx}" y1="${cy}" x2="${px}" y2="${py}" stroke="#eab308" stroke-width="8" stroke-linecap="round" />`;
+                html += `<line x1="${cx}" y1="${cy}" x2="${px}" y2="${py}" stroke="#fef08a" stroke-width="4" stroke-linecap="round" />`;
+                html += `<circle cx="${px}" cy="${py}" r="20" fill="#facc15" stroke="#ca8a04" stroke-width="2" />`;
+            });
+
+            // 繪製普通共價鍵 (紅白槓)
+            bonds.forEach(pt => {
+                const px = cx + pt.x;
+                const py = cy + pt.y;
+                html += `<line x1="${cx}" y1="${cy}" x2="${px}" y2="${py}" stroke="#ec4899" stroke-width="12" stroke-linecap="round" />`;
+                html += `<line x1="${cx}" y1="${cy}" x2="${px}" y2="${py}" stroke="#e2e8f0" stroke-width="6" stroke-dasharray="8 8" stroke-linecap="round" />`;
+                html += `<circle cx="${px}" cy="${py}" r="18" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" />`;
+            });
+
+            // 繪製中心原子 (粉紅/紅色球體)
+            html += `<circle cx="${cx}" cy="${cy}" r="26" fill="#ec4899" stroke="#be185d" stroke-width="3" />`;
+
+            svg.innerHTML = html;
+        }
+
+        // VSEPR 測驗驗證
+        function checkVseprQuiz(e) {
+            e.preventDefault();
+            const selected = document.querySelector('input[name="vseprQuiz"]:checked');
+            const feedback = document.getElementById('vseprQuizFeedback');
+            feedback.style.display = 'block';
+
+            if (!selected) {
+                feedback.className = 'feedback-box feedback-error';
+                feedback.innerHTML = '⚠️ 請先選擇一個選項！';
+                return;
+            }
+
+            if (selected.value === 'C') {
+                feedback.className = 'feedback-box feedback-success';
+                feedback.innerHTML = '✅ 正確！<br><strong>解析：</strong>水分子周圍有 4 對價電子對（正四面體排列），但其中 2 對為「孤對電子 (l.p.)」，因此「分子結構/形狀」呈現<strong>角型 (Bend / Angular)</strong>，鍵角約 104.5°。';
+            } else {
+                feedback.className = 'feedback-box feedback-error';
+                feedback.innerHTML = '❌ 答案不正確！<br><strong>觀念提示：</strong>電子對幾何分布雖然是四面體，但「分子形狀」只看原子核的位置！扣掉 2 對孤對電子後呈彎曲狀態。再試一次！';
+            }
+        }
+
+        // 測驗答題驗證
+        function checkQuiz(e) {
+            e.preventDefault();
+            const selected = document.querySelector('input[name="quiz"]:checked');
+            const feedback = document.getElementById('quizFeedback');
+            feedback.style.display = 'block';
+
+            if (!selected) {
+                feedback.className = 'feedback-box feedback-error';
+                feedback.innerHTML = '⚠️ 請先選擇一個選項！';
+                return;
+            }
+
+            if (selected.value === 'B') {
+                feedback.className = 'feedback-box feedback-success';
+                feedback.innerHTML = '✅ 正確！<br><strong>解析：</strong><br>1. 質子數 $P = 11$，查週期表原子序 11 為**鈉元素 (Na)**。<br>2. 質量數 $A = 11 + 12 = 23$。<br>3. 淨電荷 = 質子數 - 電子數 = $11 - 10 = +1$，故寫為 **²³₁₁Na⁺**。';
+            } else {
+                feedback.className = 'feedback-box feedback-error';
+                feedback.innerHTML = '❌ 答案不正確！<br><strong>觀念提示：</strong><br>• 質子數 11 決定元素為鈉 (Na)。<br>• 電荷計算：質子(+11) + 電子(-10) = +1，表示失去一個電子帶正電。再試一次！';
+            }
+        }
+    </script>
+</body>
+</html>

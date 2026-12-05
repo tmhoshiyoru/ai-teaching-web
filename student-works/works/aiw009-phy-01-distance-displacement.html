@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>物理｜路程與位移 互動實驗室</title>
+  <style>
+    /* ==========================================================================
+       設計系統與變數定義 (高中物理實驗室風格：深藍/青色/琥珀色高對比)
+       ========================================================================== */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --header-bg: #0f172a;
+      --header-text: #f8fafc;
+
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+
+      --border-color: #cbd5e1;
+      --border-light: #e2e8f0;
+
+      /* 物理概念語意色 */
+      --color-distance: #d97706;       /* 琥珀色：路程 (純量、累積路徑) */
+      --color-distance-bg: #fef3c7;
+      --color-distance-border: #f59e0b;
+
+      --color-disp: #0284c7;           /* 青藍色：位移 (向量、起點至終點) */
+      --color-disp-bg: #e0f2fe;
+      --color-disp-border: #0ea5e9;
+
+      --color-primary: #1e293b;
+      --color-primary-hover: #0f172a;
+      --color-success: #059669;
+      --color-success-bg: #d1fae5;
+      --color-error: #dc2626;
+      --color-error-bg: #fee2e2;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding-bottom: 48px;
+    }
+
+    /* 頁首區 */
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+      color: var(--header-text);
+      padding: 20px 24px;
+      border-bottom: 3px solid var(--color-disp-border);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-title h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      background: rgba(14, 165, 233, 0.25);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #bae6fd;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .header-sub {
+      font-size: 0.92rem;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+
+    /* 主容器 */
+    .container {
+      max-width: 1200px;
+      margin: 24px auto 0;
+      padding: 0 16px;
+    }
+
+    /* ==========================================================================
+       版面配置：桌面版雙欄網格，手機版 (<860px) 單欄上下排列，絕不使用 100vh
+       ========================================================================== */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 859px) {
+      .lab-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 20px;
+    }
+
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       左側面板：操作說明、控制區與歷程
+       ========================================================================== */
+    .guide-box {
+      background: #f0f9ff;
+      border-left: 4px solid var(--color-disp);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      color: #0c4a6e;
+      margin-bottom: 16px;
+    }
+
+    .guide-box strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .guide-box ol {
+      padding-left: 18px;
+    }
+
+    .control-group {
+      margin-bottom: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px dashed var(--border-color);
+    }
+
+    .control-group:last-of-type {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .control-label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    input[type="number"] {
+      flex: 1;
+      min-width: 0;
+      padding: 9px 12px;
+      font-size: 1rem;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: #fff;
+      color: var(--text-main);
+      transition: border-color 0.2s;
+    }
+
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--color-disp);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+
+    input[type="number"]:disabled {
+      background: #e2e8f0;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+
+    button {
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 9px 14px;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--color-disp);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #0369a1;
+    }
+
+    .btn-dark {
+      background: var(--color-primary);
+      color: #fff;
+    }
+
+    .btn-dark:hover:not(:disabled) {
+      background: var(--color-primary-hover);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text-main);
+      border: 1.5px solid var(--border-color);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      border-color: #94a3b8;
+    }
+
+    .btn-reset {
+      background: #fff1f2;
+      color: #be123c;
+      border: 1px solid #fecdd3;
+      padding: 5px 10px;
+      font-size: 0.84rem;
+    }
+
+    .btn-reset:hover:not(:disabled) {
+      background: #ffe4e6;
+    }
+
+    /* 快捷按鈕列 */
+    .quick-btns {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .btn-quick {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 7px 4px;
+      font-size: 0.86rem;
+    }
+
+    .btn-quick:hover:not(:disabled) {
+      background: #e2e8f0;
+      border-color: #94a3b8;
+    }
+
+    /* 錯誤與狀態訊息框 */
+    .feedback-banner {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-weight: 500;
+      display: none;
+    }
+
+    .feedback-banner.error {
+      display: block;
+      background: var(--color-error-bg);
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    .feedback-banner.info {
+      display: block;
+      background: #e0f2fe;
+      color: #075985;
+      border: 1px solid #7dd3fc;
+    }
+
+    /* 移動歷程紀錄表 */
+    .history-wrap {
+      margin-top: 14px;
+      max-height: 210px;
+      overflow-y: auto;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+    }
+
+    table.history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      text-align: center;
+    }
+
+    table.history-table th {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 7px 4px;
+      position: sticky;
+      top: 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    table.history-table td {
+      padding: 6px 4px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    table.history-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .empty-history {
+      padding: 16px;
+      text-align: center;
+      color: var(--text-light);
+      font-size: 0.85rem;
+    }
+
+    /* ==========================================================================
+       右側面板：動態 SVG 數線實驗室與即時數據卡片
+       ========================================================================== */
+    .viz-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+      background: var(--bg-subtle);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .legend-line-dist {
+      width: 22px;
+      height: 3px;
+      background: var(--color-distance);
+      border-radius: 2px;
+    }
+
+    .legend-line-disp {
+      width: 22px;
+      height: 4px;
+      background: var(--color-disp);
+      border-radius: 2px;
+    }
+
+    .svg-stage {
+      width: 100%;
+      background: #ffffff;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    #numberLineSvg {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    /* 即時狀態比較橫幅 */
+    .status-strip {
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .status-strip.equal {
+      background: #ecfdf5;
+      border: 1.5px solid #6ee7b7;
+      color: #065f46;
+    }
+
+    .status-strip.greater {
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      color: #92400e;
+    }
+
+    /* 四宮格即時數據卡片 */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .metrics-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .metric-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .metric-card.dist-card {
+      background: var(--color-distance-bg);
+      border-color: var(--color-distance-border);
+    }
+
+    .metric-card.disp-card {
+      background: var(--color-disp-bg);
+      border-color: var(--color-disp-border);
+    }
+
+    .metric-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .dist-card .metric-title {
+      color: #92400e;
+    }
+
+    .disp-card .metric-title {
+      color: #075985;
+    }
+
+    .metric-value {
+      font-size: 1.38rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .dist-card .metric-value {
+      color: #b45309;
+    }
+
+    .disp-card .metric-value {
+      color: #0369a1;
+    }
+
+    .metric-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* ==========================================================================
+       下方區域：原理解釋與隨堂練習
+       ========================================================================== */
+    .bottom-section {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 859px) {
+      .bottom-section {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .concept-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      margin: 12px 0;
+    }
+
+    .concept-table th,
+    .concept-table td {
+      border: 1px solid var(--border-color);
+      padding: 9px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .concept-table th {
+      background: var(--bg-subtle);
+      font-weight: 700;
+    }
+
+    .col-dist {
+      color: #b45309;
+      font-weight: 700;
+    }
+
+    .col-disp {
+      color: #0369a1;
+      font-weight: 700;
+    }
+
+    .formula-box {
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      margin-top: 10px;
+    }
+
+    /* 隨堂練習區 */
+    .quiz-stem {
+      background: var(--bg-subtle);
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border-left: 4px solid var(--color-primary);
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+      font-weight: 500;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s;
+      font-size: 0.92rem;
+      background: #fff;
+    }
+
+    .option-label:hover {
+      background: var(--bg-subtle);
+      border-color: #94a3b8;
+    }
+
+    .option-label input[type="radio"] {
+      accent-color: var(--color-disp);
+      width: 17px;
+      height: 17px;
+      cursor: pointer;
+    }
+
+    .quiz-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .quiz-result {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .quiz-result.correct {
+      display: block;
+      background: var(--color-success-bg);
+      border: 1.5px solid #34d399;
+      color: #064e3b;
+    }
+
+    .quiz-result.wrong {
+      display: block;
+      background: var(--color-error-bg);
+      border: 1.5px solid #f87171;
+      color: #7f1d1d;
+    }
+
+    .quiz-result.warn {
+      display: block;
+      background: #fef3c7;
+      border: 1.5px solid #fbbf24;
+      color: #78350f;
+    }
+
+    .quiz-explanation {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(0, 0, 0, 0.2);
+      line-height: 1.65;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部標題列 -->
+  <header>
+    <div class="header-inner">
+      <div>
+        <div class="header-title">
+          <h1>物理互動實驗室｜路程與位移</h1>
+          <span class="badge">高中物理・直線運動</span>
+        </div>
+        <p class="header-sub">透過動態數線操作物體來回移動，觀察純量「路程」與向量「位移」的累積與差異</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 上半部：左側控制與歷程 + 右側 SVG 視覺與即時數據 -->
+    <div class="lab-grid">
+
+      <!-- 左側面板 -->
+      <section class="card" aria-label="實驗操作設定">
+        <div class="card-title">
+          <span>實驗操作設定</span>
+          <button type="button" id="btnReset" class="btn-reset" title="重設所有數據與軌跡">重設實驗</button>
+        </div>
+
+        <div class="guide-box">
+          <strong>操作步驟引導：</strong>
+          <ol>
+            <li>確認或設定物體的<strong>起點位置 x₀</strong>（-10 ~ 10 m）。</li>
+            <li>輸入<strong>移動量 Δx</strong>（正值向右、負值向左）或點擊快捷鍵。</li>
+            <li>嘗試先同向移動、再<strong>折返移動</strong>，觀察上方路程線與下方位移箭頭的變化！</li>
+          </ol>
+        </div>
+
+        <!-- 步驟 1：起點設定 -->
+        <div class="control-group">
+          <label class="control-label" for="inputStart">1. 起點位置 x₀（單位：m，範圍 -10 ~ 10）</label>
+          <div class="input-row">
+            <input type="number" id="inputStart" value="0" min="-10" max="10" step="0.5" placeholder="例如: 0 或 -2">
+            <button type="button" id="btnSetStart" class="btn-dark">設定起點</button>
+          </div>
+          <div style="font-size: 0.78rem; color: var(--text-light); margin-top: 4px;">
+            * 開始移動後起點將自動鎖定；若需更換起點請按「重設實驗」。
+          </div>
+        </div>
+
+        <!-- 步驟 2：執行移動 -->
+        <div class="control-group">
+          <label class="control-label" for="inputDelta">2. 單次移動量 Δx（單位：m，+向右 / -向左）</label>
+          <div class="input-row">
+            <input type="number" id="inputDelta" value="4" min="-20" max="20" step="0.5" placeholder="輸入正負數">
+            <button type="button" id="btnMove" class="btn-primary">執行移動</button>
+          </div>
+
+          <!-- 快捷移動按鈕 -->
+          <div class="quick-btns" aria-label="快捷移動按鈕">
+            <button type="button" class="btn-quick" data-delta="-5">-5 m</button>
+            <button type="button" class="btn-quick" data-delta="-1">-1 m</button>
+            <button type="button" class="btn-quick" data-delta="1">+1 m</button>
+            <button type="button" class="btn-quick" data-delta="5">+5 m</button>
+          </div>
+
+          <!-- 輸入檢查與邊界警告提示 -->
+          <div id="controlFeedback" class="feedback-banner" role="alert"></div>
+        </div>
+
+        <!-- 移動歷程紀錄 -->
+        <div class="control-group">
+          <div class="control-label" style="display:flex; justify-content:space-between;">
+            <span>3. 移動歷程紀錄</span>
+            <span id="stepCounter" style="font-weight:400; color:var(--text-muted);">共 0 步</span>
+          </div>
+          <div class="history-wrap">
+            <table class="history-table">
+              <thead>
+                <tr>
+                  <th>步驟</th>
+                  <th>移動 Δx</th>
+                  <th>位置變化</th>
+                  <th>累計路程 d</th>
+                  <th>目前位移</th>
+                </tr>
+              </thead>
+              <tbody id="historyBody">
+                <tr>
+                  <td colspan="5" class="empty-history">尚未移動，請輸入移動量或點擊快捷鍵開始實驗</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右側面板：動態 SVG 數線與即時數據 -->
+      <section class="card" aria-label="動態數線與即時數據">
+        <div class="card-title">
+          <span>動態數線視覺化實驗室</span>
+          <span style="font-size:0.82rem; font-weight:500; color:var(--text-muted);">座標軸範圍：-10 m 至 +10 m</span>
+        </div>
+
+        <!-- 圖例說明 -->
+        <div class="viz-legend">
+          <div class="legend-item" style="color:#b45309;">
+            <span class="legend-line-dist"></span>
+            <span>上方橘線：各段實際路徑（累計為「路程 d」）</span>
+          </div>
+          <div class="legend-item" style="color:#0369a1;">
+            <span class="legend-line-disp"></span>
+            <span>下方藍箭頭：起點指向終點（總「位移 Δx」）</span>
+          </div>
+        </div>
+
+        <!-- 響應式 SVG 數線畫布 -->
+        <div class="svg-stage">
+          <svg id="numberLineSvg" viewBox="0 0 800 310" role="img" aria-label="一維直線運動數線圖">
+            <defs>
+              <!-- 橘色路程箭頭 -->
+              <marker id="arrowDist" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706" />
+              </marker>
+              <!-- 藍色位移箭頭 -->
+              <marker id="arrowDisp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7" />
+              </marker>
+              <!-- 數線正方向箭頭 -->
+              <marker id="arrowAxis" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569" />
+              </marker>
+            </defs>
+
+            <!-- 背景區域標示 -->
+            <rect x="0" y="0" width="800" height="165" fill="#fffbeb" opacity="0.35" />
+            <rect x="0" y="185" width="800" height="125" fill="#f0f9ff" opacity="0.45" />
+
+            <!-- 區域水印標籤 -->
+            <text x="16" y="24" font-size="12" font-weight="700" fill="#b45309" opacity="0.85">▲ 路徑軌跡區（逐段累加路程 d）</text>
+            <text x="16" y="296" font-size="12" font-weight="700" fill="#0369a1" opacity="0.85">▼ 位移向量區（起點 x₀ → 目前位置 x）</text>
+
+            <!-- 數線刻度群組 (由 JS 動態繪製) -->
+            <g id="axisGroup"></g>
+
+            <!-- 上方路徑軌跡群組 (由 JS 動態繪製) -->
+            <g id="pathGroup"></g>
+
+            <!-- 下方位移向量群組 (由 JS 動態繪製) -->
+            <g id="dispGroup"></g>
+
+            <!-- 起點標記 (固定在 x0) -->
+            <g id="startMarkerGroup">
+              <line id="startDropLine" x1="400" y1="150" x2="400" y2="245" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,3" />
+              <circle id="startDot" cx="400" cy="175" r="5" fill="#ffffff" stroke="#0f172a" stroke-width="2.5" />
+              <text id="startLabel" x="400" y="196" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">起點 x₀</text>
+            </g>
+
+            <!-- 移動物體 (滑塊圓點與標籤) -->
+            <g id="particleGroup" transform="translate(400, 175)">
+              <circle cx="0" cy="0" r="11" fill="#0f172a" stroke="#ffffff" stroke-width="2.5" />
+              <circle cx="0" cy="0" r="4" fill="#38bdf8" />
+              <rect x="-36" y="-33" width="72" height="18" rx="4" fill="#0f172a" />
+              <text id="particlePosText" x="0" y="-21" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">x = 0 m</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 即時狀態比較橫幅 -->
+        <div id="statusStrip" class="status-strip equal" role="status">
+          <span id="statusText">尚未折返：路程 d (0 m) = 位移量值 |Δx| (0 m)</span>
+          <span id="statusBadge" style="font-size:0.82rem; padding:2px 8px; border-radius:4px; background:rgba(255,255,255,0.75);">單向運動狀態</span>
+        </div>
+
+        <!-- 四宮格即時數據卡片 -->
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-title">起點位置 x₀</div>
+            <div class="metric-value" id="valStart">0 m</div>
+            <div class="metric-sub">運動出發座標</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-title">目前位置 x</div>
+            <div class="metric-value" id="valCurrent">0 m</div>
+            <div class="metric-sub">物體所在座標</div>
+          </div>
+
+          <div class="metric-card dist-card">
+            <div class="metric-title">路程 d（純量）</div>
+            <div class="metric-value" id="valDistance">0 m</div>
+            <div class="metric-sub">恆 ≥ 0，無方向性</div>
+          </div>
+
+          <div class="metric-card disp-card">
+            <div class="metric-title">位移 Δx（向量）</div>
+            <div class="metric-value" id="valDisp">0 m</div>
+            <div class="metric-sub" id="valDispDir">無位移（起終點重合）</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 下半部：原理解釋與隨堂練習 -->
+    <div class="bottom-section">
+      <!-- 原理解釋卡片 -->
+      <section class="card" aria-label="物理原理解釋">
+        <div class="card-title">
+          <span>概念解析｜路程 vs. 位移</span>
+        </div>
+
+        <p style="font-size:0.92rem; color:var(--text-muted);">
+          在描述物體位置變化時，物理學嚴格區分「實際走過多長」與「位置淨改變多少」：
+        </p>
+
+        <table class="concept-table">
+          <thead>
+            <tr>
+              <th style="width:22%;">比較項目</th>
+              <th class="col-dist" style="width:39%;">路程（路徑長） d</th>
+              <th class="col-disp" style="width:39%;">位移 Δx</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>物理定義</strong></td>
+              <td>物體實際運動軌跡的<strong>總長度</strong>。</td>
+              <td>由<strong>起點指向終點</strong>的有向線段（位置變化量）。</td>
+            </tr>
+            <tr>
+              <td><strong>物理量性質</strong></td>
+              <td><strong>純量</strong>（只有大小，沒有方向，恆 ≥ 0）。</td>
+              <td><strong>向量</strong>（兼具大小與方向；一維直線以正、負號表示方向）。</td>
+            </tr>
+            <tr>
+              <td><strong>計算公式</strong></td>
+              <td>各段移動距離總和：<br><code>d = |Δx₁| + |Δx₂| + ...</code></td>
+              <td>末位置減初位置：<br><code>Δx = x末 - x初</code></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="formula-box">
+          <strong>核心結論（大小關係）：</strong>
+          <ul style="padding-left:18px; margin-top:4px; font-size:0.88rem;">
+            <li><strong>一般情況：</strong><code>路程 d ≥ 位移量值 |Δx|</code>。</li>
+            <li><strong>何時相等（d = |Δx|）？</strong>當物體沿<strong>單一方向直線運動且不折返</strong>時。</li>
+            <li><strong>一旦折返：</strong>路程繼續累加，但位移會因反向抵消而變小，此時必有 <code>d &gt; |Δx|</code>。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 隨堂練習卡片 -->
+      <section class="card" aria-label="隨堂練習題">
+        <div class="card-title">
+          <span>隨堂練習｜即時檢核</span>
+          <span style="font-size:0.8rem; color:var(--color-disp); font-weight:600;">單選題</span>
+        </div>
+
+        <div class="quiz-stem">
+          物體從數線上 <strong>x₀ = -2 m</strong> 出發，先<strong>向右移動 7 m</strong>，再<strong>向左移動 10 m</strong>。請問整個過程的「路程」與「位移」分別為何？
+        </div>
+
+        <form id="quizForm" class="quiz-options">
+          <label class="option-label">
+            <input type="radio" name="quizOpt" value="A">
+            <span>(A) 路程 17 m、位移 -3 m</span>
+          </label>
+          <label class="option-label">
+            <input type="radio" name="quizOpt" value="B">
+            <span>(B) 路程 17 m、位移 -5 m</span>
+          </label>
+          <label class="option-label">
+            <input type="radio" name="quizOpt" value="C">
+            <span>(C) 路程 3 m、位移 -3 m</span>
+          </label>
+          <label class="option-label">
+            <input type="radio" name="quizOpt" value="D">
+            <span>(D) 路程 -3 m、位移 17 m</span>
+          </label>
+        </form>
+
+        <div class="quiz-actions">
+          <button type="button" id="btnSubmitQuiz" class="btn-primary">提交答案</button>
+          <button type="button" id="btnSimulateQuiz" class="btn-outline">在上方模擬器重現此題</button>
+        </div>
+
+        <!-- 作答回饋區 -->
+        <div id="quizResult" class="quiz-result" role="region" aria-live="polite"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    /**
+     * ==========================================================================
+     * 物理｜路程與位移 互動教材邏輯控制器
+     * ==========================================================================
+     */
+    (function () {
+      // 常數設定
+      const MIN_POS = -10;
+      const MAX_POS = 10;
+      const SVG_LEFT_X = 60;
+      const SVG_RIGHT_X = 740;
+      const AXIS_Y = 175;
+
+      // 應用程式狀態
+      const state = {
+        startPos: 0,
+        currentPos: 0,
+        totalDistance: 0,
+        hasStartedMoving: false,
+        isAnimating: false,
+        steps: [] // 每步物件: { index, from, to, delta, cumDist, disp }
+      };
+
+      // DOM 元素快取
+      const dom = {
+        inputStart: document.getElementById('inputStart'),
+        btnSetStart: document.getElementById('btnSetStart'),
+        inputDelta: document.getElementById('inputDelta'),
+        btnMove: document.getElementById('btnMove'),
+        btnReset: document.getElementById('btnReset'),
+        quickBtns: document.querySelectorAll('.btn-quick'),
+        controlFeedback: document.getElementById('controlFeedback'),
+        historyBody: document.getElementById('historyBody'),
+        stepCounter: document.getElementById('stepCounter'),
+
+        // SVG 群組
+        axisGroup: document.getElementById('axisGroup'),
+        pathGroup: document.getElementById('pathGroup'),
+        dispGroup: document.getElementById('dispGroup'),
+        startDropLine: document.getElementById('startDropLine'),
+        startDot: document.getElementById('startDot'),
+        startLabel: document.getElementById('startLabel'),
+        particleGroup: document.getElementById('particleGroup'),
+        particlePosText: document.getElementById('particlePosText'),
+
+        // 即時數據指標
+        statusStrip: document.getElementById('statusStrip'),
+        statusText: document.getElementById('statusText'),
+        statusBadge: document.getElementById('statusBadge'),
+        valStart: document.getElementById('valStart'),
+        valCurrent: document.getElementById('valCurrent'),
+        valDistance: document.getElementById('valDistance'),
+        valDisp: document.getElementById('valDisp'),
+        valDispDir: document.getElementById('valDispDir'),
+
+        // 隨堂練習
+        btnSubmitQuiz: document.getElementById('btnSubmitQuiz'),
+        btnSimulateQuiz: document.getElementById('btnSimulateQuiz'),
+        quizResult: document.getElementById('quizResult')
+      };
+
+      /**
+       * 數值格式化（避免浮點數誤差如 0.30000000000000004）
+       */
+      function formatNum(num, showPlusSign = false) {
+        const clean = Math.round(num * 100) / 100;
+        if (Object.is(clean, -0)) return '0';
+        const str = clean.toString();
+        if (showPlusSign && clean > 0) return '+' + str;
+        return str;
+      }
+
+      /**
+       * 物理座標 (-10 ~ +10) 轉換為 SVG X 像素座標
+       */
+      function posToSvgX(pos) {
+        const ratio = (pos - MIN_POS) / (MAX_POS - MIN_POS);
+        return SVG_LEFT_X + ratio * (SVG_RIGHT_X - SVG_LEFT_X);
+      }
+
+      /**
+       * 顯示操作提示或錯誤訊息
+       */
+      function showControlMessage(msg, type = 'error') {
+        if (!msg) {
+          dom.controlFeedback.style.display = 'none';
+          dom.controlFeedback.className = 'feedback-banner';
+          dom.controlFeedback.textContent = '';
+          return;
+        }
+        dom.controlFeedback.textContent = msg;
+        dom.controlFeedback.className = 'feedback-banner ' + type;
+      }
+
+      /**
+       * 初始化繪製靜態數線刻度 (-10 到 +10)
+       */
+      function renderNumberLineAxis() {
+        const ns = 'http://www.w3.org/2000/svg';
+        dom.axisGroup.innerHTML = '';
+
+        // 主軸線
+        const mainLine = document.createElementNS(ns, 'line');
+        mainLine.setAttribute('x1', SVG_LEFT_X - 24);
+        mainLine.setAttribute('y1', AXIS_Y);
+        mainLine.setAttribute('x2', SVG_RIGHT_X + 28);
+        mainLine.setAttribute('y2', AXIS_Y);
+        mainLine.setAttribute('stroke', '#334155');
+        mainLine.setAttribute('stroke-width', '2.5');
+        mainLine.setAttribute('marker-end', 'url(#arrowAxis)');
+        dom.axisGroup.appendChild(mainLine);
+
+        // 右側 +x 方向標示
+        const dirLabel = document.createElementNS(ns, 'text');
+        dirLabel.setAttribute('x', SVG_RIGHT_X + 32);
+        dirLabel.setAttribute('y', AXIS_Y + 4);
+        dirLabel.setAttribute('font-size', '12');
+        dirLabel.setAttribute('font-weight', '700');
+        dirLabel.setAttribute('fill', '#334155');
+        dirLabel.textContent = '+x (m)';
+        dom.axisGroup.appendChild(dirLabel);
+
+        // 繪製整數刻度
+        for (let i = MIN_POS; i <= MAX_POS; i++) {
+          const x = posToSvgX(i);
+          const isZero = i === 0;
+          const isMajor = i % 5 === 0;
+
+          const tick = document.createElementNS(ns, 'line');
+          tick.setAttribute('x1', x);
+          tick.setAttribute('y1', AXIS_Y - (isZero ? 10 : isMajor ? 7 : 4));
+          tick.setAttribute('x2', x);
+          tick.setAttribute('y2', AXIS_Y + (isZero ? 10 : isMajor ? 7 : 4));
+          tick.setAttribute('stroke', isZero ? '#0f172a' : '#64748b');
+          tick.setAttribute('stroke-width', isZero ? '2.5' : '1.5');
+          dom.axisGroup.appendChild(tick);
+
+          // 數字標籤 (偶數或5的倍數顯示，避免手機螢幕太擁擠)
+          if (i % 2 === 0 || isMajor) {
+            const label = document.createElementNS(ns, 'text');
+            label.setAttribute('x', x);
+            label.setAttribute('y', AXIS_Y + 23);
+            label.setAttribute('text-anchor', 'middle');
+            label.setAttribute('font-size', isZero ? '13' : '11');
+            label.setAttribute('font-weight', isZero ? '800' : '500');
+            label.setAttribute('fill', isZero ? '#0f172a' : '#475569');
+            label.textContent = i > 0 ? `+${i}` : `${i}`;
+            dom.axisGroup.appendChild(label);
+          }
+        }
+      }
+
+      /**
+       * 更新起點標記位置
+       */
+      function updateStartMarker() {
+        const sx = posToSvgX(state.startPos);
+        dom.startDropLine.setAttribute('x1', sx);
+        dom.startDropLine.setAttribute('x2', sx);
+        dom.startDot.setAttribute('cx', sx);
+        dom.startLabel.setAttribute('x', sx);
+        dom.startLabel.textContent = `起點 (${formatNum(state.startPos)}m)`;
+      }
+
+      /**
+       * 更新移動滑塊位置
+       */
+      function updateParticleVisual(pos) {
+        const px = posToSvgX(pos);
+        dom.particleGroup.setAttribute('transform', `translate(${px}, ${AXIS_Y})`);
+        dom.particlePosText.textContent = `x = ${formatNum(pos)} m`;
+      }
+
+      /**
+       * 繪製上方「路程軌跡」與下方「位移向量」
+       */
+      function renderTrajectories(visualCurrentPos) {
+        const ns = 'http://www.w3.org/2000/svg';
+        dom.pathGroup.innerHTML = '';
+        dom.dispGroup.innerHTML = '';
+
+        // 1. 繪製已完成的路徑軌跡（每一步往上微幅錯開，清楚呈現折返重疊）
+        const baseTrackY = 132;
+        const layerStepY = 16; // 每一層往上推 16px，最多循環 6 層避免超出頂部
+
+        state.steps.forEach((step, idx) => {
+          const x1 = posToSvgX(step.from);
+          const x2 = posToSvgX(step.to);
+          const layer = idx % 6;
+          const y = baseTrackY - layer * layerStepY;
+
+          // 垂直連接虛線（連接上一步高度與這一步）
+          const vLine = document.createElementNS(ns, 'line');
+          vLine.setAttribute('x1', x1);
+          vLine.setAttribute('y1', idx === 0 ? AXIS_Y - 12 : baseTrackY - ((idx - 1) % 6) * layerStepY);
+          vLine.setAttribute('x2', x1);
+          vLine.setAttribute('y2', y);
+          vLine.setAttribute('stroke', '#f59e0b');
+          vLine.setAttribute('stroke-width', '1.2');
+          vLine.setAttribute('stroke-dasharray', '3,2');
+          dom.pathGroup.appendChild(vLine);
+
+          // 水平移動有向線段
+          const segLine = document.createElementNS(ns, 'line');
+          segLine.setAttribute('x1', x1);
+          segLine.setAttribute('y1', y);
+          segLine.setAttribute('x2', x2);
+          segLine.setAttribute('y2', y);
+          segLine.setAttribute('stroke', '#d97706');
+          segLine.setAttribute('stroke-width', '2.8');
+          segLine.setAttribute('marker-end', 'url(#arrowDist)');
+          dom.pathGroup.appendChild(segLine);
+
+          // 該段距離標籤
+          const midX = (x1 + x2) / 2;
+          const segLabel = document.createElementNS(ns, 'text');
+          segLabel.setAttribute('x', midX);
+          segLabel.setAttribute('y', y - 4);
+          segLabel.setAttribute('text-anchor', 'middle');
+          segLabel.setAttribute('font-size', '11');
+          segLabel.setAttribute('font-weight', '700');
+          segLabel.setAttribute('fill', '#b45309');
+          segLabel.textContent = `第${step.index}段: ${formatNum(Math.abs(step.delta))}m (${step.delta > 0 ? '→' : '←'})`;
+          dom.pathGroup.appendChild(segLabel);
+        });
+
+        // 2. 繪製下方總位移向量箭頭（從起點 x0 直接指向 visualCurrentPos）
+        const disp = Math.round((visualCurrentPos - state.startPos) * 100) / 100;
+        const startX = posToSvgX(state.startPos);
+        const endX = posToSvgX(visualCurrentPos);
+        const dispY = 238;
+
+        // 終點向下延伸虛線
+        if (state.hasStartedMoving || Math.abs(disp) > 0) {
+          const endDrop = document.createElementNS(ns, 'line');
+          endDrop.setAttribute('x1', endX);
+          endDrop.setAttribute('y1', AXIS_Y + 12);
+          endDrop.setAttribute('x2', endX);
+          endDrop.setAttribute('y2', dispY + 8);
+          endDrop.setAttribute('stroke', '#0284c7');
+          endDrop.setAttribute('stroke-width', '1.5');
+          endDrop.setAttribute('stroke-dasharray', '4,3');
+          dom.dispGroup.appendChild(endDrop);
+        }
+
+        if (Math.abs(disp) >= 0.05) {
+          // 粗實線位移向量
+          const dispArrow = document.createElementNS(ns, 'line');
+          dispArrow.setAttribute('x1', startX);
+          dispArrow.setAttribute('y1', dispY);
+          dispArrow.setAttribute('x2', endX);
+          dispArrow.setAttribute('y2', dispY);
+          dispArrow.setAttribute('stroke', '#0284c7');
+          dispArrow.setAttribute('stroke-width', '4.5');
+          dispArrow.setAttribute('marker-end', 'url(#arrowDisp)');
+          dom.dispGroup.appendChild(dispArrow);
+
+          // 位移標籤背景與文字
+          const midX = (startX + endX) / 2;
+          const labelText = `位移 Δx = ${formatNum(disp, true)} m`;
+          const textWidth = labelText.length * 8 + 16;
+
+          const bgRect = document.createElementNS(ns, 'rect');
+          bgRect.setAttribute('x', midX - textWidth / 2);
+          bgRect.setAttribute('y', dispY + 8);
+          bgRect.setAttribute('width', textWidth);
+          bgRect.setAttribute('height', 20);
+          bgRect.setAttribute('rx', 4);
+          bgRect.setAttribute('fill', '#e0f2fe');
+          bgRect.setAttribute('stroke', '#0ea5e9');
+          bgRect.setAttribute('stroke-width', '1');
+          dom.dispGroup.appendChild(bgRect);
+
+          const textEl = document.createElementNS(ns, 'text');
+          textEl.setAttribute('x', midX);
+          textEl.setAttribute('y', dispY + 22);
+          textEl.setAttribute('text-anchor', 'middle');
+          textEl.setAttribute('font-size', '12');
+          textEl.setAttribute('font-weight', '800');
+          textEl.setAttribute('fill', '#0369a1');
+          textEl.textContent = labelText;
+          dom.dispGroup.appendChild(textEl);
+        } else if (state.hasStartedMoving) {
+          // 回到原點（總位移 = 0）
+          const zeroText = document.createElementNS(ns, 'text');
+          zeroText.setAttribute('x', startX);
+          zeroText.setAttribute('y', dispY + 14);
+          zeroText.setAttribute('text-anchor', 'middle');
+          zeroText.setAttribute('font-size', '12');
+          zeroText.setAttribute('font-weight', '700');
+          zeroText.setAttribute('fill', '#0369a1');
+          zeroText.textContent = '起點與終點重合：總位移 Δx = 0 m';
+          dom.dispGroup.appendChild(zeroText);
+        }
+      }
+
+      /**
+       * 更新右側即時數據卡片與狀態比較橫幅
+       */
+      function updateMetricsUI() {
+        const disp = Math.round((state.currentPos - state.startPos) * 100) / 100;
+        const absDisp = Math.abs(disp);
+        const dist = Math.round(state.totalDistance * 100) / 100;
+
+        dom.valStart.textContent = `${formatNum(state.startPos)} m`;
+        dom.valCurrent.textContent = `${formatNum(state.currentPos)} m`;
+        dom.valDistance.textContent = `${formatNum(dist)} m`;
+        dom.valDisp.textContent = `${formatNum(disp, true)} m`;
+
+        if (disp > 0) {
+          dom.valDispDir.textContent = `方向：向右（正方向） ${formatNum(absDisp)} m`;
+        } else if (disp < 0) {
+          dom.valDispDir.textContent = `方向：向左（負方向） ${formatNum(absDisp)} m`;
+        } else {
+          dom.valDispDir.textContent = '無位移（起終點重合）';
+        }
+
+        // 判斷是否發生折返（路程 > 位移量值）
+        if (dist > absDisp + 1e-6) {
+          dom.statusStrip.className = 'status-strip greater';
+          dom.statusText.textContent = `已發生折返：路程 d (${formatNum(dist)} m) > 位移量值 |Δx| (${formatNum(absDisp)} m)`;
+          dom.statusBadge.textContent = '折返運動（d > |Δx|）';
+        } else {
+          dom.statusStrip.className = 'status-strip equal';
+          dom.statusText.textContent = `尚未折返：路程 d (${formatNum(dist)} m) = 位移量值 |Δx| (${formatNum(absDisp)} m)`;
+          dom.statusBadge.textContent = '單向運動（d = |Δx|）';
+        }
+      }
+
+      /**
+       * 更新左側移動歷程紀錄表
+       */
+      function updateHistoryTable() {
+        dom.stepCounter.textContent = `共 ${state.steps.length} 步`;
+        if (state.steps.length === 0) {
+          dom.historyBody.innerHTML = `
+            <tr>
+              <td colspan="5" class="empty-history">尚未移動，請輸入移動量或點擊快捷鍵開始實驗</td>
+            </tr>
+          `;
+          return;
+        }
+
+        dom.historyBody.innerHTML = state.steps.map(s => `
+          <tr>
+            <td><strong>#${s.index}</strong></td>
+            <td style="font-weight:700; color:${s.delta >= 0 ? '#0369a1' : '#b45309'};">${formatNum(s.delta, true)} m</td>
+            <td>${formatNum(s.from)} → ${formatNum(s.to)}</td>
+            <td><strong>${formatNum(s.cumDist)} m</strong></td>
+            <td><strong>${formatNum(s.disp, true)} m</strong></td>
+          </tr>
+        `).join('');
+
+        // 自動捲動到最新一步
+        const wrap = dom.historyBody.parentElement.parentElement;
+        wrap.scrollTop = wrap.scrollHeight;
+      }
+
+      /**
+       * 設定操作控制鎖定狀態
+       */
+      function setControlsDisabled(disabled) {
+        dom.btnMove.disabled = disabled;
+        dom.inputDelta.disabled = disabled;
+        dom.quickBtns.forEach(btn => btn.disabled = disabled);
+        dom.inputStart.disabled = disabled || state.hasStartedMoving;
+        dom.btnSetStart.disabled = disabled || state.hasStartedMoving;
+      }
+
+      /**
+       * 設定起點位置 (含輸入檢查)
+       */
+      function handleSetStart() {
+        if (state.hasStartedMoving || state.isAnimating) return;
+
+        const raw = dom.inputStart.value.trim();
+        const val = Number(raw);
+
+        if (raw === '' || Number.isNaN(val)) {
+          showControlMessage('輸入錯誤：請輸入有效的數字作為起點位置。', 'error');
+          return;
+        }
+        if (val < MIN_POS || val > MAX_POS) {
+          showControlMessage(`範圍錯誤：起點位置必須介於 ${MIN_POS} m 到 +${MAX_POS} m 之間。`, 'error');
+          return;
+        }
+
+        const cleanVal = Math.round(val * 100) / 100;
+        state.startPos = cleanVal;
+        state.currentPos = cleanVal;
+        dom.inputStart.value = cleanVal;
+
+        showControlMessage(`已將起點設定為 x₀ = ${formatNum(cleanVal)} m。`, 'info');
+        updateStartMarker();
+        updateParticleVisual(cleanVal);
+        renderTrajectories(cleanVal);
+        updateMetricsUI();
+      }
+
+      /**
+       * 執行單次移動（含輸入檢查、邊界防護與平滑動畫）
+       */
+      function executeMove(deltaInput, onCompleteCallback) {
+        if (state.isAnimating) return;
+
+        const delta = Number(deltaInput);
+        if (deltaInput === '' || Number.isNaN(delta)) {
+          showControlMessage('輸入錯誤：請輸入有效的移動量 Δx（正數或負數）。', 'error');
+          return;
+        }
+        if (Math.abs(delta) < 1e-6) {
+          showControlMessage('移動量為 0 m，物體位置未改變。', 'info');
+          return;
+        }
+
+        const cleanDelta = Math.round(delta * 100) / 100;
+        const targetPos = Math.round((state.currentPos + cleanDelta) * 100) / 100;
+
+        // 邊界檢查 (-10 ~ +10 m)
+        if (targetPos < MIN_POS || targetPos > MAX_POS) {
+          showControlMessage(
+            `超出數線邊界！目前在 ${formatNum(state.currentPos)} m，若移動 ${formatNum(cleanDelta, true)} m 將到達 ${formatNum(targetPos)} m（超出 -10 ~ +10 m 範圍），已阻擋此次移動。`,
+            'error'
+          );
+          return;
+        }
+
+        // 通過檢查，鎖定起點並開始平滑動畫
+        showControlMessage('');
+        state.hasStartedMoving = true;
+        state.isAnimating = true;
+        setControlsDisabled(true);
+
+        const fromPos = state.currentPos;
+        const duration = 450; // 毫秒
+        const startTime = performance.now();
+
+        function animateStep(now) {
+          const elapsed = now - startTime;
+          const progress = Math.min(elapsed / duration, 1);
+          // Ease-out cubic 緩動曲線
+          const ease = 1 - Math.pow(1 - progress, 3);
+          const interpPos = fromPos + cleanDelta * ease;
+
+          updateParticleVisual(interpPos);
+          renderTrajectories(interpPos);
+
+          if (progress < 1) {
+            requestAnimationFrame(animateStep);
+          } else {
+            // 動畫結束，寫入精確狀態
+            state.currentPos = targetPos;
+            state.totalDistance = Math.round((state.totalDistance + Math.abs(cleanDelta)) * 100) / 100;
+            const currentDisp = Math.round((state.currentPos - state.startPos) * 100) / 100;
+
+            state.steps.push({
+              index: state.steps.length + 1,
+              from: fromPos,
+              to: targetPos,
+              delta: cleanDelta,
+              cumDist: state.totalDistance,
+              disp: currentDisp
+            });
+
+            state.isAnimating = false;
+            setControlsDisabled(false);
+
+            updateParticleVisual(state.currentPos);
+            renderTrajectories(state.currentPos);
+            updateMetricsUI();
+            updateHistoryTable();
+
+            if (typeof onCompleteCallback === 'function') {
+              onCompleteCallback();
+            }
+          }
+        }
+
+        requestAnimationFrame(animateStep);
+      }
+
+      /**
+       * 重設實驗回初始狀態
+       */
+      function resetExperiment(newStart = 0) {
+        if (state.isAnimating) return;
+
+        state.startPos = newStart;
+        state.currentPos = newStart;
+        state.totalDistance = 0;
+        state.hasStartedMoving = false;
+        state.steps = [];
+
+        dom.inputStart.value = newStart;
+        dom.inputStart.disabled = false;
+        dom.btnSetStart.disabled = false;
+        setControlsDisabled(false);
+        showControlMessage('');
+
+        updateStartMarker();
+        updateParticleVisual(newStart);
+        renderTrajectories(newStart);
+        updateMetricsUI();
+        updateHistoryTable();
+      }
+
+      /**
+       * 隨堂練習提交批改
+       */
+      function handleQuizSubmit() {
+        const selected = document.querySelector('input[name="quizOpt"]:checked');
+        if (!selected) {
+          dom.quizResult.className = 'quiz-result warn';
+          dom.quizResult.innerHTML = '<strong>請先選擇一個選項再提交答案！</strong>';
+          return;
+        }
+
+        const ans = selected.value;
+        const explanationHTML = `
+          <div class="quiz-explanation">
+            <strong>【逐步解析】</strong><br>
+            1. <strong>末位置計算：</strong>從 <code>x₀ = -2 m</code> 出發，先向右 (+7 m) 到達 <code>+5 m</code>，再向左 (-10 m) 到達 <code>-5 m</code>。<br>
+            2. <strong>路程 d（純量）：</strong>實際走過的總路徑長 = <code>| +7 | + | -10 | = 7 + 10 = 17 m</code>。<br>
+            3. <strong>位移 Δx（向量）：</strong><code>x末 - x初 = (-5) - (-2) = -3 m</code>（或由分段移動量相加：<code>(+7) + (-10) = -3 m</code>，負號代表方向向左）。
+          </div>
+        `;
+
+        if (ans === 'A') {
+          dom.quizResult.className = 'quiz-result correct';
+          dom.quizResult.innerHTML = `<strong>答對了！觀念非常清晰！</strong>${explanationHTML}`;
+        } else {
+          let hint = '';
+          if (ans === 'B') hint = '提示：-5 m 是物體最後停下的「座標位置」，位移必須減去起點座標 (-2 m) 喔！';
+          if (ans === 'C') hint = '提示：路程是實際走過的總長度，折返時兩段距離應該「相加」而非相減。';
+          if (ans === 'D') hint = '提示：路程是純量恆為正值，位移才具有正負方向性。';
+
+          dom.quizResult.className = 'quiz-result wrong';
+          dom.quizResult.innerHTML = `<strong>再想一想！</strong>${hint}${explanationHTML}`;
+        }
+      }
+
+      /**
+       * 在上方模擬器自動重現隨堂練習情境：x0 = -2 -> +7 -> -10
+       */
+      function simulateQuizScenario() {
+        if (state.isAnimating) return;
+
+        // 捲動至上方實驗區方便手機與桌面使用者觀看
+        document.querySelector('.lab-grid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        resetExperiment(-2);
+        showControlMessage('正在重現練習題情境：起點 x₀ = -2 m，依序執行 +7 m 與 -10 m...', 'info');
+
+        setTimeout(() => {
+          executeMove(7, () => {
+            setTimeout(() => {
+              executeMove(-10, () => {
+                showControlMessage('情境演示完成！請觀察上方路程 d = 17 m 與位移 Δx = -3 m。', 'info');
+              });
+            }, 350);
+          });
+        }, 350);
+      }
+
+      // ========================================================================
+      // 事件監聽綁定
+      // ========================================================================
+      dom.btnSetStart.addEventListener('click', handleSetStart);
+      dom.inputStart.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleSetStart();
+      });
+
+      dom.btnMove.addEventListener('click', () => {
+        executeMove(dom.inputDelta.value.trim());
+      });
+      dom.inputDelta.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') executeMove(dom.inputDelta.value.trim());
+      });
+
+      dom.quickBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const delta = btn.getAttribute('data-delta');
+          dom.inputDelta.value = delta;
+          executeMove(delta);
+        });
+      });
+
+      dom.btnReset.addEventListener('click', () => resetExperiment(0));
+      dom.btnSubmitQuiz.addEventListener('click', handleQuizSubmit);
+      dom.btnSimulateQuiz.addEventListener('click', simulateQuizScenario);
+
+      // 頁面初始化
+      renderNumberLineAxis();
+      resetExperiment(0);
+    })();
+  </script>
+</body>
+</html>

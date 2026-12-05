@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>化學｜元素週期表入門（前20號元素）</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter & Noto Sans TC -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+
+        /* Element Tile Base Styling & Animations */
+        .elem-tile {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+        }
+
+        .elem-tile:hover {
+            transform: translateY(-4px) scale(1.04);
+            box-shadow: 0 12px 24px -6px rgba(0, 0, 0, 0.5);
+            z-index: 20;
+        }
+
+        .elem-active {
+            ring: 4px;
+            ring-color: #38bdf8;
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.6);
+            z-index: 25;
+        }
+
+        /* Highlight Mode Animations */
+        .highlight-glow {
+            animation: glow 1.5s infinite alternate;
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 0 5px rgba(251, 191, 36, 0.4); }
+            to { box-shadow: 0 0 18px rgba(251, 191, 36, 0.9); }
+        }
+
+        .dimmed {
+            opacity: 0.25;
+            filter: grayscale(80%);
+        }
+
+        /* Orbit Canvas Animation styling */
+        #bohr-canvas {
+            background: radial-gradient(circle, #1e293b 0%, #0f172a 100%);
+        }
+
+        /* Custom Scrollbar */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-cyan-500 selection:text-slate-950">
+
+    <!-- Navbar Header -->
+    <header class="bg-slate-900/90 border-b border-slate-800 sticky top-0 z-50 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 py-3 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div class="flex items-center space-x-3">
+                <div class="p-2.5 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-2xl shadow-lg shadow-cyan-500/20 text-slate-950">
+                    <i class="fa-solid fa-flask text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-black tracking-tight flex items-center gap-2">
+                        化學｜元素週期表入門
+                        <span class="text-xs bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 px-2.5 py-0.5 rounded-full font-bold">
+                            前 20 號元素專題
+                        </span>
+                    </h1>
+                    <p class="text-xs text-slate-400 font-medium">點選元素探索原子結構，練習從「週期」與「族」尋找化學規律</p>
+                </div>
+            </div>
+
+            <!-- Global Mode Switcher -->
+            <div class="flex items-center bg-slate-800/80 p-1.5 rounded-2xl border border-slate-700/60 shadow-inner">
+                <button id="nav-btn-explore" onclick="switchMainTab('explore')" class="px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all bg-cyan-500 text-slate-950 shadow-md flex items-center gap-2">
+                    <i class="fa-solid fa-atom"></i> 週期表探索
+                </button>
+                <button id="nav-btn-quiz" onclick="switchMainTab('quiz')" class="px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all text-slate-400 hover:text-white flex items-center gap-2">
+                    <i class="fa-solid fa-gamepad"></i> 規律小試身手
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Body -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- ================= SECTION 1: PERIODIC TABLE EXPLORER ================= -->
+        <div id="section-explore" class="space-y-6">
+
+            <!-- Category Legend & Pattern Filters Bar -->
+            <div class="bg-slate-900/60 p-4 rounded-3xl border border-slate-800 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 shadow-sm">
+                
+                <!-- Category Legend -->
+                <div class="flex flex-wrap items-center gap-3 text-xs">
+                    <span class="font-bold text-slate-400 flex items-center gap-1">
+                        <i class="fa-solid fa-palette"></i> 元素類別：
+                    </span>
+                    <span class="flex items-center gap-1.5 bg-rose-500/10 border border-rose-500/30 text-rose-300 px-2.5 py-1 rounded-lg">
+                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> 鹼金族 (1A)
+                    </span>
+                    <span class="flex items-center gap-1.5 bg-amber-500/10 border border-amber-500/30 text-amber-300 px-2.5 py-1 rounded-lg">
+                        <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> 鹼土金族 (2A)
+                    </span>
+                    <span class="flex items-center gap-1.5 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 px-2.5 py-1 rounded-lg">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> 鹵素 (7A)
+                    </span>
+                    <span class="flex items-center gap-1.5 bg-purple-500/10 border border-purple-500/30 text-purple-300 px-2.5 py-1 rounded-lg">
+                        <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span> 鈍氣/高貴氣體 (8A)
+                    </span>
+                    <span class="flex items-center gap-1.5 bg-sky-500/10 border border-sky-500/30 text-sky-300 px-2.5 py-1 rounded-lg">
+                        <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span> 其他金屬/非金屬
+                    </span>
+                </div>
+
+                <!-- Highlight Mode Controls -->
+                <div class="flex items-center gap-2 self-end lg:self-auto shrink-0">
+                    <span class="text-xs font-bold text-amber-400 flex items-center gap-1">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> 規律聚光燈：
+                    </span>
+                    <button onclick="toggleHighlight('group')" id="btn-hl-group" class="px-3 py-1.5 text-xs font-bold rounded-xl border border-slate-700 bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition">
+                        同族高亮 (同縱列)
+                    </button>
+                    <button onclick="toggleHighlight('period')" id="btn-hl-period" class="px-3 py-1.5 text-xs font-bold rounded-xl border border-slate-700 bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition">
+                        同週期高亮 (同橫列)
+                    </button>
+                    <button onclick="clearHighlight()" id="btn-hl-clear" class="px-3 py-1.5 text-xs font-bold rounded-xl border border-slate-700 text-slate-500 hover:text-slate-300 transition hidden">
+                        清除聚焦
+                    </button>
+                </div>
+            </div>
+
+            <!-- Two-Column Explorer Layout -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- Left Column: Top 20 Elements Grid (8 cols) -->
+                <div class="lg:col-span-7 bg-slate-900/90 rounded-3xl p-4 sm:p-6 border border-slate-800 shadow-xl space-y-4">
+                    <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                        <h2 class="font-bold text-sm sm:text-base text-slate-300 flex items-center gap-2">
+                            <i class="fa-solid fa-table-cells text-cyan-400"></i> 前 20 號主族元素週期表
+                        </h2>
+                        <span class="text-xs text-slate-500">點擊任意元素卡片</span>
+                    </div>
+
+                    <!-- Periodic Table Grid Container -->
+                    <div class="overflow-x-auto pb-2 custom-scrollbar">
+                        <div class="min-w-[500px] space-y-2">
+                            
+                            <!-- Group Labels (Headers: 1A ~ 8A) -->
+                            <div class="grid grid-cols-8 gap-1.5 text-center font-mono text-xs font-bold text-slate-400 mb-1">
+                                <div>1A<span class="block text-[10px] text-slate-600 font-normal">第1族</span></div>
+                                <div>2A<span class="block text-[10px] text-slate-600 font-normal">第2族</span></div>
+                                <div>3A<span class="block text-[10px] text-slate-600 font-normal">第13族</span></div>
+                                <div>4A<span class="block text-[10px] text-slate-600 font-normal">第14族</span></div>
+                                <div>5A<span class="block text-[10px] text-slate-600 font-normal">第15族</span></div>
+                                <div>6A<span class="block text-[10px] text-slate-600 font-normal">第16族</span></div>
+                                <div>7A<span class="block text-[10px] text-slate-600 font-normal">第17族</span></div>
+                                <div>8A<span class="block text-[10px] text-slate-600 font-normal">第18族</span></div>
+                            </div>
+
+                            <!-- Row 1 (Period 1): H, He -->
+                            <div class="grid grid-cols-8 gap-1.5 items-center">
+                                <div class="col-span-1 text-slate-500 text-xs font-mono font-bold text-right pr-2">第1週期</div>
+                                <!-- 1: H -->
+                                <div id="elem-1" onclick="selectElement(1)" class="elem-tile col-span-1"></div>
+                                <!-- Empty space for 6 columns in P1 -->
+                                <div class="col-span-5"></div>
+                                <!-- 2: He -->
+                                <div id="elem-2" onclick="selectElement(2)" class="elem-tile col-span-1"></div>
+                            </div>
+
+                            <!-- Row 2 (Period 2): Li ~ Ne -->
+                            <div class="grid grid-cols-8 gap-1.5 items-center">
+                                <div class="col-span-1 text-slate-500 text-xs font-mono font-bold text-right pr-2">第2週期</div>
+                                <div id="elem-3" onclick="selectElement(3)" class="elem-tile"></div>
+                                <div id="elem-4" onclick="selectElement(4)" class="elem-tile"></div>
+                                <div id="elem-5" onclick="selectElement(5)" class="elem-tile"></div>
+                                <div id="elem-6" onclick="selectElement(6)" class="elem-tile"></div>
+                                <div id="elem-7" onclick="selectElement(7)" class="elem-tile"></div>
+                                <div id="elem-8" onclick="selectElement(8)" class="elem-tile"></div>
+                                <div id="elem-9" onclick="selectElement(9)" class="elem-tile"></div>
+                                <div id="elem-10" onclick="selectElement(10)" class="elem-tile"></div>
+                            </div>
+
+                            <!-- Row 3 (Period 3): Na ~ Ar -->
+                            <div class="grid grid-cols-8 gap-1.5 items-center">
+                                <div class="col-span-1 text-slate-500 text-xs font-mono font-bold text-right pr-2">第3週期</div>
+                                <div id="elem-11" onclick="selectElement(11)" class="elem-tile"></div>
+                                <div id="elem-12" onclick="selectElement(12)" class="elem-tile"></div>
+                                <div id="elem-13" onclick="selectElement(13)" class="elem-tile"></div>
+                                <div id="elem-14" onclick="selectElement(14)" class="elem-tile"></div>
+                                <div id="elem-15" onclick="selectElement(15)" class="elem-tile"></div>
+                                <div id="elem-16" onclick="selectElement(16)" class="elem-tile"></div>
+                                <div id="elem-17" onclick="selectElement(17)" class="elem-tile"></div>
+                                <div id="elem-18" onclick="selectElement(18)" class="elem-tile"></div>
+                            </div>
+
+                            <!-- Row 4 (Period 4): K, Ca -->
+                            <div class="grid grid-cols-8 gap-1.5 items-center">
+                                <div class="col-span-1 text-slate-500 text-xs font-mono font-bold text-right pr-2">第4週期</div>
+                                <div id="elem-19" onclick="selectElement(19)" class="elem-tile"></div>
+                                <div id="elem-20" onclick="selectElement(20)" class="elem-tile"></div>
+                                <div class="col-span-6 text-xs text-slate-600 font-mono italic pl-3">
+                                    ← 前 20 號元素聚焦範圍 (H ~ Ca)
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Teacher Tip Box inside Explorer -->
+                    <div class="bg-cyan-950/40 border border-cyan-800/40 rounded-2xl p-4 text-xs space-y-2">
+                        <div class="font-bold text-cyan-300 flex items-center gap-2">
+                            <i class="fa-solid fa-graduation-cap text-base"></i> 資深老師觀念小錦囊：
+                        </div>
+                        <ul class="text-slate-300 space-y-1.5 leading-relaxed">
+                            <li>• <strong>縱列稱為「族 (Group)」：</strong> 同一族的元素，最外層電子數（價電子）相同，因此化學性質非常相似！</li>
+                            <li>• <strong>橫列稱為「週期 (Period)」：</strong> 同一星期的元素，其核外所擁有的電子層數相同。</li>
+                            <li>• <strong>原子序 (Atomic Number)：</strong> 等於原子核內的「質子數」，也等於電中性原子的「核外電子總數」。</li>
+                        </ul>
+                    </div>
+
+                </div>
+
+                <!-- Right Column: Detail & Dynamic Bohr Model Visualizer (5 cols) -->
+                <div class="lg:col-span-5 space-y-6">
+
+                    <!-- Element Detail Card -->
+                    <div id="detail-card" class="bg-slate-900/90 rounded-3xl p-6 border border-slate-800 shadow-xl space-y-5">
+                        
+                        <!-- Header with Symbol & Names -->
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                            <div class="flex items-center gap-4">
+                                <div id="detail-badge-symbol" class="w-16 h-16 rounded-2xl bg-cyan-500 text-slate-950 font-mono font-black text-3xl flex items-center justify-center shadow-lg shadow-cyan-500/20">
+                                    H
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <h3 id="detail-name-zh" class="text-2xl font-black text-white">氫</h3>
+                                        <span id="detail-name-en" class="text-sm font-mono text-slate-400">Hydrogen</span>
+                                    </div>
+                                    <span id="detail-category-badge" class="inline-block mt-1 text-xs px-2.5 py-0.5 rounded-full font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">
+                                        非金屬
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-xs text-slate-500 block font-mono">原子序 Z</span>
+                                <span id="detail-atomic-num" class="text-3xl font-black font-mono text-cyan-400">1</span>
+                            </div>
+                        </div>
+
+                        <!-- Grid Info Metrics -->
+                        <div class="grid grid-cols-2 gap-3 text-xs">
+                            <div class="bg-slate-800/60 p-3 rounded-2xl border border-slate-700/50">
+                                <span class="text-slate-400 block mb-0.5">所在週期 (Period)</span>
+                                <span id="detail-period" class="text-base font-bold text-amber-400">第 1 週期</span>
+                                <span id="detail-shells-count" class="text-[11px] text-slate-400 block mt-0.5">1 層電子軌域</span>
+                            </div>
+
+                            <div class="bg-slate-800/60 p-3 rounded-2xl border border-slate-700/50">
+                                <span class="text-slate-400 block mb-0.5">所在族別 (Group)</span>
+                                <span id="detail-group" class="text-base font-bold text-amber-400">第 1A 族 (第1族)</span>
+                                <span id="detail-valence-count" class="text-[11px] text-slate-400 block mt-0.5">最外層 1 顆電子</span>
+                            </div>
+
+                            <div class="col-span-2 bg-slate-800/60 p-3 rounded-2xl border border-slate-700/50 flex justify-between items-center">
+                                <span class="text-slate-400">電子組態 (Shells Distribution):</span>
+                                <span id="detail-electron-config" class="font-mono font-bold text-cyan-300 text-sm">2, 8, 1</span>
+                            </div>
+                        </div>
+
+                        <!-- Dynamic Bohr Orbit Canvas Visualizer -->
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-circle-nodes text-cyan-400"></i> 動態玻爾原子模型 (Bohr Model)
+                                </span>
+                                <span class="text-[11px] text-amber-400 font-mono">黃色 = 最外層價電子</span>
+                            </div>
+                            <div class="relative w-full aspect-square rounded-2xl overflow-hidden border border-slate-800 shadow-inner flex items-center justify-center">
+                                <canvas id="bohr-canvas" class="w-full h-full"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Description Summary -->
+                        <div class="bg-slate-950/60 p-4 rounded-2xl border border-slate-800 text-xs text-slate-300 leading-relaxed">
+                            <span class="font-bold text-cyan-400 block mb-1">【特性與用途速覽】</span>
+                            <p id="detail-desc">宇宙中含量最豐富的元素，極為輕盈，與氧氣反應會燃燒生成水。</p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ================= SECTION 2: INTERACTIVE QUIZ & PRACTICE ================= -->
+        <div id="section-quiz" class="hidden space-y-6">
+
+            <div class="bg-slate-900/90 rounded-3xl p-6 sm:p-8 border border-slate-800 shadow-xl max-w-4xl mx-auto space-y-6">
+                
+                <!-- Quiz Header Bar -->
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-slate-800 pb-5 gap-4">
+                    <div>
+                        <h2 class="text-xl font-black text-white flex items-center gap-2">
+                            <i class="fa-solid fa-bullseye text-amber-400"></i> 元素規律隨堂測驗
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-1">練習從「週期與族」推算元素，或從「電子組態」找出規律</p>
+                    </div>
+
+                    <!-- Score & Streak Badge -->
+                    <div class="flex items-center gap-3">
+                        <div class="bg-slate-800 px-4 py-2 rounded-2xl border border-slate-700 text-center">
+                            <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">連續答對</span>
+                            <span id="quiz-streak" class="text-lg font-black text-amber-400 font-mono">0 🔥</span>
+                        </div>
+                        <div class="bg-slate-800 px-4 py-2 rounded-2xl border border-slate-700 text-center">
+                            <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">總積分</span>
+                            <span id="quiz-score" class="text-xl font-black text-cyan-400 font-mono">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quiz Mode Select Tabs -->
+                <div class="flex bg-slate-950 p-1.5 rounded-2xl border border-slate-800 w-fit">
+                    <button id="quiz-tab-pos" onclick="setQuizMode('pos-to-elem')" class="px-4 py-2 text-xs font-bold rounded-xl transition-all bg-cyan-500 text-slate-950">
+                        模式 1：看位置找元素
+                    </button>
+                    <button id="quiz-tab-elem" onclick="setQuizMode('elem-to-pos')" class="px-4 py-2 text-xs font-bold rounded-xl text-slate-400 hover:text-white">
+                        模式 2：看元素找位置
+                    </button>
+                </div>
+
+                <!-- Quiz Question Card Container -->
+                <div class="bg-slate-950/80 p-6 rounded-3xl border border-slate-800 space-y-6">
+                    
+                    <div class="flex items-center gap-3">
+                        <span id="quiz-q-num" class="px-3 py-1 bg-amber-500/20 text-amber-400 font-mono font-bold text-xs rounded-xl border border-amber-500/30">
+                            題目 #1
+                        </span>
+                        <h3 id="quiz-q-title" class="text-base sm:text-lg font-bold text-white">
+                            請問：位於「第 3 週期、第 2A 族 (第2族)」的元素是哪一個？
+                        </h3>
+                    </div>
+
+                    <!-- Options Grid -->
+                    <div id="quiz-options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <!-- Dynamic Options injected here -->
+                    </div>
+
+                    <!-- Feedback Box -->
+                    <div id="quiz-feedback-box" class="hidden p-4 rounded-2xl border text-xs sm:text-sm font-medium leading-relaxed">
+                        <!-- Dynamic Feedback -->
+                    </div>
+
+                    <!-- Next Button -->
+                    <button id="btn-quiz-next" onclick="generateQuizQuestion()" class="hidden w-full py-3.5 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-black rounded-2xl shadow-lg shadow-cyan-500/20 transition flex items-center justify-center gap-2">
+                        下一題 <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 border-t border-slate-800 py-4 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500 font-medium">
+            自然科學與化學基礎互動教材 · 前 20 號元素週期與族規律教學
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // ================= 1. Top 20 Chemical Elements Data =================
+        const elementsData = [
+            { num: 1,  symbol: "H",  name: "氫", en: "Hydrogen",     group: "1A", groupNum: 1,  period: 1, shells: [1],       category: "nonmetal flex-1", desc: "宇宙中最豐富的元素，密度最低，反應生成水。" },
+            { num: 2,  symbol: "He", name: "氦", en: "Helium",       group: "8A", groupNum: 18, period: 1, shells: [2],       category: "noble",          desc: "鈍氣代表，極難與其他物質反應，常用於灌充氣球。" },
+            { num: 3,  symbol: "Li", name: "鋰", en: "Lithium",      group: "1A", groupNum: 1,  period: 2, shells: [2, 1],    category: "alkali",         desc: "最輕的金屬，化學活性高，廣泛用於鋰電池。" },
+            { num: 4,  symbol: "Be", name: "鈹", en: "Beryllium",    group: "2A", groupNum: 2,  period: 2, shells: [2, 2],    category: "alkaline",       desc: "鹼土金屬，質輕且堅硬，可用於航空與X射線窗口。" },
+            { num: 5,  symbol: "B",  name: "硼", en: "Boron",        group: "3A", groupNum: 13, period: 2, shells: [2, 3],    category: "other",          desc: "類金屬元素，常用於製作耐熱耐酸的硼矽玻璃。" },
+            { num: 6,  symbol: "C",  name: "碳", en: "Carbon",       group: "4A", groupNum: 14, period: 2, shells: [2, 4],    category: "other",          desc: "有機化合物的核心，具多種同素異形體（石墨、鑽石）。" },
+            { num: 7,  symbol: "N",  name: "氮", en: "Nitrogen",     group: "5A", groupNum: 15, period: 2, shells: [2, 5],    category: "other",          desc: "大氣中含量最高（約78%），常用作食品充氮防腐。" },
+            { num: 8,  symbol: "O",  name: "氧", en: "Oxygen",       group: "6A", groupNum: 16, period: 2, shells: [2, 6],    category: "other",          desc: "維持生物呼吸與燃燒反應所必需的活性氣體。" },
+            { num: 9,  symbol: "F",  name: "氟", en: "Fluorine",     group: "7A", groupNum: 17, period: 2, shells: [2, 7],    category: "halogen",        desc: "鹵素元素，化學活性極強，微量氟化物常用於預防蛀牙。" },
+            { num: 10, symbol: "Ne", name: "氖", en: "Neon",         group: "8A", groupNum: 18, period: 2, shells: [2, 8],    category: "noble",          desc: "鈍氣之一，通電時會發出絢麗紅橙光的霓虹燈。" },
+            { num: 11, symbol: "Na", name: "鈉", en: "Sodium",       group: "1A", groupNum: 1,  period: 3, shells: [2, 8, 1], category: "alkali",         desc: "鹼金屬，質軟能用刀切開，與水劇烈反應產生氫氣。" },
+            { num: 12, symbol: "Mg", name: "鎂", en: "Magnesium",    group: "2A", groupNum: 2,  period: 3, shells: [2, 8, 2], category: "alkaline",       desc: "鹼土金屬，燃燒時發出耀眼的強烈白光，常用於強韌合金。" },
+            { num: 13, symbol: "Al", name: "鋁", en: "Aluminum",     group: "3A", groupNum: 13, period: 3, shells: [2, 8, 3], category: "other",          desc: "地殼中含量最豐富的金屬元素，輕巧且延展性優良。" },
+            { num: 14, symbol: "Si", name: "矽", en: "Silicon",      group: "4A", groupNum: 14, period: 3, shells: [2, 8, 4], category: "other",          desc: "半導體產業的核心原料，廣泛應用於晶片與太陽能板。" },
+            { num: 15, symbol: "P",  name: "磷", en: "Phosphorus",   group: "5A", groupNum: 15, period: 3, shells: [2, 8, 5], category: "other",          desc: "生物體 DNA 與骨骼的重要成分，常用於火柴與肥料。" },
+            { num: 16, symbol: "S",  name: "硫", en: "Sulfur",       group: "6A", groupNum: 16, period: 3, shells: [2, 8, 6], category: "other",          desc: "黃色非金屬固體，帶有特殊氣味，用於製造硫酸與橡膠。" },
+            { num: 17, symbol: "Cl", name: "氯", en: "Chlorine",     group: "7A", groupNum: 17, period: 3, shells: [2, 8, 7], category: "halogen",        desc: "黃綠色有毒氣體，具強氧化性，常用於自來水消毒殺菌。" },
+            { num: 18, symbol: "Ar", name: "氬", en: "Argon",        group: "8A", groupNum: 18, period: 3, shells: [2, 8, 8], category: "noble",          desc: "大氣中含量最多的鈍氣，常用作焊接與燈泡中的惰性保護氣。" },
+            { num: 19, symbol: "K",  name: "鉀", en: "Potassium",    group: "1A", groupNum: 1,  period: 4, shells: [2, 8, 8, 1], category: "alkali",       desc: "鹼金屬，活性高於鈉，是植物生長與神經傳導所需關鍵元素。" },
+            { num: 20, symbol: "Ca", name: "鈣", en: "Calcium",      group: "2A", groupNum: 2,  period: 4, shells: [2, 8, 8, 2], category: "alkaline",     desc: "鹼土金屬，構成人體骨骼與牙齒的主要無機成分。" }
+        ];
+
+        // Category Visual Colors Mapping
+        const categoryStyles = {
+            alkali:   { bg: "bg-rose-500/20", border: "border-rose-500/50", text: "text-rose-300", accent: "#f43f5e" },
+            alkaline: { bg: "bg-amber-500/20", border: "border-amber-500/50", text: "text-amber-300", accent: "#f59e0b" },
+            halogen:  { bg: "bg-emerald-500/20", border: "border-emerald-500/50", text: "text-emerald-300", accent: "#10b981" },
+            noble:    { bg: "bg-purple-500/20", border: "border-purple-500/50", text: "text-purple-300", accent: "#a855f7" },
+            other:    { bg: "bg-sky-500/20", border: "border-sky-500/50", text: "text-sky-300", accent: "#0284c7" }
+        };
+
+        // App State
+        let selectedElemId = 1;
+        let activeHighlightMode = null; // 'group' | 'period' | null
+        let bohrAnimId = null;
+        let bohrAngle = 0;
+
+        // Quiz State
+        let currentQuizMode = 'pos-to-elem';
+        let currentQuizTarget = null;
+        let quizScore = 0;
+        let quizStreak = 0;
+        let quizTotalCount = 0;
+
+        // ================= 2. Initialization & Grid Building =================
+        window.addEventListener('DOMContentLoaded', () => {
+            renderPeriodicTiles();
+            selectElement(1);
+            setupCanvasResize();
+            generateQuizQuestion();
+        });
+
+        function renderPeriodicTiles() {
+            elementsData.forEach(elem => {
+                const container = document.getElementById(`elem-${elem.num}`);
+                if (!container) return;
+
+                const style = categoryStyles[elem.category] || categoryStyles.other;
+
+                container.className = `elem-tile p-2 rounded-2xl border ${style.bg} ${style.border} cursor-pointer flex flex-col justify-between aspect-square relative overflow-hidden group`;
+                container.innerHTML = `
+                    <div class="flex justify-between items-start leading-none">
+                        <span class="text-[10px] font-mono font-bold text-slate-400">${elem.num}</span>
+                        <span class="text-[9px] font-mono text-slate-500 hidden sm:inline">${elem.group}</span>
+                    </div>
+                    <div class="text-center my-auto">
+                        <div class="text-lg sm:text-xl font-black font-mono ${style.text} group-hover:scale-110 transition-transform">${elem.symbol}</div>
+                        <div class="text-[11px] font-bold text-slate-200 tracking-wider">${elem.name}</div>
+                    </div>
+                    <div class="text-[9px] font-mono text-slate-400 text-center truncate">
+                        ${elem.shells.join(',')}
+                    </div>
+                `;
+            });
+        }
+
+        // ================= 3. Element Selection & Detail Panel =================
+        function selectElement(num) {
+            selectedElemId = num;
+            const elem = elementsData.find(e => e.num === num);
+            if (!elem) return;
+
+            // Active tile highlight styling
+            elementsData.forEach(e => {
+                const tile = document.getElementById(`elem-${e.num}`);
+                if (tile) {
+                    tile.classList.remove('elem-active', 'ring-4', 'ring-cyan-400');
+                }
+            });
+
+            const activeTile = document.getElementById(`elem-${num}`);
+            if (activeTile) {
+                activeTile.classList.add('elem-active', 'ring-4', 'ring-cyan-400');
+            }
+
+            // Update Detail Card Info
+            const style = categoryStyles[elem.category] || categoryStyles.other;
+            const badgeSymbol = document.getElementById('detail-badge-symbol');
+            badgeSymbol.innerText = elem.symbol;
+            badgeSymbol.style.backgroundColor = style.accent;
+
+            document.getElementById('detail-name-zh').innerText = elem.name;
+            document.getElementById('detail-name-en').innerText = elem.en;
+            document.getElementById('detail-atomic-num').innerText = elem.num;
+            
+            const catBadge = document.getElementById('detail-category-badge');
+            catBadge.innerText = getCategoryName(elem.category);
+            catBadge.className = `inline-block mt-1 text-xs px-2.5 py-0.5 rounded-full font-bold ${style.bg} ${style.text} ${style.border} border`;
+
+            document.getElementById('detail-period').innerText = `第 ${elem.period} 週期`;
+            document.getElementById('detail-shells-count').innerText = `${elem.shells.length} 層電子軌域 (殼層)`;
+
+            document.getElementById('detail-group').innerText = `第 ${elem.group} 族 (第 ${elem.groupNum} 族)`;
+            
+            // Valence electrons logic
+            const valenceCount = elem.shells[elem.shells.length - 1];
+            document.getElementById('detail-valence-count').innerText = `最外層 ${valenceCount} 顆價電子`;
+
+            document.getElementById('detail-electron-config').innerText = elem.shells.join(' , ');
+            document.getElementById('detail-desc').innerText = elem.desc;
+
+            // Apply Group/Period Highlight mode if enabled
+            if (activeHighlightMode) {
+                applyHighlightRule();
+            }
+
+            // Draw Bohr Model Animation
+            startBohrAnimation(elem);
+        }
+
+        function getCategoryName(catKey) {
+            switch(catKey) {
+                case 'alkali': return '鹼金族 (1A)';
+                case 'alkaline': return '鹼土金族 (2A)';
+                case 'halogen': return '鹵素 (7A)';
+                case 'noble': return '鈍氣 / 高貴氣體 (8A)';
+                default: return '主族金屬 / 非金屬';
+            }
+        }
+
+        // ================= 4. Pattern Highlight Controls =================
+        function toggleHighlight(mode) {
+            if (activeHighlightMode === mode) {
+                clearHighlight();
+                return;
+            }
+
+            activeHighlightMode = mode;
+            const btnGroup = document.getElementById('btn-hl-group');
+            const btnPeriod = document.getElementById('btn-hl-period');
+            const btnClear = document.getElementById('btn-hl-clear');
+
+            btnClear.classList.remove('hidden');
+
+            if (mode === 'group') {
+                btnGroup.className = "px-3 py-1.5 text-xs font-bold rounded-xl border border-amber-500 bg-amber-500 text-slate-950 shadow-md transition";
+                btnPeriod.className = "px-3 py-1.5 text-xs font-bold rounded-xl border border-slate-700 bg-slate-800 text-slate-300 hover:text-white transition";
+            } else {
+                btnPeriod.className = "px-3 py-1.5 text-xs font-bold rounded-xl border border-cyan-500 bg-cyan-500 text-slate-950 shadow-md transition";
+                btnGroup.className = "px-3 py-1.5 text-xs font-bold rounded-xl border border-slate-700 bg-slate-800 text-slate-300 hover:text-white transition";
+            }
+
+            applyHighlightRule();
+        }
+
+        function applyHighlightRule() {
+            const currentElem = elementsData.find(e => e.num === selectedElemId);
+            if (!currentElem || !activeHighlightMode) return;
+
+            elementsData.forEach(e => {
+                const tile = document.getElementById(`elem-${e.num}`);
+                if (!tile) return;
+
+                let isMatch = false;
+                if (activeHighlightMode === 'group') {
+                    isMatch = (e.group === currentElem.group);
+                } else if (activeHighlightMode === 'period') {
+                    isMatch = (e.period === currentElem.period);
+                }
+
+                if (isMatch) {
+                    tile.classList.remove('dimmed');
+                    tile.classList.add('highlight-glow');
+                } else {
+                    tile.classList.add('dimmed');
+                    tile.classList.remove('highlight-glow');
+                }
+            });
+        }
+
+        function clearHighlight() {
+            activeHighlightMode = null;
+            document.getElementById('btn-hl-group').className = "px-3 py-1.5 text-xs font-bold rounded-xl border border-slate-700 bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition";
+            document.getElementById('btn-hl-period').className = "px-3 py-1.5 text-xs font-bold rounded-xl border border-slate-700 bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition";
+            document.getElementById('btn-hl-clear').classList.add('hidden');
+
+            elementsData.forEach(e => {
+                const tile = document.getElementById(`elem-${e.num}`);
+                if (tile) {
+                    tile.classList.remove('dimmed', 'highlight-glow');
+                }
+            });
+        }
+
+        // ================= 5. Dynamic Canvas Bohr Atom Visualizer =================
+        function startBohrAnimation(elem) {
+            const canvas = document.getElementById('bohr-canvas');
+            const ctx = canvas.getContext('2d');
+
+            if (bohrAnimId) cancelAnimationFrame(bohrAnimId);
+
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                const centerX = canvas.width / 2;
+                const centerY = canvas.height / 2;
+                const maxRadius = Math.min(centerX, centerY) - 25;
+
+                // 1. Draw Nucleus
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, 22, 0, Math.PI * 2);
+                ctx.fillStyle = '#0284c7';
+                ctx.fill();
+                ctx.shadowColor = '#0284c7';
+                ctx.shadowBlur = 12;
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#38bdf8';
+                ctx.stroke();
+                ctx.shadowBlur = 0; // reset shadow
+
+                // Nucleus Text
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 12px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(`${elem.symbol}`, centerX, centerY - 4);
+                ctx.font = '9px font-mono';
+                ctx.fillStyle = '#94a3b8';
+                ctx.fillText(`+${elem.num}`, centerX, centerY + 8);
+
+                // 2. Draw Electron Shell Orbits & Electrons
+                const shellCount = elem.shells.length;
+                const radiusStep = maxRadius / (shellCount + 0.8);
+
+                elem.shells.forEach((electronCount, shellIdx) => {
+                    const radius = (shellIdx + 1) * radiusStep + 15;
+                    const isOutermost = (shellIdx === shellCount - 1);
+
+                    // Orbit Track Line
+                    ctx.beginPath();
+                    ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+                    ctx.strokeStyle = isOutermost ? 'rgba(251, 191, 36, 0.4)' : 'rgba(56, 189, 248, 0.2)';
+                    ctx.lineWidth = isOutermost ? 1.8 : 1;
+                    if (isOutermost) ctx.setLineDash([4, 4]);
+                    else ctx.setLineDash([]);
+                    ctx.stroke();
+                    ctx.setLineDash([]); // Reset dash
+
+                    // Orbit Shell Label
+                    ctx.fillStyle = '#64748b';
+                    ctx.font = '9px font-mono';
+                    ctx.fillText(`n=${shellIdx+1}`, centerX + radius + 10, centerY);
+
+                    // Place Electrons on Orbit
+                    const angleStep = (Math.PI * 2) / electronCount;
+                    const speedMultiplier = (shellIdx + 1) * 0.4;
+                    const currentAngleOffset = bohrAngle * speedMultiplier * (shellIdx % 2 === 0 ? 1 : -1);
+
+                    for (let i = 0; i < electronCount; i++) {
+                        const angle = i * angleStep + currentAngleOffset;
+                        const ex = centerX + Math.cos(angle) * radius;
+                        const ey = centerY + Math.sin(angle) * radius;
+
+                        ctx.beginPath();
+                        ctx.arc(ex, ey, isOutermost ? 5.5 : 4.5, 0, Math.PI * 2);
+
+                        if (isOutermost) {
+                            ctx.fillStyle = '#fbbf24'; // Amber Golden for Valence Electrons
+                            ctx.shadowColor = '#fbbf24';
+                            ctx.shadowBlur = 8;
+                        } else {
+                            ctx.fillStyle = '#38bdf8'; // Cyan for inner electrons
+                            ctx.shadowBlur = 0;
+                        }
+                        ctx.fill();
+                        ctx.shadowBlur = 0;
+                    }
+                });
+
+                bohrAngle += 0.008;
+                bohrAnimId = requestAnimationFrame(draw);
+            }
+
+            draw();
+        }
+
+        function setupCanvasResize() {
+            const canvas = document.getElementById('bohr-canvas');
+            const container = canvas.parentElement;
+            
+            function resize() {
+                const rect = container.getBoundingClientRect();
+                canvas.width = rect.width;
+                canvas.height = rect.height;
+            }
+
+            resize();
+            window.addEventListener('resize', () => {
+                resize();
+                const elem = elementsData.find(e => e.num === selectedElemId);
+                if (elem) startBohrAnimation(elem);
+            });
+        }
+
+        // ================= 6. Navigation Tabs Switch =================
+        function switchMainTab(tabKey) {
+            const secExplore = document.getElementById('section-explore');
+            const secQuiz = document.getElementById('section-quiz');
+            const btnExplore = document.getElementById('nav-btn-explore');
+            const btnQuiz = document.getElementById('nav-btn-quiz');
+
+            if (tabKey === 'explore') {
+                secExplore.classList.remove('hidden');
+                secQuiz.classList.add('hidden');
+                btnExplore.className = "px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all bg-cyan-500 text-slate-950 shadow-md flex items-center gap-2";
+                btnQuiz.className = "px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all text-slate-400 hover:text-white flex items-center gap-2";
+            } else {
+                secExplore.classList.add('hidden');
+                secQuiz.classList.remove('hidden');
+                btnQuiz.className = "px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all bg-cyan-500 text-slate-950 shadow-md flex items-center gap-2";
+                btnExplore.className = "px-4 py-2 text-xs sm:text-sm font-bold rounded-xl transition-all text-slate-400 hover:text-white flex items-center gap-2";
+            }
+        }
+
+        // ================= 7. Quiz & Practice System =================
+        function setQuizMode(mode) {
+            currentQuizMode = mode;
+            const tabPos = document.getElementById('quiz-tab-pos');
+            const tabElem = document.getElementById('quiz-tab-elem');
+
+            if (mode === 'pos-to-elem') {
+                tabPos.className = "px-4 py-2 text-xs font-bold rounded-xl transition-all bg-cyan-500 text-slate-950";
+                tabElem.className = "px-4 py-2 text-xs font-bold rounded-xl text-slate-400 hover:text-white";
+            } else {
+                tabElem.className = "px-4 py-2 text-xs font-bold rounded-xl transition-all bg-cyan-500 text-slate-950";
+                tabPos.className = "px-4 py-2 text-xs font-bold rounded-xl text-slate-400 hover:text-white";
+            }
+
+            generateQuizQuestion();
+        }
+
+        function generateQuizQuestion() {
+            quizTotalCount++;
+            document.getElementById('quiz-q-num').innerText = `題目 #${quizTotalCount}`;
+            document.getElementById('quiz-feedback-box').classList.add('hidden');
+            document.getElementById('btn-quiz-next').classList.add('hidden');
+
+            // Pick a random target element from top 20
+            const randomIndex = Math.floor(Math.random() * elementsData.length);
+            currentQuizTarget = elementsData[randomIndex];
+
+            const optionsContainer = document.getElementById('quiz-options-container');
+            optionsContainer.innerHTML = '';
+
+            const qTitle = document.getElementById('quiz-q-title');
+
+            if (currentQuizMode === 'pos-to-elem') {
+                // Question Type 1: Position -> Find Element
+                qTitle.innerText = `請問：位於「第 ${currentQuizTarget.period} 週期、第 ${currentQuizTarget.group} 族 (第 ${currentQuizTarget.groupNum} 族)」的元素是哪一個？`;
+
+                // Generate 4 Option Elements
+                const distractors = elementsData.filter(e => e.num !== currentQuizTarget.num);
+                const shuffleDistract = distractors.sort(() => 0.5 - Math.random()).slice(0, 3);
+                const allOpts = [...shuffleDistract, currentQuizTarget].sort(() => 0.5 - Math.random());
+
+                allOpts.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.className = "p-4 rounded-2xl bg-slate-900 border border-slate-800 hover:border-cyan-500 hover:bg-slate-800/80 transition flex items-center justify-between text-slate-200 text-sm font-bold group";
+                    btn.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 font-mono text-cyan-400 flex items-center justify-center font-black group-hover:border-cyan-500">${opt.symbol}</span>
+                            <span>${opt.name} (${opt.en})</span>
+                        </div>
+                        <span class="text-xs font-mono text-slate-500">Z=${opt.num}</span>
+                    `;
+                    btn.onclick = () => checkQuizAnswer(opt.num, btn);
+                    optionsContainer.appendChild(btn);
+                });
+
+            } else {
+                // Question Type 2: Element / Config -> Find Position
+                qTitle.innerText = `請問：元素 「${currentQuizTarget.name} (${currentQuizTarget.symbol})，原子序 ${currentQuizTarget.num}」在週期表中位於？`;
+
+                const correctPosStr = `第 ${currentQuizTarget.period} 週期，第 ${currentQuizTarget.group} 族`;
+
+                // Generate fake position options
+                const optionSet = new Set([correctPosStr]);
+                while (optionSet.size < 4) {
+                    const p = Math.floor(Math.random() * 4) + 1;
+                    const gList = ["1A", "2A", "3A", "4A", "5A", "6A", "7A", "8A"];
+                    const g = gList[Math.floor(Math.random() * gList.length)];
+                    optionSet.add(`第 ${p} 週期，第 ${g} 族`);
+                }
+
+                const allPosOpts = Array.from(optionSet).sort(() => 0.5 - Math.random());
+
+                allPosOpts.forEach(posText => {
+                    const btn = document.createElement('button');
+                    btn.className = "p-4 rounded-2xl bg-slate-900 border border-slate-800 hover:border-cyan-500 hover:bg-slate-800/80 transition flex items-center justify-between text-slate-200 text-sm font-bold";
+                    btn.innerHTML = `
+                        <span>${posText}</span>
+                        <i class="fa-regular fa-circle text-slate-600"></i>
+                    `;
+                    btn.onclick = () => checkQuizAnswer(posText, btn);
+                    optionsContainer.appendChild(btn);
+                });
+            }
+        }
+
+        function checkQuizAnswer(userAnswer, btnElement) {
+            const optionsContainer = document.getElementById('quiz-options-container');
+            const btns = optionsContainer.getElementsByTagName('button');
+
+            // Disable further clicks on current question
+            for (let b of btns) {
+                b.disabled = true;
+                b.classList.add('cursor-not-allowed', 'opacity-60');
+            }
+
+            const feedbackBox = document.getElementById('quiz-feedback-box');
+            let isCorrect = false;
+
+            if (currentQuizMode === 'pos-to-elem') {
+                isCorrect = (userAnswer === currentQuizTarget.num);
+            } else {
+                const correctPosStr = `第 ${currentQuizTarget.period} 週期，第 ${currentQuizTarget.group} 族`;
+                isCorrect = (userAnswer === correctPosStr);
+            }
+
+            if (isCorrect) {
+                quizScore += 100;
+                quizStreak += 1;
+                document.getElementById('quiz-score').innerText = quizScore;
+                document.getElementById('quiz-streak').innerText = `${quizStreak} 🔥`;
+
+                btnElement.className = "p-4 rounded-2xl bg-emerald-950/80 border-2 border-emerald-500 text-emerald-200 text-sm font-bold flex items-center justify-between";
+                
+                feedbackBox.className = "p-4 rounded-2xl bg-emerald-950/60 border border-emerald-500/40 text-emerald-200 text-xs sm:text-sm leading-relaxed space-y-1";
+                feedbackBox.innerHTML = `
+                    <div class="font-black text-emerald-400 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-check text-base"></i> 回答完全正確！ +100 分
+                    </div>
+                    <p>觀念解析：<strong>${currentQuizTarget.name} (${currentQuizTarget.symbol})</strong> 的核外電子層數為 <strong>${currentQuizTarget.shells.length} 層</strong> (故為第 ${currentQuizTarget.period} 週期)，最外層價電子數為 <strong>${currentQuizTarget.shells[currentQuizTarget.shells.length - 1]} 顆</strong> (故為第 ${currentQuizTarget.group} 族)。</p>
+                `;
+            } else {
+                quizStreak = 0;
+                document.getElementById('quiz-streak').innerText = `0 🔥`;
+
+                btnElement.className = "p-4 rounded-2xl bg-rose-950/80 border-2 border-rose-500 text-rose-200 text-sm font-bold flex items-center justify-between";
+
+                feedbackBox.className = "p-4 rounded-2xl bg-rose-950/60 border border-rose-500/40 text-rose-200 text-xs sm:text-sm leading-relaxed space-y-1";
+                feedbackBox.innerHTML = `
+                    <div class="font-black text-rose-400 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-xmark text-base"></i> 觀念再加強！
+                    </div>
+                    <p>正確答案應為：<strong>${currentQuizTarget.name} (${currentQuizTarget.symbol})</strong> 位於 <strong>第 ${currentQuizTarget.period} 週期、第 ${currentQuizTarget.group} 族</strong>。電子組態為 [${currentQuizTarget.shells.join(', ')}]。</p>
+                `;
+            }
+
+            feedbackBox.classList.remove('hidden');
+            document.getElementById('btn-quiz-next').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>片假名解構與記憶工作坊</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .stroke-canvas {
+            touch-action: none;
+            cursor: crosshair;
+        }
+        .tab-btn.active {
+            border-bottom-color: #3b82f6;
+            color: #1d4ed8;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+    <!-- Main Container -->
+    <div class="w-full max-w-4xl mx-auto p-4 sm:p-6 overflow-x-hidden">
+        <!-- Header -->
+        <header class="mb-6 text-center sm:text-left border-b border-slate-200 pb-4">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">日文片假名高效記憶術</h1>
+            <p class="text-sm sm:text-base text-slate-600 mt-1">高中生專屬：從「字源歸位」、「視覺觀察」到「即時驗證」的互動學習庫</p>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="flex border-b border-slate-200 mb-6 space-x-2 sm:space-x-4 overflow-x-auto pb-1" id="nav-tabs">
+            <button onclick="switchTab('stage1')" id="tab-stage1" class="tab-btn active py-2 px-3 sm:px-4 text-sm sm:text-base border-b-2 border-transparent hover:text-blue-600 transition whitespace-nowrap">
+                階段一：字源歸位
+            </button>
+            <button onclick="switchTab('stage2')" id="tab-stage2" class="tab-btn py-2 px-3 sm:px-4 text-sm sm:text-base border-b-2 border-transparent hover:text-blue-600 transition whitespace-nowrap">
+                階段二：特徵解構
+            </button>
+            <button onclick="switchTab('stage3')" id="tab-stage3" class="tab-btn py-2 px-3 sm:px-4 text-sm sm:text-base border-b-2 border-transparent hover:text-blue-600 transition whitespace-nowrap">
+                階段三：實戰測驗
+            </button>
+        </nav>
+
+        <!-- Stage 1: Categorization & Etymology -->
+        <section id="stage1" class="tab-content block space-y-6">
+            <div class="bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-slate-200 w-full">
+                <h2 class="text-lg sm:text-xl font-bold text-slate-800 mb-2">【資訊分流】片假名與漢字偏旁對照表</h2>
+                <p class="text-xs sm:text-sm text-slate-600 mb-4">片假名多擷取自漢字的「偏旁」或「局部」。點擊卡片查看原漢字，將知識歸位到已有記憶中！</p>
+
+                <!-- Filter Controls -->
+                <div class="flex flex-wrap gap-2 mb-6">
+                    <button onclick="filterKatakana('all')" class="px-3 py-1 text-xs sm:text-sm bg-blue-600 text-white font-medium rounded-full transition filter-btn">全部 46 音</button>
+                    <button onclick="filterKatakana('a')" class="px-3 py-1 text-xs sm:text-sm bg-slate-100 text-slate-700 font-medium rounded-full hover:bg-slate-200 transition filter-btn">ア行</button>
+                    <button onclick="filterKatakana('ka')" class="px-3 py-1 text-xs sm:text-sm bg-slate-100 text-slate-700 font-medium rounded-full hover:bg-slate-200 transition filter-btn">カ行</button>
+                    <button onclick="filterKatakana('sa')" class="px-3 py-1 text-xs sm:text-sm bg-slate-100 text-slate-700 font-medium rounded-full hover:bg-slate-200 transition filter-btn">サ行</button>
+                    <button onclick="filterKatakana('ta')" class="px-3 py-1 text-xs sm:text-sm bg-slate-100 text-slate-700 font-medium rounded-full hover:bg-slate-200 transition filter-btn">タ行</button>
+                    <button onclick="filterKatakana('na')" class="px-3 py-1 text-xs sm:text-sm bg-slate-100 text-slate-700 font-medium rounded-full hover:bg-slate-200 transition filter-btn">ナ行</button>
+                    <button onclick="filterKatakana('ha')" class="px-3 py-1 text-xs sm:text-sm bg-slate-100 text-slate-700 font-medium rounded-full hover:bg-slate-200 transition filter-btn">ハ行</button>
+                    <button onclick="filterKatakana('ma')" class="px-3 py-1 text-xs sm:text-sm bg-slate-100 text-slate-700 font-medium rounded-full hover:bg-slate-200 transition filter-btn">マ行</button>
+                    <button onclick="filterKatakana('ya')" class="px-3 py-1 text-xs sm:text-sm bg-slate-100 text-slate-700 font-medium rounded-full hover:bg-slate-200 transition filter-btn">ヤ行</button>
+                    <button onclick="filterKatakana('ra')" class="px-3 py-1 text-xs sm:text-sm bg-slate-100 text-slate-700 font-medium rounded-full hover:bg-slate-200 transition filter-btn">ラ行</button>
+                    <button onclick="filterKatakana('wa')" class="px-3 py-1 text-xs sm:text-sm bg-slate-100 text-slate-700 font-medium rounded-full hover:bg-slate-200 transition filter-btn">ワ・ン</button>
+                </div>
+
+                <!-- Grid Layout -->
+                <div id="katakana-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4 w-full">
+                    <!-- Cards dynamically generated -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Stage 2: Interactive Observation -->
+        <section id="stage2" class="tab-content hidden space-y-6">
+            <div class="bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-slate-200 w-full">
+                <h2 class="text-lg sm:text-xl font-bold text-slate-800 mb-2">【操作帶出觀察】易混淆字型微觀辨析</h2>
+                <p class="text-xs sm:text-sm text-slate-600 mb-6">許多片假名長得很像（如：シ vs ツ、ソ vs ン）。請調整控制桿或親自描繪，觀察筆順與角度差異。</p>
+
+                <!-- Responsive Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 w-full">
+                    <!-- Interactive Comparison Tool -->
+                    <div class="space-y-4 border-b md:border-b-0 md:border-r border-slate-200 pb-6 md:pb-0 md:pr-6 w-full">
+                        <h3 class="font-bold text-slate-700 text-sm sm:text-base">對照實驗：シ (shi) vs ツ (tsu)</h3>
+                        
+                        <div class="flex justify-center items-center space-x-4 sm:space-x-8 bg-slate-50 p-4 sm:p-6 rounded-lg w-full">
+                            <div class="text-center">
+                                <div id="char-left" class="text-5xl sm:text-6xl font-black text-blue-600 transition-transform">シ</div>
+                                <span class="text-xs text-slate-500 mt-2 block">橫向發筆 / 起筆由上而下</span>
+                            </div>
+                            <div class="text-xl sm:text-2xl text-slate-300 font-bold">VS</div>
+                            <div class="text-center">
+                                <div id="char-right" class="text-5xl sm:text-6xl font-black text-emerald-600 transition-transform">ツ</div>
+                                <span class="text-xs text-slate-500 mt-2 block">縱向發筆 / 起筆由左至右</span>
+                            </div>
+                        </div>
+
+                        <div class="w-full">
+                            <label class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">筆劃動態模擬角度：</label>
+                            <input type="range" id="angleSlider" min="0" max="90" value="0" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer">
+                            <div class="flex justify-between text-xs text-slate-400 mt-1">
+                                <span>水偏平 (シ 感覺)</span>
+                                <span>垂直斜線 (ツ 感覺)</span>
+                            </div>
+                        </div>
+                        
+                        <div id="observation-note" class="p-3 bg-amber-50 text-amber-800 rounded-md text-xs leading-relaxed">
+                            💡 關鍵觀察：<b>シ</b> 的兩撇與長劃較為「水平平鋪」；<b>ツ</b> 的兩撇與長劃則近乎「垂直向下」。
+                        </div>
+                    </div>
+
+                    <!-- Drawing Area -->
+                    <div class="space-y-4 w-full">
+                        <h3 class="font-bold text-slate-700 text-sm sm:text-base">動態手寫感應臨摹</h3>
+                        <p class="text-xs text-slate-500">用滑鼠或手指在畫布練習，感受筆劃流向：</p>
+                        
+                        <div class="relative w-full max-w-[280px] sm:max-w-[320px] mx-auto aspect-square bg-slate-900 rounded-lg overflow-hidden flex flex-col items-center justify-center">
+                            <canvas id="canvas" width="280" height="280" class="stroke-canvas bg-transparent w-full h-full touch-none"></canvas>
+                            <div class="absolute bottom-2 right-2 space-x-2">
+                                <button onclick="clearCanvas()" class="px-2.5 py-1 bg-slate-700 hover:bg-slate-600 text-white text-xs rounded shadow">清除</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Table Container -->
+                <div class="mt-8 pt-6 border-t border-slate-100">
+                    <h3 class="font-bold text-slate-700 text-sm mb-3">特徵對照一覽表（窄螢幕可橫向滑動）</h3>
+                    <div class="overflow-x-auto w-full border border-slate-200 rounded-lg">
+                        <table class="w-full text-xs text-left text-slate-600 min-w-[540px]">
+                            <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                                <tr>
+                                    <th class="p-2.5">對照組</th>
+                                    <th class="p-2.5">假名與拼音</th>
+                                    <th class="p-2.5">筆劃與構形差異</th>
+                                    <th class="p-2.5">關鍵記憶口訣</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                <tr>
+                                    <td class="p-2.5 font-bold text-slate-800" rowspan="2">組別一</td>
+                                    <td class="p-2.5 font-bold text-blue-600">シ (shi)</td>
+                                    <td class="p-2.5">三點水、由下往上提（近水平）</td>
+                                    <td class="p-2.5">像由下往上看的眼睛 (Shi)</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2.5 font-bold text-emerald-600">ツ (tsu)</td>
+                                    <td class="p-2.5">三點水、由上往下划（近垂直）</td>
+                                    <td class="p-2.5">像雨滴由上往下落 (Tsu)</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2.5 font-bold text-slate-800" rowspan="2">組別二</td>
+                                    <td class="p-2.5 font-bold text-purple-600">ン (n)</td>
+                                    <td class="p-2.5">單點 + 由下往上提 (近水平)</td>
+                                    <td class="p-2.5">與 シ 同為水平體系，少一點</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2.5 font-bold text-amber-600">ソ (so)</td>
+                                    <td class="p-2.5">單點 + 由上往下拉 (近垂直)</td>
+                                    <td class="p-2.5">與 ツ 同為垂直體系，少一點</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2.5 font-bold text-slate-800" rowspan="2">組別三</td>
+                                    <td class="p-2.5 font-bold text-rose-600">ク (ku)</td>
+                                    <td class="p-2.5">第一筆撇出，第二筆橫折向下</td>
+                                    <td class="p-2.5">取自「久」字左上，開口朝左下</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2.5 font-bold text-indigo-600">ケ (ke)</td>
+                                    <td class="p-2.5">第一筆撇，第二筆橫，第三筆貫穿撇下</td>
+                                    <td class="p-2.5">取自「竹」字頭演變，多一斜劃</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2.5 font-bold text-slate-800" rowspan="2">組別四</td>
+                                    <td class="p-2.5 font-bold text-cyan-600">テ (te)</td>
+                                    <td class="p-2.5">兩橫 + 一撇，上方水平平行</td>
+                                    <td class="p-2.5">取自「天」字下半，結構對稱</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2.5 font-bold text-teal-600">チ (chi)</td>
+                                    <td class="p-2.5">一斜撇 + 一橫 + 一豎彎</td>
+                                    <td class="p-2.5">形似數字「千」，第一筆斜向左下</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2.5 font-bold text-slate-800" rowspan="2">組別五</td>
+                                    <td class="p-2.5 font-bold text-orange-600">マ (ma)</td>
+                                    <td class="p-2.5">第一筆橫折折，第二筆點劃閉合</td>
+                                    <td class="p-2.5">取自「末」字頭，下部收攏</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2.5 font-bold text-pink-600">ム (mu)</td>
+                                    <td class="p-2.5">三角形結構（撇折 + 點）</td>
+                                    <td class="p-2.5">取自「牟」字頂部，造型銳角</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stage 3: Direct Quiz (Expanded Quiz Data) -->
+        <section id="stage3" class="tab-content hidden space-y-6">
+            <div class="bg-white p-4 sm:p-6 rounded-xl shadow-sm border border-slate-200 w-full">
+                <h2 class="text-lg sm:text-xl font-bold text-slate-800 mb-2">【內容驗證】片假名外來語實戰大考驗</h2>
+                <p class="text-xs sm:text-sm text-slate-600 mb-6">結合高中生日常熟悉的外來語單字，透過生活情境驗證記憶深度。</p>
+
+                <div id="quiz-container" class="space-y-6 max-w-xl mx-auto w-full">
+                    <!-- Quiz Progress -->
+                    <div class="flex justify-between items-center text-xs sm:text-sm text-slate-500 border-b pb-2">
+                        <span>題目：<span id="quiz-current">1</span> / <span id="quiz-total">10</span></span>
+                        <span>得分：<span id="quiz-score" class="font-bold text-blue-600 text-base">0</span></span>
+                    </div>
+
+                    <!-- Question Box -->
+                    <div class="bg-slate-50 p-4 sm:p-6 rounded-lg text-center space-y-3 sm:space-y-4 border border-slate-200">
+                        <span class="text-xs px-2.5 py-1 bg-blue-100 text-blue-800 rounded-full font-medium inline-block" id="quiz-category">單字辨識</span>
+                        <h3 class="text-xl sm:text-2xl font-bold text-slate-800 leading-snug" id="quiz-question">「アメリカ」是指哪一個國家？</h3>
+                        <p class="text-xs sm:text-sm text-slate-400" id="quiz-hint">提示：A-me-ri-ka</p>
+                    </div>
+
+                    <!-- Options Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="quiz-options">
+                        <!-- Options generated by JS -->
+                    </div>
+
+                    <!-- Feedback Area -->
+                    <div id="quiz-feedback" class="hidden p-3 sm:p-4 rounded-lg text-center text-xs sm:text-sm font-bold"></div>
+
+                    <!-- Next Button -->
+                    <button id="next-btn" onclick="nextQuestion()" class="hidden w-full py-3 bg-blue-600 text-white rounded-lg font-bold hover:bg-blue-700 transition text-sm sm:text-base shadow">
+                        下一題
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Data Store (All 46 Basic Katakana)
+        const katakanaData = [
+            { char: 'ア', romaji: 'a', origin: '阿 (左側)', row: 'a' },
+            { char: 'イ', romaji: 'i', origin: '伊 (單人旁)', row: 'a' },
+            { char: 'ウ', romaji: 'u', origin: '宇 (寶蓋頭)', row: 'a' },
+            { char: 'エ', romaji: 'e', origin: '江 (右側)', row: 'a' },
+            { char: 'オ', romaji: 'o', origin: '於 (左側)', row: 'a' },
+            { char: 'カ', romaji: 'ka', origin: '加 (左側力)', row: 'ka' },
+            { char: 'キ', romaji: 'ki', origin: '幾 (草書局部)', row: 'ka' },
+            { char: 'ク', romaji: 'ku', origin: '久 (左上角)', row: 'ka' },
+            { char: 'ケ', romaji: 'ke', origin: '介 (竹字頭演變)', row: 'ka' },
+            { char: 'コ', romaji: 'ko', origin: '己 (上兩劃)', row: 'ka' },
+            { char: 'サ', romaji: 'sa', origin: '散 (草書頭)', row: 'sa' },
+            { char: 'シ', romaji: 'shi', origin: '之 (草書三點)', row: 'sa' },
+            { char: 'ス', romaji: 'su', origin: '須 (右側)', row: 'sa' },
+            { char: 'セ', romaji: 'se', origin: '世 (局部)', row: 'sa' },
+            { char: 'ソ', romaji: 'so', origin: '曾 (頂部兩點)', row: 'sa' },
+            { char: 'タ', romaji: 'ta', origin: '多 (上半部)', row: 'ta' },
+            { char: 'チ', romaji: 'chi', origin: '千 (形態相似)', row: 'ta' },
+            { char: 'ツ', romaji: 'tsu', origin: '川 (草書變形)', row: 'ta' },
+            { char: 'テ', romaji: 'te', origin: '天 (下半部)', row: 'ta' },
+            { char: 'ト', romaji: 'to', origin: '止 (右上角)', row: 'ta' },
+            { char: 'ナ', romaji: 'na', origin: '奈 (左上角)', row: 'na' },
+            { char: 'ニ', romaji: 'ni', origin: '二 (漢字二)', row: 'na' },
+            { char: 'ヌ', romaji: 'nu', origin: '奴 (右側又)', row: 'na' },
+            { char: 'ネ', romaji: 'ne', origin: '禰 (示字旁)', row: 'na' },
+            { char: 'ノ', romaji: 'no', origin: '乃 (第一劃)', row: 'na' },
+            { char: 'ハ', romaji: 'ha', origin: '八 (漢字八)', row: 'ha' },
+            { char: 'ヒ', romaji: 'hi', origin: '比 (右側)', row: 'ha' },
+            { char: 'フ', romaji: 'fu', origin: '不 (左上角)', row: 'ha' },
+            { char: 'ヘ', romaji: 'he', origin: '部 (右側阝演變)', row: 'ha' },
+            { char: 'ホ', romaji: 'ho', origin: '保 (右下角)', row: 'ha' },
+            { char: 'マ', romaji: 'ma', origin: '末 (上半部)', row: 'ma' },
+            { char: 'ミ', romaji: 'mi', origin: '三 (三劃斜撇)', row: 'ma' },
+            { char: 'ム', romaji: 'mu', origin: '牟 (頂部)', row: 'ma' },
+            { char: 'メ', romaji: 'me', origin: '女 (交叉部分)', row: 'ma' },
+            { char: 'モ', romaji: 'mo', origin: '毛 (二橫一豎)', row: 'ma' },
+            { char: 'ヤ', romaji: 'ya', origin: '也 (形態演變)', row: 'ya' },
+            { char: 'ユ', romaji: 'yu', origin: '由 (右側與下劃)', row: 'ya' },
+            { char: 'ヨ', romaji: 'yo', origin: '與 (右側符號)', row: 'ya' },
+            { char: 'ラ', romaji: 'ra', origin: '良 (頂部一橫點)', row: 'ra' },
+            { char: 'リ', romaji: 'ri', origin: '利 (右側立刀旁)', row: 'ra' },
+            { char: 'ル', romaji: 'ru', origin: '流 (右下角)', row: 'ra' },
+            { char: 'レ', romaji: 're', origin: '禮 (右側豎彎)', row: 'ra' },
+            { char: 'ロ', romaji: 'ro', origin: '呂 (上方方框)', row: 'ra' },
+            { char: 'ワ', romaji: 'wa', origin: '和 (右側)', row: 'wa' },
+            { char: 'ヲ', romaji: 'wo', origin: '乎 (上半部)', row: 'wa' },
+            { char: 'ン', romaji: 'n', origin: '爾 (草書兩點)', row: 'wa' }
+        ];
+
+        const quizData = [
+            {
+                question: "「カメラ」是高中生常接觸的物品，請問是什麼？",
+                category: "日常生活",
+                hint: "發音：ka - me - ra",
+                options: [
+                    { text: "相機 (Camera)", isCorrect: true },
+                    { text: "電腦 (Computer)", isCorrect: false },
+                    { text: "日曆 (Calendar)", isCorrect: false },
+                    { text: "橡皮擦 (Eraser)", isCorrect: false }
+                ]
+            },
+            {
+                question: "請問單字「ナイフ」中的第一個字「ナ」來自哪一個漢字的偏旁？",
+                category: "字源驗證",
+                hint: "發音：na - i - fu (Knife)",
+                options: [
+                    { text: "奈", isCorrect: true },
+                    { text: "木", isCorrect: false },
+                    { text: "十", isCorrect: false },
+                    { text: "南", isCorrect: false }
+                ]
+            },
+            {
+                question: "辨析題：哪一個片假名是「シ (shi)」而不是「ツ (tsu)」？",
+                category: "字形微觀觀察",
+                hint: "提示：筆劃較為水平、起筆由下往上提。",
+                options: [
+                    { text: "シ", isCorrect: true },
+                    { text: "ツ", isCorrect: false },
+                    { text: "ン", isCorrect: false },
+                    { text: "ソ", isCorrect: false }
+                ]
+            },
+            {
+                question: "在動漫中常見的「ヒーロー」意思是？",
+                category: "流行文化",
+                hint: "發音：hi - ro (長音)",
+                options: [
+                    { text: "英雄 (Hero)", isCorrect: true },
+                    { text: "主角 (Main)", isCorrect: false },
+                    { text: "怪物 (Monster)", isCorrect: false },
+                    { text: "零號 (Zero)", isCorrect: false }
+                ]
+            },
+            {
+                question: "高中社團常常喝的「テスト」完後的「熱帶飲料」：請問「テスト」本身是什麼意思？",
+                category: "高中生活",
+                hint: "發音：te - su - to",
+                options: [
+                    { text: "考試 / 測驗 (Test)", isCorrect: true },
+                    { text: "網球 (Tennis)", isCorrect: false },
+                    { text: "吐司 (Toast)", isCorrect: false },
+                    { text: "文字 (Text)", isCorrect: false }
+                ]
+            },
+            {
+                question: "辨析題：長劃「由上往下落」且帶有兩點的片假名是哪一個？",
+                category: "筆劃觀察",
+                hint: "提示：像垂直落下的雨滴 (Tsu)",
+                options: [
+                    { text: "ツ (tsu)", isCorrect: true },
+                    { text: "シ (shi)", isCorrect: false },
+                    { text: "ソ (so)", isCorrect: false },
+                    { text: "ン (n)", isCorrect: false }
+                ]
+            },
+            {
+                question: "高中生上課常使用的「ノート」(Note)，裡面的「ト (to)」取自哪一個漢字？",
+                category: "字源辨識",
+                hint: "提示：取自該字的右上角一豎一點",
+                options: [
+                    { text: "止", isCorrect: true },
+                    { text: "人", isCorrect: false },
+                    { text: "卜", isCorrect: false },
+                    { text: "十", isCorrect: false }
+                ]
+            },
+            {
+                question: "請問片假名「ソ (so)」與「ン (n)」的最大主要區分特徵是什麼？",
+                category: "易混淆字形",
+                hint: "提示：觀察發筆與運筆的角度方向",
+                options: [
+                    { text: "ソ 為垂直向下發筆，ン 為水平向上提筆", isCorrect: true },
+                    { text: "ソ 有三點，ン 只有一點", isCorrect: false },
+                    { text: "ソ 第一劃是由右往左，ン 是由左往右", isCorrect: false },
+                    { text: "兩者完全相同，只是讀音不同", isCorrect: false }
+                ]
+            },
+            {
+                question: "單字「サッカー」(Soccer，足球) 裡面的第一個字「サ」取自哪一個漢字？",
+                category: "字源考驗",
+                hint: "提示：草字頭的演變",
+                options: [
+                    { text: "散", isCorrect: true },
+                    { text: "三", isCorrect: false },
+                    { text: "寸", isCorrect: false },
+                    { text: "左", isCorrect: false }
+                ]
+            },
+            {
+                question: "看似像數字「千」的片假名「チ (chi)」，與「テ (te)」的主要差異為何？",
+                category: "字形細節",
+                hint: "觀察第一筆劃的形狀與方向",
+                options: [
+                    { text: "チ 第一劃為斜撇，テ 第一劃為平橫", isCorrect: true },
+                    { text: "チ 有兩橫，テ 只有一橫", isCorrect: false },
+                    { text: "チ 取自「天」，テ 取自「千」", isCorrect: false },
+                    { text: "兩者發音完全相同", isCorrect: false }
+                ]
+            }
+        ];
+
+        // Tab Switching Function
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.remove('hidden');
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+        }
+
+        // Render Stage 1 Grid
+        function renderGrid(filter = 'all', clickedBtn = null) {
+            const container = document.getElementById('katakana-grid');
+            container.innerHTML = '';
+            
+            // Update Active Filter Button UI
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white');
+                btn.classList.add('bg-slate-100', 'text-slate-700');
+            });
+
+            if (clickedBtn) {
+                clickedBtn.classList.remove('bg-slate-100', 'text-slate-700');
+                clickedBtn.classList.add('bg-blue-600', 'text-white');
+            }
+
+            const filtered = filter === 'all' 
+                ? katakanaData 
+                : katakanaData.filter(d => d.row === filter);
+
+            filtered.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "bg-slate-50 border border-slate-200 hover:border-blue-400 p-3 sm:p-4 rounded-xl text-center group cursor-pointer transition shadow-sm hover:shadow-md";
+                card.innerHTML = `
+                    <div class="text-2xl sm:text-3xl font-extrabold text-slate-800 group-hover:scale-110 transition-transform">${item.char}</div>
+                    <div class="text-xs text-blue-600 font-mono mt-1">[ ${item.romaji} ]</div>
+                    <div class="mt-2 text-xs bg-white border border-slate-100 rounded py-1 px-1.5 text-slate-500 truncate">
+                        源自：<span class="font-bold text-slate-700">${item.origin}</span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function filterKatakana(row) {
+            renderGrid(row, event ? event.currentTarget : null);
+        }
+
+        // Stage 2: Slider & Canvas Interactive Logic
+        const slider = document.getElementById('angleSlider');
+        const charLeft = document.getElementById('char-left');
+        const charRight = document.getElementById('char-right');
+
+        slider.addEventListener('input', (e) => {
+            const val = e.target.value;
+            charLeft.style.transform = `rotate(-${val / 3}deg)`;
+            charRight.style.transform = `rotate(${val / 3}deg)`;
+        });
+
+        // Simple Canvas Implementation
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let drawing = false;
+
+        function startDrawing(e) {
+            drawing = true;
+            draw(e);
+        }
+        function stopDrawing() {
+            drawing = false;
+            ctx.beginPath();
+        }
+        function draw(e) {
+            if (!drawing) return;
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            
+            const x = (clientX - rect.left) * (canvas.width / rect.width);
+            const y = (clientY - rect.top) * (canvas.height / rect.height);
+
+            ctx.lineWidth = 6;
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = '#60a5fa';
+
+            ctx.lineTo(x, y);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+        }
+
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('touchstart', (e) => { e.preventDefault(); startDrawing(e); }, { passive: false });
+        canvas.addEventListener('touchend', stopDrawing);
+        canvas.addEventListener('touchmove', (e) => { e.preventDefault(); draw(e); }, { passive: false });
+
+        function clearCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        // Stage 3: Direct Quiz Logic
+        let currentQ = 0;
+        let score = 0;
+
+        function loadQuestion() {
+            const q = quizData[currentQ];
+            document.getElementById('quiz-current').innerText = currentQ + 1;
+            document.getElementById('quiz-total').innerText = quizData.length;
+            document.getElementById('quiz-category').innerText = q.category;
+            document.getElementById('quiz-question').innerText = q.question;
+            document.getElementById('quiz-hint').innerText = q.hint;
+            
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full p-3.5 border border-slate-200 rounded-lg text-left text-xs sm:text-sm font-medium hover:bg-slate-100 transition flex justify-between items-center bg-white shadow-sm";
+                btn.innerText = opt.text;
+                btn.onclick = () => selectOption(idx, opt.isCorrect);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectOption(index, isCorrect) {
+            const feedback = document.getElementById('quiz-feedback');
+            const buttons = document.getElementById('quiz-options').children;
+
+            for (let btn of buttons) {
+                btn.disabled = true;
+                btn.classList.add('opacity-60');
+            }
+
+            if (isCorrect) {
+                score += 10;
+                document.getElementById('quiz-score').innerText = score;
+                feedback.className = "p-3 sm:p-4 rounded-lg text-center text-xs sm:text-sm font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 block";
+                feedback.innerText = "🎉 正確！概念成功連結！";
+                buttons[index].classList.remove('opacity-60');
+                buttons[index].classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-800');
+            } else {
+                feedback.className = "p-3 sm:p-4 rounded-lg text-center text-xs sm:text-sm font-bold bg-rose-100 text-rose-800 border border-rose-200 block";
+                feedback.innerText = "❌ 再想想看，筆劃方向與字源是關鍵喔！";
+                buttons[index].classList.remove('opacity-60');
+                buttons[index].classList.add('bg-rose-50', 'border-rose-500', 'text-rose-800');
+            }
+
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQ++;
+            if (currentQ < quizData.length) {
+                loadQuestion();
+            } else {
+                showFinalResult();
+            }
+        }
+
+        function showFinalResult() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = `
+                <div class="text-center space-y-4 py-8 bg-slate-50 rounded-xl border border-slate-200 p-6">
+                    <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-800">測驗完成！</h3>
+                    <p class="text-sm text-slate-600">你的最終得分為：</p>
+                    <div class="text-4xl sm:text-5xl font-black text-blue-600">${score} / 100</div>
+                    <p class="text-xs sm:text-sm text-slate-500">持續練習，將片假名轉化為直覺記憶！</p>
+                    <button onclick="location.reload()" class="px-6 py-2.5 bg-blue-600 text-white text-sm font-bold rounded-lg hover:bg-blue-700 transition shadow">重新挑戰</button>
+                </div>
+            `;
+        }
+
+        // Init
+        renderGrid();
+        loadQuestion();
+    </script>
+</body>
+</html>

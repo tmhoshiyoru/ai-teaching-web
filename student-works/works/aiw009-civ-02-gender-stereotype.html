@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>高中公民互動實驗室｜性別平等與刻板印象</title>
+  <style>
+    /* ==========================================================================
+       全域設計系統變數與基礎排版（不依賴任何外部字型或 CSS 框架）
+       ========================================================================== */
+    :root {
+      --bg-page: #f4f6fb;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-indigo-tint: #eef2ff;
+      --color-primary: #1e3a8a;
+      --color-primary-hover: #172554;
+      --color-accent: #2563eb;
+      --color-success: #15803d;
+      --color-success-bg: #dcfce7;
+      --color-warning: #b45309;
+      --color-warning-bg: #fef3c7;
+      --color-danger: #be123c;
+      --color-danger-bg: #ffe4e6;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --border-color: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 頂部標題列 */
+    .top-header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #27499c 100%);
+      color: #ffffff;
+      padding: 1.15rem 1.5rem 0 1.5rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto 1rem auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .course-tag {
+      display: inline-block;
+      width: fit-content;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .header-title {
+      margin: 0;
+      font-size: clamp(1.25rem, 2.5vw, 1.65rem);
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    /* ==========================================================================
+       電腦瀏覽器／作業系統分頁標籤列（Top Browser-Style Tab Bar）
+       ========================================================================== */
+    .browser-tab-bar-wrapper {
+      max-width: 1240px;
+      margin: 0 auto;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
+    }
+
+    .browser-tab-bar {
+      display: flex;
+      align-items: flex-end;
+      gap: 0.35rem;
+      padding-top: 0.25rem;
+      min-width: max-content;
+    }
+
+    .browser-tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.72rem 1.15rem;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.85);
+      background-color: rgba(15, 23, 42, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-bottom: none;
+      border-radius: 12px 12px 0 0;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+      min-height: 44px;
+    }
+
+    .browser-tab:hover {
+      background-color: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+    }
+
+    .browser-tab:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: -3px;
+    }
+
+    .browser-tab.active {
+      background-color: var(--bg-page);
+      color: var(--color-primary);
+      border-color: var(--bg-page);
+      box-shadow: 0 -2px 8px rgba(15, 23, 42, 0.12);
+    }
+
+    .tab-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .tab-title-group {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.25;
+      text-align: left;
+    }
+
+    .tab-kicker {
+      font-size: 0.72rem;
+      font-weight: 700;
+      opacity: 0.82;
+    }
+
+    .tab-main-label {
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    /* 分頁完成狀態徽章（未完成圓點／進行中琥珀點／高分通關綠色勾勾） */
+    .tab-status-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 0.35rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      margin-left: 0.25rem;
+      transition: all 0.2s ease;
+    }
+
+    .tab-status-badge.pending {
+      background-color: rgba(148, 163, 184, 0.28);
+      color: inherit;
+    }
+
+    .browser-tab.active .tab-status-badge.pending {
+      background-color: #e2e8f0;
+      color: #64748b;
+    }
+
+    .tab-status-badge.in-progress {
+      background-color: #fef3c7;
+      color: #b45309;
+    }
+
+    .tab-status-badge.completed {
+      background-color: #16a34a;
+      color: #ffffff;
+    }
+
+    /* 通用按鈕樣式 */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 0.6rem 1.05rem;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      min-height: 42px;
+    }
+
+    .btn:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+    }
+
+    .btn-header-outline {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-header-outline:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .btn-header-reset {
+      background: #ffffff;
+      color: var(--color-primary);
+    }
+
+    .btn-header-reset:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-primary {
+      background-color: var(--color-primary);
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--color-primary-hover);
+    }
+
+    .btn-subtle {
+      background-color: #ffffff;
+      color: var(--text-main);
+      border-color: var(--border-color);
+    }
+
+    .btn-subtle:hover {
+      background-color: #f1f5f9;
+    }
+
+    .btn-sm {
+      font-size: 0.82rem;
+      padding: 0.35rem 0.75rem;
+      min-height: 34px;
+    }
+
+    /* 主容器（不固定整頁高度，自然隨內容延伸） */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem 1.25rem;
+    }
+
+    /* 操作說明抽屜區塊 */
+    .guide-drawer {
+      background-color: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 5px solid #d97706;
+      border-radius: var(--radius-lg);
+      padding: 1.1rem 1.35rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .guide-drawer[hidden] {
+      display: none;
+    }
+
+    .guide-title {
+      margin: 0 0 0.5rem 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #92400e;
+    }
+
+    .guide-steps {
+      margin: 0;
+      padding-left: 1.3rem;
+      color: #78350f;
+      font-size: 0.94rem;
+    }
+
+    .guide-steps li + li {
+      margin-top: 0.35rem;
+    }
+
+    /* 分頁檢視區塊切換 */
+    .tab-panel-view[hidden] {
+      display: none;
+    }
+
+    /* 桌面雙欄工作區：左側操作設定，右側即時結果；手機自動改為單欄上下排列 */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+      gap: 1.5rem;
+      align-items: start;
+      margin-bottom: 1.75rem;
+    }
+
+    @media (max-width: 920px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* 卡片面板共用樣式 */
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 1.4rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 2px solid var(--border-soft);
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--color-primary);
+    }
+
+    .panel-badge {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background-color: var(--bg-indigo-tint);
+      color: var(--color-primary);
+    }
+
+    .panel-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    /* 情境背景說明框 */
+    .context-box {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1.05rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .context-box-title {
+      margin: 0 0 0.35rem 0;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .context-box-text {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    /* 任務 A：對話勾選卡片清單 */
+    .dialogue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .dialogue-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.8rem 0.95rem;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      background-color: #ffffff;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .dialogue-item:hover {
+      border-color: var(--color-accent);
+      background-color: #f8faff;
+    }
+
+    .dialogue-item.checked {
+      border-color: var(--color-primary);
+      background-color: var(--bg-indigo-tint);
+    }
+
+    .dialogue-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 0.15rem;
+      accent-color: var(--color-primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .dialogue-content {
+      flex: 1;
+      font-size: 0.93rem;
+    }
+
+    .dialogue-speaker {
+      display: inline-block;
+      font-weight: 800;
+      color: var(--color-primary);
+      margin-bottom: 0.15rem;
+    }
+
+    .dialogue-quote {
+      display: block;
+      color: var(--text-main);
+    }
+
+    /* 操作按鈕列與輸入檢查提示 */
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-top: 1.2rem;
+    }
+
+    .validation-msg {
+      margin-top: 0.85rem;
+      padding: 0.75rem 0.95rem;
+      border-radius: var(--radius-md);
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: none;
+    }
+
+    .validation-msg.visible {
+      display: block;
+    }
+
+    .validation-msg.error {
+      background-color: var(--color-danger-bg);
+      color: var(--color-danger);
+      border: 1px solid #fecdd3;
+    }
+
+    .validation-msg.info {
+      background-color: var(--bg-indigo-tint);
+      color: var(--color-primary);
+      border: 1px solid #c7d2fe;
+    }
+
+    /* 右側對照卡片樣式切換 */
+    .compare-card.before {
+      background-color: #fff1f2 !important;
+      border-left: 4px solid var(--color-danger) !important;
+    }
+
+    .compare-card.after {
+      background-color: #f0fdf4 !important;
+      border-left: 4px solid var(--color-success) !important;
+    }
+
+    .compare-card.neutral {
+      background-color: #f8fafc !important;
+      border-left: 4px solid #64748b !important;
+    }
+
+    /* 公民概念診斷區塊 */
+    .diagnosis-box {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.1rem;
+    }
+
+    .diagnosis-title {
+      margin: 0 0 0.5rem 0;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--color-primary);
+    }
+
+    .diagnosis-list {
+      margin: 0;
+      padding-left: 1.2rem;
+      font-size: 0.91rem;
+      color: var(--text-main);
+    }
+
+    .diagnosis-list li + li {
+      margin-top: 0.5rem;
+    }
+
+    .concept-pill {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 0.1rem 0.5rem;
+      border-radius: 6px;
+      background-color: var(--bg-indigo-tint);
+      color: var(--color-primary);
+      margin-right: 0.35rem;
+    }
+
+    /* 下方原理解釋與練習區 */
+    .bottom-section {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .concepts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    @media (max-width: 820px) {
+      .concepts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .concept-card {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-top: 4px solid var(--color-primary);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.1rem;
+    }
+
+    .concept-card h3 {
+      margin: 0 0 0.45rem 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--color-primary);
+    }
+
+    .concept-card p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* 隨堂練習題樣式 */
+    .quiz-stem {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-main);
+      background-color: var(--bg-subtle);
+      padding: 1rem 1.15rem;
+      border-radius: var(--radius-md);
+      border-left: 4px solid var(--color-accent);
+      margin: 0 0 1rem 0;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .quiz-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.7rem;
+      padding: 0.8rem 1rem;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-size: 0.94rem;
+    }
+
+    .quiz-option:hover {
+      border-color: var(--color-accent);
+      background-color: #f8faff;
+    }
+
+    .quiz-option input[type="radio"] {
+      width: 19px;
+      height: 19px;
+      margin-top: 0.18rem;
+      accent-color: var(--color-primary);
+      flex-shrink: 0;
+    }
+
+    .quiz-feedback {
+      margin-top: 1rem;
+      padding: 1rem 1.15rem;
+      border-radius: var(--radius-md);
+      font-size: 0.93rem;
+      display: none;
+    }
+
+    .quiz-feedback.visible {
+      display: block;
+    }
+
+    .quiz-feedback.correct {
+      background-color: var(--color-success-bg);
+      border: 1px solid #86efac;
+      color: #14532d;
+    }
+
+    .quiz-feedback.incorrect {
+      background-color: var(--color-danger-bg);
+      border: 1px solid #fecdd3;
+      color: #881337;
+    }
+
+    .quiz-feedback h4 {
+      margin: 0 0 0.4rem 0;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .quiz-feedback p {
+      margin: 0.35rem 0 0 0;
+    }
+
+    .footer-note {
+      margin-top: 2rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-light);
+      padding: 1rem 0 2rem 0;
+    }
+  </style>
+</head>
+<body>
+  <!-- 頂部標題列與電腦瀏覽器式分頁標籤列 -->
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <span class="course-tag">台灣高中公民與社會｜自我、社會與文化</span>
+        <h1 class="header-title">高中公民互動實驗室｜性別平等與刻板印象</h1>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btnToggleGuide" class="btn btn-header-outline" aria-expanded="true" aria-controls="guideDrawer">
+          操作說明
+        </button>
+        <button type="button" id="btnResetAll" class="btn btn-header-reset">
+          全部重設
+        </button>
+      </div>
+    </div>
+
+    <!-- 最上方電腦式分頁標籤列（支援點擊與左右方向鍵切換） -->
+    <div class="browser-tab-bar-wrapper">
+      <nav class="browser-tab-bar" role="tablist" aria-label="學習主題分頁標籤">
+        <button type="button" class="browser-tab active" role="tab" id="tab-btn-0" aria-selected="true" aria-controls="panel-scenario-view" data-tab-index="0" tabindex="0">
+          <span class="tab-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+          </span>
+          <span class="tab-title-group">
+            <span class="tab-kicker">分頁 1｜職場篇</span>
+            <span class="tab-main-label">企業專案與玻璃天花板</span>
+          </span>
+          <span class="tab-status-badge pending" id="tabStatus0" title="尚未完成">●</span>
+        </button>
+
+        <button type="button" class="browser-tab" role="tab" id="tab-btn-1" aria-selected="false" aria-controls="panel-scenario-view" data-tab-index="1" tabindex="-1">
+          <span class="tab-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
+          </span>
+          <span class="tab-title-group">
+            <span class="tab-kicker">分頁 2｜家庭篇</span>
+            <span class="tab-main-label">雙薪家務與第二輪班</span>
+          </span>
+          <span class="tab-status-badge pending" id="tabStatus1" title="尚未完成">●</span>
+        </button>
+
+        <button type="button" class="browser-tab" role="tab" id="tab-btn-2" aria-selected="false" aria-controls="panel-scenario-view" data-tab-index="2" tabindex="-1">
+          <span class="tab-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
+          </span>
+          <span class="tab-title-group">
+            <span class="tab-kicker">分頁 3｜校園篇</span>
+            <span class="tab-main-label">社團幹部與性別角色</span>
+          </span>
+          <span class="tab-status-badge pending" id="tabStatus2" title="尚未完成">●</span>
+        </button>
+
+        <button type="button" class="browser-tab" role="tab" id="tab-btn-3" aria-selected="false" aria-controls="panel-concept-quiz-view" data-tab-index="3" tabindex="-1">
+          <span class="tab-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          </span>
+          <span class="tab-title-group">
+            <span class="tab-kicker">分頁 4｜總覽與檢核</span>
+            <span class="tab-main-label">核心概念與隨堂練習</span>
+          </span>
+          <span class="tab-status-badge pending" id="tabStatus3" title="尚未完成">●</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 操作說明提示框 -->
+    <section id="guideDrawer" class="guide-drawer" aria-label="教材操作說明">
+      <h2 class="guide-title">學習與操作步驟說明</h2>
+      <ol class="guide-steps">
+        <li><strong>切換主題分頁：</strong>可點擊頁面最上方的電腦式分頁標籤（或使用鍵盤左右方向鍵 <code>←</code> / <code>→</code>）切換不同主題，各分頁進度皆會自動獨立保存。</li>
+        <li><strong>完成情境挑戰（分頁 1～3）：</strong>在左側勾選隱含刻板印象的對話（任務 A）並選擇更公平的調整策略（任務 B），點擊「套用並檢視結果」即可在右側查看公平指數與 Before/After 對照，頁面下方也會同步呈現該情境對應的課本原理解說。</li>
+        <li><strong>通關徽章與總檢核（分頁 4）：</strong>當情境辨識全對且採用實質平權方案（公平指數 ≥ 80 分）時，分頁標籤將亮起綠色勾勾 <code>✓</code>；最後可切至「分頁 4」複習三大核心概念並完成隨堂練習。</li>
+      </ol>
+    </section>
+
+    <!-- ======================================================================
+         視圖 A：情境互動實驗工作區（分頁 1、分頁 2、分頁 3 共用渲染容器）
+         ====================================================================== -->
+    <div id="panel-scenario-view" class="tab-panel-view" role="tabpanel" aria-labelledby="tab-btn-0">
+      <section class="workspace-grid" aria-label="互動實驗工作區">
+        <!-- 左側：操作設定區 -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">實驗操作設定區</h2>
+            <div class="panel-header-actions">
+              <span class="panel-badge" id="currentScenarioBadge">分頁 1 / 4｜職場篇</span>
+              <button type="button" id="btnResetCurrentTab" class="btn btn-subtle btn-sm">重設本分頁</button>
+            </div>
+          </div>
+
+          <!-- 情境背景描述 -->
+          <div class="context-box">
+            <h3 class="context-box-title" id="contextTitle">情境背景</h3>
+            <p class="context-box-text" id="contextDescription"></p>
+          </div>
+
+          <!-- 任務 A：勾選隱含刻板印象的對話 -->
+          <div class="task-group" style="margin-bottom: 1.25rem;">
+            <label class="task-label" style="display:block; font-weight:800; margin-bottom:0.5rem; color:var(--color-primary);">
+              任務 A｜請勾選你認為隱含「性別刻板印象」的對話（可複選）：
+            </label>
+            <div id="dialogueList" class="dialogue-list"></div>
+          </div>
+
+          <!-- 任務 B：選擇更公平的調整策略 -->
+          <div class="task-group" style="margin-bottom: 1.25rem;">
+            <label for="strategySelect" class="task-label" style="display:block; font-weight:800; margin-bottom:0.5rem; color:var(--color-primary);">
+              任務 B｜請選擇更公平的分工與溝通調整策略：
+            </label>
+            <select id="strategySelect" class="strategy-select" style="width:100%; padding:0.75rem; border-radius:10px; border:2px solid #cbd5e1; font-size:0.95rem; font-family:inherit; background:#fff;">
+              <option value="">-- 請選擇一種專案分工與溝通策略 --</option>
+            </select>
+          </div>
+
+          <!-- 操作按鈕列 -->
+          <div class="action-bar">
+            <button type="button" id="btnCheckInput" class="btn btn-subtle">檢查輸入</button>
+            <button type="button" id="btnApplyResult" class="btn btn-primary">套用並檢視結果</button>
+          </div>
+
+          <!-- 輸入驗證訊息框 -->
+          <div id="validationBox" class="validation-msg" role="alert"></div>
+        </div>
+
+        <!-- 右側：即時模擬結果呈現區 -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">即時模擬與平權診斷結果</h2>
+            <span class="panel-badge" id="resultStatusBadge">等待操作套用</span>
+          </div>
+
+          <!-- 三項核心指標進度條 -->
+          <div class="metrics-grid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:0.85rem; margin-bottom:1.25rem;">
+            <div class="metric-card" style="background:#f8fafc; padding:0.85rem; border-radius:12px; border:1px solid #e2e8f0;">
+              <div style="font-size:0.8rem; color:#64748b; font-weight:700;">刻板印象辨識準確度</div>
+              <div id="metricAccuracy" style="font-size:1.3rem; font-weight:800; color:#1e3a8a; margin:0.25rem 0;">-- %</div>
+              <div style="height:8px; background:#e2e8f0; border-radius:999px; overflow:hidden;">
+                <div id="barAccuracy" style="height:100%; width:0%; background:#3b82f6; transition:width 0.3s ease;"></div>
+              </div>
+            </div>
+
+            <div class="metric-card" style="background:#f8fafc; padding:0.85rem; border-radius:12px; border:1px solid #e2e8f0;">
+              <div style="font-size:0.8rem; color:#64748b; font-weight:700;">團隊／家庭實質公平指數</div>
+              <div id="metricFairness" style="font-size:1.3rem; font-weight:800; color:#be123c; margin:0.25rem 0;">25 分</div>
+              <div style="height:8px; background:#e2e8f0; border-radius:999px; overflow:hidden;">
+                <div id="barFairness" style="height:100%; width:25%; background:#be123c; transition:width 0.3s ease;"></div>
+              </div>
+            </div>
+
+            <div class="metric-card" style="background:#f8fafc; padding:0.85rem; border-radius:12px; border:1px solid #e2e8f0;">
+              <div style="font-size:0.8rem; color:#64748b; font-weight:700;">多元發展與心理安全感</div>
+              <div id="metricSafety" style="font-size:1.15rem; font-weight:800; color:#d97706; margin:0.35rem 0;">受限狀態</div>
+              <div style="height:8px; background:#e2e8f0; border-radius:999px; overflow:hidden;">
+                <div id="barSafety" style="height:100%; width:25%; background:#d97706; transition:width 0.3s ease;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Before / After 情境演變對照 -->
+          <div class="compare-grid" style="display:grid; grid-template-columns:1fr; gap:0.9rem; margin-bottom:1.25rem;">
+            <div class="compare-card before" style="background:#fff1f2; border-left:4px solid #be123c; padding:0.95rem 1rem; border-radius:10px;">
+              <span style="display:inline-block; font-size:0.75rem; font-weight:800; color:#be123c; margin-bottom:0.25rem;">Before｜原始刻板分工狀態</span>
+              <h3 id="beforeHeading" style="font-size:1rem; font-weight:800; margin:0 0 0.35rem 0;">依傳統性別刻板印象指派工作</h3>
+              <p id="beforeBody" style="font-size:0.9rem; line-height:1.55; margin:0; color:#334155;"></p>
+            </div>
+
+            <div id="afterCard" class="compare-card neutral" style="background:#f8fafc; border-left:4px solid #64748b; padding:0.95rem 1rem; border-radius:10px;">
+              <span id="afterTag" style="display:inline-block; font-size:0.75rem; font-weight:800; color:#475569; margin-bottom:0.25rem;">After｜你選擇的調整方案</span>
+              <h3 id="afterHeading" style="font-size:1rem; font-weight:800; margin:0 0 0.35rem 0;">尚未套用新做法</h3>
+              <p id="afterBody" style="font-size:0.9rem; line-height:1.55; margin:0; color:#334155;">請先在左側勾選隱含刻板印象的對話（任務 A），並選擇一種分工策略（任務 B），再點擊「套用並檢視結果」。</p>
+            </div>
+          </div>
+
+          <!-- 公民概念即時診斷 -->
+          <div class="diagnosis-box">
+            <h3 class="diagnosis-title">公民課本概念診斷與解析</h3>
+            <ul class="diagnosis-list" id="diagnosisList">
+              <li>目前顯示的是情境初始狀態。請先在左側勾選隱含刻板印象的對話並選擇調整方案，系統將逐句解析其中的社會學與公民概念。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 該情境專屬的下方原理解釋區塊 -->
+      <section class="bottom-section" style="margin-top: 1.5rem;" aria-label="本情境對應公民原理">
+        <article class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title" id="scenarioPrincipleHeader">本情境對應公民原理深入解析</h2>
+            <span class="panel-badge">課本重點連結</span>
+          </div>
+          <div class="concepts-grid" id="scenarioPrincipleGrid"></div>
+        </article>
+      </section>
+    </div>
+
+    <!-- ======================================================================
+         視圖 B：分頁 4（核心概念圖解總覽與隨堂練習）
+         ====================================================================== -->
+    <div id="panel-concept-quiz-view" class="tab-panel-view" role="tabpanel" aria-labelledby="tab-btn-3" hidden>
+      <section class="bottom-section" aria-label="核心原理與隨堂練習">
+        <!-- 核心原理解釋區 -->
+        <article class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">高中公民核心概念總覽</h2>
+            <span class="panel-badge">三大概念對照</span>
+          </div>
+          <div class="concepts-grid">
+            <div class="concept-card">
+              <h3>1. 生理性別（Sex）vs. 社會性別（Gender）</h3>
+              <p><strong>生理性別</strong>指先天染色體與生理構造差異；<strong>社會性別</strong>則是社會文化對不同性別所建構出的氣質、行為規範與角色期待（例如「男主外、女主內」或「女生較細心」），並非天生不可改變。</p>
+            </div>
+            <div class="concept-card">
+              <h3>2. 性別角色社會化與刻板印象</h3>
+              <p>個人在成長過程中，透過<strong>家庭、學校、同儕與大眾媒體</strong>學習符合社會期待的性別角色。當人們以僵化、以偏概全的標籤評斷特定性別時，即形成<strong>性別刻板印象</strong>，進而限縮個人潛能發展。</p>
+            </div>
+            <div class="concept-card">
+              <h3>3. 形式平等 vs. 實質性別平等</h3>
+              <p><strong>形式平等</strong>僅要求表面規則一視同仁，卻可能忽略既有結構障礙（如家庭照顧負擔集中於女性、職場「玻璃天花板」）；<strong>實質平等</strong>則正視差異與結構限制，透過制度調整與積極平權措施，讓每個人獲得真正公平的發展機會。</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- 一題隨堂練習區 -->
+        <article class="panel" id="quizPanel">
+          <div class="panel-header">
+            <h2 class="panel-title">隨堂概念檢核練習（單選題）</h2>
+            <span class="panel-badge">學測素養題型演練</span>
+          </div>
+
+          <p class="quiz-stem">
+            某科技公司主管在年度升遷會議中表示：「我們公司晉升制度完全公平，男女員工的業績標準一模一樣。不過，部門副理經常需要臨時加班與出差，考量女性員工通常要兼顧接送小孩與家務，為了體貼她們，這次副理職缺我們就優先推薦男同事吧！」從高中公民「性別平等」的角度分析，這位主管的說法最符合下列哪一項敘述？
+          </p>
+
+          <form id="quizForm" novalidate>
+            <div class="quiz-options">
+              <label class="quiz-option">
+                <input type="radio" name="citizenQuiz" value="A" />
+                <span><strong>(A)</strong> 展現了「實質平等」精神，因為主管主動體諒女性的家庭負擔並給予差異化安排。</span>
+              </label>
+              <label class="quiz-option">
+                <input type="radio" name="citizenQuiz" value="B" />
+                <span><strong>(B)</strong> 落入了「性別刻板印象」與「玻璃天花板」效應，未經當事人意願協商即預設女性應承擔家務，變相剝奪女性升遷機會。</span>
+              </label>
+              <label class="quiz-option">
+                <input type="radio" name="citizenQuiz" value="C" />
+                <span><strong>(C)</strong> 符合「生理性別決定論」，因為男性在體力與出差適應力上天生優於女性，屬於合理的職場分工。</span>
+              </label>
+              <label class="quiz-option">
+                <input type="radio" name="citizenQuiz" value="D" />
+                <span><strong>(D)</strong> 已經達成「性別主流化」，因為公司在制定標準時採取了完全一致的齊頭式業績門檻。</span>
+              </label>
+            </div>
+
+            <div class="action-bar">
+              <button type="submit" class="btn btn-primary">送出作答</button>
+              <button type="button" id="btnResetQuiz" class="btn btn-subtle">重設本題</button>
+            </div>
+          </form>
+
+          <div id="quizValidation" class="validation-msg error" role="alert"></div>
+          <div id="quizFeedback" class="quiz-feedback" role="status" aria-live="polite"></div>
+        </article>
+      </section>
+    </div>
+
+    <footer class="footer-note">
+      高中公民與社會科互動教學輔助工具｜本教材為單檔離線網頁，無需網路連線即可於課堂與自主學習使用。
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         1. 教材資料庫：三個情境（含專屬下方原理解析）
+         ======================================================================== */
+      const SCENARIOS = [
+        {
+          id: "workplace",
+          badge: "分頁 1 / 4｜職場篇",
+          contextTitle: "情境一：企業跨部門新產品專案分工會議",
+          contextDesc:
+            "某科技公司成立新產品開發小組，成員有兩位男性工程師（阿哲、大維）與兩位女性企劃師（怡君、雅婷）。會議中要分配「核心技術簡報」、「客戶需求訪談」與「會議紀錄及茶水聯繫」三項工作。",
+          dialogues: [
+            {
+              id: "w1",
+              speaker: "專案經理（男）",
+              text: "「女生通常比較細心、字也比較漂亮，會議紀錄、訂便當跟聯繫廠商這種行政庶務就交給怡君跟雅婷負責吧！」",
+              isStereotype: true,
+              concept: "性別刻板印象與水平隔離",
+              explanation: "將「細心、輔助性事務」預設為女性特質，使女性在職場中容易被分配到邊緣或行政工作，減少展現核心專業的機會。"
+            },
+            {
+              id: "w2",
+              speaker: "資深工程師大維",
+              text: "「向高層做技術架構簡報壓力很大，男生抗壓性比較強、邏輯也比較適合講技術，這部分由我跟阿哲來扛就好。」",
+              isStereotype: true,
+              concept: "性別氣質刻板化與玻璃天花板",
+              explanation: "預設男性較具邏輯與抗壓性，讓男性獨占高能見度的核心簡報機會，長期將造成女性晉升的無形障礙（玻璃天花板）。"
+            },
+            {
+              id: "w3",
+              speaker: "企劃師雅婷",
+              text: "「我上一季剛完成同類產品的市場數據分析，對技術規格與客戶痛點都很熟悉，希望能參與核心簡報的分工討論。」",
+              isStereotype: false,
+              concept: "以專業能力與意願為本的溝通",
+              explanation: "此句是基於個人過往經驗與專業能力爭取參與機會，並未對任何性別貼上僵化標籤。"
+            }
+          ],
+          before: {
+            heading: "依傳統性別刻板印象指派工作",
+            body: "女性成員被固定分配行政庶務與紀錄，男性成員包辦技術決策與高層簡報。表面上看似「各司其職」，實則限制了女性的專業能見度與升遷發展，也讓男性承受「必須獨自扛壓」的單一性別期待。"
+          },
+          strategies: [
+            {
+              value: "",
+              label: "-- 請選擇一種專案分工與溝通策略 --"
+            },
+            {
+              value: "traditional",
+              label: "方案 1：維持現狀，認為男女各有天生適合的角色，直接照經理原案執行",
+              fairnessScore: 25,
+              safetyLabel: "高度受限",
+              safetyScore: 25,
+              cardType: "before",
+              afterHeading: "維持性別刻板分工（形式和諧但結構不公）",
+              afterBody: "團隊表面上快速完成分工，但雅婷與怡君的專業被低估，長期導致職場「水平性別隔離」（女性集中於輔助職、男性集中於決策職），團隊也損失了多元視角。",
+              diagnosis: "你選擇了維持傳統刻板分工。在公民概念中，這會強化「性別角色定型」，讓個人專長無法發揮，並擴大職場權力落差。"
+            },
+            {
+              value: "pseudo_neutral",
+              label: "方案 2：採用抽籤決定所有工作，完全不討論成員專長與過往經驗",
+              fairnessScore: 58,
+              safetyLabel: "中等（忽略專長）",
+              safetyScore: 55,
+              cardType: "neutral",
+              afterHeading: "齊頭式形式平等（表面中立但未發揮專業）",
+              afterBody: "抽籤雖然打破了「女生一定做庶務」的偏見，但屬於機械式的「形式平等」，忽略了成員既有的專業累積（如雅婷的數據分析經驗），並非最理想的團隊協作模式。",
+              diagnosis: "你選擇了機械式抽籤。這雖避免了直接的性別偏見，但公民課程強調真正的公平應兼顧「適才適所」與「機會均等」，而非單純齊頭式隨機分配。"
+            },
+            {
+              value: "equitable",
+              label: "方案 3：破除性別預設，依個人專業與意願分配核心簡報，行政紀錄則採輪流制",
+              fairnessScore: 95,
+              safetyLabel: "高度支持與共融",
+              safetyScore: 94,
+              cardType: "after",
+              afterHeading: "實質性別平等與專業導向協作",
+              afterBody: "雅婷與工程師共同負責技術與市場簡報，展現跨領域專業；會議紀錄與聯繫工作由全體成員輪流分擔。團隊成員不再受限於性別標籤，心理安全感與創新效能大幅提升。",
+              diagnosis: "極佳的選擇！你採取了「實質平等」與「去刻板化」策略：核心機會依專業與意願開放，輔助性庶務則公平輪替，真正破除了職場玻璃天花板。"
+            }
+          ],
+          principlesTitle: "職場篇對應原理：水平隔離與玻璃天花板",
+          principles: [
+            {
+              title: "1. 職場水平性別隔離",
+              body: "指不同性別被集中分配到不同性質的職業或部門職務（如女性集中於行政、護理、客服，男性集中於工程、研發與決策），往往源於對「男女適合特質」的刻板印象。"
+            },
+            {
+              title: "2. 玻璃天花板（Glass Ceiling）",
+              body: "指組織中並無明文規定禁止女性或少數群體升遷，但因缺乏核心歷練機會、性別偏見與非正式網絡排除，形成一道看不見卻難以突破的晉升障礙。"
+            },
+            {
+              title: "3. 適才適所的實質平權",
+              body: "打破性別標籤後，企業應以個人的專業能力、過往績效與發展意願作為分工依據，並讓庶務性工作公平輪替，才能釋放多元團隊的創新潛能。"
+            }
+          ]
+        },
+        {
+          id: "family",
+          badge: "分頁 2 / 4｜家庭篇",
+          contextTitle: "情境二：雙薪家庭的家務與孩子接送協調",
+          contextDesc:
+            "志明與佩珊是雙薪夫妻，兩人每天工時相近，育有一名就讀國小的孩子。最近佩珊公司啟動新專案需要每週兩天晚間開會，兩人正在討論家務與接送安排。",
+          dialogues: [
+            {
+              id: "f1",
+              speaker: "志明（丈夫）",
+              text: "「我最近工作也很忙，而且男人本來就應該以事業衝刺為重，家裡跟小孩的事情妳當媽媽的本來就要多擔待一點。」",
+              isStereotype: true,
+              concept: "男主外、女主內的傳統分工迷思",
+              explanation: "將養家責任歸於男性、照護責任歸於女性，忽略了現代雙薪家庭雙方皆有職場發展需求，導致職業婦女面臨「第二輪班（Second Shift）」困境。"
+            },
+            {
+              id: "f2",
+              speaker: "長輩（婆婆）",
+              text: "「志明下班已經很累了，他偶爾願意幫忙洗碗就很體貼了，哪有叫男人天天盯功課、煮晚餐的道理？」",
+              isStereotype: true,
+              concept: "家務責任歸屬偏見（「幫忙」心態）",
+              explanation: "使用「幫忙」一詞，隱含家務與育兒是女性的「本分」，男性參與只是額外恩惠，強化了家庭內部的性別不平等。"
+            },
+            {
+              id: "f3",
+              speaker: "佩珊（妻子）",
+              text: "「我們兩個人都有全職工作，照顧孩子是我們共同的責任，我們把每週接送跟家務列出來，依各自開會時間重新分配吧。」",
+              isStereotype: false,
+              concept: "平權協商與共同親職",
+              explanation: "明確指出雙薪家庭的對等責任，主張以具體時間表進行理性協商，符合現代性別平權的家庭互動。"
+            }
+          ],
+          before: {
+            heading: "女性獨自承擔「第二輪班」的雙重負擔",
+            body: "佩珊白天工作、下班後仍須獨力完成接送、晚餐與盯功課，長期過勞甚至被迫考慮辭職或放棄升遷；志明則在「男主外」壓力下疏離了親子互動關係。"
+          },
+          strategies: [
+            {
+              value: "",
+              label: "-- 請選擇一種家庭協商與家務分工方案 --"
+            },
+            {
+              value: "traditional",
+              label: "方案 1：要求佩珊推掉公司的專案開會，以家庭和小孩為優先",
+              fairnessScore: 22,
+              safetyLabel: "單方犧牲職涯",
+              safetyScore: 24,
+              cardType: "before",
+              afterHeading: "犧牲女性職涯以維持傳統家庭分工",
+              afterBody: "表面上解決了接送問題，但實質上迫使女性承擔所有家庭照護代價，造成女性經濟自主權與職涯發展受損，也加深家庭內部的隱性不滿。",
+              diagnosis: "你選擇了要求女性退讓。這正是社會學所稱「母職懲罰（Motherhood Penalty）」的縮影——女性因育兒與家務期待而在職場上被迫退居二線。"
+            },
+            {
+              value: "pseudo_neutral",
+              label: "方案 2：口頭說「誰有空誰就做」，但不建立固定分工表與時間協調",
+              fairnessScore: 52,
+              safetyLabel: "責任模糊易摩擦",
+              safetyScore: 50,
+              cardType: "neutral",
+              afterHeading: "責任模糊的消極分工（隱形家務仍落於女性）",
+              afterBody: "缺乏明確協商時，對家務較敏感或長期被社會化要求照顧家庭的一方（通常是女性）仍會默默撿起多數工作，容易累積情緒耗竭與爭執。",
+              diagnosis: "口頭上的「有空就做」常忽略了性別社會化造成的「家務標準差異」與「心理勞動（Mental Load）」，往往無法真正減輕主要照顧者的負擔。"
+            },
+            {
+              value: "equitable",
+              label: "方案 3：盤點所有家務與接送時段，依雙方會議時間建立輪值表並共同分擔",
+              fairnessScore: 96,
+              safetyLabel: "互助共親職",
+              safetyScore: 95,
+              cardType: "after",
+              afterHeading: "共同親職與家務平權分配",
+              afterBody: "週一、三由志明負責接送與晚餐，週二、四由佩珊負責，其餘家務明確分工。雙方都能兼顧職場專案與親子陪伴，打破「男主外、女主內」的刻板框架。",
+              diagnosis: "非常棒的做法！家務與育兒不是「男人幫忙女人」，而是家庭成員的共同責任。透過制度化分工，讓男女雙方都享有職涯發展與親職參與的權利。"
+            }
+          ],
+          principlesTitle: "家庭篇對應原理：第二輪班與共同親職",
+          principles: [
+            {
+              title: "1. 第二輪班（Second Shift）",
+              body: "社會學家霍奇希爾德提出的概念，指雙薪家庭中的女性在結束白天有薪工作（第一輪班）後，回家仍須獨自承擔多數無償家務與育兒勞動（第二輪班）。"
+            },
+            {
+              title: "2. 語言背後的「幫忙」迷思",
+              body: "當社會習慣稱讚男性「幫忙做家事、幫忙帶小孩」時，其實預設了家務屬於女性責任；平權觀點強調家務是全體家庭成員的「共同分擔」。"
+            },
+            {
+              title: "3. 共同親職與性別解放",
+              body: "破除「男主外、女主內」不僅保障女性的經濟自主與職涯發展，也讓男性能夠卸下單一養家者的重擔，建立更親密的親子關係。"
+            }
+          ]
+        },
+        {
+          id: "school",
+          badge: "分頁 3 / 4｜校園篇",
+          contextTitle: "情境三：高中熱音社與學生會聯合成果發表籌備",
+          contextDesc:
+            "某高中社團幹部正在籌備校慶聯合成果發表會，需要分配「舞台音響與器材搬運」、「總召統籌發言」以及「美宣海報與接待組」三項任務。",
+          dialogues: [
+            {
+              id: "s1",
+              speaker: "活動組長（男）",
+              text: "「搬音箱跟架設舞台器材是粗重活，女生力氣小搬不動啦，全部叫男生去搬就好，女生去畫海報跟當接待比較好看！」",
+              isStereotype: true,
+              concept: "以偏概全的體能與外貌刻板印象",
+              explanation: "忽略個體體能差異（部分女生肌力佳、部分男生較瘦弱），且將女性角色侷限於「美觀、接待」的裝飾性位置。"
+            },
+            {
+              id: "s2",
+              speaker: "公關組長（男）",
+              text: "「總召要在全校師生面前致詞、控場協調，通常都是男生當總召比較有威嚴鎮得住場面，女生細心，當副手在旁邊做紀錄就好。」",
+              isStereotype: true,
+              concept: "領導特質與性別角色刻板印象",
+              explanation: "將「領導威嚴、控場能力」直接與男性氣質綁定，並將女性定位在「細心、輔助紀錄」的從屬角色，限制了女同學擔任主要領導者的機會。"
+            },
+            {
+              id: "s3",
+              speaker: "美宣組員（男）",
+              text: "「我對平面設計跟視覺排版很有興趣，而且我有參加過設計營隊，這次的主視覺海報設計我想主動爭取負責。」",
+              isStereotype: false,
+              concept: "突破傳統性別氣質限制",
+              explanation: "男同學不受「美宣是女生工作」的刻板印象束縛，依循個人興趣與專長爭取任務，展現多元的自我發展。"
+            }
+          ],
+          before: {
+            heading: "性別隔離的社團任務分配",
+            body: "男同學全數被派去搬運器材（即便有男同學擅長設計），女同學被集中於接待與文書，且領導總召職位被預設為男性專屬，限制了高中生探索多元能力的機會。"
+          },
+          strategies: [
+            {
+              value: "",
+              label: "-- 請選擇一種社團幹部任務分配方式 --"
+            },
+            {
+              value: "traditional",
+              label: "方案 1：照慣例男生搬器材、女生做美宣與接待，認為這樣最省事有效率",
+              fairnessScore: 28,
+              safetyLabel: "能力探索受限",
+              safetyScore: 26,
+              cardType: "before",
+              afterHeading: "複製社會刻板分工的校園社團",
+              afterBody: "校園本應是學習多元能力的場域，照慣例分工卻讓男同學失去參與設計企劃的機會，女同學也缺乏學習音響工程與公開領導統籌的歷練。",
+              diagnosis: "學校與社團是「性別社會化」的重要場域。若沿襲傳統慣例，會在無形中教導學生服從性別刻板角色，限制個人潛能。"
+            },
+            {
+              value: "pseudo_neutral",
+              label: "方案 2：宣布「大家自由報名」，但不鼓勵女同學競選總召、也不調整器材搬運方式",
+              fairnessScore: 60,
+              safetyLabel: "表面開放但存有門檻",
+              safetyScore: 58,
+              cardType: "neutral",
+              afterHeading: "消極開放（未處理既有偏見與結構工具問題）",
+              afterBody: "雖然沒有明文禁止，但受限於「總召適合男生」的既定氛圍與缺乏推車等省力工具（單靠蠻力搬運），最終分工結果仍可能高度傾斜。",
+              diagnosis: "這反映了「形式平等」的侷限：當制度未提供輔助工具（如推車）或未積極打破既有角色氛圍時，表面上的「自由報名」仍難以達成實質平權。"
+            },
+            {
+              value: "equitable",
+              label: "方案 3：開放各性別依能力競選總召、依興趣報名美宣，並使用推車讓各性別都能參與器材組",
+              fairnessScore: 96,
+              safetyLabel: "多元共融與賦權",
+              safetyScore: 95,
+              cardType: "after",
+              afterHeading: "破除角色定型與友善工具支持的實質平等",
+              afterBody: "女同學勇敢承擔總召統籌，擅長設計的男同學主導海報視覺，器材組配備板車與兩人協作規範，讓所有同學都能依興趣安全參與音控與舞台架設。",
+              diagnosis: "非常優秀的實踐！你同時處理了「領導角色去性別化（鼓勵女性競選總召）」、「興趣破框（男性參與設計）」與「結構工具改善（推車協作）」，完整體現性別平等精神。"
+            }
+          ],
+          principlesTitle: "校園篇對應原理：性別社會化與角色去定型",
+          principles: [
+            {
+              title: "1. 學校與同儕的性別社會化",
+              body: "校園中的潛在課程（如男生搬重物、女生做美宣或當副手）會強化性別二元分工，影響青少年對自我能力的想像與未來科系職涯選擇。"
+            },
+            {
+              title: "2. 領導氣質的性別刻板化",
+              body: "當社會長期將「威嚴、果斷」連結男性氣質，而將「細心、輔助」連結女性氣質時，容易導致社團與職場中的「垂直性別隔離」（決策層多為男性）。"
+            },
+            {
+              title: "3. 友善環境設計與多元氣質",
+              body: "透過推車與兩人協作規範，能降低純體力門檻，讓不同生理條件的同學都能參與舞台工程；同時尊重男同學參與設計與陰柔氣質的展現。"
+            }
+          ]
+        }
+      ];
+
+      /* ========================================================================
+         2. 應用程式狀態管理（每個分頁獨立保存狀態與隨機洗牌順序）
+         ======================================================================== */
+      function shuffleArray(array) {
+        const copy = array.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const temp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = temp;
+        }
+        return copy;
+      }
+
+      function createSingleScenarioState(scenario) {
+        const defaultOpt = scenario.strategies.find((s) => s.value === "");
+        const validOpts = scenario.strategies.filter((s) => s.value !== "");
+        const shuffledValidOpts = shuffleArray(validOpts);
+
+        return {
+          checkedDialogueIds: new Set(),
+          selectedStrategy: "",
+          hasApplied: false,
+          status: "pending",
+          shuffledDialogues: shuffleArray(scenario.dialogues),
+          shuffledStrategies: defaultOpt ? [defaultOpt, ...shuffledValidOpts] : shuffledValidOpts
+        };
+      }
+
+      function createInitialScenarioStates() {
+        return SCENARIOS.map((scenario) => createSingleScenarioState(scenario));
+      }
+
+      const appState = {
+        activeTabIndex: 0,
+        scenarioStates: createInitialScenarioStates(),
+        quizStatus: "pending"
+      };
+
+      /* ========================================================================
+         3. DOM 元素快取
+         ======================================================================== */
+      const el = {
+        btnToggleGuide: document.getElementById("btnToggleGuide"),
+        guideDrawer: document.getElementById("guideDrawer"),
+        btnResetAll: document.getElementById("btnResetAll"),
+        btnResetCurrentTab: document.getElementById("btnResetCurrentTab"),
+
+        browserTabs: document.querySelectorAll(".browser-tab"),
+        tabStatusBadges: [
+          document.getElementById("tabStatus0"),
+          document.getElementById("tabStatus1"),
+          document.getElementById("tabStatus2"),
+          document.getElementById("tabStatus3")
+        ],
+
+        panelScenarioView: document.getElementById("panel-scenario-view"),
+        panelConceptQuizView: document.getElementById("panel-concept-quiz-view"),
+
+        currentScenarioBadge: document.getElementById("currentScenarioBadge"),
+        contextTitle: document.getElementById("contextTitle"),
+        contextDescription: document.getElementById("contextDescription"),
+        dialogueList: document.getElementById("dialogueList"),
+        strategySelect: document.getElementById("strategySelect"),
+        btnCheckInput: document.getElementById("btnCheckInput"),
+        btnApplyResult: document.getElementById("btnApplyResult"),
+        validationBox: document.getElementById("validationBox"),
+
+        resultStatusBadge: document.getElementById("resultStatusBadge"),
+        metricAccuracy: document.getElementById("metricAccuracy"),
+        barAccuracy: document.getElementById("barAccuracy"),
+        metricFairness: document.getElementById("metricFairness"),
+        barFairness: document.getElementById("barFairness"),
+        metricSafety: document.getElementById("metricSafety"),
+        barSafety: document.getElementById("barSafety"),
+
+        beforeHeading: document.getElementById("beforeHeading"),
+        beforeBody: document.getElementById("beforeBody"),
+        afterCard: document.getElementById("afterCard"),
+        afterTag: document.getElementById("afterTag"),
+        afterHeading: document.getElementById("afterHeading"),
+        afterBody: document.getElementById("afterBody"),
+        diagnosisList: document.getElementById("diagnosisList"),
+
+        scenarioPrincipleHeader: document.getElementById("scenarioPrincipleHeader"),
+        scenarioPrincipleGrid: document.getElementById("scenarioPrincipleGrid"),
+
+        quizForm: document.getElementById("quizForm"),
+        btnResetQuiz: document.getElementById("btnResetQuiz"),
+        quizValidation: document.getElementById("quizValidation"),
+        quizFeedback: document.getElementById("quizFeedback")
+      };
+
+      /* ========================================================================
+         4. 頂部分頁標籤狀態徽章與切換控制
+         ======================================================================== */
+      function updateTabBadgeUI(tabIndex, status) {
+        const badge = el.tabStatusBadges[tabIndex];
+        if (!badge) return;
+
+        badge.className = "tab-status-badge " + status;
+        if (status === "completed") {
+          badge.textContent = "✓";
+          badge.title = "已通關完成";
+        } else if (status === "in-progress") {
+          badge.textContent = "⋯";
+          badge.title = "已作答（可再挑戰滿分通關）";
+        } else {
+          badge.textContent = "●";
+          badge.title = "尚未完成";
+        }
+      }
+
+      function switchTab(tabIndex, shouldFocusTab) {
+        if (tabIndex < 0 || tabIndex > 3) return;
+        appState.activeTabIndex = tabIndex;
+
+        el.browserTabs.forEach((tab, idx) => {
+          const isActive = idx === tabIndex;
+          tab.classList.toggle("active", isActive);
+          tab.setAttribute("aria-selected", String(isActive));
+          tab.setAttribute("tabindex", isActive ? "0" : "-1");
+          if (isActive && shouldFocusTab) {
+            tab.focus();
+          }
+        });
+
+        if (tabIndex < 3) {
+          el.panelScenarioView.removeAttribute("hidden");
+          el.panelScenarioView.setAttribute("aria-labelledby", "tab-btn-" + tabIndex);
+          el.panelConceptQuizView.setAttribute("hidden", "");
+          renderScenarioTab(tabIndex);
+        } else {
+          el.panelScenarioView.setAttribute("hidden", "");
+          el.panelConceptQuizView.removeAttribute("hidden");
+        }
+      }
+
+      /* ========================================================================
+         5. 情境渲染與狀態還原（保留該分頁既有作答與模擬結果）
+         ======================================================================== */
+      function showValidation(message, type) {
+        el.validationBox.textContent = message;
+        el.validationBox.className = "validation-msg visible " + type;
+      }
+
+      function clearValidation() {
+        el.validationBox.textContent = "";
+        el.validationBox.className = "validation-msg";
+      }
+
+      function renderScenarioTab(index) {
+        const scenario = SCENARIOS[index];
+        const tabState = appState.scenarioStates[index];
+        if (!scenario || !tabState) return;
+
+        clearValidation();
+
+        el.currentScenarioBadge.textContent = scenario.badge;
+        el.contextTitle.textContent = scenario.contextTitle;
+        el.contextDescription.textContent = scenario.contextDesc;
+
+        el.dialogueList.innerHTML = "";
+        tabState.shuffledDialogues.forEach((item) => {
+          const isChecked = tabState.checkedDialogueIds.has(item.id);
+          const label = document.createElement("label");
+          label.className = "dialogue-item" + (isChecked ? " checked" : "");
+          label.setAttribute("for", "chk_" + item.id);
+
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.id = "chk_" + item.id;
+          checkbox.value = item.id;
+          checkbox.checked = isChecked;
+
+          checkbox.addEventListener("change", () => {
+            if (checkbox.checked) {
+              tabState.checkedDialogueIds.add(item.id);
+              label.classList.add("checked");
+            } else {
+              tabState.checkedDialogueIds.delete(item.id);
+              label.classList.remove("checked");
+            }
+            clearValidation();
+          });
+
+          const contentDiv = document.createElement("div");
+          contentDiv.className = "dialogue-content";
+
+          const speakerSpan = document.createElement("span");
+          speakerSpan.className = "dialogue-speaker";
+          speakerSpan.textContent = item.speaker;
+
+          const quoteSpan = document.createElement("span");
+          quoteSpan.className = "dialogue-quote";
+          quoteSpan.textContent = item.text;
+
+          contentDiv.appendChild(speakerSpan);
+          contentDiv.appendChild(quoteSpan);
+          label.appendChild(checkbox);
+          label.appendChild(contentDiv);
+          el.dialogueList.appendChild(label);
+        });
+
+        el.strategySelect.innerHTML = "";
+        let optionOrder = 0;
+        tabState.shuffledStrategies.forEach((st) => {
+          const opt = document.createElement("option");
+          opt.value = st.value;
+          if (st.value === "") {
+            opt.textContent = st.label;
+          } else {
+            optionOrder += 1;
+            const cleanText = st.label.replace(/^方案\s*\d+：/, "");
+            opt.textContent = "方案 " + optionOrder + "：" + cleanText;
+          }
+          el.strategySelect.appendChild(opt);
+        });
+        el.strategySelect.value = tabState.selectedStrategy;
+
+        el.scenarioPrincipleHeader.textContent = scenario.principlesTitle;
+        el.scenarioPrincipleGrid.innerHTML = "";
+        scenario.principles.forEach((p) => {
+          const card = document.createElement("div");
+          card.className = "concept-card";
+          const h3 = document.createElement("h3");
+          h3.textContent = p.title;
+          const para = document.createElement("p");
+          para.textContent = p.body;
+          card.appendChild(h3);
+          card.appendChild(para);
+          el.scenarioPrincipleGrid.appendChild(card);
+        });
+
+        if (tabState.hasApplied && tabState.selectedStrategy) {
+          computeAndRenderSimulation(index, true);
+        } else {
+          resetRightPanelToInitial(scenario);
+        }
+      }
+
+      function resetRightPanelToInitial(scenario) {
+        el.resultStatusBadge.textContent = "等待操作套用";
+        el.resultStatusBadge.style.backgroundColor = "#eef2ff";
+        el.resultStatusBadge.style.color = "#1e3a8a";
+
+        el.metricAccuracy.textContent = "-- %";
+        el.barAccuracy.style.width = "0%";
+        el.barAccuracy.style.backgroundColor = "#3b82f6";
+
+        el.metricFairness.textContent = "25 分";
+        el.barFairness.style.width = "25%";
+        el.barFairness.style.backgroundColor = "#be123c";
+
+        el.metricSafety.textContent = "受限狀態";
+        el.barSafety.style.width = "25%";
+        el.barSafety.style.backgroundColor = "#d97706";
+
+        el.beforeHeading.textContent = scenario.before.heading;
+        el.beforeBody.textContent = scenario.before.body;
+
+        el.afterCard.className = "compare-card neutral";
+        el.afterTag.textContent = "After｜你選擇的調整方案";
+        el.afterHeading.textContent = "尚未套用新做法";
+        el.afterBody.textContent =
+          "請先在左側勾選隱含刻板印象的對話（任務 A），並選擇一種分工策略（任務 B），再點擊「套用並檢視結果」。";
+
+        el.diagnosisList.innerHTML =
+          "<li>提示：每個情境的 3 句對話中，皆包含 <strong>2 句隱含性別刻板印象的對話</strong>與 <strong>1 句平權或專業導向的對話</strong>，請仔細辨別！</li>";
+      }
+
+      function validateUserInputs() {
+        const idx = appState.activeTabIndex;
+        const tabState = appState.scenarioStates[idx];
+        if (!tabState) return false;
+
+        const checkedCount = tabState.checkedDialogueIds.size;
+        const strategyVal = el.strategySelect.value;
+
+        if (checkedCount === 0 && !strategyVal) {
+          showValidation(
+            "輸入檢查提醒：你尚未在「任務 A」勾選任何對話，也尚未在「任務 B」選擇調整方案。請先完成兩項操作！",
+            "error"
+          );
+          return false;
+        }
+        if (checkedCount === 0) {
+          showValidation(
+            "輸入檢查提醒：請先在「任務 A」至少勾選 1 句你認為隱含性別刻板印象的對話。",
+            "error"
+          );
+          return false;
+        }
+        if (!strategyVal) {
+          showValidation(
+            "輸入檢查提醒：請先在「任務 B」的下拉選單中選擇一種分工與溝通做法。",
+            "error"
+          );
+          return false;
+        }
+        return true;
+      }
+
+      function computeAndRenderSimulation(index, isRestoring) {
+        const scenario = SCENARIOS[index];
+        const tabState = appState.scenarioStates[index];
+        const strategyObj = scenario.strategies.find((s) => s.value === tabState.selectedStrategy);
+        if (!strategyObj) return;
+
+        tabState.hasApplied = true;
+
+        if (!isRestoring) {
+          showValidation("已成功套用並保存本分頁的判斷與方案！可隨時切換至其他分頁繼續挑戰。", "info");
+        }
+
+        let correctJudgments = 0;
+        scenario.dialogues.forEach((d) => {
+          const isChecked = tabState.checkedDialogueIds.has(d.id);
+          if (isChecked === d.isStereotype) {
+            correctJudgments += 1;
+          }
+        });
+        const accuracyPercent = Math.round((correctJudgments / scenario.dialogues.length) * 100);
+
+        if (accuracyPercent === 100 && strategyObj.fairnessScore >= 80) {
+          tabState.status = "completed";
+        } else {
+          tabState.status = "in-progress";
+        }
+        updateTabBadgeUI(index, tabState.status);
+
+        el.resultStatusBadge.textContent =
+          tabState.status === "completed" ? "本分頁高分通關 ✓" : "模擬結果已更新";
+        el.resultStatusBadge.style.backgroundColor =
+          tabState.status === "completed" ? "#dcfce7" : "#fef3c7";
+        el.resultStatusBadge.style.color =
+          tabState.status === "completed" ? "#15803d" : "#b45309";
+
+        el.metricAccuracy.textContent = accuracyPercent + "% (" + correctJudgments + "/3)";
+        el.barAccuracy.style.width = accuracyPercent + "%";
+        el.barAccuracy.style.backgroundColor =
+          accuracyPercent === 100 ? "#15803d" : accuracyPercent >= 60 ? "#d97706" : "#be123c";
+
+        el.metricFairness.textContent = strategyObj.fairnessScore + " 分";
+        el.barFairness.style.width = strategyObj.fairnessScore + "%";
+        el.barFairness.style.backgroundColor =
+          strategyObj.fairnessScore >= 80 ? "#15803d" : strategyObj.fairnessScore >= 50 ? "#d97706" : "#be123c";
+
+        el.metricSafety.textContent = strategyObj.safetyLabel;
+        el.barSafety.style.width = strategyObj.safetyScore + "%";
+        el.barSafety.style.backgroundColor =
+          strategyObj.safetyScore >= 80 ? "#15803d" : strategyObj.safetyScore >= 50 ? "#d97706" : "#be123c";
+
+        el.beforeHeading.textContent = scenario.before.heading;
+        el.beforeBody.textContent = scenario.before.body;
+
+        el.afterCard.className = "compare-card " + strategyObj.cardType;
+        el.afterHeading.textContent = strategyObj.afterHeading;
+        el.afterBody.textContent = strategyObj.afterBody;
+
+        el.diagnosisList.innerHTML = "";
+
+        const strategyLi = document.createElement("li");
+        strategyLi.innerHTML =
+          '<span class="concept-pill">分工策略診斷</span>' + strategyObj.diagnosis;
+        el.diagnosisList.appendChild(strategyLi);
+
+        tabState.shuffledDialogues.forEach((d) => {
+          const userChecked = tabState.checkedDialogueIds.has(d.id);
+          const isMatch = userChecked === d.isStereotype;
+          const li = document.createElement("li");
+
+          const statusText = isMatch
+            ? "【判斷正確】"
+            : userChecked && !d.isStereotype
+            ? "【誤判提醒】這句其實沒有刻板印象。"
+            : "【遺漏提醒】這句隱含了刻板印象。";
+
+          li.innerHTML =
+            '<span class="concept-pill">' +
+            d.concept +
+            "</span><strong>" +
+            d.speaker +
+            "：</strong>" +
+            statusText +
+            " " +
+            d.explanation;
+
+          el.diagnosisList.appendChild(li);
+        });
+      }
+
+      /* ========================================================================
+         6. 事件監聽器綁定
+         ======================================================================== */
+      if (el.btnToggleGuide && el.guideDrawer) {
+        el.btnToggleGuide.addEventListener("click", () => {
+          const isHidden = el.guideDrawer.hasAttribute("hidden");
+          if (isHidden) {
+            el.guideDrawer.removeAttribute("hidden");
+            el.btnToggleGuide.setAttribute("aria-expanded", "true");
+          } else {
+            el.guideDrawer.setAttribute("hidden", "");
+            el.btnToggleGuide.setAttribute("aria-expanded", "false");
+          }
+        });
+      }
+
+      el.browserTabs.forEach((tab, idx) => {
+        tab.addEventListener("click", () => {
+          switchTab(idx, false);
+        });
+
+        tab.addEventListener("keydown", (event) => {
+          if (event.key === "ArrowRight") {
+            event.preventDefault();
+            const nextIdx = (idx + 1) % el.browserTabs.length;
+            switchTab(nextIdx, true);
+          } else if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            const prevIdx = (idx - 1 + el.browserTabs.length) % el.browserTabs.length;
+            switchTab(prevIdx, true);
+          }
+        });
+      });
+
+      if (el.strategySelect) {
+        el.strategySelect.addEventListener("change", () => {
+          const idx = appState.activeTabIndex;
+          if (appState.scenarioStates[idx]) {
+            appState.scenarioStates[idx].selectedStrategy = el.strategySelect.value;
+          }
+          clearValidation();
+        });
+      }
+
+      if (el.btnCheckInput) {
+        el.btnCheckInput.addEventListener("click", () => {
+          const idx = appState.activeTabIndex;
+          const tabState = appState.scenarioStates[idx];
+          if (validateUserInputs() && tabState) {
+            showValidation(
+              "輸入檢查通過！你已勾選 " +
+                tabState.checkedDialogueIds.size +
+                " 句對話並選好調整方案，請點擊「套用並檢視結果」查看完整分析。",
+              "info"
+            );
+          }
+        });
+      }
+
+      if (el.btnApplyResult) {
+        el.btnApplyResult.addEventListener("click", () => {
+          if (!validateUserInputs()) return;
+          const idx = appState.activeTabIndex;
+          appState.scenarioStates[idx].selectedStrategy = el.strategySelect.value;
+          computeAndRenderSimulation(idx, false);
+        });
+      }
+
+      if (el.btnResetCurrentTab) {
+        el.btnResetCurrentTab.addEventListener("click", () => {
+          const idx = appState.activeTabIndex;
+          if (idx >= 0 && idx < 3) {
+            appState.scenarioStates[idx] = createSingleScenarioState(SCENARIOS[idx]);
+            updateTabBadgeUI(idx, "pending");
+            renderScenarioTab(idx);
+            showValidation("已將目前分頁的操作紀錄與模擬結果重設為初始狀態，並重新隨機排列選項。", "info");
+          }
+        });
+      }
+
+      if (el.quizForm) {
+        el.quizForm.addEventListener("submit", (event) => {
+          event.preventDefault();
+          const selected = el.quizForm.querySelector('input[name="citizenQuiz"]:checked');
+
+          if (!selected) {
+            el.quizValidation.textContent = "輸入檢查提醒：請先點選 (A)、(B)、(C) 或 (D) 其中一個選項，再按「送出作答」！";
+            el.quizValidation.classList.add("visible");
+            el.quizFeedback.className = "quiz-feedback";
+            return;
+          }
+
+          el.quizValidation.classList.remove("visible");
+          const ans = selected.value;
+
+          if (ans === "B") {
+            appState.quizStatus = "completed";
+            updateTabBadgeUI(3, "completed");
+            el.quizFeedback.className = "quiz-feedback visible correct";
+            el.quizFeedback.innerHTML =
+              "<h4>作答正確！你精準掌握了「性別刻板印象」與「實質平等」概念。</h4>" +
+              "<p><strong>正確解析 (B)：</strong>主管未經女性員工本人意願確認，便預設「女性必須兼顧接送小孩與家務」，這是典型的性別角色刻板印象；以此為由排除女性晉升副理，更構成職場上的「玻璃天花板（無形升遷障礙）」。</p>" +
+              "<p><strong>其他選項迷思：</strong>(A) 真正的實質平等是提供托育支持或彈性工時制度，而非直接剝奪女性升遷資格；(C) 出差與工作能力取決於個人條件，非生理性別天生決定；(D) 表面一致的業績標準僅為「形式平等」，且主管在執行時已違反公平原則。</p>";
+          } else {
+            appState.quizStatus = "in-progress";
+            updateTabBadgeUI(3, "in-progress");
+            const distractorNote =
+              ans === "A"
+                ? "你選了 (A)：主管表面上說「體貼」，但實際上未經當事人同意就直接剝奪其升遷機會，這是一種「善意偏見（Benevolent Sexism）」，並非真正的實質平等。"
+                : ans === "C"
+                ? "你選了 (C)：公民課本強調「生理性別（Sex）」不等於「社會角色與能力」，將出差與管理能力歸因於男性天生優勢，正是一種性別刻板印象。"
+                : "你選了 (D)：即使業績標準表面相同（形式平等），主管在推薦階段卻因性別預設而排除女性，並未落實性別主流化與實質平等。";
+
+            el.quizFeedback.className = "quiz-feedback visible incorrect";
+            el.quizFeedback.innerHTML =
+              "<h4>再想一想！這題的正確答案是 (B)。</h4>" +
+              "<p><strong>你的選項診斷：</strong>" +
+              distractorNote +
+              "</p>" +
+              "<p><strong>核心概念總結：</strong>當決策者未詢問當事人意願，便以「女性要顧家」為由限制其升遷，即落入了<strong>性別刻板印象</strong>並製造了職場<strong>玻璃天花板</strong>。</p>";
+          }
+        });
+      }
+
+      function resetQuiz() {
+        if (!el.quizForm) return;
+        el.quizForm.reset();
+        el.quizValidation.classList.remove("visible");
+        el.quizFeedback.className = "quiz-feedback";
+        el.quizFeedback.innerHTML = "";
+        appState.quizStatus = "pending";
+        updateTabBadgeUI(3, "pending");
+      }
+
+      if (el.btnResetQuiz) {
+        el.btnResetQuiz.addEventListener("click", resetQuiz);
+      }
+
+      if (el.btnResetAll) {
+        el.btnResetAll.addEventListener("click", () => {
+          appState.scenarioStates = createInitialScenarioStates();
+          for (let i = 0; i < 3; i++) {
+            updateTabBadgeUI(i, "pending");
+          }
+          resetQuiz();
+          switchTab(0, false);
+          showValidation("已將所有分頁進度、通關狀態與隨堂練習全部重設為初始狀態。", "info");
+        });
+      }
+
+      function initApp() {
+        try {
+          switchTab(0, false);
+        } catch (err) {
+          console.error("初始化互動教材時發生錯誤：", err);
+        }
+      }
+
+      if (document.readyState === "loading") {
+        window.addEventListener("DOMContentLoaded", initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>

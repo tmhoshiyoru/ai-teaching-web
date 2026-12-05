@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>高中生物｜生命的組成層次互動學習</title>
+  <style>
+    /* 全局與基礎樣式 */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+      line-height: 1.6;
+      background-color: #f4f7f6;
+      color: #2c3e50;
+      padding: 20px;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    header {
+      background: linear-gradient(135deg, #2e7d32, #1b5e20);
+      color: white;
+      padding: 20px 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    header h1 {
+      font-size: 1.8rem;
+      margin-bottom: 8px;
+    }
+    header p {
+      font-size: 0.95rem;
+      opacity: 0.9;
+    }
+
+    /* 說明區塊 */
+    .instructions {
+      background-color: #e8f5e9;
+      border-left: 5px solid #2e7d32;
+      padding: 12px 16px;
+      border-radius: 4px;
+      font-size: 0.95rem;
+    }
+
+    /* 主工作區：桌面左右排列 */
+    .main-workspace {
+      display: flex;
+      flex-direction: row;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .panel {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      border: 1px solid #e0e0e0;
+    }
+
+    .left-panel {
+      flex: 1;
+      min-width: 320px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .right-panel {
+      flex: 1.2;
+      min-width: 320px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      background-color: #fafafa;
+    }
+
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #1b5e20;
+      border-bottom: 2px solid #a5d6a7;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+    }
+
+    /* 排序清單 */
+    .sortable-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      list-style: none;
+    }
+
+    .sortable-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: #f8f9fa;
+      border: 1px solid #cfd8dc;
+      padding: 10px 14px;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .sortable-item:hover {
+      background-color: #eceff1;
+    }
+
+    .item-text {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .btn-group-sm {
+      display: flex;
+      gap: 4px;
+    }
+
+    .btn-icon {
+      background: #e0e0e0;
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-icon:hover:not(:disabled) {
+      background: #bdbdbd;
+    }
+
+    .btn-icon:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    /* 按鈕群組 */
+    .controls {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+      text-align: center;
+    }
+
+    .btn-primary {
+      background-color: #2e7d32;
+      color: white;
+    }
+    .btn-primary:hover {
+      background-color: #1b5e20;
+    }
+
+    .btn-secondary {
+      background-color: #78909c;
+      color: white;
+    }
+    .btn-secondary:hover {
+      background-color: #546e7a;
+    }
+
+    /* 下拉選單 */
+    .select-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .select-group label {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .select-control {
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #b0bec5;
+      font-size: 0.95rem;
+      outline: none;
+      background-color: white;
+    }
+
+    /* 訊息顯示 */
+    .feedback-msg {
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .feedback-msg.error {
+      display: block;
+      background-color: #ffebee;
+      color: #c62828;
+      border: 1px solid #ef9a9a;
+    }
+    .feedback-msg.success {
+      display: block;
+      background-color: #e8f5e9;
+      color: #2e7d32;
+      border: 1px solid #a5d6a7;
+    }
+
+    /* 右側即時呈現區 */
+    .flow-display {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .flow-node {
+      background: white;
+      border: 2px solid #b2dfdb;
+      border-radius: 8px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+
+    .flow-node .level-tag {
+      background-color: #e0f2f1;
+      color: #00695c;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: bold;
+    }
+
+    .flow-node .example-tag {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #37474f;
+    }
+
+    .flow-arrow {
+      text-align: center;
+      color: #80cbc4;
+      font-weight: bold;
+      font-size: 1.2rem;
+      margin: -6px 0;
+    }
+
+    /* 說明與練習區塊 */
+    .bottom-section {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .quiz-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background-color: #f5f5f5;
+      padding: 10px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 1px solid #e0e0e0;
+    }
+
+    .quiz-option:hover {
+      background-color: #eeeeee;
+    }
+
+    .quiz-option input {
+      cursor: pointer;
+    }
+
+    /* RWD 手機版切換 */
+    @media (max-width: 768px) {
+      .main-workspace {
+        flex-direction: column;
+      }
+      body {
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>高中生物｜生命的組成層次</h1>
+    <p>探索多細胞生物從微觀到巨觀的結構階層關係</p>
+  </header>
+
+  <!-- 操作說明 -->
+  <div class="instructions">
+    <strong>💡 操作說明：</strong>
+    <ol style="margin-left: 20px; margin-top: 4px;">
+      <li>在左側調整「層次卡片」，將生物階層由<b>微觀（小）排序至巨觀（大）</b>。</li>
+      <li>選擇不同的「生活範例」，右側將即時拆解該個體的各階層組成。</li>
+      <li>完成排序後，點選「檢查排序」確認觀念是否正確。</li>
+    </ol>
+  </div>
+
+  <!-- 主操作與預覽區 -->
+  <div class="main-workspace">
+    <!-- 左側：操作設定 -->
+    <div class="panel left-panel">
+      <div class="section-title">1. 層次排序與範例選擇</div>
+      
+      <div class="select-group">
+        <label for="exampleSelect">選擇生活範例：</label>
+        <select id="exampleSelect" class="select-control" onchange="updateView()">
+          <option value="human">動物範例：人類 (Human)</option>
+          <option value="plant">植物範例：綠色開花植物 (Plant)</option>
+        </select>
+      </div>
+
+      <p style="font-size: 0.9rem; font-weight: 600; color: #555;">請排列層次順序（由上至下：由小到大）：</p>
+      
+      <ul id="sortableList" class="sortable-list">
+        <!-- JS 動態渲染排序項目 -->
+      </ul>
+
+      <div id="checkMessage" class="feedback-msg"></div>
+
+      <div class="controls">
+        <button class="btn btn-primary" onclick="checkOrder()">檢查排序</button>
+        <button class="btn btn-secondary" onclick="resetOrder()">重設排序</button>
+      </div>
+    </div>
+
+    <!-- 右側：即時結果呈現 -->
+    <div class="panel right-panel">
+      <div class="section-title">2. 即時結構拆解圖解</div>
+      <div id="flowDisplay" class="flow-display">
+        <!-- JS 動態渲染呈現結果 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 下方：原理解釋與隨堂練習 -->
+  <div class="bottom-section">
+    <!-- 原理解釋 -->
+    <div class="panel">
+      <div class="section-title">📘 觀念解析：生命的組成層次</div>
+      <div style="font-size: 0.95rem; line-height: 1.7; color: #37474f;">
+        <p><strong>1. 細胞 (Cell)：</strong> 生物體結構與功能的基本單位（例：神經細胞、葉肉細胞）。</p>
+        <p><strong>2. 組織 (Tissue)：</strong> 由形態與功能相似的細胞集合而成（例：皮膜組織、皮層組織）。</p>
+        <p><strong>3. 器官 (Organ)：</strong> 由多種不同組織共同構成，執行特定生理功能（例：胃、心臟；植物的葉、根）。</p>
+        <p><strong>4. 器官系統 (Organ System)：</strong> 由多個功能相關的器官協同合作組成（例：消化系統、循環系統）。<br>
+           <span style="color: #c62828; font-weight: 600;">⚠️ 重要植物課本觀念：植物體（如被子植物）具有「器官」，但「沒有器官系統」這一個層次！</span></p>
+        <p><strong>5. 個體 (Organism)：</strong> 由各層次緊密協調，能獨立維持生命的完整生物體。</p>
+      </div>
+    </div>
+
+    <!-- 隨堂練習 -->
+    <div class="panel">
+      <div class="section-title">✏️ 觀念隨堂測驗</div>
+      <p style="font-weight: 600;">題目：關於「榕樹」與「人類」的生命組成層次比較，下列敘述何者正確？</p>
+      
+      <div class="quiz-options">
+        <label class="quiz-option">
+          <input type="radio" name="quiz" value="A">
+          A. 榕樹的「葉片」與人類的「胃」皆屬於組織層次
+        </label>
+        <label class="quiz-option">
+          <input type="radio" name="quiz" value="B">
+          B. 榕樹與人類皆具有細胞、組織、器官、器官系統、個體等完整五個層次
+        </label>
+        <label class="quiz-option">
+          <input type="radio" name="quiz" value="C">
+          C. 榕樹的保衛細胞與人類的紅血球皆屬於個體層次
+        </label>
+        <label class="quiz-option">
+          <input type="radio" name="quiz" value="D">
+          D. 榕樹缺乏「器官系統」層次，由器官直接組成植物個體
+        </label>
+      </div>
+
+      <button class="btn btn-primary" style="max-width: 200px;" onclick="checkQuiz()">提交答案</button>
+      <div id="quizFeedback" class="feedback-msg" style="margin-top: 12px;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // 資料定義：生命的層次正確順序
+  const CORRECT_ORDER = ["細胞", "組織", "器官", "器官系統", "個體"];
+
+  // 預設的使用者目前排序 (故意放亂序供操作)
+  let currentOrder = ["組織", "細胞", "器官系統", "器官", "個體"];
+
+  // 生活範例資料對照
+  const EXAMPLES = {
+    human: {
+      "細胞": "神經細胞 / 紅血球",
+      "組織": "肌肉組織 / 上皮組織",
+      "器官": "胃 / 心臟 / 腦",
+      "器官系統": "消化系統 / 循環系統",
+      "個體": "人類 (完整個體)"
+    },
+    plant: {
+      "細胞": "葉肉細胞 / 保衛細胞",
+      "組織": "保護組織 / 輸導組織",
+      "器官": "葉 / 根 / 花",
+      "器官系統": "無器官系統 (植物無此階層)",
+      "個體": "榕樹 / 綠色植物個體"
+    }
+  };
+
+  // 初始化頁面
+  window.onload = function() {
+    renderSortableList();
+    updateView();
+  };
+
+  // 渲染排序操作清單
+  function renderSortableList() {
+    const listEl = document.getElementById("sortableList");
+    listEl.innerHTML = "";
+
+    currentOrder.forEach((item, index) => {
+      const li = document.createElement("li");
+      li.className = "sortable-item";
+
+      const textSpan = document.createElement("span");
+      textSpan.className = "item-text";
+      textSpan.textContent = item;
+
+      const btnGroup = document.createElement("div");
+      btnGroup.className = "btn-group-sm";
+
+      const upBtn = document.createElement("button");
+      upBtn.className = "btn-icon";
+      upBtn.textContent = "▲";
+      upBtn.disabled = index === 0;
+      upBtn.onclick = () => moveItem(index, -1);
+
+      const downBtn = document.createElement("button");
+      downBtn.className = "btn-icon";
+      downBtn.textContent = "▼";
+      downBtn.disabled = index === currentOrder.length - 1;
+      downBtn.onclick = () => moveItem(index, 1);
+
+      btnGroup.appendChild(upBtn);
+      btnGroup.appendChild(downBtn);
+
+      li.appendChild(textSpan);
+      li.appendChild(btnGroup);
+
+      listEl.appendChild(li);
+    });
+  }
+
+  // 移動排序項目
+  function moveItem(index, direction) {
+    const targetIndex = index + direction;
+    if (targetIndex < 0 || targetIndex >= currentOrder.length) return;
+
+    // 交換位置
+    const temp = currentOrder[index];
+    currentOrder[index] = currentOrder[targetIndex];
+    currentOrder[targetIndex] = temp;
+
+    // 隱藏先前的檢查訊息
+    const msgEl = document.getElementById("checkMessage");
+    msgEl.className = "feedback-msg";
+    msgEl.style.display = "none";
+
+    renderSortableList();
+    updateView();
+  }
+
+  // 更新右側即時拆解圖解
+  function updateView() {
+    const exampleKey = document.getElementById("exampleSelect").value;
+    const exampleData = EXAMPLES[exampleKey];
+    const flowContainer = document.getElementById("flowDisplay");
+
+    flowContainer.innerHTML = "";
+
+    currentOrder.forEach((level, index) => {
+      // 建立節點
+      const node = document.createElement("div");
+      node.className = "flow-node";
+
+      const levelTag = document.createElement("span");
+      levelTag.className = "level-tag";
+      levelTag.textContent = level;
+
+      const exampleTag = document.createElement("span");
+      exampleTag.className = "example-tag";
+      exampleTag.textContent = exampleData[level] || "";
+
+      // 當範例為植物且層次為器官系統時加強視覺提醒
+      if (exampleKey === 'plant' && level === '器官系統') {
+        exampleTag.style.color = '#d32f2f';
+      }
+
+      node.appendChild(levelTag);
+      node.appendChild(exampleTag);
+      flowContainer.appendChild(node);
+
+      // 加箭頭 (除了最後一個)
+      if (index < currentOrder.length - 1) {
+        const arrow = document.createElement("div");
+        arrow.className = "flow-arrow";
+        arrow.textContent = "↓";
+        flowContainer.appendChild(arrow);
+      }
+    });
+  }
+
+  // 檢查排序是否正確
+  function checkOrder() {
+    const msgEl = document.getElementById("checkMessage");
+    const isCorrect = currentOrder.every((val, index) => val === CORRECT_ORDER[index]);
+
+    if (isCorrect) {
+      msgEl.className = "feedback-msg success";
+      msgEl.innerHTML = "<strong>✅ 正確！</strong> 生命組成的邏輯層次為：細胞 ➔ 組織 ➔ 器官 ➔ 器官系統 ➔ 個體。";
+    } else {
+      msgEl.className = "feedback-msg error";
+      msgEl.innerHTML = "<strong>❌ 順序有誤！</strong> 請提示：生命的構造應由微觀（較小的單位）逐步擴展至巨觀（完整的個體）。";
+    }
+  }
+
+  // 重設排序
+  function resetOrder() {
+    currentOrder = ["組織", "細胞", "器官系統", "器官", "個體"];
+    const msgEl = document.getElementById("checkMessage");
+    msgEl.className = "feedback-msg";
+    msgEl.style.display = "none";
+
+    renderSortableList();
+    updateView();
+  }
+
+  // 檢查隨堂測驗答案
+  function checkQuiz() {
+    const selected = document.querySelector('input[name="quiz"]:checked');
+    const feedbackEl = document.getElementById("quizFeedback");
+
+    if (!selected) {
+      feedbackEl.className = "feedback-msg error";
+      feedbackEl.textContent = "請先選擇一個選項再提交！";
+      return;
+    }
+
+    if (selected.value === "D") {
+      feedbackEl.className = "feedback-msg success";
+      feedbackEl.innerHTML = "<strong>✅ 正確！</strong> 解析：植物（如榕樹）具有根、莖、葉、花、果實、種子等「器官」，但缺乏「器官系統」階層，由器官直接組成植物個體。";
+    } else {
+      feedbackEl.className = "feedback-msg error";
+      feedbackEl.innerHTML = "<strong>❌ 不正確！</strong> 提示：請回想植物體（如榕樹）是否有「器官系統」這個層次？胃與葉片均屬於器官而非組織。";
+    }
+  }
+</script>
+</body>
+</html>

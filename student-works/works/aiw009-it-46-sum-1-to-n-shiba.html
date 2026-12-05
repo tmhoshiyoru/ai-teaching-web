@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C++ 迴圈：1加到n累加求和 (奶茶柴犬版)</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap');
+
+        :root {
+            --bg: #f7f3ee; /* 冰奶茶底色 */
+            --card-bg: #ffffff;
+            --card-border: #e6dccf;
+            --text: #4a3e3d; /* 濃縮咖啡深棕字體 */
+            --muted: #8c7a6b;
+            --primary: #c08552; /* 焦糖奶茶色 */
+            --primary-hover: #a26a3a;
+            --accent: #d79922; /* 金黃烤糖 */
+            --gold: #d97706;
+            --hp-green: #84a98c; /* 抹茶綠 */
+            --danger: #e63946;
+            --code-bg: #faf6f0;
+            --active-line: #f3e9dc;
+            --active-border: #c08552;
+            --font-title: 'Fredoka', 'Noto Sans TC', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 16px;
+            background-image: 
+                radial-gradient(circle at 10% 10%, rgba(192, 133, 82, 0.08) 0%, transparent 35%),
+                radial-gradient(circle at 90% 90%, rgba(215, 153, 34, 0.08) 0%, transparent 35%);
+            background-attachment: fixed;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 16px;
+            background: linear-gradient(180deg, #ffffff 0%, #faf4ed 100%);
+            border: 3px solid var(--primary);
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(192, 133, 82, 0.12);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header h1 {
+            font-family: var(--font-title);
+            font-size: 1.6rem;
+            color: var(--primary);
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        header p {
+            color: var(--muted);
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+
+        .main-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        @media (min-width: 900px) {
+            .main-layout {
+                display: grid;
+                grid-template-columns: 1fr 2fr;
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 2px solid var(--card-border);
+            border-radius: 18px;
+            padding: 18px;
+            box-shadow: 0 6px 18px rgba(140, 122, 107, 0.08);
+            position: relative;
+        }
+
+        h2 {
+            font-size: 1.1rem;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--primary);
+            letter-spacing: 0.5px;
+            border-bottom: 2px dashed var(--card-border);
+            padding-bottom: 8px;
+            font-weight: 900;
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.9rem;
+            margin-bottom: 6px;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 2px solid var(--card-border);
+            background: #ffffff;
+            color: var(--primary);
+            font-family: var(--font-title);
+            font-size: 1.3rem;
+            outline: none;
+            transition: all 0.2s;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.03);
+        }
+
+        input[type="number"]:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 10px rgba(192, 133, 82, 0.2), inset 0 2px 4px rgba(0,0,0,0.03);
+        }
+
+        .error-msg {
+            color: var(--danger);
+            font-size: 0.85rem;
+            margin-top: 6px;
+            display: none;
+            font-weight: bold;
+            background: #fdf2f2;
+            padding: 6px 10px;
+            border-radius: 8px;
+            border-left: 3px solid var(--danger);
+        }
+
+        .speed-control {
+            margin-bottom: 16px;
+        }
+
+        .speed-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .speed-btn {
+            background: #f7f2ec;
+            border: 1px solid var(--card-border);
+            color: var(--text);
+            padding: 6px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .speed-btn.active {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+            box-shadow: 0 2px 6px rgba(192, 133, 82, 0.3);
+        }
+
+        .btn-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .btn {
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: 0 4px 0 rgba(140, 122, 107, 0.2);
+            position: relative;
+            top: 0;
+        }
+
+        .btn:active:not(:disabled) {
+            top: 3px;
+            box-shadow: 0 1px 0 rgba(140, 122, 107, 0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(180deg, #d79922 0%, #c08552 100%);
+            color: white;
+            grid-column: span 2;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            filter: brightness(1.05);
+            box-shadow: 0 0 12px rgba(192, 133, 82, 0.3), 0 4px 0 rgba(140, 122, 107, 0.2);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(180deg, #84a98c 0%, #52796f 100%);
+            color: white;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            filter: brightness(1.05);
+        }
+
+        .btn-reset {
+            background: linear-gradient(180deg, #a5a5a5 0%, #8d8d8d 100%);
+            color: white;
+        }
+
+        .btn-reset:hover:not(:disabled) {
+            filter: brightness(1.05);
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            box-shadow: none;
+            filter: grayscale(1);
+        }
+
+        /* RPG Status Display Area */
+        .rpg-stage {
+            background: #faf6f0;
+            border: 2px solid var(--card-border);
+            border-radius: 14px;
+            padding: 12px;
+            margin-top: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-bar-bg {
+            background: #eae2d6;
+            height: 16px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #dcd1c2;
+            margin-top: 8px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #d79922, #c08552);
+            transition: width 0.3s ease;
+            box-shadow: 0 0 8px rgba(192, 133, 82, 0.3);
+        }
+
+        /* Hero / Monster Stage */
+        .battle-arena {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin-top: 10px;
+            padding: 10px;
+            background: #ffffff;
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+        }
+
+        .hero-box, .monster-box {
+            text-align: center;
+        }
+
+        .sprite {
+            font-size: 2.5rem;
+            display: inline-block;
+            transition: transform 0.2s;
+        }
+
+        .sprite.attack {
+            transform: scale(1.3) rotate(-10deg);
+        }
+
+        /* Code Display Frame */
+        .code-container {
+            background: var(--code-bg);
+            border-radius: 12px;
+            padding: 12px 0;
+            font-family: 'Consolas', 'Fira Code', monospace;
+            font-size: 0.95rem;
+            border: 1px solid var(--card-border);
+            box-shadow: inset 0 0 6px rgba(0,0,0,0.02);
+            overflow-x: auto;
+        }
+
+        .code-line {
+            padding: 4px 16px;
+            display: flex;
+            align-items: center;
+            transition: background-color 0.15s;
+            border-left: 4px solid transparent;
+        }
+
+        .code-line.active {
+            background-color: var(--active-line);
+            border-left-color: var(--active-border);
+        }
+
+        .code-line.active .line-content {
+            color: #8c4a16;
+            font-weight: bold;
+        }
+
+        .line-num {
+            color: #b0a090;
+            width: 28px;
+            user-select: none;
+            font-size: 0.8rem;
+        }
+
+        .line-content {
+            color: #4a3e3d;
+            white-space: pre;
+        }
+
+        .kw { color: #d79922; font-weight: bold; }
+        .type { color: #52796f; font-weight: bold; }
+        .var { color: #c08552; font-weight: bold; }
+        .num { color: #84a98c; font-weight: bold; }
+        .op { color: #d97706; font-weight: bold; }
+        .cmt { color: #a59585; font-style: italic; }
+
+        /* Variable Tracker Cards */
+        .tracker-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .tracker-card {
+            background: #faf6f0;
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 10px;
+            text-align: center;
+            position: relative;
+        }
+
+        .tracker-card.highlight {
+            border-color: var(--accent);
+            background: #fffdf9;
+            box-shadow: 0 2px 8px rgba(215, 153, 34, 0.15);
+        }
+
+        .tracker-title {
+            font-size: 0.75rem;
+            color: var(--muted);
+            margin-bottom: 2px;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .tracker-val {
+            font-family: var(--font-title);
+            font-size: 1.3rem;
+            color: var(--primary);
+        }
+
+        /* Variable Trace Table */
+        .table-container {
+            margin-top: 14px;
+            max-height: 200px;
+            overflow-y: auto;
+            border-radius: 12px;
+            border: 1px solid var(--card-border);
+            background: #ffffff;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        th {
+            background: #f7f2ec;
+            color: var(--primary);
+            padding: 8px;
+            position: sticky;
+            top: 0;
+            border-bottom: 2px solid var(--card-border);
+            font-weight: 700;
+        }
+
+        td {
+            padding: 6px 8px;
+            border-bottom: 1px solid #f7f2ec;
+            color: #5c4e4d;
+        }
+
+        tr.latest-row {
+            background: #fdf6ee;
+            color: #8c4a16;
+            font-weight: bold;
+        }
+
+        /* Theory Explanation Section */
+        .theory-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        @media (min-width: 600px) {
+            .theory-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .concept-box {
+            background: #faf6f0;
+            border: 1px solid var(--card-border);
+            border-left: 4px solid var(--primary);
+            padding: 10px 12px;
+            border-radius: 10px;
+        }
+
+        .concept-box h3 {
+            font-size: 0.9rem;
+            color: var(--primary);
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 700;
+        }
+
+        .concept-box p {
+            font-size: 0.85rem;
+            color: #5c4e4d;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            font-family: var(--font-title);
+        }
+
+        .badge-ready { background: #eae2d6; color: #6b5c52; }
+        .badge-running { background: var(--primary); color: #fff; box-shadow: 0 2px 6px rgba(192, 133, 82, 0.3); }
+        .badge-done { background: var(--hp-green); color: #fff; box-shadow: 0 2px 6px rgba(132, 169, 140, 0.3); }
+
+        .game-toast {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.98);
+            border: 3px solid var(--accent);
+            color: var(--primary);
+            padding: 18px 28px;
+            border-radius: 18px;
+            font-family: var(--font-title);
+            font-size: 1.1rem;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(192, 133, 82, 0.25);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 100;
+        }
+
+        .game-toast.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🧋 柴柴與貴賓的 1 加到 N 奶茶派對 🐾</h1>
+        <p>跟著奶茶柴犬用 for 迴圈，收集貴賓狗帶來的美味肉肉！</p>
+    </header>
+
+    <div class="main-layout">
+        <!-- 左側：控制面板與 RPG 狀態 -->
+        <div class="card">
+            <h2>🍵 派對控制台 <span id="statusBadge" class="status-badge badge-ready">READY</span></h2>
+            
+            <div class="input-group">
+                <label for="inputN">🎯 設定派對目標 N (1~100 塊肉):</label>
+                <input type="number" id="inputN" value="5" min="1" max="100" placeholder="1-100">
+                <div id="errorMsg" class="error-msg">⚠️ 請輸入 1 到 100 的正整數喔！</div>
+            </div>
+
+            <div class="speed-control">
+                <label>⚡ 吃肉速度:</label>
+                <div class="speed-options">
+                    <button class="speed-btn" onclick="setSpeed(1200, this)">慢速</button>
+                    <button class="speed-btn active" onclick="setSpeed(600, this)">中速</button>
+                    <button class="speed-btn" onclick="setSpeed(200, this)">快速</button>
+                </div>
+            </div>
+
+            <div class="btn-grid">
+                <button id="btnPlay" class="btn btn-primary" onclick="togglePlay()">
+                    <span>▶️ 套用並自動餵食</span>
+                </button>
+                <button id="btnStep" class="btn btn-secondary" onclick="manualStep()">
+                    <span>⏭️ 給一塊肉</span>
+                </button>
+                <button id="btnReset" class="btn btn-reset" onclick="resetAll()">
+                    <span>🔄 重置派對</span>
+                </button>
+            </div>
+
+            <!-- RPG 冒險舞台 -->
+            <div class="rpg-stage">
+                <div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--muted); font-weight: bold;">
+                    <span>派對肉肉進度</span>
+                    <span id="progressText" style="color: var(--primary); font-family: var(--font-title);">0 / 5</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div id="progressBar" class="progress-bar-fill"></div>
+                </div>
+
+                <div class="battle-arena">
+                    <div class="hero-box">
+                        <div id="heroSprite" class="sprite">🐕</div>
+                        <div style="font-size: 0.8rem; color: var(--muted); font-weight: bold; margin-top: 4px;">奶茶柴犬 (sum)</div>
+                    </div>
+                    <div style="font-family: var(--font-title); color: var(--accent); font-size: 1.1rem; font-weight: bold;">🥩</div>
+                    <div class="monster-box">
+                        <div id="monsterSprite" class="sprite">🐩</div>
+                        <div style="font-size: 0.8rem; color: var(--muted); font-weight: bold; margin-top: 4px;">貴賓狗夥伴 (i)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右側：程式碼高亮與追蹤表 -->
+        <div class="card">
+            <h2>📜 C++ 奶茶食譜 (CODE)</h2>
+            
+            <div class="code-container">
+                <div id="line1" class="code-line"><span class="line-num">1</span><span class="line-content"><span class="type">int</span> <span class="var">n</span> <span class="op">=</span> <span class="num" id="codeN">5</span>;</span></div>
+                <div id="line2" class="code-line"><span class="line-num">2</span><span class="line-content"><span class="type">int</span> <span class="var">sum</span> <span class="op">=</span> <span class="num">0</span>; <span class="cmt">// 柴犬的肉肉碗初始化歸零</span></span></div>
+                <div id="line3" class="code-line"><span class="line-num">3</span><span class="line-content"><span class="kw">for</span> (<span class="type">int</span> <span class="var">i</span> <span class="op">=</span> <span class="num">1</span>; <span class="var">i</span> <span class="op">&lt;=</span> <span class="var">n</span>; <span class="var">i</span><span class="op">++</span>) {</span></div>
+                <div id="line4" class="code-line"><span class="line-num">4</span><span class="line-content">    <span class="var">sum</span> <span class="op">+=</span> <span class="var">i</span>; <span class="cmt">// 柴犬吃下貴賓狗帶來的 i 塊肉：sum = sum + i</span></span></div>
+                <div id="line5" class="code-line"><span class="line-num">5</span><span class="line-content">}</span></div>
+                <div id="line6" class="code-line"><span class="line-num">6</span><span class="line-content"><span class="cmt">// 派對結束，柴犬一共吃了 sum 塊肉！</span></span></div>
+            </div>
+
+            <!-- 即時動態數值卡 -->
+            <div class="tracker-grid">
+                <div class="tracker-card">
+                    <div class="tracker-title">貴賓狗帶來的肉 (i)</div>
+                    <div id="valI" class="tracker-val" style="color: var(--primary);">-</div>
+                </div>
+                <div class="tracker-card">
+                    <div class="tracker-title">吃之前的總數</div>
+                    <div id="valPrevSum" class="tracker-val" style="color: var(--muted);">-</div>
+                </div>
+                <div class="tracker-card highlight">
+                    <div class="tracker-title">柴犬碗裡的肉 (sum)</div>
+                    <div id="valSum" class="tracker-val">0</div>
+                </div>
+            </div>
+
+            <!-- 戰鬥歷史數據軌跡 -->
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>迴圈回合</th>
+                            <th>貴賓狗 (i)</th>
+                            <th>條件 (i &lt;= n)</th>
+                            <th>加總算式 (sum += i)</th>
+                            <th>碗裡肉肉總數 (sum)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="traceTableBody">
+                        <tr>
+                            <td colspan="5" style="color: var(--muted); font-style: italic;">按下「自動餵食」或「給一塊肉」開始紀錄...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 下方：戰術核心解析 -->
+    <div class="card" style="margin-top: 20px;">
+        <h2>💡 迴圈核心觀念解析</h2>
+        <div class="theory-grid">
+            <div class="concept-box">
+                <h3>🥩 累加器 (sum) 與 sum += i</h3>
+                <p><code>sum += i</code> 是 <code>sum = sum + i</code> 的縮寫。意思是把貴賓狗帶來的 <code>i</code> 塊肉加進柴犬原本的肉肉碗 <code>sum</code> 中，再更新 <code>sum</code> 的數量。</p>
+            </div>
+            <div class="concept-box">
+                <h3>🐩 迴圈計數器 (i)</h3>
+                <p>變數 <code>i</code> 代表貴賓狗目前送來的第幾批肉。從 <code>1</code> 開始，每回合結束後執行 <code>i++</code> (讓批次增加 1)。</p>
+            </div>
+            <div class="concept-box">
+                <h3>⚖️ 終止條件 (i &lt;= n)</h3>
+                <p>每回合開始前都會檢查 <code>i &lt;= n</code>。只要 <code>i</code> 還沒超過目標數量 <code>n</code>，派對就繼續；一旦 <code>i &gt; n</code>，迴圈區域立即結束！</p>
+            </div>
+            <div class="concept-box">
+                <h3>🥣 歸零的重要性 (sum = 0)</h3>
+                <p>派對開始前必須將柴犬的碗 <code>sum</code> 清空歸零。若沒設為 0，碗裡會留有未知的垃圾數據，導致計算總數錯誤！</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 遊戲通關 Toast 通告 -->
+<div id="gameToast" class="game-toast">
+    🎉 派對大成功！<br>
+    柴犬一共吃了 <span id="toastSum" style="color: var(--primary);">0</span> 塊肉！🐾
+</div>
+
+<script>
+    // 全域變數定義
+    let targetN = 5;
+    let currentI = 1;
+    let currentSum = 0;
+    let stepPhase = 0; // 0: init, 1: check condition, 2: sum+=i, 3: i++, 4: finished
+    let stepCount = 0;
+    let timer = null;
+    let isRunning = false;
+    let animSpeed = 600;
+
+    // DOM 元素引用
+    const inputN = document.getElementById('inputN');
+    const errorMsg = document.getElementById('errorMsg');
+    const statusBadge = document.getElementById('statusBadge');
+    const btnPlay = document.getElementById('btnPlay');
+    const btnStep = document.getElementById('btnStep');
+    const codeN = document.getElementById('codeN');
+    const valI = document.getElementById('valI');
+    const valPrevSum = document.getElementById('valPrevSum');
+    const valSum = document.getElementById('valSum');
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+    const heroSprite = document.getElementById('heroSprite');
+    const traceTableBody = document.getElementById('traceTableBody');
+    const gameToast = document.getElementById('gameToast');
+    const toastSum = document.getElementById('toastSum');
+
+    // 驗證輸入內容
+    function validateInput() {
+        const val = inputN.value.trim();
+        const num = Number(val);
+        
+        if (val === "" || isNaN(num) || !Number.isInteger(num) || num < 1 || num > 100) {
+            errorMsg.style.display = 'block';
+            return null;
+        } else {
+            errorMsg.style.display = 'none';
+            return num;
+        }
+    }
+
+    // 設定播放速度
+    function setSpeed(speed, btn) {
+        animSpeed = speed;
+        document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        if (isRunning) {
+            stopAutoPlay();
+            togglePlay();
+        }
+    }
+
+    // 標示程式碼高亮行
+    function highlightLine(lineNum) {
+        for (let i = 1; i <= 6; i++) {
+            const line = document.getElementById(`line${i}`);
+            if (line) {
+                if (i === lineNum) {
+                    line.classList.add('active');
+                } else {
+                    line.classList.remove('active');
+                }
+            }
+        }
+    }
+
+    // 觸發柴犬吃肉動畫
+    function triggerAttackAnim() {
+        heroSprite.classList.add('attack');
+        setTimeout(() => heroSprite.classList.remove('attack'), 200);
+    }
+
+    // 重置所有狀態
+    function resetAll() {
+        stopAutoPlay();
+        
+        const validN = validateInput();
+        targetN = validN !== null ? validN : 5;
+        
+        currentI = 1;
+        currentSum = 0;
+        stepPhase = 0;
+        stepCount = 0;
+
+        codeN.textContent = targetN;
+        valI.textContent = "-";
+        valPrevSum.textContent = "-";
+        valSum.textContent = "0";
+        progressText.textContent = `0 / ${targetN}`;
+        progressBar.style.width = "0%";
+        
+        statusBadge.textContent = "READY";
+        statusBadge.className = "status-badge badge-ready";
+        
+        btnStep.disabled = false;
+        btnPlay.disabled = false;
+        btnPlay.innerHTML = "<span>▶️ 套用並自動餵食</span>";
+
+        traceTableBody.innerHTML = `<tr><td colspan="5" style="color: var(--muted); font-style: italic;">按下「自動餵食」或「給一塊肉」開始紀錄...</td></tr>`;
+        highlightLine(null);
+        gameToast.classList.remove('show');
+    }
+
+    // 單步執行核心邏輯
+    function executeNextStep() {
+        const validN = validateInput();
+        if (validN === null) {
+            stopAutoPlay();
+            return false;
+        }
+
+        // 首次啟動初始化表格
+        if (stepCount === 0 && stepPhase === 0) {
+            traceTableBody.innerHTML = "";
+            targetN = validN;
+            codeN.textContent = targetN;
+        }
+
+        switch (stepPhase) {
+            case 0: // 步驟 1：初始化 sum = 0
+                highlightLine(2);
+                valSum.textContent = "0";
+                valI.textContent = "1";
+                statusBadge.textContent = "RUNNING";
+                statusBadge.className = "status-badge badge-running";
+                stepPhase = 1;
+                break;
+
+            case 1: // 步驟 2：檢查迴圈條件 (i <= n)
+                highlightLine(3);
+                if (currentI <= targetN) {
+                    valI.textContent = currentI;
+                    stepPhase = 2;
+                } else {
+                    stepPhase = 4; // 結束迴圈
+                }
+                break;
+
+            case 2: // 步驟 3：執行累加 (sum += i)
+                highlightLine(4);
+                triggerAttackAnim();
+                
+                const prevSum = currentSum;
+                currentSum += currentI;
+                stepCount++;
+
+                valPrevSum.textContent = prevSum;
+                valSum.textContent = currentSum;
+
+                // 更新血條進度
+                const progressPercent = Math.min(100, Math.round((currentI / targetN) * 100));
+                progressBar.style.width = `${progressPercent}%`;
+                progressText.textContent = `${currentI} / ${targetN}`;
+
+                // 新增軌跡表格資料列
+                const oldRows = traceTableBody.querySelectorAll('tr');
+                oldRows.forEach(row => row.classList.remove('latest-row'));
+
+                const newRow = document.createElement('tr');
+                newRow.className = 'latest-row';
+                newRow.innerHTML = `
+                    <td>第 ${stepCount} 回合</td>
+                    <td style="color: var(--primary); font-weight: bold;">${currentI}</td>
+                    <td style="color: var(--hp-green); font-weight: bold;">${currentI} &lt;= ${targetN} (成立)</td>
+                    <td>${prevSum} + ${currentI}</td>
+                    <td style="color: var(--accent); font-weight: bold;">${currentSum}</td>
+                `;
+                traceTableBody.appendChild(newRow);
+                
+                // 自動滾動到表格底部
+                const container = document.querySelector('.table-container');
+                container.scrollTop = container.scrollHeight;
+
+                stepPhase = 3;
+                break;
+
+            case 3: // 步驟 4：執行 i++
+                highlightLine(3);
+                currentI++;
+                valI.textContent = currentI;
+                stepPhase = 1; // 回到條件檢查
+                break;
+
+            case 4: // 討伐結束
+                highlightLine(6);
+                statusBadge.textContent = "SUCCESS";
+                statusBadge.className = "status-badge badge-done";
+                
+                btnStep.disabled = true;
+                stopAutoPlay();
+                
+                toastSum.textContent = currentSum;
+                gameToast.classList.add('show');
+                setTimeout(() => gameToast.classList.remove('show'), 3500);
+                return false;
+        }
+        return true;
+    }
+
+    // 切換自動播放與暫停
+    function togglePlay() {
+        const validN = validateInput();
+        if (validN === null) return;
+
+        if (isRunning) {
+            stopAutoPlay();
+        } else {
+            isRunning = true;
+            btnPlay.innerHTML = "<span>⏸️ 暫停餵食</span>";
+            btnPlay.classList.replace('btn-primary', 'btn-reset');
+            
+            // 獨立且立即執行一步並開啟計時器
+            executeNextStep();
+            timer = setInterval(() => {
+                const canContinue = executeNextStep();
+                if (!canContinue) stopAutoPlay();
+            }, animSpeed);
+        }
+    }
+
+    // 停止自動播放
+    function stopAutoPlay() {
+        isRunning = false;
+        if (timer) {
+            clearInterval(timer);
+            timer = null;
+        }
+        btnPlay.innerHTML = "<span>▶️ 套用並自動餵食</span>";
+        btnPlay.classList.replace('btn-reset', 'btn-primary');
+    }
+
+    // 手動點擊「給一塊肉」
+    function manualStep() {
+        stopAutoPlay(); // 手動點擊時強制暫停自動播放
+        executeNextStep();
+    }
+
+    // 輸入變更時同步校正程式碼區塊
+    inputN.addEventListener('input', () => {
+        const validN = validateInput();
+        if (validN !== null) {
+            codeN.textContent = validN;
+        }
+    });
+
+    // 初始化網頁
+    window.onload = resetAll;
+</script>
+</body>
+</html>

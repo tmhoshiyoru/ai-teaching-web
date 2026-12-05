@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>數學｜直線與圓的位置關係 互動教材</title>
+    <style>
+        :root {
+            --bg-main: #f8fafc;
+            --bg-card: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --border-color: #e2e8f0;
+            --border-hover: #cbd5e1;
+            
+            --primary: #2563eb;
+            --primary-light: #eff6ff;
+            --primary-border: #bfdbfe;
+            
+            --success: #059669;
+            --success-light: #ecfdf5;
+            --success-border: #a7f3d0;
+            
+            --warning: #d97706;
+            --warning-light: #fffbeb;
+            --warning-border: #fde68a;
+            
+            --danger: #dc2626;
+            --danger-light: #fef2f2;
+            --danger-border: #fecaca;
+            
+            --purple: #7c3aed;
+            --purple-light: #f5f3ff;
+            --purple-border: #ddd6fe;
+            
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -1px rgba(0,0,0,0.04);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 16px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1240px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Header Card */
+        header.card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 20px 24px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .header-title h1 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-title p {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .badge-tag {
+            display: inline-block;
+            background: var(--primary-light);
+            color: var(--primary);
+            border: 1px solid var(--primary-border);
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .btn-action {
+            background: #ffffff;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            padding: 8px 14px;
+            border-radius: var(--radius-md);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-action:hover {
+            background: var(--bg-main);
+            border-color: var(--border-hover);
+            color: var(--text-primary);
+        }
+
+        /* Generic Card */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .card-header {
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Concept Guide Section */
+        .concept-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        @media (min-width: 768px) {
+            .concept-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .concept-box {
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .concept-box h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .concept-box p {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .math-highlight {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--primary);
+            padding: 10px;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* Main Workspace Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 960px) {
+            .main-grid {
+                grid-template-columns: 4.5fr 7.5fr;
+            }
+        }
+
+        /* Control Input Groups */
+        .section-subtitle {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 14px 0 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .control-box {
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            margin-bottom: 14px;
+        }
+
+        .input-row {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .input-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .input-label-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .input-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            height: 6px;
+            border-radius: 3px;
+            background: #cbd5e1;
+            outline: none;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        input[type="number"] {
+            width: 64px;
+            padding: 6px 8px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            outline: none;
+            background: #ffffff;
+        }
+
+        input[type="number"]:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px var(--primary-light);
+        }
+
+        /* Preset Buttons Group */
+        .preset-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .btn-preset {
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            padding: 8px 6px;
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        .btn-preset:hover {
+            border-color: var(--primary-border);
+            color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .alert-box {
+            padding: 10px 14px;
+            border-radius: var(--radius-md);
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-top: 12px;
+            display: none;
+        }
+
+        .alert-danger {
+            background: var(--danger-light);
+            border: 1px solid var(--danger-border);
+            color: var(--danger);
+        }
+
+        /* Visualization Area */
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            max-height: 440px;
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+            margin-bottom: 16px;
+        }
+
+        svg#geoCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Results Dashboard */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .metric-card {
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            text-align: center;
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .metric-value {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            font-family: monospace;
+        }
+
+        /* Status Badge Banner */
+        .status-banner {
+            padding: 14px 18px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+
+        .status-secant {
+            background: var(--success-light);
+            border: 1.5px solid var(--success-border);
+            color: var(--success);
+        }
+
+        .status-tangent {
+            background: var(--warning-light);
+            border: 1.5px solid var(--warning-border);
+            color: var(--warning);
+        }
+
+        .status-disjoint {
+            background: var(--danger-light);
+            border: 1.5px solid var(--danger-border);
+            color: var(--danger);
+        }
+
+        .formula-box {
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            font-size: 0.9rem;
+            line-height: 1.7;
+        }
+
+        .formula-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            padding-bottom: 6px;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .formula-line:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        /* Quiz Box */
+        .quiz-option {
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quiz-option:hover {
+            background: #ffffff;
+            border-color: var(--primary-border);
+            color: var(--primary);
+        }
+
+        .quiz-option.selected {
+            background: var(--primary-light);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .quiz-feedback {
+            padding: 14px;
+            border-radius: var(--radius-md);
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-top: 14px;
+            display: none;
+        }
+
+        .footer-text {
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 10px;
+            padding-bottom: 16px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <!-- Header Section -->
+    <header class="card">
+        <div class="header-title">
+            <div>
+                <span class="badge-tag">高中數學觀念與實驗教材</span>
+                <h1 style="margin-top: 4px;">🔵 直線與圓的位置關係探索</h1>
+            </div>
+            <p>先理解核心幾何與代數定理，再透過動態畫布進行實驗與驗證</p>
+        </div>
+        <div>
+            <button class="btn-action" onclick="resetToDefault()">
+                <span>🔄 重設實驗參數</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- SECTION 1: Step-by-Step Concept Introduction -->
+    <section class="card">
+        <div class="card-header">
+            <div class="card-title">
+                <span>📘 課前概念速覽：幾何與代數的雙重判定法</span>
+            </div>
+            <span style="font-size: 0.8rem; color: var(--text-muted);">閱讀時間：約 2 分鐘</span>
+        </div>
+
+        <div class="concept-grid">
+            <!-- Concept Card 1 -->
+            <div class="concept-box">
+                <div>
+                    <h3>1. 方程式定義</h3>
+                    <p>給定平面上一個圓 C 與一條直線 L 的標準表示式：</p>
+                    <div class="math-highlight">
+                        • 圓心 O(h, k)，半徑 r > 0<br>
+                        圓 C: (x - h)² + (y - k)² = r²<br><br>
+                        • 直線 L 一般式 (A, B 不全為 0)<br>
+                        直線 L: Ax + By + C = 0
+                    </div>
+                </div>
+            </div>
+
+            <!-- Concept Card 2 -->
+            <div class="concept-box">
+                <div>
+                    <h3>2. 幾何判定法 (距離 d vs 半徑 r)</h3>
+                    <p>計算圓心 O(h, k) 到直線 L 的垂直距離 d：</p>
+                    <div class="math-highlight" style="border-left-color: var(--success);">
+                        d = |Ah + Bk + C| / √(A² + B²)<br><br>
+                        • 🟢 <strong>d &lt; r</strong>：相交兩點 (割線)<br>
+                        • 🟠 <strong>d = r</strong>：相切於一點 (切線)<br>
+                        • 🔴 <strong>d &gt; r</strong>：不相交 (相離)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Concept Card 3 -->
+            <div class="concept-box">
+                <div>
+                    <h3>3. 代數判定法與弦長公式</h3>
+                    <p>聯立直線與圓可得一元二次方程式，由判別式 Δ 及畢氏定理導出：</p>
+                    <div class="math-highlight" style="border-left-color: var(--purple);">
+                        • 判別式 Δ &gt; 0 ⇔ 2 相異實根 (2 交點)<br>
+                        • 判別式 Δ = 0 ⇔ 重根 (1 切點)<br>
+                        • 判別式 Δ &lt; 0 ⇔ 無實根 (0 交點)<br><br>
+                        • 割線弦長公式 (d &lt; r):<br>
+                        L = 2 × √(r² - d²)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 2: Interactive Workspace -->
+    <div class="main-grid">
+        
+        <!-- Left Panel: Controls & Input Parameters -->
+        <section class="card">
+            <div class="card-header">
+                <div class="card-title">
+                    <span>⚙️ 實驗室：參數調整區</span>
+                </div>
+            </div>
+
+            <!-- Section 1: Circle Parameters -->
+            <div class="section-subtitle">
+                <span>1. 圓參數 C: (x - h)² + (y - k)² = r²</span>
+            </div>
+            
+            <div class="control-box">
+                <!-- Center h -->
+                <div class="input-row">
+                    <div class="input-label-container">
+                        <span>圓心 X 座標 (h):</span>
+                        <span id="val-h-display" style="color: var(--primary); font-weight: 800;">0</span>
+                    </div>
+                    <div class="input-controls">
+                        <input type="range" id="range-h" min="-6" max="6" step="0.5" value="0" oninput="syncParam('h', this.value)">
+                        <input type="number" id="num-h" min="-10" max="10" step="0.5" value="0" onchange="syncParam('h', this.value)">
+                    </div>
+                </div>
+
+                <!-- Center k -->
+                <div class="input-row">
+                    <div class="input-label-container">
+                        <span>圓心 Y 座標 (k):</span>
+                        <span id="val-k-display" style="color: var(--primary); font-weight: 800;">0</span>
+                    </div>
+                    <div class="input-controls">
+                        <input type="range" id="range-k" min="-6" max="6" step="0.5" value="0" oninput="syncParam('k', this.value)">
+                        <input type="number" id="num-k" min="-10" max="10" step="0.5" value="0" onchange="syncParam('k', this.value)">
+                    </div>
+                </div>
+
+                <!-- Radius r -->
+                <div class="input-row">
+                    <div class="input-label-container">
+                        <span>半徑 (r > 0):</span>
+                        <span id="val-r-display" style="color: var(--purple); font-weight: 800;">5</span>
+                    </div>
+                    <div class="input-controls">
+                        <input type="range" id="range-r" min="0.5" max="8" step="0.5" value="5" oninput="syncParam('r', this.value)">
+                        <input type="number" id="num-r" min="0.1" max="10" step="0.5" value="5" onchange="syncParam('r', this.value)">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 2: Line Parameters -->
+            <div class="section-subtitle">
+                <span>2. 直線一般式 L: Ax + By + C = 0</span>
+            </div>
+
+            <div class="control-box">
+                <!-- Coefficient A -->
+                <div class="input-row">
+                    <div class="input-label-container">
+                        <span>係數 A:</span>
+                        <span id="val-A-display" style="color: var(--success); font-weight: 800;">3</span>
+                    </div>
+                    <div class="input-controls">
+                        <input type="range" id="range-A" min="-6" max="6" step="1" value="3" oninput="syncParam('A', this.value)">
+                        <input type="number" id="num-A" min="-10" max="10" step="1" value="3" onchange="syncParam('A', this.value)">
+                    </div>
+                </div>
+
+                <!-- Coefficient B -->
+                <div class="input-row">
+                    <div class="input-label-container">
+                        <span>係數 B:</span>
+                        <span id="val-B-display" style="color: var(--success); font-weight: 800;">4</span>
+                    </div>
+                    <div class="input-controls">
+                        <input type="range" id="range-B" min="-6" max="6" step="1" value="4" oninput="syncParam('B', this.value)">
+                        <input type="number" id="num-B" min="-10" max="10" step="1" value="4" onchange="syncParam('B', this.value)">
+                    </div>
+                </div>
+
+                <!-- Constant C -->
+                <div class="input-row">
+                    <div class="input-label-container">
+                        <span>常數項 C:</span>
+                        <span id="val-C-display" style="color: var(--success); font-weight: 800;">-15</span>
+                    </div>
+                    <div class="input-controls">
+                        <input type="range" id="range-C" min="-30" max="30" step="1" value="-15" oninput="syncParam('C', this.value)">
+                        <input type="number" id="num-C" min="-50" max="50" step="1" value="-15" onchange="syncParam('C', this.value)">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Validation Alert -->
+            <div id="validation-alert" class="alert-box alert-danger">
+                ⚠️ 直線係數 A 與 B 不可同時為 0！
+            </div>
+
+            <!-- Quick Presets -->
+            <div class="section-subtitle">
+                <span>3. 課本標準情境快速切換</span>
+            </div>
+            <div class="preset-grid">
+                <button class="btn-preset" onclick="setPreset('secant')">🟢 割線 (d &lt; r)</button>
+                <button class="btn-preset" onclick="setPreset('tangent')">🟠 切線 (d = r)</button>
+                <button class="btn-preset" onclick="setPreset('disjoint')">🔴 相離 (d &gt; r)</button>
+            </div>
+
+        </section>
+
+        <!-- Right Panel: Dynamic SVG Visualizer & Math Analysis -->
+        <section class="card">
+            <div class="card-header">
+                <div class="card-title">
+                    <span>📊 幾何即時畫布與數值剖析</span>
+                </div>
+                <span style="font-size: 0.8rem; color: var(--text-muted);">座標網格 [-10, 10]</span>
+            </div>
+
+            <!-- Interactive SVG Graphic Canvas -->
+            <div class="canvas-container">
+                <svg id="geoCanvas" viewBox="0 0 500 500">
+                    <!-- Rendered by JS -->
+                </svg>
+            </div>
+
+            <!-- Location Status Badge Banner -->
+            <div id="status-banner" class="status-banner status-tangent">
+                <div>
+                    <span id="status-title" style="font-size: 1.1rem; display: block;">相切 (1 個切點)</span>
+                    <span id="status-subtitle" style="font-size: 0.8rem; font-weight: 500; opacity: 0.9;">圓心至直線距離等於圓半徑 (d = r)</span>
+                </div>
+                <span id="status-icon" style="font-size: 1.8rem;">🎯</span>
+            </div>
+
+            <!-- Key Metrics Grid -->
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-label">圓心至直線距離 d</div>
+                    <div class="metric-value" id="metric-d" style="color: var(--primary);">3.00</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">圓半徑 r</div>
+                    <div class="metric-value" id="metric-r" style="color: var(--purple);">5.00</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">代數判別式 Δ</div>
+                    <div class="metric-value" id="metric-delta" style="color: var(--warning);">0.00</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">割線弦長 L</div>
+                    <div class="metric-value" id="metric-chord" style="color: var(--success);">8.00</div>
+                </div>
+            </div>
+
+            <!-- Live Mathematical Derivation -->
+            <div class="formula-box">
+                <div class="formula-line">
+                    <span>圓方程式 C:</span>
+                    <strong id="eq-circle-str" style="color: var(--primary);">x² + y² = 25</strong>
+                </div>
+                <div class="formula-line">
+                    <span>直線方程式 L:</span>
+                    <strong id="eq-line-str" style="color: var(--success);">3x + 4y - 15 = 0</strong>
+                </div>
+                <div class="formula-line">
+                    <span>點到直線距離步驟:</span>
+                    <span id="eq-dist-calc">d = |3(0) + 4(0) - 15| / √(3² + 4²) = 15 / 5 = 3.00</span>
+                </div>
+                <div class="formula-line" id="chord-calc-line">
+                    <span>畢氏定理弦長計算:</span>
+                    <span id="eq-chord-calc">L = 2 × √(5² - 3.00²) = 2 × √16 = 8.00</span>
+                </div>
+            </div>
+
+        </section>
+    </div>
+
+    <!-- SECTION 3: Practice Quiz -->
+    <section class="card">
+        <div class="card-header">
+            <div class="card-title">
+                <span>✍️ 學習成果自我檢測驗</span>
+            </div>
+            <span style="font-size: 0.8rem; color: var(--text-muted);">整合概念與操作的常考題型</span>
+        </div>
+
+        <div style="font-weight: 700; font-size: 0.95rem; margin-bottom: 12px; color: var(--text-primary);">
+            【題目】已知圓 C: x² + y² = 25，若直線 L: 3x + 4y + k = 0 與圓 C 「恰相切於一點」，則常數 k 的可能值為何？
+        </div>
+
+        <div class="quiz-options" id="quiz-options">
+            <div class="quiz-option" onclick="checkQuiz(0)">
+                <span>(A) k = ±5</span>
+            </div>
+            <div class="quiz-option" onclick="checkQuiz(1)">
+                <span>(B) k = ±15</span>
+            </div>
+            <div class="quiz-option" onclick="checkQuiz(2)">
+                <span>(C) k = ±25</span>
+            </div>
+            <div class="quiz-option" onclick="checkQuiz(3)">
+                <span>(D) k = ±20</span>
+            </div>
+        </div>
+
+        <!-- Quiz Feedback -->
+        <div id="quiz-feedback" class="quiz-feedback"></div>
+
+        <div style="margin-top: 14px; text-align: right;">
+            <button class="btn-action" onclick="applyQuizToCanvas()" id="btn-quiz-apply" style="display: none; background: var(--primary); color: #ffffff;">
+                🎯 將此考題載入至畫布進行幾何實驗
+            </button>
+        </div>
+    </section>
+
+    <div class="footer-text">
+        高中數學互動教材｜直線與圓的位置關係學習模組 · 適合高一/高二數學課程
+    </div>
+
+</div>
+
+<script>
+    /* Math State Management */
+    let state = {
+        h: 0,
+        k: 0,
+        r: 5,
+        A: 3,
+        B: 4,
+        C: -15
+    };
+
+    window.onload = function() {
+        updateAll();
+    };
+
+    function syncParam(param, value) {
+        let numVal = parseFloat(value);
+        if (isNaN(numVal)) return;
+
+        state[param] = numVal;
+        
+        document.getElementById(`range-${param}`).value = numVal;
+        document.getElementById(`num-${param}`).value = numVal;
+        document.getElementById(`val-${param}-display`).innerText = numVal;
+
+        updateAll();
+    }
+
+    function resetToDefault() {
+        state = { h: 0, k: 0, r: 5, A: 3, B: 4, C: -15 };
+        ['h', 'k', 'r', 'A', 'B', 'C'].forEach(p => {
+            document.getElementById(`range-${p}`).value = state[p];
+            document.getElementById(`num-${p}`).value = state[p];
+            document.getElementById(`val-${p}-display`).innerText = state[p];
+        });
+        updateAll();
+    }
+
+    function setPreset(type) {
+        if (type === 'secant') { 
+            state.h = 0; state.k = 0; state.r = 5;
+            state.A = 3; state.B = 4; state.C = -10; // d = 10/5 = 2 < 5
+        } else if (type === 'tangent') { 
+            state.h = 0; state.k = 0; state.r = 5;
+            state.A = 3; state.B = 4; state.C = -25; // d = 25/5 = 5 = r
+        } else if (type === 'disjoint') { 
+            state.h = 0; state.k = 0; state.r = 5;
+            state.A = 3; state.B = 4; state.C = -35; // d = 35/5 = 7 > 5
+        }
+
+        ['h', 'k', 'r', 'A', 'B', 'C'].forEach(p => {
+            document.getElementById(`range-${p}`).value = state[p];
+            document.getElementById(`num-${p}`).value = state[p];
+            document.getElementById(`val-${p}-display`).innerText = state[p];
+        });
+        updateAll();
+    }
+
+    function updateAll() {
+        const { h, k, r, A, B, C } = state;
+
+        const alertBox = document.getElementById('validation-alert');
+        if (A === 0 && B === 0) {
+            alertBox.style.display = 'block';
+            return;
+        } else {
+            alertBox.style.display = 'none';
+        }
+
+        // 1. Calculate Distance d = |Ah + Bk + C| / sqrt(A^2 + B^2)
+        const distDenominator = Math.sqrt(A * A + B * B);
+        const distNumerator = Math.abs(A * h + B * k + C);
+        const d = distNumerator / distDenominator;
+
+        // 2. Discriminant Delta calculation
+        const diff = r * r - d * d;
+        let deltaSignVal = diff * (A * A + B * B) * 4;
+
+        // 3. Chord Length L = 2 * sqrt(r^2 - d^2)
+        let chordLen = 0;
+        if (r > d) {
+            chordLen = 2 * Math.sqrt(r * r - d * d);
+        }
+
+        // UI Metric Updates
+        document.getElementById('metric-d').innerText = d.toFixed(2);
+        document.getElementById('metric-r').innerText = r.toFixed(2);
+        document.getElementById('metric-delta').innerText = deltaSignVal.toFixed(1);
+        document.getElementById('metric-chord').innerText = (r > d) ? chordLen.toFixed(2) : "0.00 (無)";
+
+        // Update Status Banner
+        const banner = document.getElementById('status-banner');
+        const title = document.getElementById('status-title');
+        const subtitle = document.getElementById('status-subtitle');
+        const icon = document.getElementById('status-icon');
+        const chordCalcLine = document.getElementById('chord-calc-line');
+
+        const eps = 0.0001;
+        if (Math.abs(d - r) < eps) { // Tangent
+            banner.className = 'status-banner status-tangent';
+            title.innerText = '相切 (恰交於 1 個切點)';
+            subtitle.innerText = '圓心至直線距離等於圓半徑 (d = r)，代數判別式 Δ = 0';
+            icon.innerText = '🎯';
+            chordCalcLine.style.display = 'none';
+        } else if (d < r) { // Secant
+            banner.className = 'status-banner status-secant';
+            title.innerText = '相交 (割線，交於相異 2 點)';
+            subtitle.innerText = '圓心至直線距離小於圓半徑 (d < r)，代數判別式 Δ > 0';
+            icon.innerText = '🟢';
+            chordCalcLine.style.display = 'flex';
+        } else { // Disjoint
+            banner.className = 'status-banner status-disjoint';
+            title.innerText = '相離 (不相交，0 個交點)';
+            subtitle.innerText = '圓心至直線距離大於圓半徑 (d > r)，代數判別式 Δ < 0';
+            icon.innerText = '🔴';
+            chordCalcLine.style.display = 'none';
+        }
+
+        // Formula derivations
+        document.getElementById('eq-circle-str').innerText = formatCircleEq(h, k, r);
+        document.getElementById('eq-line-str').innerText = formatLineEq(A, B, C);
+        document.getElementById('eq-dist-calc').innerText = `d = |${A}(${h}) + ${B}(${k}) + (${C})| / √(${A}² + ${B}²) = ${distNumerator.toFixed(1)} / ${distDenominator.toFixed(1)} = ${d.toFixed(2)}`;
+        document.getElementById('eq-chord-calc').innerText = `L = 2 × √(${r}² - ${d.toFixed(2)}²) = 2 × √${Math.max(0, diff).toFixed(2)} = ${chordLen.toFixed(2)}`;
+
+        drawCanvas(h, k, r, A, B, C, d);
+    }
+
+    function formatCircleEq(h, k, r) {
+        let xTerm = (h === 0) ? "x²" : `(x ${h > 0 ? '-' : '+'} ${Math.abs(h)})²`;
+        let yTerm = (k === 0) ? "y²" : `(y ${k > 0 ? '-' : '+'} ${Math.abs(k)})²`;
+        return `${xTerm} + ${yTerm} = ${(r*r).toFixed(1).replace('.0','')}`;
+    }
+
+    function formatLineEq(A, B, C) {
+        let str = "";
+        if (A !== 0) str += `${A}x `;
+        if (B !== 0) str += `${B > 0 && str !== "" ? '+ ' : ''}${B}y `;
+        if (C !== 0) str += `${C > 0 ? '+ ' : ''}${C} `;
+        str += "= 0";
+        return str;
+    }
+
+    /* SVG Dynamic Graphic Engine */
+    function drawCanvas(h, k, r, A, B, C, d) {
+        const svg = document.getElementById('geoCanvas');
+        svg.innerHTML = '';
+
+        const width = 500;
+        const height = 500;
+        const originX = width / 2;
+        const originY = height / 2;
+        const scale = 22; 
+
+        function toSvgX(x) { return originX + x * scale; }
+        function toSvgY(y) { return originY - y * scale; }
+
+        // Grid Lines
+        let gridGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        gridGroup.setAttribute("stroke", "#f1f5f9");
+        gridGroup.setAttribute("stroke-width", "1");
+
+        for (let i = -10; i <= 10; i++) {
+            if (i === 0) continue;
+            let vLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+            vLine.setAttribute("x1", toSvgX(i)); vLine.setAttribute("y1", 0);
+            vLine.setAttribute("x2", toSvgX(i)); vLine.setAttribute("y2", height);
+            gridGroup.appendChild(vLine);
+
+            let hLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+            hLine.setAttribute("x1", 0); hLine.setAttribute("y1", toSvgY(i));
+            hLine.setAttribute("x2", width); hLine.setAttribute("y2", toSvgY(i));
+            gridGroup.appendChild(hLine);
+        }
+        svg.appendChild(gridGroup);
+
+        // Axes
+        let axisGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        axisGroup.setAttribute("stroke", "#94a3b8");
+        axisGroup.setAttribute("stroke-width", "1.5");
+
+        let xAxis = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        xAxis.setAttribute("x1", 0); xAxis.setAttribute("y1", originY);
+        xAxis.setAttribute("x2", width); xAxis.setAttribute("y2", originY);
+        axisGroup.appendChild(xAxis);
+
+        let yAxis = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        yAxis.setAttribute("x1", originX); yAxis.setAttribute("y1", 0);
+        yAxis.setAttribute("x2", originX); yAxis.setAttribute("y2", height);
+        axisGroup.appendChild(yAxis);
+        svg.appendChild(axisGroup);
+
+        // Markings
+        let textGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        textGroup.setAttribute("font-size", "10");
+        textGroup.setAttribute("fill", "#64748b");
+        textGroup.setAttribute("font-weight", "600");
+
+        for (let i = -10; i <= 10; i += 2) {
+            if (i === 0) continue;
+            let txtX = document.createElementNS("http://www.w3.org/2000/svg", "text");
+            txtX.setAttribute("x", toSvgX(i)); txtX.setAttribute("y", originY + 14);
+            txtX.setAttribute("text-anchor", "middle");
+            txtX.textContent = i;
+            textGroup.appendChild(txtX);
+
+            let txtY = document.createElementNS("http://www.w3.org/2000/svg", "text");
+            txtY.setAttribute("x", originX - 10); txtY.setAttribute("y", toSvgY(i) + 4);
+            txtY.setAttribute("text-anchor", "end");
+            txtY.textContent = i;
+            textGroup.appendChild(txtY);
+        }
+        svg.appendChild(textGroup);
+
+        // Circle C
+        let circleElem = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circleElem.setAttribute("cx", toSvgX(h));
+        circleElem.setAttribute("cy", toSvgY(k));
+        circleElem.setAttribute("r", r * scale);
+        circleElem.setAttribute("fill", "rgba(37, 99, 235, 0.06)");
+        circleElem.setAttribute("stroke", "#2563eb");
+        circleElem.setAttribute("stroke-width", "2.5");
+        svg.appendChild(circleElem);
+
+        // Line L
+        let lx1, ly1, lx2, ly2;
+        if (Math.abs(B) >= Math.abs(A)) {
+            lx1 = -15; ly1 = (-A * lx1 - C) / B;
+            lx2 = 15; ly2 = (-A * lx2 - C) / B;
+        } else {
+            ly1 = -15; lx1 = (-B * ly1 - C) / A;
+            ly2 = 15; lx2 = (-B * ly2 - C) / A;
+        }
+
+        let lineElem = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        lineElem.setAttribute("x1", toSvgX(lx1)); lineElem.setAttribute("y1", toSvgY(ly1));
+        lineElem.setAttribute("x2", toSvgX(lx2)); lineElem.setAttribute("y2", toSvgY(ly2));
+        lineElem.setAttribute("stroke", "#059669");
+        lineElem.setAttribute("stroke-width", "2.5");
+        svg.appendChild(lineElem);
+
+        // Foot H(hx, hy)
+        const normSq = A * A + B * B;
+        const hx = h - (A * (A * h + B * k + C)) / normSq;
+        const hy = k - (B * (A * h + B * k + C)) / normSq;
+
+        // Distance Segment d
+        let distLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        distLine.setAttribute("x1", toSvgX(h)); distLine.setAttribute("y1", toSvgY(k));
+        distLine.setAttribute("x2", toSvgX(hx)); distLine.setAttribute("y2", toSvgY(hy));
+        distLine.setAttribute("stroke", "#dc2626");
+        distLine.setAttribute("stroke-width", "2");
+        distLine.setAttribute("stroke-dasharray", "4,4");
+        svg.appendChild(distLine);
+
+        // Distance Label
+        let dText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        dText.setAttribute("x", (toSvgX(h) + toSvgX(hx)) / 2 + 6);
+        dText.setAttribute("y", (toSvgY(k) + toSvgY(hy)) / 2 - 6);
+        dText.setAttribute("fill", "#dc2626");
+        dText.setAttribute("font-weight", "800");
+        dText.setAttribute("font-size", "12");
+        dText.textContent = `d=${d.toFixed(2)}`;
+        svg.appendChild(dText);
+
+        // Intersections or Tangent Point
+        const eps = 0.0001;
+        if (r > d) {
+            const halfChord = Math.sqrt(r * r - d * d);
+            const uX = -B / Math.sqrt(normSq);
+            const uY = A / Math.sqrt(normSq);
+
+            const p1x = hx + halfChord * uX;
+            const p1y = hy + halfChord * uY;
+            const p2x = hx - halfChord * uX;
+            const p2y = hy - halfChord * uY;
+
+            // Chord Line Segment
+            let chordElem = document.createElementNS("http://www.w3.org/2000/svg", "line");
+            chordElem.setAttribute("x1", toSvgX(p1x)); chordElem.setAttribute("y1", toSvgY(p1y));
+            chordElem.setAttribute("x2", toSvgX(p2x)); chordElem.setAttribute("y2", toSvgY(p2y));
+            chordElem.setAttribute("stroke", "#7c3aed");
+            chordElem.setAttribute("stroke-width", "4");
+            svg.appendChild(chordElem);
+
+            [ [p1x, p1y], [p2x, p2y] ].forEach(pt => {
+                let pCircle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                pCircle.setAttribute("cx", toSvgX(pt[0])); pCircle.setAttribute("cy", toSvgY(pt[1]));
+                pCircle.setAttribute("r", "5");
+                pCircle.setAttribute("fill", "#7c3aed");
+                svg.appendChild(pCircle);
+            });
+        } else if (Math.abs(r - d) < eps) {
+            let tCircle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            tCircle.setAttribute("cx", toSvgX(hx)); tCircle.setAttribute("cy", toSvgY(hy));
+            tCircle.setAttribute("r", "6");
+            tCircle.setAttribute("fill", "#d97706");
+            tCircle.setAttribute("stroke", "#ffffff");
+            tCircle.setAttribute("stroke-width", "1.5");
+            svg.appendChild(tCircle);
+
+            let tText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+            tText.setAttribute("x", toSvgX(hx) + 8);
+            tText.setAttribute("y", toSvgY(hy) - 8);
+            tText.setAttribute("fill", "#d97706");
+            tText.setAttribute("font-weight", "800");
+            tText.setAttribute("font-size", "11");
+            tText.textContent = `切點 (${hx.toFixed(1)}, ${hy.toFixed(1)})`;
+            svg.appendChild(tText);
+        }
+
+        // Center Point O
+        let centerDot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        centerDot.setAttribute("cx", toSvgX(h));
+        centerDot.setAttribute("cy", toSvgY(k));
+        centerDot.setAttribute("r", "4");
+        centerDot.setAttribute("fill", "#2563eb");
+        svg.appendChild(centerDot);
+
+        let centerText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        centerText.setAttribute("x", toSvgX(h) + 6);
+        centerText.setAttribute("y", toSvgY(k) - 6);
+        centerText.setAttribute("fill", "#2563eb");
+        centerText.setAttribute("font-weight", "800");
+        centerText.setAttribute("font-size", "12");
+        centerText.textContent = `O(${h},${k})`;
+        svg.appendChild(centerText);
+    }
+
+    /* Quiz Logic */
+    const correctAnswerIndex = 2; // (C) k = ±25
+
+    function checkQuiz(index) {
+        const options = document.querySelectorAll('.quiz-option');
+        options.forEach((opt, idx) => {
+            opt.classList.remove('selected');
+            if (idx === index) opt.classList.add('selected');
+        });
+
+        const feedback = document.getElementById('quiz-feedback');
+        const applyBtn = document.getElementById('btn-quiz-apply');
+
+        if (index === correctAnswerIndex) {
+            feedback.className = 'quiz-feedback alert-box alert-success';
+            feedback.style.background = 'var(--success-light)';
+            feedback.style.color = 'var(--success)';
+            feedback.style.border = '1px solid var(--success-border)';
+            feedback.style.display = 'block';
+            feedback.innerHTML = `🎉 <strong>答對了！理解非常精準！</strong><br>
+                <strong>步驟解析與驗證：</strong><br>
+                1. 圓心為原點 O(0,0)，半徑 r = 5。<br>
+                2. 直線 L: 3x + 4y + k = 0 與圓相切 ⇔ 圓心到直線距離 d = r<br>
+                3. 代入點到直線距離公式：d = |3(0) + 4(0) + k| / √(3² + 4²) = |k| / 5 = 5 ⇒ |k| = 25 ⇒ k = ±25。`;
+            applyBtn.style.display = 'inline-flex';
+        } else {
+            feedback.className = 'quiz-feedback alert-box alert-danger';
+            feedback.style.display = 'block';
+            feedback.innerHTML = `❌ <strong>答案不完全正確，再試一次！</strong><br>
+                提示：請參閱上方「幾何判定法」，利用圓心到直線距離公式 d = |Ah + Bk + C| / √(A² + B²)，並令 d = r = 5 求解常數 k。`;
+            applyBtn.style.display = 'none';
+        }
+    }
+
+    function applyQuizToCanvas() {
+        state.h = 0; state.k = 0; state.r = 5;
+        state.A = 3; state.B = 4; state.C = 25; 
+
+        ['h', 'k', 'r', 'A', 'B', 'C'].forEach(p => {
+            document.getElementById(`range-${p}`).value = state[p];
+            document.getElementById(`num-${p}`).value = state[p];
+            document.getElementById(`val-${p}-display`).innerText = state[p];
+        });
+        updateAll();
+
+        document.querySelector('.main-grid').scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>

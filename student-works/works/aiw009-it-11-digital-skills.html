@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>電腦實用生活與學習技能指南 - 互動教學版</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome 圖示庫 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+        }
+        /* 自訂滾動條 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* 脈衝與動態線條動畫 */
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(1000%); }
+        }
+        .animate-scan {
+            animation: scanline 3s linear infinite;
+        }
+
+        @keyframes pulse-subtle {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.85; transform: scale(0.98); }
+        }
+        .animate-pulse-subtle {
+            animation: pulse-subtle 2.5s infinite ease-in-out;
+        }
+
+        /* 鍵盤按鍵按下效果 */
+        .key-btn:active, .key-btn.active {
+            transform: translateY(2px);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+            background-color: #4f46e5 !important;
+            color: white !important;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen overflow-x-hidden selection:bg-indigo-500 selection:text-white">
+
+    <!-- 頂部導覽列 -->
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="scrollToTop()">
+                    <div class="bg-indigo-600 text-white p-2 rounded-xl flex items-center justify-center w-10 h-10 shadow-md shadow-indigo-200">
+                        <i class="fa-solid fa-laptop-code text-lg"></i>
+                    </div>
+                    <span class="font-black text-xl text-slate-900 tracking-tight">數位達人百寶箱 <span class="text-xs bg-indigo-100 text-indigo-700 font-bold px-2 py-0.5 rounded-full ml-1">全互動版</span></span>
+                </div>
+
+                <!-- 導覽連結 (桌面版) -->
+                <nav class="hidden md:flex space-x-1 lg:space-x-2">
+                    <a href="#layout-section" class="px-3 py-2 text-sm font-medium text-slate-600 hover:text-indigo-600 hover:bg-slate-100 rounded-lg transition-colors">排版動態視覺</a>
+                    <a href="#document-section" class="px-3 py-2 text-sm font-medium text-slate-600 hover:text-indigo-600 hover:bg-slate-100 rounded-lg transition-colors">文件大綱模擬器</a>
+                    <a href="#hacks-section" class="px-3 py-2 text-sm font-medium text-slate-600 hover:text-indigo-600 hover:bg-slate-100 rounded-lg transition-colors">鍵盤實作體驗</a>
+                    <a href="#interactive-section" class="px-3 py-2 text-sm font-semibold bg-indigo-50 text-indigo-600 rounded-lg hover:bg-indigo-100 transition-colors">隨堂挑戰</a>
+                </nav>
+
+                <!-- 行動版選單按鈕 -->
+                <button id="mobile-menu-btn" class="md:hidden text-slate-600 hover:text-slate-900 p-2 focus:outline-none">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 行動版下拉選單 -->
+        <div id="mobile-menu" class="hidden md:hidden border-b border-slate-200 bg-white px-4 pt-2 pb-4 space-y-1">
+            <a href="#layout-section" class="block px-3 py-2 text-base font-medium text-slate-600 hover:text-indigo-600 hover:bg-slate-50 rounded-lg">排版動態視覺</a>
+            <a href="#document-section" class="block px-3 py-2 text-base font-medium text-slate-600 hover:text-indigo-600 hover:bg-slate-50 rounded-lg">文件大綱模擬器</a>
+            <a href="#hacks-section" class="block px-3 py-2 text-base font-medium text-slate-600 hover:text-indigo-600 hover:bg-slate-50 rounded-lg">鍵盤實作體驗</a>
+            <a href="#interactive-section" class="block px-3 py-2 text-base font-medium text-indigo-600 bg-indigo-50 rounded-lg">隨堂挑戰</a>
+        </div>
+    </header>
+
+    <!-- 主視覺 Banner -->
+    <section class="bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-900 text-white py-16 md:py-20 relative overflow-hidden">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+            <span class="inline-flex items-center gap-2 py-1 px-3 rounded-full bg-indigo-500/20 text-indigo-300 text-xs sm:text-sm font-semibold border border-indigo-400/30 mb-6 backdrop-blur-sm">
+                <i class="fa-solid fa-wand-magic-sparkles text-amber-400 animate-spin" style="animation-duration: 4s;"></i> 全網頁要素可互動・上手極快
+            </span>
+            <h1 class="text-3xl sm:text-5xl font-black tracking-tight leading-tight mb-6">
+                用<span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-300 via-sky-300 to-emerald-300">互動與動畫</span>搞懂電腦生活技能<br>做報告、排版、快捷鍵一看就懂！
+            </h1>
+            <p class="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto mb-8 leading-relaxed">
+                不用枯燥看文字！這裡所有觀念都附帶<b>可動手操作的模擬器</b>，包含閱讀動線軌跡、60-30-10調色板、自動目錄生成器與虛擬鍵盤練習。
+            </p>
+            <div class="flex flex-wrap justify-center gap-4">
+                <a href="#layout-section" class="w-full sm:w-auto px-6 py-3.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl shadow-lg shadow-indigo-600/40 transition-all transform hover:-translate-y-0.5 text-center">
+                    開啟互動探索 <i class="fa-solid fa-play text-xs ml-1"></i>
+                </a>
+                <a href="#hacks-section" class="w-full sm:w-auto px-6 py-3.5 bg-slate-800/80 hover:bg-slate-800 text-slate-200 border border-slate-700 font-semibold rounded-xl transition-all text-center">
+                    鍵盤快捷鍵模擬
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 主要內容區 -->
+    <main class="flex-grow w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-20">
+
+        <!-- 區塊一：介面與排版美學（全互動加強） -->
+        <section id="layout-section" class="scroll-mt-20">
+            <div class="border-l-4 border-indigo-600 pl-4 mb-8">
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900">一、排版美學與視覺動線（互動展演）</h2>
+                <p class="text-slate-600 mt-1">透過即時模擬，理解「眼球運動軌跡」與「色彩配比」的影響力</p>
+            </div>
+
+            <!-- 1.1 閱讀動線模擬器 -->
+            <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200 mb-8">
+                <div class="flex flex-wrap justify-between items-center gap-3 pb-4 mb-6 border-b border-slate-100">
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-route text-indigo-600"></i> 1. 人類眼球閱讀動線 (F型與Z型)
+                    </h3>
+                    <button onclick="toggleSidebar('eye-sidebar', 'eye-grid')" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition-colors flex items-center gap-1.5">
+                        <i class="fa-solid fa-sliders"></i> <span id="eye-sidebar-btn-text">收合操作步驟</span>
+                    </button>
+                </div>
+
+                <!-- 桌面左右兩欄 (1/3 設定, 2/3 結果) / 手機上下兩欄 -->
+                <div id="eye-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-6 transition-all duration-300">
+                    <!-- 左欄：可收合操作步驟與設定 (1/3) -->
+                    <div id="eye-sidebar" class="lg:col-span-1 bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-4">
+                        <div class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                            <span class="w-5 h-5 rounded-full bg-indigo-600 text-white inline-flex items-center justify-center text-[10px]">1</span>
+                            操作步驟與模式設定
+                        </div>
+                        <p class="text-xs text-slate-500 leading-relaxed">切換不同閱讀動線模式，觀察右側畫布中視覺熱點引導線是如何移動的：</p>
+                        <div class="flex flex-col gap-2">
+                            <button id="btn-eye-f" onclick="setEyePattern('f')" class="w-full text-left px-4 py-2.5 rounded-xl text-xs font-bold transition-all bg-white text-indigo-600 shadow-sm border border-indigo-200">
+                                F 型動線 (文章/文件)
+                            </button>
+                            <button id="btn-eye-z" onclick="setEyePattern('z')" class="w-full text-left px-4 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900 bg-white/60 border border-slate-200">
+                                Z 型動線 (簡報/海報)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 右欄：模擬結果區 (2/3，側欄收合後自動補滿 3/3) -->
+                    <div class="lg:col-span-2 relative bg-slate-900 rounded-xl p-4 sm:p-6 text-white overflow-hidden min-h-[260px] flex flex-col justify-between">
+                        <!-- 動畫軌跡 SVG 塗層 (採用 viewBox 確保窄螢幕自適應不溢出) -->
+                        <svg id="eye-svg" viewBox="0 0 360 260" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none z-20">
+                            <path id="eye-path" d="M 30 40 L 290 40 M 30 40 L 30 125 L 190 125 M 30 125 L 30 215" stroke="#f59e0b" stroke-width="3" fill="none" stroke-dasharray="8 4" class="transition-all duration-700"></path>
+                            <circle id="eye-dot" cx="30" cy="40" r="7" fill="#ef4444">
+                                <animate attributeName="r" values="6;9;6" dur="1s" repeatCount="indefinite"/>
+                            </circle>
+                        </svg>
+
+                        <!-- 模擬網頁/簡報內容 -->
+                        <div class="relative z-10 space-y-3 sm:space-y-4">
+                            <div id="eye-target-1" class="bg-indigo-600/40 border border-indigo-400/50 p-3 rounded-lg max-w-sm transition-all duration-300">
+                                <span class="text-xs bg-indigo-500 text-white px-2 py-0.5 rounded font-bold">高落點 1</span>
+                                <h4 class="font-bold text-sm text-indigo-100 mt-1">最核心的標題 / 數據結論</h4>
+                            </div>
+                            <div id="eye-target-2" class="bg-slate-800/80 border border-slate-700 p-3 rounded-lg max-w-md transition-all duration-300">
+                                <span class="text-xs bg-slate-600 text-white px-2 py-0.5 rounded font-bold">落點 2</span>
+                                <p class="text-xs text-slate-300 mt-1">輔助說明段落，讀者會快速掠過這裡...</p>
+                            </div>
+                            <div id="eye-target-3" class="bg-slate-800/80 border border-slate-700 p-3 rounded-lg max-w-xs transition-all duration-300">
+                                <span class="text-xs bg-slate-600 text-white px-2 py-0.5 rounded font-bold">落點 3</span>
+                                <p class="text-xs text-slate-300 mt-1">次要數據與結尾標籤。</p>
+                            </div>
+                        </div>
+
+                        <div id="eye-desc" class="relative z-10 text-xs text-amber-300 bg-amber-950/60 p-2.5 rounded-lg border border-amber-800/50 mt-4">
+                            💡 <b>F型特性：</b>習慣從左上開始橫向閱讀，隨後向下縱向掃視。適合文字報告。
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1.2 色彩 60-30-10 實時體驗 -->
+            <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200">
+                <div class="flex flex-wrap justify-between items-center gap-3 pb-4 mb-6 border-b border-slate-100">
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-palette text-indigo-600"></i> 2. 簡報配色 60-30-10 法則 (調色體驗)
+                    </h3>
+                    <button onclick="toggleSidebar('color-sidebar', 'color-grid')" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition-colors flex items-center gap-1.5">
+                        <i class="fa-solid fa-sliders"></i> <span id="color-sidebar-btn-text">收合操作步驟</span>
+                    </button>
+                </div>
+
+                <!-- 桌面左右兩欄 (1/3 設定, 2/3 結果) / 手機上下兩欄 -->
+                <div id="color-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-6 transition-all duration-300">
+                    <!-- 左側：可收合操作步驟與控制項 (1/3) -->
+                    <div id="color-sidebar" class="lg:col-span-1 p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-3">
+                        <div class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                            <span class="w-5 h-5 rounded-full bg-indigo-600 text-white inline-flex items-center justify-center text-[10px]">1</span>
+                            操作步驟與主題選擇
+                        </div>
+                        <p class="text-xs text-slate-500 leading-relaxed">嘗試點擊下方不同配色主題，即時在右側預覽「明確顏色層級」帶來的視覺感受：</p>
+                        <button id="btn-theme-tech" onclick="applyColorTheme('tech')" class="w-full text-left p-2.5 rounded-xl border border-indigo-500 ring-2 ring-indigo-500/20 bg-white flex items-center justify-between hover:border-indigo-400 transition-all">
+                            <span class="text-xs font-bold text-slate-700">科技商務風</span>
+                            <div class="flex gap-1 shrink-0">
+                                <span class="w-4 h-4 rounded-full bg-slate-100 border border-slate-300"></span>
+                                <span class="w-4 h-4 rounded-full bg-slate-800"></span>
+                                <span class="w-4 h-4 rounded-full bg-blue-600"></span>
+                            </div>
+                        </button>
+                        <button id="btn-theme-warm" onclick="applyColorTheme('warm')" class="w-full text-left p-2.5 rounded-xl border border-slate-200 bg-white flex items-center justify-between hover:border-indigo-400 transition-all">
+                            <span class="text-xs font-bold text-slate-700">溫暖活力風</span>
+                            <div class="flex gap-1 shrink-0">
+                                <span class="w-4 h-4 rounded-full bg-orange-50 border border-orange-200"></span>
+                                <span class="w-4 h-4 rounded-full bg-stone-800"></span>
+                                <span class="w-4 h-4 rounded-full bg-amber-500"></span>
+                            </div>
+                        </button>
+                        <button id="btn-theme-chaos" onclick="applyColorTheme('chaos')" class="w-full text-left p-2.5 rounded-xl border border-slate-200 bg-white flex items-center justify-between hover:border-red-400 transition-all">
+                            <span class="text-xs font-bold text-red-600">❌ 五彩繽紛反面教材</span>
+                            <div class="flex gap-1 shrink-0">
+                                <span class="w-4 h-4 rounded-full bg-pink-400"></span>
+                                <span class="w-4 h-4 rounded-full bg-green-500"></span>
+                                <span class="w-4 h-4 rounded-full bg-purple-600"></span>
+                            </div>
+                        </button>
+                    </div>
+                        <p class="text-xs text-slate-500 leading-relaxed">在下方 Word / Docs 模擬段落中點選「標題」或「內文」樣式（限 1~40 字），觀察右側「自動目錄」如何即時更新：</p>
+
+                        <!-- 編輯項目 1 -->
+                        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex flex-col gap-2">
+                            <div class="flex flex-wrap justify-between items-center gap-1">
+                                <span class="text-xs font-bold text-slate-500">段落 A</span>
+                                <div class="flex flex-wrap gap-1">
+                                    <button id="doc-btn-1-h1" onclick="setParagraphStyle(1, 'h1')" class="text-[11px] px-2 py-1 rounded bg-indigo-600 text-white font-bold transition-colors">標題1</button>
+                                    <button id="doc-btn-1-h2" onclick="setParagraphStyle(1, 'h2')" class="text-[11px] px-2 py-1 rounded bg-slate-100 text-slate-600 font-bold hover:bg-sky-100 transition-colors">標題2</button>
+                                    <button id="doc-btn-1-p" onclick="setParagraphStyle(1, 'p')" class="text-[11px] px-2 py-1 rounded bg-slate-100 text-slate-600 font-bold hover:bg-slate-200 transition-colors">內文</button>
+                                </div>
+                            </div>
+                            <input id="doc-text-1" type="text" maxlength="45" value="第一章：AI 工具在日常學習的應用" oninput="updateDocTOC()" class="w-full text-xs font-bold border-b border-slate-200 focus:outline-none focus:border-indigo-500 pb-1">
+                            <p id="doc-err-1" class="text-[11px] text-rose-600 font-bold hidden"></p>
+                        </div>
+
+                        <!-- 編輯項目 2 -->
+                        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex flex-col gap-2">
+                            <div class="flex flex-wrap justify-between items-center gap-1">
+                                <span class="text-xs font-bold text-slate-500">段落 B</span>
+                                <div class="flex flex-wrap gap-1">
+                                    <button id="doc-btn-2-h1" onclick="setParagraphStyle(2, 'h1')" class="text-[11px] px-2 py-1 rounded bg-slate-100 text-slate-600 font-bold hover:bg-indigo-100 transition-colors">標題1</button>
+                                    <button id="doc-btn-2-h2" onclick="setParagraphStyle(2, 'h2')" class="text-[11px] px-2 py-1 rounded bg-sky-600 text-white font-bold transition-colors">標題2</button>
+                                    <button id="doc-btn-2-p" onclick="setParagraphStyle(2, 'p')" class="text-[11px] px-2 py-1 rounded bg-slate-100 text-slate-600 font-bold hover:bg-slate-200 transition-colors">內文</button>
+                                </div>
+                            </div>
+                            <input id="doc-text-2" type="text" maxlength="45" value="1.1 什麼是提示詞工程？" oninput="updateDocTOC()" class="w-full text-xs font-bold border-b border-slate-200 focus:outline-none focus:border-indigo-500 pb-1">
+                            <p id="doc-err-2" class="text-[11px] text-rose-600 font-bold hidden"></p>
+                        </div>
+
+                        <!-- 編輯項目 3 -->
+                        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex flex-col gap-2">
+                            <div class="flex flex-wrap justify-between items-center gap-1">
+                                <span class="text-xs font-bold text-slate-500">段落 C</span>
+                                <div class="flex flex-wrap gap-1">
+                                    <button id="doc-btn-3-h1" onclick="setParagraphStyle(3, 'h1')" class="text-[11px] px-2 py-1 rounded bg-indigo-600 text-white font-bold transition-colors">標題1</button>
+                                    <button id="doc-btn-3-h2" onclick="setParagraphStyle(3, 'h2')" class="text-[11px] px-2 py-1 rounded bg-slate-100 text-slate-600 font-bold hover:bg-sky-100 transition-colors">標題2</button>
+                                    <button id="doc-btn-3-p" onclick="setParagraphStyle(3, 'p')" class="text-[11px] px-2 py-1 rounded bg-slate-100 text-slate-600 font-bold hover:bg-slate-200 transition-colors">內文</button>
+                                </div>
+                            </div>
+                            <input id="doc-text-3" type="text" maxlength="45" value="第二章：總結與未來展望" oninput="updateDocTOC()" class="w-full text-xs font-bold border-b border-slate-200 focus:outline-none focus:border-indigo-500 pb-1">
+                            <p id="doc-err-3" class="text-[11px] text-rose-600 font-bold hidden"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 區塊二：報告與文件處理能力（樣式大綱互動模擬） -->
+        <section id="document-section" class="scroll-mt-20">
+            <div class="border-l-4 border-indigo-600 pl-4 mb-8">
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900">二、報告與文件處理力 (階層樣式模擬器)</h2>
+                <p class="text-slate-600 mt-1">體驗「套用標題樣式」如何讓 Word / Google Docs 一鍵生成目錄</p>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden p-5 sm:p-6">
+                <div class="flex flex-wrap justify-between items-center gap-3 pb-4 mb-6 border-b border-slate-100">
+                    <h3 class="text-lg font-bold text-slate-800">📄 互動實驗：標題階層與自動目錄</h3>
+                    <div class="flex items-center gap-2">
+                        <button onclick="resetDocDemo()" class="text-xs text-slate-600 hover:text-indigo-700 font-bold border border-slate-200 px-3 py-1.5 rounded-lg transition-colors">
+                            <i class="fa-solid fa-rotate-left"></i> 重置
+                        </button>
+                        <button onclick="toggleSidebar('doc-sidebar', 'doc-grid')" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition-colors flex items-center gap-1.5">
+                            <i class="fa-solid fa-sliders"></i> <span id="doc-sidebar-btn-text">收合操作步驟</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 桌面左右兩欄 (1/3 設定, 2/3 結果) / 手機上下兩欄 -->
+                <div id="doc-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-6 transition-all duration-300">
+                    <!-- 左側：可收合操作步驟與編輯設定 (1/3) -->
+                    <div id="doc-sidebar" class="lg:col-span-1 bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-4">
+                        <div class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                            <span class="w-5 h-5 rounded-full bg-indigo-600 text-white inline-flex items-center justify-center text-[10px]">1</span>
+                            操作步驟與樣式設定
+                        </div>
+                        <p class="text-xs text-slate-500 leading-relaxed">在下方 Word / Docs 模擬段落中點選「標題」或「內文」樣式，觀察右側「自動目錄」如何即時更新：</p>
+
+                        <!-- 編輯項目 1 -->
+                        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex flex-col gap-2">
+                            <div class="flex flex-wrap justify-between items-center gap-1">
+                                <span class="text-xs font-bold text-slate-500">段落 A</span>
+                                <div class="flex flex-wrap gap-1">
+                                    <button onclick="setParagraphStyle(1, 'h1')" class="text-[11px] px-2 py-1 rounded bg-indigo-100 text-indigo-700 font-bold hover:bg-indigo-200">標題1</button>
+                                    <button onclick="setParagraphStyle(1, 'h2')" class="text-[11px] px-2 py-1 rounded bg-sky-100 text-sky-700 font-bold hover:bg-sky-200">標題2</button>
+                                    <button onclick="setParagraphStyle(1, 'p')" class="text-[11px] px-2 py-1 rounded bg-slate-100 text-slate-700 font-bold hover:bg-slate-200">內文</button>
+                                </div>
+                            </div>
+                            <input id="doc-text-1" type="text" value="第一章：AI 工具在日常學習的應用" oninput="updateDocTOC()" class="w-full text-xs font-bold border-b border-slate-200 focus:outline-none focus:border-indigo-500 pb-1">
+                        </div>
+
+                        <!-- 編輯項目 2 -->
+                        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex flex-col gap-2">
+                            <div class="flex flex-wrap justify-between items-center gap-1">
+                                <span class="text-xs font-bold text-slate-500">段落 B</span>
+                                <div class="flex flex-wrap gap-1">
+                                    <button onclick="setParagraphStyle(2, 'h1')" class="text-[11px] px-2 py-1 rounded bg-indigo-100 text-indigo-700 font-bold hover:bg-indigo-200">標題1</button>
+                                    <button onclick="setParagraphStyle(2, 'h2')" class="text-[11px] px-2 py-1 rounded bg-sky-100 text-sky-700 font-bold hover:bg-sky-200">標題2</button>
+                                    <button onclick="setParagraphStyle(2, 'p')" class="text-[11px] px-2 py-1 rounded bg-slate-100 text-slate-700 font-bold hover:bg-slate-200">內文</button>
+                                </div>
+                            </div>
+                            <input id="doc-text-2" type="text" value="1.1 什麼是提示詞工程？" oninput="updateDocTOC()" class="w-full text-xs font-bold border-b border-slate-200 focus:outline-none focus:border-indigo-500 pb-1">
+                        </div>
+
+                        <!-- 編輯項目 3 -->
+                        <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm flex flex-col gap-2">
+                            <div class="flex flex-wrap justify-between items-center gap-1">
+                                <span class="text-xs font-bold text-slate-500">段落 C</span>
+                                <div class="flex flex-wrap gap-1">
+                                    <button onclick="setParagraphStyle(3, 'h1')" class="text-[11px] px-2 py-1 rounded bg-indigo-100 text-indigo-700 font-bold hover:bg-indigo-200">標題1</button>
+                                    <button onclick="setParagraphStyle(3, 'h2')" class="text-[11px] px-2 py-1 rounded bg-sky-100 text-sky-700 font-bold hover:bg-sky-200">標題2</button>
+                                    <button onclick="setParagraphStyle(3, 'p')" class="text-[11px] px-2 py-1 rounded bg-slate-100 text-slate-700 font-bold hover:bg-slate-200">內文</button>
+                                </div>
+                            </div>
+                            <input id="doc-text-3" type="text" value="第二章：總結與未來展望" oninput="updateDocTOC()" class="w-full text-xs font-bold border-b border-slate-200 focus:outline-none focus:border-indigo-500 pb-1">
+                        </div>
+                    </div>
+
+                    <!-- 右側：自動目錄即時生成結果區 (2/3) -->
+                    <div class="lg:col-span-2 bg-amber-50/50 p-5 sm:p-6 rounded-xl border border-amber-200/60 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center gap-2 border-b border-amber-200 pb-3 mb-4">
+                                <i class="fa-solid fa-list-ol text-amber-700"></i>
+                                <h4 class="font-bold text-slate-800 text-sm">自動抓取的目錄 (Table of Contents)</h4>
+                            </div>
+                            <div id="toc-container" class="space-y-2.5 text-sm font-sans">
+                                <!-- 內文動態產生 -->
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-3.5 rounded-xl border border-amber-200 text-xs text-amber-800 mt-6">
+                            💡 <b>重要觀念：</b>被設定為「內文」的段落不會進入目錄，只有設定為標題的才會依據階層縮排出現！
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 區塊三：實用小技巧與虛擬鍵盤體驗（全互動） -->
+        <section id="hacks-section" class="scroll-mt-20">
+            <div class="border-l-4 border-indigo-600 pl-4 mb-8">
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900">三、生活與學習快捷神技 (互動實作)</h2>
+                <p class="text-slate-600 mt-1">點擊虛擬鍵盤，實時觸發電腦操作模擬畫面！</p>
+            </div>
+
+            <!-- 3.1 虛擬鍵盤體驗區 -->
+            <div class="bg-slate-900 text-white p-5 sm:p-6 rounded-2xl shadow-xl mb-10 border border-slate-800">
+                <div class="flex flex-wrap justify-between items-center gap-3 pb-4 mb-6 border-b border-slate-800">
+                    <h3 class="text-lg font-bold flex items-center gap-2">
+                        <i class="fa-solid fa-keyboard text-indigo-400"></i> 1. 實作虛擬鍵盤，觸發快捷技能
+                    </h3>
+                    <div class="flex items-center gap-2">
+                        <button onclick="resetShortcutScreen()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 transition-colors flex items-center gap-1.5">
+                            <i class="fa-solid fa-rotate-left"></i> 重設螢幕
+                        </button>
+                        <button onclick="toggleSidebar('shortcut-sidebar', 'shortcut-grid')" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-800 text-indigo-300 hover:bg-slate-700 border border-slate-700 transition-colors flex items-center gap-1.5">
+                            <i class="fa-solid fa-sliders"></i> <span id="shortcut-sidebar-btn-text">收合操作步驟</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3.2 檔案命名互動實作器 -->
+            <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex flex-wrap justify-between items-center gap-3 pb-4 mb-6 border-b border-slate-100">
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-folder-open text-indigo-600"></i> 2. 檔案命名與格式化 Practice
+                    </h3>
+                    <button onclick="toggleSidebar('rename-sidebar', 'rename-grid')" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition-colors flex items-center gap-1.5">
+                        <i class="fa-solid fa-sliders"></i> <span id="rename-sidebar-btn-text">收合操作步驟</span>
+                    </button>
+                </div>
+
+                <!-- 桌面左右兩欄 (1/3 設定, 2/3 結果) / 手機上下兩欄 -->
+                <div id="rename-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-6 transition-all duration-300">
+                    <!-- 左側：可收合操作步驟與輸入設定 (1/3) -->
+                    <div id="rename-sidebar" class="lg:col-span-1 bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                        <div class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                            <span class="w-5 h-5 rounded-full bg-indigo-600 text-white inline-flex items-center justify-center text-[10px]">1</span>
+                            操作步驟與欄位設定
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed">請點擊下方任一常用組合鍵按鈕，在右側螢幕模擬器中檢視即時操作效果：</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
+                            <button id="key-btn-undo" onclick="triggerShortcut('undo')" class="key-btn p-3 bg-slate-800 hover:bg-indigo-700 border border-slate-700 rounded-xl text-left transition-all group">
+                                <div class="text-xs text-indigo-400 group-hover:text-white font-bold">復原上一步</div>
+                                <div class="text-sm font-extrabold mt-0.5">Ctrl + Z</div>
+                            </button>
+                            <button id="key-btn-screenshot" onclick="triggerShortcut('screenshot')" class="key-btn p-3 bg-slate-800 hover:bg-indigo-700 border border-slate-700 rounded-xl text-left transition-all group">
+                                <div class="text-xs text-indigo-400 group-hover:text-white font-bold">區域螢幕截圖</div>
+                                <div class="text-sm font-extrabold mt-0.5">Win + Shift + S</div>
+                            </button>
+                            <button id="key-btn-clipboard" onclick="triggerShortcut('clipboard')" class="key-btn p-3 bg-slate-800 hover:bg-indigo-700 border border-slate-700 rounded-xl text-left transition-all group">
+                                <div class="text-xs text-indigo-400 group-hover:text-white font-bold">歷史剪貼簿</div>
+                                <div class="text-sm font-extrabold mt-0.5">Win + V</div>
+                            </button>
+                            <button id="key-btn-desktop" onclick="triggerShortcut('desktop')" class="key-btn p-3 bg-slate-800 hover:bg-indigo-700 border border-slate-700 rounded-xl text-left transition-all group">
+                                <div class="text-xs text-indigo-400 group-hover:text-white font-bold">一秒返回桌面</div>
+                                <div class="text-sm font-extrabold mt-0.5">Win + D</div>
+                            </button>
+                        </div>
+                    </div>
+                <div class="flex flex-wrap justify-between items-center gap-3 pb-4 mb-6 border-b border-slate-100">
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-folder-open text-indigo-600"></i> 2. 檔案命名與格式化 Practice
+                    </h3>
+                    <div class="flex items-center gap-2">
+                        <button onclick="resetRenameDemo()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors flex items-center gap-1.5">
+                            <i class="fa-solid fa-rotate-left"></i> 重設欄位
+                        </button>
+                        <button onclick="toggleSidebar('rename-sidebar', 'rename-grid')" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition-colors flex items-center gap-1.5">
+                            <i class="fa-solid fa-sliders"></i> <span id="rename-sidebar-btn-text">收合操作步驟</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 桌面左右兩欄 (1/3 設定, 2/3 結果) / 手機上下兩欄 -->
+                <div id="rename-grid" class="grid grid-cols-1 lg:grid-cols-3 gap-6 transition-all duration-300">
+                    <!-- 左側：可收合操作步驟與輸入設定 (1/3) -->
+                    <div id="rename-sidebar" class="lg:col-span-1 bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                        <div class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                            <span class="w-5 h-5 rounded-full bg-indigo-600 text-white inline-flex items-center justify-center text-[10px]">1</span>
+                            操作步驟與欄位設定
+                        </div>
+                        <p class="text-xs text-slate-500 leading-relaxed">依序填入日期、主題與版本號，體驗「黃金命名法則」自動產生的規範檔名：</p>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="text-xs font-bold text-slate-600 mb-1 block">步驟 1：日期 (8碼數字 YYYYMMDD)</label>
+                                <input id="rename-date" type="text" maxlength="8" value="20261103" oninput="updateFilename()" class="w-full text-xs p-2.5 border border-slate-300 rounded-lg focus:outline-indigo-500 bg-white">
+                                <p id="err-rename-date" class="text-[11px] text-rose-600 font-bold mt-1 hidden"></p>
+                            </div>
+                            <div>
+                                <label class="text-xs font-bold text-slate-600 mb-1 block">步驟 2：簡短主題 (1~25字，勿含特殊符號)</label>
+                                <input id="rename-topic" type="text" maxlength="25" value="通識期末報告" oninput="updateFilename()" class="w-full text-xs p-2.5 border border-slate-300 rounded-lg focus:outline-indigo-500 bg-white">
+                                <p id="err-rename-topic" class="text-[11px] text-rose-600 font-bold mt-1 hidden"></p>
+                            </div>
+                            <div>
+                                <label class="text-xs font-bold text-slate-600 mb-1 block">步驟 3：選擇版本號</label>
+                                <select id="rename-ver" onchange="updateFilename()" class="w-full text-xs p-2.5 border border-slate-300 rounded-lg focus:outline-indigo-500 bg-white">
+                                    <option value="v1">v1 (初稿)</option>
+                                    <option value="v2">v2 (修正版)</option>
+                                    <option value="FINAL">FINAL (最終確認檔)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 右側：標準檔名產出結果區 (2/3) -->
+                    <div class="lg:col-span-2 bg-slate-900 text-slate-100 p-5 sm:p-6 rounded-xl flex flex-col justify-center gap-4">
+                        <div class="text-xs text-slate-400 font-semibold uppercase tracking-wider">標準規範檔名即時預覽結果</div>
+                        <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                            <code id="output-filename" class="text-emerald-400 font-mono font-bold text-sm sm:text-base break-all">20261103_通識期末報告_v1.txt</code>
+                            <div class="flex flex-wrap sm:flex-nowrap w-full sm:w-auto gap-2 shrink-0">
+                                <button id="btn-copy-filename" onclick="copyFilename()" class="flex-1 sm:flex-initial text-xs bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold px-3.5 py-2.5 rounded-lg transition-all flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-copy"></i> 複製檔名
+                                </button>
+                                <button id="btn-download-sample" onclick="downloadSampleFile()" class="flex-1 sm:flex-initial text-xs bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold px-3.5 py-2.5 rounded-lg transition-all flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-download"></i> 下載範本檔
+                                </button>
+                            </div>
+                        </div>
+                        <p id="copy-feedback" class="text-xs text-emerald-400 font-bold hidden"></p>
+                        <div class="text-xs text-slate-400 leading-relaxed">
+                            💡 <b>為什麼要這樣命名？</b>將日期（YYYYMMDD）放在最前面，電腦檔案總管就能自動依照時間先後整齊排列，再也不會出現「報告最終版_真的最後版_v3」的混亂情況。點擊「下載範本檔」可直接取得可開啟的 `.txt` 規範範例檔！
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 區塊四：成果互動問答與挑戰 -->
+        <section id="interactive-section" class="scroll-mt-20">
+            <div class="border-l-4 border-indigo-600 pl-4 mb-8">
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900">四、學習成果即時小測驗</h2>
+                <p class="text-slate-600 mt-1">動動腦，看看剛才的實用電腦技巧你吸收了多少！</p>
+            </div>
+
+            <div class="bg-gradient-to-br from-indigo-900 via-slate-900 to-indigo-950 text-white p-5 sm:p-8 rounded-2xl shadow-xl border border-indigo-800">
+                <div id="quiz-wrapper">
+                    <!-- 分數展示與重設按鈕 -->
+                    <div class="flex flex-wrap justify-between items-center gap-2 border-b border-indigo-800/80 pb-4 mb-6">
+                        <span class="text-xs font-bold text-indigo-300 uppercase tracking-wider"><i class="fa-solid fa-trophy text-amber-400"></i> 電腦實力挑戰</span>
+                        <div class="flex items-center gap-2">
+                            <span id="quiz-score" class="text-sm font-extrabold bg-indigo-800/80 px-3 py-1 rounded-full text-indigo-200">得分：0 / 30</span>
+                            <button onclick="resetQuiz()" class="text-xs font-bold bg-indigo-700/60 hover:bg-indigo-600 text-white px-3 py-1 rounded-full transition-colors flex items-center gap-1">
+                                <i class="fa-solid fa-rotate-left"></i> 重新測驗
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 題目選單 -->
+                    <div class="space-y-8">
+                        <!-- Q1 -->
+                        <div class="space-y-3">
+                            <h4 class="font-bold text-sm sm:text-base text-indigo-100">Q1. 在撰寫長篇報告時，若想要「一鍵自動產生目錄」，最關鍵的第一步是什麼？</h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <button id="q1-opt-a" onclick="answerQuiz(1, 'a')" class="q1-opt text-left text-xs p-3 rounded-xl border border-indigo-800 bg-indigo-950/50 hover:bg-indigo-800/60 transition-all">A. 一行一行人工打字跟對齊頁碼</button>
+                                <button id="q1-opt-b" onclick="answerQuiz(1, 'b')" class="q1-opt text-left text-xs p-3 rounded-xl border border-indigo-800 bg-indigo-950/50 hover:bg-indigo-800/60 transition-all">B. 為章節內文套用「標題樣式」</button>
+                                <button id="q1-opt-c" onclick="answerQuiz(1, 'c')" class="q1-opt text-left text-xs p-3 rounded-xl border border-indigo-800 bg-indigo-950/50 hover:bg-indigo-800/60 transition-all">C. 把所有文字調成 20pt 大小</button>
+                            </div>
+                            <p id="q1-ans" class="text-xs font-bold hidden"></p>
+                        </div>
+
+                        <!-- Q2 -->
+                        <div class="space-y-3 pt-4 border-t border-indigo-800/60">
+                            <h4 class="font-bold text-sm sm:text-base text-indigo-100">Q2. 做簡報海報時，人類的眼神閱讀動線通常呈現哪一種形狀？</h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <button id="q2-opt-a" onclick="answerQuiz(2, 'a')" class="q2-opt text-left text-xs p-3 rounded-xl border border-indigo-800 bg-indigo-950/50 hover:bg-indigo-800/60 transition-all">A. Z 型動線</button>
+                                <button id="q2-opt-b" onclick="answerQuiz(2, 'b')" class="q2-opt text-left text-xs p-3 rounded-xl border border-indigo-800 bg-indigo-950/50 hover:bg-indigo-800/60 transition-all">B. O 型圓圈動線</button>
+                                <button id="q2-opt-c" onclick="answerQuiz(2, 'c')" class="q2-opt text-left text-xs p-3 rounded-xl border border-indigo-800 bg-indigo-950/50 hover:bg-indigo-800/60 transition-all">C. S 型動線</button>
+                            </div>
+                            <p id="q2-ans" class="text-xs font-bold hidden"></p>
+                        </div>
+
+                        <!-- Q3 -->
+                        <div class="space-y-3 pt-4 border-t border-indigo-800/60">
+                            <h4 class="font-bold text-sm sm:text-base text-indigo-100">Q3. Windows 系統中，想要查看過去「連續複製過的多筆紀錄」，該按哪個快捷鍵？</h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <button id="q3-opt-a" onclick="answerQuiz(3, 'a')" class="q3-opt text-left text-xs p-3 rounded-xl border border-indigo-800 bg-indigo-950/50 hover:bg-indigo-800/60 transition-all">A. Win + D</button>
+                                <button id="q3-opt-b" onclick="answerQuiz(3, 'b')" class="q3-opt text-left text-xs p-3 rounded-xl border border-indigo-800 bg-indigo-950/50 hover:bg-indigo-800/60 transition-all">B. Win + V</button>
+                                <button id="q3-opt-c" onclick="answerQuiz(3, 'c')" class="q3-opt text-left text-xs p-3 rounded-xl border border-indigo-800 bg-indigo-950/50 hover:bg-indigo-800/60 transition-all">C. Ctrl + P</button>
+                            </div>
+                            <p id="q3-ans" class="text-xs font-bold hidden"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="bg-slate-900 text-slate-400 py-8 border-t border-slate-800 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs space-y-2">
+            <p class="font-semibold text-slate-300">💻 電腦實用生活與學習技能指南 — 打造優雅高效的數位生活</p>
+            <p class="text-slate-500">設計支援現代化瀏覽器體驗，歡迎自由用於學習與分享。</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript 互動邏輯 -->
+    <script>
+        // --- 1. 導覽列與捲動控制 ---
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- 側欄收合與結果區自動補滿控制 ---
+        function toggleSidebar(sidebarId, gridId) {
+            const sidebar = document.getElementById(sidebarId);
+            const grid = document.getElementById(gridId);
+            const btnText = document.getElementById(`${sidebarId}-btn-text`);
+            const isHidden = sidebar.classList.contains('hidden');
+
+            if (isHidden) {
+                sidebar.classList.remove('hidden');
+                grid.classList.remove('lg:grid-cols-1');
+                grid.classList.add('lg:grid-cols-3');
+                if (btnText) btnText.innerText = '收合操作步驟';
+            } else {
+                sidebar.classList.add('hidden');
+                grid.classList.remove('lg:grid-cols-3');
+                grid.classList.add('lg:grid-cols-1');
+                if (btnText) btnText.innerText = '展開操作步驟';
+            }
+        }
+
+        // --- 2. 視效動線模擬器 (F型/Z型) ---
+        function setEyePattern(type) {
+            const btnF = document.getElementById('btn-eye-f');
+            const btnZ = document.getElementById('btn-eye-z');
+            const eyePath = document.getElementById('eye-path');
+            const eyeDot = document.getElementById('eye-dot');
+            const eyeDesc = document.getElementById('eye-desc');
+
+            if (type === 'f') {
+                btnF.className = "w-full text-left px-4 py-2.5 rounded-xl text-xs font-bold transition-all bg-white text-indigo-600 shadow-sm border border-indigo-200";
+                btnZ.className = "w-full text-left px-4 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900 bg-white/60 border border-slate-200";
+                
+                // F 型 SVG 路徑
+                eyePath.setAttribute('d', 'M 30 40 L 290 40 M 30 40 L 30 125 L 190 125 M 30 125 L 30 215');
+                eyeDot.setAttribute('cx', '30');
+                eyeDot.setAttribute('cy', '40');
+                eyeDesc.innerHTML = '💡 <b>F型特性：</b>人們習慣從左上開始橫向閱讀，隨後向下縱向掃視。極度適合<b>文字報告、部落格文章</b>。';
+            } else {
+                btnZ.className = "w-full text-left px-4 py-2.5 rounded-xl text-xs font-bold transition-all bg-white text-indigo-600 shadow-sm border border-indigo-200";
+                btnF.className = "w-full text-left px-4 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900 bg-white/60 border border-slate-200";
+
+                // Z 型 SVG 路徑
+                eyePath.setAttribute('d', 'M 30 40 L 320 40 L 30 215 L 320 215');
+                eyeDot.setAttribute('cx', '320');
+                eyeDot.setAttribute('cy', '215');
+                eyeDesc.innerHTML = '💡 <b>Z型特性：</b>眼睛會從左上滑到右上，再斜向對角滑落至左下最後落在右下。極度適合<b>簡報首頁、宣傳海報</b>。';
+            }
+        }
+
+        // --- 3. 配色 60-30-10 法則互動 ---
+        function applyColorTheme(theme) {
+            const card = document.getElementById('color-preview-card');
+            const badge = document.getElementById('color-badge');
+            const title = document.getElementById('color-card-title');
+            const body = document.getElementById('color-card-body');
+            const status = document.getElementById('color-status');
+
+            // 重置按鈕選中邊框狀態
+            ['tech', 'warm', 'chaos'].forEach(t => {
+                const btn = document.getElementById(`btn-theme-${t}`);
+                if (btn) {
+                    btn.classList.remove('border-indigo-500', 'ring-2', 'ring-indigo-500/20');
+                    btn.classList.add('border-slate-200');
+                }
+            });
+            const activeBtn = document.getElementById(`btn-theme-${theme}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('border-slate-200');
+                activeBtn.classList.add('border-indigo-500', 'ring-2', 'ring-indigo-500/20');
+            }
+
+            if (theme === 'tech') {
+                card.className = "lg:col-span-2 p-6 rounded-2xl border transition-all duration-500 bg-slate-50 border-slate-200 flex flex-col justify-between";
+                badge.className = "text-xs px-2.5 py-1 rounded-full font-bold bg-blue-600 text-white shadow-sm";
+                title.className = "text-xl font-extrabold text-slate-800 mb-2";
+                body.className = "text-sm text-slate-600 leading-relaxed mb-4";
+                status.innerHTML = '目前配色：<b>科技商務風格（視覺極其乾淨清晰）</b>';
+            } else if (theme === 'warm') {
+                card.className = "lg:col-span-2 p-6 rounded-2xl border transition-all duration-500 bg-orange-50/60 border-orange-200 flex flex-col justify-between";
+                badge.className = "text-xs px-2.5 py-1 rounded-full font-bold bg-amber-500 text-white shadow-sm";
+                title.className = "text-xl font-extrabold text-stone-900 mb-2";
+                body.className = "text-sm text-stone-700 leading-relaxed mb-4";
+                status.innerHTML = '目前配色：<b>溫暖活力風格（溫和親切）</b>';
+            } else if (theme === 'chaos') {
+                card.className = "lg:col-span-2 p-6 rounded-2xl border transition-all duration-500 bg-pink-200 border-yellow-400 flex flex-col justify-between";
+                badge.className = "text-xs px-2.5 py-1 rounded-full font-bold bg-green-500 text-purple-900 animate-bounce";
+                title.className = "text-xl font-extrabold text-red-600 mb-2 underline";
+                body.className = "text-sm text-purple-800 font-bold leading-relaxed mb-4";
+                status.innerHTML = '目前配色：<b class="text-red-600">❌ 五彩繽紛混亂風（閱讀極度費力，切忌這樣做！）</b>';
+            }
+        }
+
+        // --- 4. 文件階層與自動目錄模擬器 (含防呆驗證) ---
+        const docState = {
+            1: 'h1',
+            2: 'h2',
+            3: 'h1'
+        };
+
+        function updateDocStyleButtons(id) {
+            ['h1', 'h2', 'p'].forEach(s => {
+                const btn = document.getElementById(`doc-btn-${id}-${s}`);
+                if (!btn) return;
+                if (docState[id] === s) {
+                    if (s === 'h1') btn.className = "text-[11px] px-2 py-1 rounded bg-indigo-600 text-white font-bold transition-colors";
+                    else if (s === 'h2') btn.className = "text-[11px] px-2 py-1 rounded bg-sky-600 text-white font-bold transition-colors";
+                    else btn.className = "text-[11px] px-2 py-1 rounded bg-slate-700 text-white font-bold transition-colors";
+                } else {
+                    btn.className = "text-[11px] px-2 py-1 rounded bg-slate-100 text-slate-600 font-bold hover:bg-slate-200 transition-colors";
+                }
+            });
+        }
+
+        function setParagraphStyle(id, style) {
+            docState[id] = style;
+            updateDocStyleButtons(id);
+            updateDocTOC();
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        function updateDocTOC() {
+            const tocContainer = document.getElementById('toc-container');
+            tocContainer.innerHTML = '';
+
+            for (let i = 1; i <= 3; i++) {
+                const inputEl = document.getElementById(`doc-text-${i}`);
+                const errEl = document.getElementById(`doc-err-${i}`);
+                const rawText = inputEl.value;
+                const trimmed = rawText.trim();
+                const style = docState[i];
+
+                // 驗證空白與字數超出範圍
+                if (trimmed.length === 0) {
+                    errEl.innerText = '⚠️ 段落文字不可為空白，否則目錄無法正確顯示！';
+                    errEl.classList.remove('hidden');
+                    inputEl.classList.add('border-rose-500');
+                    continue;
+                } else if (trimmed.length > 40) {
+                    errEl.innerText = `⚠️ 字數超出上限（目前 ${trimmed.length}/40 字），請精簡標題！`;
+                    errEl.classList.remove('hidden');
+                    inputEl.classList.add('border-rose-500');
+                    continue;
+                } else {
+                    errEl.classList.add('hidden');
+                    inputEl.classList.remove('border-rose-500');
+                }
+
+                const safeText = escapeHTML(trimmed);
+
+                if (style === 'h1') {
+                    const item = document.createElement('div');
+                    item.className = "font-bold text-indigo-900 flex justify-between items-center gap-2 py-1 border-b border-amber-200/40";
+                    item.innerHTML = `<span class="break-all"><i class="fa-solid fa-folder text-indigo-500 mr-1.5"></i>${safeText}</span> <span class="text-[10px] text-slate-400 shrink-0">P.1</span>`;
+                    tocContainer.appendChild(item);
+                } else if (style === 'h2') {
+                    const item = document.createElement('div');
+                    item.className = "pl-4 text-slate-700 flex justify-between items-center gap-2 py-0.5";
+                    item.innerHTML = `<span class="break-all"><i class="fa-solid fa-file-lines text-sky-500 mr-1.5"></i>${safeText}</span> <span class="text-[10px] text-slate-400 shrink-0">P.1</span>`;
+                    tocContainer.appendChild(item);
+                }
+            }
+
+            if (tocContainer.children.length === 0) {
+                tocContainer.innerHTML = '<span class="text-slate-400 italic text-xs">目前沒有有效的「標題」段落，請輸入標題文字或切換段落樣式...</span>';
+            }
+        }
+
+        function resetDocDemo() {
+            docState[1] = 'h1';
+            docState[2] = 'h2';
+            docState[3] = 'h1';
+            document.getElementById('doc-text-1').value = "第一章：AI 工具在日常學習的應用";
+            document.getElementById('doc-text-2').value = "1.1 什麼是提示詞工程？";
+            document.getElementById('doc-text-3').value = "第二章：總結與未來展望";
+            [1, 2, 3].forEach(id => updateDocStyleButtons(id));
+            updateDocTOC();
+        }
+
+        // 初始化目錄
+        updateDocTOC();
+
+        // --- 5. 虛擬鍵盤觸發模擬 ---
+        function triggerShortcut(type) {
+            const screen = document.getElementById('shortcut-screen-content');
+            
+            // 標記目前按下的按鍵狀態
+            ['undo', 'screenshot', 'clipboard', 'desktop'].forEach(k => {
+                const btn = document.getElementById(`key-btn-${k}`);
+                if (btn) btn.classList.remove('active');
+            });
+            const activeKey = document.getElementById(`key-btn-${type}`);
+            if (activeKey) activeKey.classList.add('active');
+            
+            if (type === 'undo') {
+                screen.innerHTML = `
+                    <div class="space-y-2 animate-pulse">
+                        <div class="text-xs bg-amber-500/20 text-amber-300 py-1 px-3 rounded-full inline-block">⚡ 觸發: Ctrl + Z (復原)</div>
+                        <div class="text-sm text-slate-300 font-mono line-through opacity-50">【不小心誤刪的文字段落...】</div>
+                        <div class="text-sm text-emerald-400 font-bold">✨ 文字瞬間神奇復原回來了！</div>
+                    </div>
+                `;
+            } else if (type === 'screenshot') {
+                screen.innerHTML = `
+                    <div class="relative border-2 border-dashed border-indigo-400 bg-indigo-500/10 p-4 rounded-lg animate-pulse">
+                        <div class="text-xs text-indigo-300 font-bold mb-1"><i class="fa-solid fa-crop-simple"></i> Win + Shift + S 畫面框選中...</div>
+                        <div class="text-[10px] text-slate-400">已自動複製選取區域圖像至剪貼簿！可以直接在 Line 或 Word 貼上。</div>
+                    </div>
+                `;
+            } else if (type === 'clipboard') {
+                screen.innerHTML = `
+                    <div class="bg-slate-800 p-3 rounded-lg border border-slate-700 text-left space-y-1.5 text-xs max-w-xs mx-auto">
+                        <div class="text-slate-400 font-bold text-[10px] border-b border-slate-700 pb-1">📋 歷史剪貼簿 (Win + V)</div>
+                        <div class="bg-indigo-600/30 p-1.5 rounded text-indigo-200 break-all">1. https://example.com/report</div>
+                        <div class="bg-slate-700/50 p-1.5 rounded text-slate-300">2. 指導老師電子信箱</div>
+                        <div class="bg-slate-700/50 p-1.5 rounded text-slate-300">3. 報告結論精簡版段落</div>
+                    </div>
+                `;
+            } else if (type === 'desktop') {
+                screen.innerHTML = `
+                    <div class="space-y-2">
+                        <div class="text-2xl text-indigo-400"><i class="fa-solid fa-desktop"></i></div>
+                        <div class="text-xs text-slate-300 font-bold">Win + D 觸發！</div>
+                        <div class="text-[10px] text-slate-400">所有雜亂的視窗一秒最小化，還你清爽乾淨的桌面。</div>
+                    </div>
+                `;
+            }
+        }
+
+        function resetShortcutScreen() {
+            ['undo', 'screenshot', 'clipboard', 'desktop'].forEach(k => {
+                const btn = document.getElementById(`key-btn-${k}`);
+                if (btn) btn.classList.remove('active');
+            });
+            const screen = document.getElementById('shortcut-screen-content');
+            screen.innerHTML = `
+                <i class="fa-solid fa-desktop text-4xl text-slate-700 mb-3"></i>
+                <p class="text-xs text-slate-400">請點擊操作步驟中的任一快捷鍵按鈕，進行觸發模擬</p>
+            `;
+        }
+
+        // --- 6. 檔名格式化實作 (含嚴格輸入驗證與真實檔案下載) ---
+        let isFilenameValid = true;
+
+        function updateFilename() {
+            const dateInput = document.getElementById('rename-date');
+            const topicInput = document.getElementById('rename-topic');
+            const errDate = document.getElementById('err-rename-date');
+            const errTopic = document.getElementById('err-rename-topic');
+            const outputEl = document.getElementById('output-filename');
+            const copyBtn = document.getElementById('btn-copy-filename');
+            const downloadBtn = document.getElementById('btn-download-sample');
+
+            const dateVal = dateInput.value.trim();
+            const topicVal = topicInput.value.trim();
+            const verVal = document.getElementById('rename-ver').value;
+
+            let valid = true;
+
+            // 檢查日期是否為 8 位數字且月份/日期合理
+            if (!dateVal) {
+                errDate.innerText = '⚠️ 日期不可為空白，請輸入 8 碼數字（例：20261103）';
+                errDate.classList.remove('hidden');
+                dateInput.classList.add('border-rose-500');
+                valid = false;
+            } else if (!/^\d{8}$/.test(dateVal)) {
+                errDate.innerText = '⚠️ 日期格式錯誤，請輸入 8 碼純數字 YYYYMMDD';
+                errDate.classList.remove('hidden');
+                dateInput.classList.add('border-rose-500');
+                valid = false;
+            } else {
+                const month = parseInt(dateVal.substring(4, 6), 10);
+                const day = parseInt(dateVal.substring(6, 8), 10);
+                if (month < 1 || month > 12 || day < 1 || day > 31) {
+                    errDate.innerText = '⚠️ 日期數值超出合理範圍（月份 01~12、日期 01~31）';
+                    errDate.classList.remove('hidden');
+                    dateInput.classList.add('border-rose-500');
+                    valid = false;
+                } else {
+                    errDate.classList.add('hidden');
+                    dateInput.classList.remove('border-rose-500');
+                }
+            }
+
+            // 檢查主題是否為空白、超過長度或包含作業系統禁用字元
+            const illegalChars = /[\\/:*?"<>|]/;
+            if (!topicVal) {
+                errTopic.innerText = '⚠️ 主題名稱不可為空白';
+                errTopic.classList.remove('hidden');
+                topicInput.classList.add('border-rose-500');
+                valid = false;
+            } else if (topicVal.length > 20) {
+                errTopic.innerText = `⚠️ 主題名稱過長（目前 ${topicVal.length}/20 字），建議精簡以利閱讀`;
+                errTopic.classList.remove('hidden');
+                topicInput.classList.add('border-rose-500');
+                valid = false;
+            } else if (illegalChars.test(topicVal)) {
+                errTopic.innerText = '⚠️ 檔名不可包含特殊符號（\\ / : * ? " < > |）';
+                errTopic.classList.remove('hidden');
+                topicInput.classList.add('border-rose-500');
+                valid = false;
+            } else {
+                errTopic.classList.add('hidden');
+                topicInput.classList.remove('border-rose-500');
+            }
+
+            isFilenameValid = valid;
+            copyBtn.disabled = !valid;
+            downloadBtn.disabled = !valid;
+
+            if (valid) {
+                const safeTopic = topicVal.replace(/\s+/g, '_');
+                outputEl.className = "text-emerald-400 font-mono font-bold text-sm sm:text-base break-all";
+                outputEl.innerText = `${dateVal}_${safeTopic}_${verVal}.txt`;
+            } else {
+                outputEl.className = "text-rose-400 font-mono font-bold text-xs sm:text-sm break-all";
+                outputEl.innerText = "⚠️ 請先修正左側紅字標示的錯誤輸入欄位";
+            }
+        }
+
+        function resetRenameDemo() {
+            document.getElementById('rename-date').value = '20261103';
+            document.getElementById('rename-topic').value = '通識期末報告';
+            document.getElementById('rename-ver').value = 'v1';
+            document.getElementById('copy-feedback').classList.add('hidden');
+            updateFilename();
+        }
+
+        function showRenameFeedback(msg) {
+            const feedback = document.getElementById('copy-feedback');
+            feedback.innerText = msg;
+            feedback.classList.remove('hidden');
+            setTimeout(() => {
+                feedback.classList.add('hidden');
+            }, 3500);
+        }
+
+        function copyFilename() {
+            if (!isFilenameValid) return;
+            const filename = document.getElementById('output-filename').innerText;
+            const tempInput = document.createElement('input');
+            tempInput.value = filename;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            showRenameFeedback(`✅ 已將規範檔名「${filename}」複製到剪貼簿！`);
+        }
+
+        // 生成真實、可正常開啟的純文字範例檔案供使用者下載
+        function downloadSampleFile() {
+            if (!isFilenameValid) return;
+            const filename = document.getElementById('output-filename').innerText;
+            const dateVal = document.getElementById('rename-date').value.trim();
+            const topicVal = document.getElementById('rename-topic').value.trim();
+            const verVal = document.getElementById('rename-ver').value;
+
+            const fileContent = [
+                '==================================================',
+                '【數位達人百寶箱】標準規範檔案範例',
+                '==================================================',
+                `檔案名稱：${filename}`,
+                `建立日期：${dateVal}`,
+                `報告主題：${topicVal}`,
+                `版本標記：${verVal}`,
+                '',
+                '💡 檔案管理黃金原則：',
+                '1. 日期置頂 (YYYYMMDD)：確保檔案總管依時間自動排序。',
+                '2. 底線分隔：避免空白鍵在不同系統或網址產生亂碼。',
+                '3. 明確版本號：清楚區分初稿 (v1)、修訂版 (v2) 與定稿 (FINAL)。',
+                '=================================================='
+            ].join('\r\n');
+
+            // 加上 UTF-8 BOM 確保 Windows 記事本開啟中文完全不亂碼
+            const blob = new Blob(['\uFEFF' + fileContent], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+            showRenameFeedback(`📥 已成功下載「${filename}」，可直接用記事本或任何文字編輯器開啟！`);
+        }
+
+        // --- 7. 隨堂測驗評分與重置邏輯 ---
+        let score = 0;
+        const answered = { 1: false, 2: false, 3: false };
+
+        function answerQuiz(qNum, choice) {
+            if (answered[qNum]) return;
+            answered[qNum] = true;
+
+            const ansElem = document.getElementById(`q${qNum}-ans`);
+            ansElem.classList.remove('hidden');
+
+            let isCorrect = false;
+            if (qNum === 1 && choice === 'b') isCorrect = true;
+            if (qNum === 2 && choice === 'a') isCorrect = true;
+            if (qNum === 3 && choice === 'b') isCorrect = true;
+
+            // 鎖定該題按鈕並標示選擇狀態
+            ['a', 'b', 'c'].forEach(opt => {
+                const btn = document.getElementById(`q${qNum}-opt-${opt}`);
+                if (btn) {
+                    btn.disabled = true;
+                    btn.classList.add('opacity-70', 'cursor-not-allowed');
+                    if (opt === choice) {
+                        btn.classList.remove('opacity-70', 'border-indigo-800');
+                        btn.classList.add(isCorrect ? 'border-emerald-400' : 'border-rose-400', isCorrect ? 'bg-emerald-900/40' : 'bg-rose-900/40');
+                    }
+                }
+            });
+
+            if (isCorrect) {
+                score += 10;
+                ansElem.className = "text-xs font-bold text-emerald-400 mt-2";
+                ansElem.innerHTML = '<i class="fa-solid fa-circle-check"></i> 完全正確！ (+10分)';
+            } else {
+                ansElem.className = "text-xs font-bold text-rose-400 mt-2";
+                ansElem.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> 答錯囉！請參考上方章節說明或點擊「重新測驗」再試一次。';
+            }
+
+            document.getElementById('quiz-score').innerText = `得分：${score} / 30`;
+        }
+
+        function resetQuiz() {
+            score = 0;
+            answered[1] = false;
+            answered[2] = false;
+            answered[3] = false;
+            document.getElementById('quiz-score').innerText = '得分：0 / 30';
+
+            [1, 2, 3].forEach(qNum => {
+                const ansElem = document.getElementById(`q${qNum}-ans`);
+                if (ansElem) {
+                    ansElem.classList.add('hidden');
+                    ansElem.innerHTML = '';
+                }
+                ['a', 'b', 'c'].forEach(opt => {
+                    const btn = document.getElementById(`q${qNum}-opt-${opt}`);
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.className = `q${qNum}-opt text-left text-xs p-3 rounded-xl border border-indigo-800 bg-indigo-950/50 hover:bg-indigo-800/60 transition-all`;
+                    }
+                });
+            });
+        }
+    </script>
+</body>
+</html>

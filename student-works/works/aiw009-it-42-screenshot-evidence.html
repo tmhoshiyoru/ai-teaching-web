@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>網路查證｜截圖是不是完整證據？</title>
+    <style>
+        /* CSS Reset & Base Styling */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+        }
+
+        :root {
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+            --text-main: #2c3e50;
+            --text-muted: #6c757d;
+            --primary: #3b82f6;
+            --primary-dark: #2563eb;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --success: #10b981;
+            --border-color: #e5e7eb;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --radius: 12px;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 16px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 16px;
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        header h1 {
+            font-size: 1.6rem;
+            color: #1e293b;
+            margin-bottom: 6px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Instructions Modal / Box */
+        .instruction-box {
+            background: #eff6ff;
+            border-left: 4px solid var(--primary);
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+
+        .instruction-box h3 {
+            color: var(--primary-dark);
+            margin-bottom: 4px;
+        }
+
+        /* Layout Grid */
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 900px) {
+            .main-container {
+                grid-template-columns: 380px 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid var(--bg-color);
+            padding-bottom: 8px;
+        }
+
+        /* Controls / Form Styling */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .experiment-controls {
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 16px;
+        }
+
+        .experiment-controls .form-group:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+        }
+
+        select, input[type="range"] {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: #fff;
+            font-size: 0.95rem;
+        }
+
+        .step-slider-container {
+            position: relative;
+            margin: 12px 0;
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+        }
+
+        .pagination-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .page-indicator {
+            text-align: center;
+            flex: 1;
+        }
+
+        .page-step-badge {
+            display: inline-block;
+            background: #e0f2fe;
+            color: var(--primary-dark);
+            font-weight: 700;
+            font-size: 0.8rem;
+            padding: 2px 8px;
+            border-radius: 12px;
+            margin-bottom: 4px;
+        }
+
+        .page-step-title {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--text-main);
+        }
+
+        .page-dots {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .page-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #cbd5e1;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .page-dot.active {
+            width: 20px;
+            border-radius: 4px;
+            background: var(--primary);
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .toggle-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+
+        /* Social Post Simulation Display */
+        .preview-box {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .post-header {
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #cbd5e1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #475569;
+        }
+
+        .post-info {
+            font-size: 0.85rem;
+        }
+
+        .post-info .author {
+            font-weight: bold;
+        }
+
+        .post-info .time {
+            color: var(--text-muted);
+        }
+
+        .post-body {
+            padding: 16px;
+        }
+
+        .mock-screenshot {
+            background: #f8fafc;
+            border: 2px dashed #cbd5e1;
+            padding: 14px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-family: monospace;
+            font-size: 0.95rem;
+            position: relative;
+        }
+
+        .highlight-deleted {
+            background-color: #fee2e2;
+            color: #991b1b;
+            text-decoration: line-through;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+
+        .highlight-context {
+            background-color: #d1fae5;
+            color: #065f46;
+            padding: 2px 4px;
+            border-radius: 3px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Dynamic Indicator Meters */
+        .meter-container {
+            margin-top: 16px;
+        }
+
+        .meter-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .meter-bar {
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .meter-fill {
+            height: 100%;
+            width: 25%;
+            transition: width 0.4s ease, background-color 0.4s ease;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: white;
+        }
+
+        /* Theory & Quiz Sections */
+        .quiz-option {
+            margin: 8px 0;
+            padding: 10px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quiz-option:hover {
+            background: #f8fafc;
+        }
+
+        .quiz-option.selected {
+            border-color: var(--primary);
+            background: #eff6ff;
+        }
+
+        .feedback-box {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 6px;
+            display: none;
+            font-size: 0.9rem;
+        }
+
+        .feedback-box.correct {
+            display: block;
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .feedback-box.incorrect {
+            display: block;
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .theory-list {
+            padding-left: 20px;
+            font-size: 0.95rem;
+        }
+
+        .theory-list li {
+            margin-bottom: 8px;
+        }
+
+        /* Error message styling */
+        .error-msg {
+            color: var(--danger);
+            font-size: 0.8rem;
+            margin-top: 4px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>網路查證資訊實驗室</h1>
+        <p>主題：截圖是不是完整證據？（逐步揭露實驗）</p>
+    </header>
+
+    <div class="instruction-box">
+        <h3>💡 操作說明：</h3>
+        <p>1. 在左側選取<strong>「測試案例」</strong>，並點擊<strong>「上一步 / 下一步」</strong>翻頁按鈕逐步揭露證據。</p>
+        <p>2. 觀察右側即時變化的截圖內容、大眾解讀以及「誤導風險」與「完整度」指標。</p>
+        <p>3. 完成探索後，請閱讀下方「課本概念解說」並完成隨堂練習。</p>
+    </div>
+
+    <div class="main-container">
+        <!-- 左欄：實驗控制與指標評估卡片 -->
+        <div class="left-panel">
+            <div class="card">
+                <div class="card-title">
+                    <span>1. 實驗設定與風險評估</span>
+                </div>
+
+                <!-- 實驗參數設定區 -->
+                <div class="experiment-controls">
+                    <div class="form-group">
+                        <label for="caseSelect">選擇實驗案例：</label>
+                        <select id="caseSelect" onchange="handleCaseChange()">
+                            <option value="case1">案例 A：名人的發言爭議 (前後文去脈絡化)</option>
+                            <option value="case2">案例 B：政策公告截圖 (時間點與修正紀錄)</option>
+                            <option value="case3">案例 C：校園社團消費糾紛 (對話修剪與選擇性截圖)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>資訊揭露層次 (翻頁探索)：</label>
+                        <div class="step-slider-container" style="margin: 6px 0 0 0; background: #ffffff;">
+                            <div class="pagination-controls">
+                                <button id="btnPrevStep" class="btn btn-secondary" onclick="changeStep(-1)">◀ 上一步</button>
+                                <div class="page-indicator">
+                                    <div id="stepPageBadge" class="page-step-badge">第 1 / 4 頁</div>
+                                    <div id="stepPageTitle" class="page-step-title">網傳單張截圖</div>
+                                </div>
+                                <button id="btnNextStep" class="btn btn-primary" onclick="changeStep(1)">下一步 ▶</button>
+                            </div>
+                            <div class="page-dots" id="pageDots">
+                                <span class="page-dot active" onclick="goToStep(1)" title="第 1 頁：網傳單張截圖"></span>
+                                <span class="page-dot" onclick="goToStep(2)" title="第 2 頁：加入前後文"></span>
+                                <span class="page-dot" onclick="goToStep(3)" title="第 3 頁：加入時間點"></span>
+                                <span class="page-dot" onclick="goToStep(4)" title="第 4 頁：完整原始紀錄"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="inputError" class="error-msg">請依照步驟正確操作選單。</div>
+                </div>
+
+                <!-- 分析指標區塊 -->
+                <div style="border-top: 1px solid var(--border-color); padding-top: 12px; margin-top: 12px;">
+                    <div style="font-weight: 700; font-size: 0.95rem; margin-bottom: 8px; color: var(--text-main);">📊 即時評估指標</div>
+                    
+                    <div class="meter-container" style="margin-top: 8px;">
+                        <div class="meter-label">
+                            <span>證據完整度指標</span>
+                            <span id="completenessText">25% (極低)</span>
+                        </div>
+                        <div class="meter-bar">
+                            <div id="completenessBar" class="meter-fill" style="width: 25%; background-color: var(--danger);"></div>
+                        </div>
+                    </div>
+
+                    <div class="meter-container" style="margin-top: 12px;">
+                        <div class="meter-label">
+                            <span>被誤導 / 斷章取義風險</span>
+                            <span id="riskText">90% (極高)</span>
+                        </div>
+                        <div class="meter-bar">
+                            <div id="riskBar" class="meter-fill" style="width: 90%; background-color: var(--danger);"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右欄：模擬社群媒體即時呈現 -->
+        <div class="right-panel">
+            <div class="card">
+                <div class="card-title">
+                    <span>2. 模擬社群媒體即時呈現</span>
+                    <button class="btn btn-secondary" style="padding: 4px 8px; font-size: 0.75rem;" onclick="resetExperiment()">重設預設值</button>
+                </div>
+
+                <!-- 模擬社群媒體即時呈現 -->
+                <div class="preview-box">
+                    <div class="post-header">
+                        <div class="avatar" id="authorAvatar">A</div>
+                        <div class="post-info">
+                            <div class="author" id="authorName">爆料粉專</div>
+                            <div class="time" id="postTime">10 分鐘前 · 追蹤中</div>
+                        </div>
+                    </div>
+                    <div class="post-body">
+                        <p id="postText" style="margin-bottom: 10px; font-weight: 500;"></p>
+                        
+                        <!-- 模擬截圖內容 -->
+                        <div class="mock-screenshot" id="screenshotContent">
+                            <!-- JS 動態渲染 -->
+                        </div>
+
+                        <div id="additionalContextNotice" style="margin-top: 10px; font-size: 0.85rem; color: var(--primary-dark); display: none; background: #e0f2fe; padding: 8px; border-radius: 4px;">
+                            ℹ️ <strong>查核觀察：</strong> <span id="noticeText"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 16px; padding: 12px; background: #f8fafc; border-radius: 8px;">
+                    <h4 style="font-size: 0.95rem; margin-bottom: 6px;">🧠 大眾通常獲得的印象與結論：</h4>
+                    <p id="publicImpression" style="font-size: 0.9rem; color: #334155; font-weight: 600;"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 區塊 3：原理解釋卡片 -->
+    <div class="card" style="margin-top: 20px;">
+        <div class="card-title">3. 課本知識與媒體識讀原理</div>
+        <ul class="theory-list">
+            <li><strong>去脈絡化 (Decontextualization)：</strong> 網路常見的誤導手法，將一段對話或演講中的某一句話單獨剪裁出來，隱瞞前後對話或語氣（如反串、假設、反駁迷思），導致接收者產生完全相反的理解。</li>
+            <li><strong>選擇性截圖與訊息隱瞞 (Selective Editing)：</strong> 只展示對特定立場有利的對話片段（例如催促或爭執），故意隱藏後續解決結果、澄清或道歉，營造單方面公審的情境。</li>
+            <li><strong>時空脈絡與舊圖新發 (Misleading Context)：</strong> 隱瞞截圖發布的原始日期或版本背景，將幾年前的過期資訊、舊公告當作當前正發生的事件傳播，造成無謂 panic 與誤解。</li>
+            <li><strong>查核心法：</strong> 「有圖不一定有真相」。一張截圖只能證明「曾經有人打過這幾字」，無法證明「整體事件全貌」。面對截圖，應主張：<strong>看前後文、查時間點、找原始出處、對照雙方回應</strong>。</li>
+        </ul>
+    </div>
+
+    <!-- 區塊 4：隨堂練習卡片 -->
+    <div class="card">
+        <div class="card-title">4. 隨堂觀念練習</div>
+        <p style="font-size: 0.95rem; margin-bottom: 12px;"><strong>題目：</strong>當你在社群平台上看到一張顯示「某專家主張喝特定蔬菜汁可完全治癒癌症」的對話截圖時，下列何者是最符合數位查證精神的做法？</p>
+        
+        <div id="quizOptions">
+            <div class="quiz-option" onclick="selectQuizOption(this, 1)">A. 截圖裡面有畫紅線強調，而且有對話頭像，應該是真的，立刻轉發提醒親友。</div>
+            <div class="quiz-option" onclick="selectQuizOption(this, 2)">B. 截圖可能只擷取部分句子，應搜尋完整文章、影片或向查核機構確認是否有「上下文被抽離」的狀況。</div>
+            <div class="quiz-option" onclick="selectQuizOption(this, 3)">C. 只要圖上蓋有「新聞台」或「爆料社團」的水印，就能直接拿來當作完整證據。</div>
+            <div class="quiz-option" onclick="selectQuizOption(this, 4)">D. 文字可能是假的，但只要有圖，圖中的文字就一定是當事人親自打的。</div>
+        </div>
+
+        <button class="btn btn-primary" style="margin-top: 12px;" onclick="checkQuizAnswer()">提交答案</button>
+
+        <div id="quizFeedback" class="feedback-box"></div>
+    </div>
+
+    <script>
+        // 案例資料庫 (完全自建資料)
+        const casesData = {
+            case1: {
+                title: "案例 A：名人的發言爭議 (前後文去脈絡化)",
+                author: "網路爆料特攻隊",
+                time: "2026-10-15 14:00",
+                postText: "震撼！某知名專家居然公開說出這種話，簡直不敢相信自己的眼睛！有圖有真相👇",
+                steps: {
+                    1: {
+                        content: `<div style="color: #991b1b; font-weight: bold;">[截圖內容]</div>
+                                  <div>專家：「我認為直接把野生動物全部補殺是最快解決流行病的方法。」</div>`,
+                        impression: "專家缺乏同理心與專業素養，竟然主張極端殘忍的作法！引發網民強烈撻伐。",
+                        completeness: 25,
+                        risk: 95,
+                        notice: "單張截圖只有一句話，完全看不到提問與前後文。"
+                    },
+                    2: {
+                        content: `<div style="color: #1e293b; font-weight: bold;">[包含前後對話]</div>
+                                  <div>主持人：「有些人主張，為了防止病毒擴散，是不是把動物殺光就好了？」</div>
+                                  <div class="highlight-context">專家：「我認為直接把野生動物全部補殺是最快解決流行病的方法——『這完全是荒謬的迷思！』我們絕對不能這麼做。」</div>`,
+                        impression: "真相大白！專家原意是在反駁荒謬迷思，截圖者卻故意截掉後半句！",
+                        completeness: 60,
+                        risk: 40,
+                        notice: "加入前後句後發現，斷章取義者刻意刪除了「反駁語氣」與「後半句」。"
+                    },
+                    3: {
+                        content: `<div style="color: #1e293b; font-weight: bold;">[包含前後對話 + 時間戳記]</div>
+                                  <div style="font-size:0.8rem; color:#64748b;">[13:58:10] 主持人：談談坊間極端說法...</div>
+                                  <div style="font-size:0.8rem; color:#64748b;">[13:58:25] 專家：有些人誤以為...</div>
+                                  <div class="highlight-context">[13:58:30] 專家：「我認為直接把野生動物全部補殺是最快解決流行病的方法——這完全是荒謬的迷思！」</div>`,
+                        impression: "明確掌握語境邏輯，這是一場針對迷思進行破解的科學科普直播。",
+                        completeness: 85,
+                        risk: 15,
+                        notice: "時間軸顯示此為完整演講片段中的連貫說明。"
+                    },
+                    4: {
+                        content: `<div style="color: #065f46; font-weight: bold;">[完整官方直播錄音檔與逐字稿影音連結]</div>
+                                  <p>查證來源：公務衛教直播節目第 42 集，時間軸 14:20-15:00。</p>
+                                  <p class="highlight-context">完整逐字稿確認：專家旨在宣導衛教觀念，遭有心人士惡意剪輯 3 秒短片並截圖轉載。</p>`,
+                        impression: "完整事實還原，原截圖為惡意造謠與去脈絡化的抹黑操作。",
+                        completeness: 100,
+                        risk: 0,
+                        notice: "具備原始影音檔與官方一 village 雙向紀錄，達最高證據等級。"
+                    }
+                }
+            },
+            case2: {
+                title: "案例 B：政策公告截圖 (時間點與修正紀錄)",
+                author: "校園新聞讚",
+                time: "2026-11-01 09:00",
+                postText: "學校居然偷偷改規定！大家快看這張公告截圖！",
+                steps: {
+                    1: {
+                        content: `<div style="color: #991b1b; font-weight: bold;">[截圖內容]</div>
+                                  <div>校方公告：「自下週起，取消所有社團活動時間。」</div>`,
+                        impression: "學校無理被打壓社團活動，學生極度不滿！",
+                        completeness: 20,
+                        risk: 90,
+                        notice: "截圖沒有顯示公告發布日期、版本編號與備註說明。"
+                    },
+                    2: {
+                        content: `<div style="color: #1e293b; font-weight: bold;">[包含完整公告欄文]</div>
+                                  <div>校方公告：「自下週起，取消所有社團活動時間。」</div>
+                                  <div class="highlight-context">（因應體育館強風災後緊急修繕工程，影響區域暫停使用）</div>`,
+                        impression: "原來是因為修繕工程暫停，不是永久取消，但依然不確定暫停多久。",
+                        completeness: 50,
+                        risk: 50,
+                        notice: "補上公告全文後發現有附帶條件與原因描述。"
+                    },
+                    3: {
+                        content: `<div style="color: #1e293b; font-weight: bold;">[包含發布時間與修訂歷史]</div>
+                                  <div style="font-size:0.8rem; color:#64748b;">發布時間：2020年9月10日 (六年前草案)</div>
+                                  <div>校方公告：「自下週起，取消所有社團活動時間...」</div>
+                                  <div class="highlight-context" style="background-color:#fef3c7; color:#92400e;">⚠️ 注意：此為 6 年前颱風季之舊公告，並非今年最新通知！</div>`,
+                        impression: "傻眼！這根本是好幾年前的舊過期公告，被拿來當作今年的新新聞炒作！",
+                        completeness: 80,
+                        risk: 20,
+                        notice: "加入時間軸後發現是「拿舊圖當新圖」的常見網路錯誤訊息模式。"
+                    },
+                    4: {
+                        content: `<div style="color: #065f46; font-weight: bold;">[學校官網最新公告與網址驗證]</div>
+                                  <p>當前最新公告（2026年11月）：社團活動正常舉行，無任何取消規劃。</p>`,
+                        impression: "確認為舊圖新發的假訊息，校方運作完全正常。",
+                        completeness: 100,
+                        risk: 0,
+                        notice: "透過查核原始官網即時資訊，完全破除舊截圖產生的誤解。"
+                    }
+                }
+            },
+            case3: {
+                title: "案例 C：校園社團消費糾紛 (對話修剪與選擇性截圖)",
+                author: "匿名靠北版",
+                time: "2026-11-10 18:30",
+                postText: "某社團幹部收了錢不理人！有圖有真相，大家來評評理！",
+                steps: {
+                    1: {
+                        content: `<div style="color: #991b1b; font-weight: bold;">[買家單向截圖]</div>
+                                  <div style="text-align:right; background:#dcf8c6; padding:4px; margin:2px;">買家：請問我訂的社服好了嗎？ (10:00)</div>
+                                  <div style="text-align:right; background:#dcf8c6; padding:4px; margin:2px;">買家：為什麼不回覆？收錢就跑路嗎？ (10:05)</div>`,
+                        impression: "社團幹部態度惡劣、收錢不辦事且不讀不回！",
+                        completeness: 25,
+                        risk: 85,
+                        notice: "這只是單方面的對話截圖，時間間隔只有 5 分鐘。"
+                    },
+                    2: {
+                        content: `<div style="color: #1e293b; font-weight: bold;">[包含後續完整對話]</div>
+                                  <div style="text-align:right; background:#dcf8c6; padding:4px; margin:2px;">買家：為什麼不回？ (10:05)</div>
+                                  <div class="highlight-context" style="text-align:left; background:#e2e8f0; padding:4px; margin:2px;">幹部：不好意思剛才在上課！衣服已經在昨日寄出，這是物流單號：123456 (10:12)</div>`,
+                        impression: "幹部在7分鐘後就回覆並提供單號了，爆料者刻意隱藏了幹部的回應！",
+                        completeness: 65,
+                        risk: 30,
+                        notice: "爆料者使用了「選擇性截圖」，故意不截取賣家的合理回覆。"
+                    },
+                    3: {
+                        content: `<div style="color: #1e293b; font-weight: bold;">[包含完整對話與買家撤回的訊息]</div>
+                                  <div style="text-align:left; background:#e2e8f0; padding:4px; margin:2px;">幹部：單號 123456 (10:12)</div>
+                                  <div class="highlight-context" style="text-align:right; background:#dcf8c6; padding:4px; margin:2px;">買家：啊收到包裹了，抱歉是我沒注意到簡訊通知！ (10:20)</div>`,
+                        impression: "買家早已收到貨並道歉，卻還把前半段幾分鐘的催促截圖放到網路上公審！",
+                        completeness: 90,
+                        risk: 10,
+                        notice: "完整對話揭露了這是一起惡意隱瞞已解決事實的公審事件。"
+                    },
+                    4: {
+                        content: `<div style="color: #065f46; font-weight: bold;">[平台完整對話匯出紀錄與物流資料庫]</div>
+                                  <p>顯示物流於 10:15 順利投遞，雙方交易已完成。</p>`,
+                        impression: "完全釐清事實，爆料者的截圖為去頭去尾的選擇性抹黑。",
+                        completeness: 100,
+                        risk: 0,
+                        notice: "雙方完整對話紀錄與客觀物流紀錄提供 100% 證據能力。"
+                    }
+                }
+            }
+        };
+
+        // 當前狀態
+        let currentStep = 1;
+        const maxSteps = 4;
+        const stepTitles = {
+            1: "網傳單張截圖",
+            2: "加入前後文",
+            3: "加入時間點",
+            4: "完整原始紀錄"
+        };
+        let selectedQuizOption = null;
+
+        // 初始化
+        window.onload = function() {
+            updateView();
+        };
+
+        // 切換案例
+        function handleCaseChange() {
+            currentStep = 1;
+            document.getElementById('inputError').style.display = 'none';
+            updateView();
+        }
+
+        // 翻頁控制：上一步 / 下一步
+        function changeStep(delta) {
+            const nextStep = currentStep + delta;
+            if (nextStep < 1 || nextStep > maxSteps) {
+                return;
+            }
+            currentStep = nextStep;
+            document.getElementById('inputError').style.display = 'none';
+            updateView();
+        }
+
+        // 直接跳轉至指定頁數
+        function goToStep(stepNum) {
+            if (stepNum < 1 || stepNum > maxSteps) {
+                showError("無效的頁面層次！");
+                return;
+            }
+            currentStep = stepNum;
+            document.getElementById('inputError').style.display = 'none';
+            updateView();
+        }
+
+        // 更新畫面內容與指標
+        function updateView() {
+            const caseKey = document.getElementById('caseSelect').value;
+            const step = currentStep;
+            const caseData = casesData[caseKey];
+
+            if (!caseData || !caseData.steps[step]) {
+                showError("案例資料讀取錯誤！");
+                return;
+            }
+
+            // 更新翻頁按鈕與頁碼指示器狀態
+            document.getElementById('stepPageBadge').textContent = `第 ${step} / ${maxSteps} 頁`;
+            document.getElementById('stepPageTitle').textContent = stepTitles[step];
+            document.getElementById('btnPrevStep').disabled = (step === 1);
+            document.getElementById('btnNextStep').disabled = (step === maxSteps);
+
+            const dots = document.querySelectorAll('.page-dot');
+            dots.forEach((dot, idx) => {
+                if (idx + 1 === step) {
+                    dot.classList.add('active');
+                } else {
+                    dot.classList.remove('active');
+                }
+            });
+
+            const currentStepData = caseData.steps[step];
+
+            // 更新貼文基本資訊
+            document.getElementById('authorName').textContent = caseData.author;
+            document.getElementById('postTime').textContent = caseData.time;
+            document.getElementById('postText').textContent = caseData.postText;
+
+            // 更新截圖內容
+            document.getElementById('screenshotContent').innerHTML = currentStepData.content;
+
+            // 更新印象與結論
+            document.getElementById('publicImpression').textContent = currentStepData.impression;
+
+            // 更新提示 Notice
+            const noticeBox = document.getElementById('additionalContextNotice');
+            if (step > 1) {
+                noticeBox.style.display = 'block';
+                document.getElementById('noticeText').textContent = currentStepData.notice;
+            } else {
+                noticeBox.style.display = 'none';
+            }
+
+            // 更新量表 Indicator Meters
+            const compVal = currentStepData.completeness;
+            const riskVal = currentStepData.risk;
+
+            document.getElementById('completenessBar').style.width = compVal + '%';
+            document.getElementById('completenessText').textContent = compVal + '% (' + getRatingLabel(compVal, false) + ')';
+            document.getElementById('completenessBar').style.backgroundColor = getColorByVal(compVal, true);
+
+            document.getElementById('riskBar').style.width = riskVal + '%';
+            document.getElementById('riskText').textContent = riskVal + '% (' + getRatingLabel(riskVal, true) + ')';
+            document.getElementById('riskBar').style.backgroundColor = getColorByVal(riskVal, false);
+        }
+
+        // 輔助函式：取得文字標籤
+        function getRatingLabel(val, isRisk) {
+            if (isRisk) {
+                if (val >= 75) return "極高";
+                if (val >= 50) return "偏高";
+                if (val >= 25) return "中等";
+                return "極低";
+            } else {
+                if (val >= 85) return "極高";
+                if (val >= 60) return "良好";
+                if (val >= 40) return "不足";
+                return "極低";
+            }
+        }
+
+        // 輔助函式：動態顏色
+        function getColorByVal(val, positive) {
+            if (positive) {
+                if (val >= 80) return "var(--success)";
+                if (val >= 50) return "var(--warning)";
+                return "var(--danger)";
+            } else {
+                if (val >= 70) return "var(--danger)";
+                if (val >= 40) return "var(--warning)";
+                return "var(--success)";
+            }
+        }
+
+        // 重設功能
+        function resetExperiment() {
+            document.getElementById('caseSelect').value = 'case1';
+            currentStep = 1;
+            document.getElementById('inputError').style.display = 'none';
+            
+            // 重設測驗
+            const options = document.querySelectorAll('.quiz-option');
+            options.forEach(opt => opt.classList.remove('selected'));
+            selectedQuizOption = null;
+            const feedback = document.getElementById('quizFeedback');
+            feedback.className = 'feedback-box';
+            feedback.style.display = 'none';
+
+            updateView();
+        }
+
+        // 顯示錯誤訊息
+        function showError(msg) {
+            const errEl = document.getElementById('inputError');
+            errEl.textContent = msg;
+            errEl.style.display = 'block';
+        }
+
+        // 隨堂練習邏輯
+        function selectQuizOption(element, optionNum) {
+            const options = document.querySelectorAll('.quiz-option');
+            options.forEach(opt => opt.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedQuizOption = optionNum;
+        }
+
+        function checkQuizAnswer() {
+            const feedback = document.getElementById('quizFeedback');
+            if (selectedQuizOption === null) {
+                feedback.className = "feedback-box incorrect";
+                feedback.innerHTML = "<strong>⚠️ 請先點選一個選項再提交作答！</strong>";
+                return;
+            }
+
+            if (selectedQuizOption === 2) {
+                feedback.className = "feedback-box correct";
+                feedback.innerHTML = "<strong>✅ 正確！</strong><br>單憑一張截圖極易受到「去脈絡化」或「選擇性剪裁」的誤導。最符合數位查證精神的做法是主動尋找完整前後文、時間點與原始發布來源。";
+            } else {
+                feedback.className = "feedback-box incorrect";
+                feedback.innerHTML = "<strong>❌ 答案不太對喔！</strong><br>提示：截圖上的紅線、水印或大頭照都非常容易偽造或輕易剪裁，不能作為「完整證據」。請再試一次，選擇著重於『尋找完整前後文與原始來源』的選項。";
+            }
+        }
+    </script>
+</body>
+</html>

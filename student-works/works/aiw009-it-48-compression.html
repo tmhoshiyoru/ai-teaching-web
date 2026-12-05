@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>檔案格式與壓縮原理 - 高中資訊科技互動教材</title>
+    <style>
+        :root {
+            --primary-dark: #0f172a;
+            --primary: #1e293b;
+            --accent-blue: #38bdf8;
+            --accent-indigo: #6366f1;
+            --accent-green: #10b981;
+            --accent-amber: #f59e0b;
+            --accent-rose: #f43f5e;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #334155;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.05);
+            --shadow-lg: 0 10px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.04);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        /* 標頭 Header */
+        header {
+            background: linear-gradient(135deg, #0f172a, #1e293b, #334155);
+            color: white;
+            padding: 24px 30px;
+            border-radius: var(--radius-lg);
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-md);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(56,189,248,0.15) 0%, rgba(255,255,255,0) 70%);
+            pointer-events: none;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 6px;
+        }
+
+        header p {
+            color: #94a3b8;
+            font-size: 0.95rem;
+        }
+
+        /* 操作提示引導列 */
+        .instruction-banner {
+            background-color: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-left: 4px solid var(--accent-blue);
+            padding: 14px 20px;
+            border-radius: var(--radius-md);
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 0.92rem;
+            color: #0369a1;
+        }
+
+        /* 主區域雙欄配置 */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 22px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            transition: box-shadow 0.2s;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* 檔案列表樣式 */
+        .file-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex-grow: 1;
+        }
+
+        .file-item {
+            background-color: #ffffff;
+            border: 2px dashed #cbd5e1;
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            cursor: grab;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            user-select: none;
+        }
+
+        .file-item:hover:not(.disabled) {
+            border-color: var(--accent-blue);
+            background-color: #f0f9ff;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .file-item.dragging {
+            opacity: 0.5;
+            scale: 0.98;
+            border-color: var(--accent-indigo);
+        }
+
+        .file-item.disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            border-style: solid;
+            border-color: #e2e8f0;
+            background-color: #f8fafc;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .file-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.75rem;
+            color: white;
+            flex-shrink: 0;
+            letter-spacing: 0.5px;
+        }
+
+        .icon-txt { background: linear-gradient(135deg, #64748b, #475569); }
+        .icon-rep { background: linear-gradient(135deg, #0284c7, #0369a1); }
+        .icon-bmp { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
+        .icon-jpg { background: linear-gradient(135deg, #f43f5e, #be123c); }
+
+        .file-details h4 {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .file-details p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .btn-info {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #94a3b8;
+            font-size: 0.85rem;
+            transition: color 0.2s;
+            padding: 2px 4px;
+        }
+
+        .btn-info:hover {
+            color: var(--accent-blue);
+        }
+
+        .btn-add {
+            background-color: #e0f2fe;
+            color: #0284c7;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-add:hover:not(:disabled) {
+            background-color: #bae6fd;
+            color: #0369a1;
+        }
+
+        /* Drop Zone */
+        .drop-zone {
+            border: 3px dashed #93c5fd;
+            background-color: #eff6ff;
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            text-align: center;
+            margin-bottom: 20px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .drop-zone.drag-over {
+            background-color: #dbeafe;
+            border-color: var(--accent-indigo);
+            transform: scale(1.02);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.2);
+        }
+
+        .zip-icon {
+            width: 56px;
+            height: 56px;
+            margin-bottom: 10px;
+            transition: transform 0.3s;
+        }
+
+        .drop-zone.drag-over .zip-icon {
+            transform: scale(1.15) rotate(-5deg);
+        }
+
+        .zip-queue {
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 14px;
+            justify-content: center;
+        }
+
+        .queue-tag {
+            background-color: white;
+            border: 1px solid #cbd5e1;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: var(--shadow-sm);
+            animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .queue-tag .remove-btn {
+            cursor: pointer;
+            color: var(--accent-rose);
+            font-weight: bold;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #ffe4e6;
+            transition: background 0.2s;
+        }
+
+        .queue-tag .remove-btn:hover {
+            background-color: #fecdd3;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.7); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* 統計與圖表區 */
+        .stats-panel {
+            background-color: #f8fafc;
+            border-radius: var(--radius-md);
+            padding: 18px;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.92rem;
+        }
+
+        /* 視覺化雙柱狀圖 */
+        .chart-container {
+            display: flex;
+            gap: 16px;
+            align-items: flex-end;
+            height: 110px;
+            margin: 16px 0 8px 0;
+            padding: 10px 20px;
+            background: white;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+        }
+
+        .chart-col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+            justify-content: flex-end;
+        }
+
+        .chart-bar-wrap {
+            width: 100%;
+            max-width: 60px;
+            height: 100%;
+            display: flex;
+            align-items: flex-end;
+            background-color: #f1f5f9;
+            border-radius: 6px 6px 0 0;
+            overflow: hidden;
+        }
+
+        .chart-bar {
+            width: 100%;
+            height: 0%;
+            transition: height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .bar-orig { background-color: #94a3b8; }
+        .bar-comp { background-color: var(--accent-blue); }
+
+        .chart-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+            font-weight: 600;
+        }
+
+        .ratio-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: white;
+            background-color: var(--accent-green);
+        }
+
+        .ratio-badge.low { background-color: var(--accent-amber); }
+        .ratio-badge.none { background-color: var(--accent-rose); }
+
+        /* 二次壓縮警示卡 */
+        .warning-card {
+            background-color: #fff1f2;
+            border: 1px solid #fecdd3;
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            margin-top: 12px;
+            font-size: 0.85rem;
+            color: #9f1239;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 下方區塊（單欄排列） */
+        .bottom-section {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* RLE 體驗互動小工具 */
+        .rle-box {
+            background-color: #faf5ff;
+            border: 1px solid #f3e8ff;
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-top: 12px;
+        }
+
+        .rle-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .rle-input {
+            flex: 1;
+            min-width: 200px;
+            padding: 8px 12px;
+            border: 1px solid #d8b4fe;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 1rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .rle-result {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #e9d5ff;
+            font-family: monospace;
+            font-size: 0.95rem;
+            text-align: center;
+        }
+
+        .rle-arrow {
+            color: var(--accent-indigo);
+            font-weight: bold;
+        }
+
+        /* 測驗區 */
+        .quiz-option {
+            background-color: #f8fafc;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.95rem;
+        }
+
+        .quiz-option:hover:not(.disabled) {
+            border-color: var(--accent-blue);
+            background-color: #f0f9ff;
+        }
+
+        .quiz-option.selected { border-color: var(--accent-blue); background-color: #e0f2fe; }
+        .quiz-option.correct { border-color: var(--accent-green); background-color: #d1fae5; color: #065f46; font-weight: 600; }
+        .quiz-option.wrong { border-color: var(--accent-rose); background-color: #ffe4e6; color: #9f1239; }
+
+        .quiz-feedback {
+            margin-top: 14px;
+            padding: 14px 18px;
+            border-radius: var(--radius-md);
+            font-size: 0.9rem;
+            display: none;
+            line-height: 1.6;
+        }
+
+        .quiz-feedback.show { display: block; }
+        .quiz-feedback.correct-bg { background-color: #ecfdf5; border: 1px solid #a7f3d0; color: #047857; }
+        .quiz-feedback.wrong-bg { background-color: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; }
+
+        /* 通用按鈕 */
+        .btn-secondary {
+            background-color: #f1f5f9;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background-color: #e2e8f0;
+        }
+
+        .btn-purple {
+            background-color: #8b5cf6;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-purple:hover { background-color: #7c3aed; }
+
+        /* Modal 彈窗 */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 520px;
+            padding: 24px;
+            box-shadow: var(--shadow-lg);
+            transform: scale(0.95);
+            transition: transform 0.25s ease;
+        }
+
+        .modal-overlay.active .modal-card {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        /* Toast 訊息 */
+        .msg-toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--primary-dark);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            box-shadow: var(--shadow-lg);
+            font-size: 0.9rem;
+            opacity: 0;
+            transform: translateY(15px);
+            transition: all 0.3s ease;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        .msg-toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* RWD 響應式 */
+        @media (max-width: 900px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+
+            body {
+                padding: 12px;
+            }
+
+            header h1 {
+                font-size: 1.4rem;
+            }
+
+            .drop-zone {
+                min-height: 160px;
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 頁頭 -->
+    <header>
+        <h1>
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                <line x1="12" y1="11" x2="12" y2="17"></line>
+                <line x1="9" y1="14" x2="15" y2="14"></line>
+            </svg>
+            檔案格式與壓縮原理互動教材
+        </h1>
+        <p>理解檔案寫入編碼結構、資料冗餘度（Redundancy）與無損壓縮之關係</p>
+    </header>
+
+    <!-- 操作說明列 -->
+    <div class="instruction-banner">
+        <span>💡 <strong>操作指南：</strong> 拖曳左側檔案至 ZIP 資料夾，或點擊「+ 加入」。試著混搭不同格式，觀察壓縮前後容量變化！</span>
+        <button class="btn-secondary" onclick="resetAll()">重設 / 清空包裹</button>
+    </div>
+
+    <!-- 主要操作區 -->
+    <main class="main-layout">
+        
+        <!-- 左側：待壓縮檔案庫 -->
+        <section class="card">
+            <div class="card-header">
+                <span class="card-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
+                    待壓縮虛擬檔案庫
+                </span>
+                <span style="font-size: 0.85rem; color: var(--text-muted);" id="available-count">可選擇 4 個檔案</span>
+            </div>
+            
+            <div class="file-list" id="file-list"></div>
+        </section>
+
+        <!-- 右側：ZIP 拖放與數據面板 -->
+        <section class="card">
+            <div class="card-header">
+                <span class="card-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+                    ZIP 打包區 (archive.zip)
+                </span>
+                <span class="ratio-badge" id="ratio-tag">體積縮減: -- %</span>
+            </div>
+
+            <!-- Drop Zone -->
+            <div class="drop-zone" id="drop-zone" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+                <svg class="zip-icon" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.8">
+                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                    <circle cx="12" cy="13" r="2" fill="#38bdf8"></circle>
+                </svg>
+                <p style="font-weight: 700; color: #1e293b; margin-bottom: 2px;">將檔案拖曳至此處進行壓縮</p>
+                <p style="font-size: 0.8rem; color: #64748b;">(或點擊檔案右側的「+ 加入」按鈕)</p>
+
+                <div class="zip-queue" id="zip-queue"></div>
+            </div>
+
+            <!-- 數據與柱狀圖統計 -->
+            <div class="stats-panel">
+                <div class="stat-row">
+                    <span>原始總容量:</span>
+                    <strong id="stat-original">0 KB</strong>
+                </div>
+                <div class="stat-row">
+                    <span>ZIP 壓縮後預估容量:</span>
+                    <strong id="stat-compressed" style="color: var(--accent-indigo);">0 KB</strong>
+                </div>
+                <div class="stat-row">
+                    <span>實際節省空間:</span>
+                    <strong id="stat-saved" style="color: var(--accent-green);">0 KB (0%)</strong>
+                </div>
+
+                <!-- 雙柱狀圖對比 -->
+                <div class="chart-container">
+                    <div class="chart-col">
+                        <div class="chart-bar-wrap">
+                            <div class="chart-bar bar-orig" id="bar-orig"></div>
+                        </div>
+                        <span class="chart-label">原始體積</span>
+                    </div>
+                    <div class="chart-col">
+                        <div class="chart-bar-wrap">
+                            <div class="chart-bar bar-comp" id="bar-comp"></div>
+                        </div>
+                        <span class="chart-label">壓縮後</span>
+                    </div>
+                </div>
+
+                <!-- 二次壓縮警示標籤 -->
+                <div class="warning-card" id="warning-card">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                    <span><strong>二次壓縮無效提醒：</strong>包裹內包含高比例已壓縮格式（如 JPG）。此類檔案資訊已極度精簡，ZIP 再次打包無法減少體積，甚至因加入表頭而微幅變大！</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 下方說明與練習單欄區 -->
+    <div class="bottom-section">
+        
+        <!-- RLE 行程長度編碼實作示範 -->
+        <section class="card">
+            <div class="card-header">
+                <span class="card-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                    無損壓縮小原理：RLE (行程長度編碼) 體驗
+                </span>
+            </div>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 12px;">
+                行程編碼 (Run-Length Encoding) 是最直覺的無損壓縮技術。當連續出現相同字元（如大量重複像素）時，用「連續數量 + 字元」來簡化記錄：
+            </p>
+
+            <div class="rle-box">
+                <div class="rle-input-group">
+                    <input type="text" id="rle-input" class="rle-input" value="AAAAABBBCCCCCD" maxlength="30" oninput="calculateRLE()">
+                    <button class="btn-purple" onclick="setRLEExample('WWWWWWWWBBBWWWWWWWW')">載入點陣圖線條範例</button>
+                </div>
+                <div class="rle-result" id="rle-result">
+                    <!-- 動態計算顯示 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 原理解析 -->
+        <section class="card">
+            <div class="card-header">
+                <span class="card-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                    觀念導讀：資料冗餘與壓縮率
+                </span>
+            </div>
+            <div style="font-size: 0.95rem; line-height: 1.7;">
+                <p><strong>1. 什麼是資料冗餘 (Data Redundancy)？</strong><br>
+                檔案中重複出現的資料稱為「冗餘」。未壓縮檔（如 `.bmp` 點陣圖、`.txt` 純文字）保留了每個像素或字元的完整原始記錄，含有大量重複樣式，因此冗餘度極高。</p>
+                <br>
+                <p><strong>2. 為什麼 ZIP 屬於無損壓縮 (Lossless)？</strong><br>
+                ZIP 使用像 Huffman Coding 或 LZ77 演算法建立「代碼字典」，將長字串轉換為短代碼。解壓縮時可完整 100% 還原，不會遺失任何 1 Bit 資料。</p>
+            </div>
+        </section>
+
+        <!-- 隨堂練習區 -->
+        <section class="card">
+            <div class="card-header">
+                <span class="card-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+                    課堂概念測驗
+                </span>
+                <button class="btn-secondary" onclick="resetQuiz()">重新測驗</button>
+            </div>
+            <div>
+                <p style="font-weight: 700; margin-bottom: 14px; font-size: 0.98rem;" id="quiz-question">
+                    [題目] 小明將 100 張已經儲存為 JPEG 格式 (.jpg) 的畢業照放進 ZIP 壓縮檔打包，卻發現 ZIP 檔的大小與原始 100 張照片總和幾乎一模一樣，最主要的原因是什麼？
+                </p>
+                
+                <div id="quiz-options-container"></div>
+                <div class="quiz-feedback" id="quiz-feedback"></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- 檔案詳情 Modal -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modal-title" style="color: var(--primary-dark);">檔案編碼細節</h3>
+                <button class="btn-info" onclick="closeModal()" style="font-size: 1.2rem; font-weight: bold;">✕</button>
+            </div>
+            <div id="modal-body" style="font-size: 0.92rem; line-height: 1.6; color: var(--text-main);"></div>
+        </div>
+    </div>
+
+    <!-- Toast 通知 -->
+    <div class="msg-toast" id="msg-toast">提示訊息</div>
+
+    <script>
+        // 1. 虛擬檔案資料庫
+        const mockFiles = [
+            {
+                id: 'txt1',
+                name: '課堂講義筆記.txt',
+                type: 'txt',
+                iconClass: 'icon-txt',
+                originalSize: 120, // KB
+                compressedSize: 45,
+                desc: '未壓縮文字 (包含繁體中文與空格)',
+                details: '【純文字 ASCII/UTF-8 編碼】<br>未壓縮檔，包含大量常見字詞與空白換行。無損演算法可輕鬆建立短代碼對照表，壓縮效率極高（縮減約 62%）。'
+            },
+            {
+                id: 'txt2',
+                name: '巨量重複測試檔.txt',
+                type: 'txt-rep',
+                iconClass: 'icon-rep',
+                originalSize: 500, // KB
+                compressedSize: 20,
+                desc: '連續相同字元 (冗餘度極高)',
+                details: '【高冗餘文字編碼】<br>檔案內部充斥著重複的 `A` 與 `0` 字元，極度適合行程長度編碼 (RLE) 或字典壓縮，體積可壓縮高達 96%！'
+            },
+            {
+                id: 'bmp1',
+                name: '無壓縮繪圖檔.bmp',
+                type: 'bmp',
+                iconClass: 'icon-bmp',
+                originalSize: 2048, // KB (2MB)
+                compressedSize: 320,
+                desc: '24-bit RGB 未壓縮點陣圖',
+                details: '【未壓縮點陣圖 BMP】<br>逐一記錄每個像素的 R、G、B 數值（每個像素占 3 Bytes）。由於包含大量相鄰背景顏色像素，無損打包後可省下超過 80% 空間。'
+            },
+            {
+                id: 'jpg1',
+                name: '高畫質風景照.jpg',
+                type: 'jpg',
+                iconClass: 'icon-jpg',
+                originalSize: 1500, // KB
+                compressedSize: 1503,
+                desc: '已進行 DCT 破壞性壓縮影像',
+                details: '【JPEG 離散餘弦變換編碼】<br>JPEG 在儲存時已經剔除人類肉眼不敏感的高頻色彩細節（破壞性壓縮）。其資料結構內部已無「重複冗餘」，故 ZIP 二次壓縮無效，甚至因加入包裹標頭 (Header) 而增加 3 KB。'
+            }
+        ];
+
+        // 題目庫
+        const quizData = {
+            question: "[問題] 小明將 100 張已經儲存為 JPEG 格式 (.jpg) 的畢業照放進 ZIP 壓縮檔打包，卻發現 ZIP 檔的大小與原始 100 張照片總和幾乎一模一樣，最主要的原因是什麼？",
+            options: [
+                { text: "ZIP 壓縮軟體故障，沒有發揮功能", correct: false },
+                { text: "JPEG 本身已經過高度壓縮，檔案內資料冗餘度極低", correct: true },
+                { text: "照片張數太多，導致演算法無法處理", correct: false },
+                { text: "ZIP 壓縮檔只對文字檔有效，對影像檔完全無效", correct: false }
+            ],
+            explanation: "JPEG 格式在儲存時已經使用 DCT 與離散餘弦轉換演算法進行高度破壞性壓縮，檔案內部資訊已趨近於無冗餘狀態。因此使用 ZIP 無損打包時，無法再找到重複樣式來縮減體積。"
+        };
+
+        let queue = [];
+        let draggedFileId = null;
+
+        function init() {
+            renderFileList();
+            updateZipStats();
+            calculateRLE();
+            renderQuiz();
+        }
+
+        // 渲染左側檔案庫
+        function renderFileList() {
+            const container = document.getElementById('file-list');
+            container.innerHTML = '';
+            let availableCount = 0;
+
+            mockFiles.forEach(file => {
+                const inQueue = queue.includes(file.id);
+                if (!inQueue) availableCount++;
+
+                const item = document.createElement('div');
+                item.className = `file-item ${inQueue ? 'disabled' : ''}`;
+                item.draggable = !inQueue;
+
+                item.ondragstart = (e) => {
+                    if (inQueue) return false;
+                    draggedFileId = file.id;
+                    item.classList.add('dragging');
+                    e.dataTransfer.setData('text/plain', file.id);
+                };
+
+                item.ondragend = () => item.classList.remove('dragging');
+
+                item.innerHTML = `
+                    <div class="file-info">
+                        <div class="file-icon ${file.iconClass}">${file.type.toUpperCase().substring(0,3)}</div>
+                        <div class="file-details">
+                            <h4>
+                                ${file.name}
+                                <button class="btn-info" title="點擊檢視檔案編碼細節" onclick="openModal('${file.id}')">ℹ️</button>
+                            </h4>
+                            <p>${file.desc} | <strong>${formatSize(file.originalSize)}</strong></p>
+                        </div>
+                    </div>
+                    <button class="btn-add" ${inQueue ? 'disabled' : ''} onclick="addToZip('${file.id}')">
+                        ${inQueue ? '已加入' : '+ 加入'}
+                    </button>
+                `;
+                container.appendChild(item);
+            });
+
+            document.getElementById('available-count').innerText = `可選擇 ${availableCount} 個檔案`;
+        }
+
+        // ZIP 包裹與統計邏輯
+        function addToZip(id) {
+            if (queue.includes(id)) return;
+            queue.push(id);
+            updateZipStats();
+            renderFileList();
+            showToast('檔案已放入 ZIP 包裹');
+        }
+
+        function removeFromZip(id) {
+            queue = queue.filter(itemId => itemId !== id);
+            updateZipStats();
+            renderFileList();
+            showToast('已自包裹中移出檔案');
+        }
+
+        function resetAll() {
+            if (queue.length === 0) return showToast('包裹已經是空的');
+            queue = [];
+            updateZipStats();
+            renderFileList();
+            showToast('已重設並清空打包區');
+        }
+
+        function updateZipStats() {
+            const queueContainer = document.getElementById('zip-queue');
+            queueContainer.innerHTML = '';
+
+            let totalOriginal = 0;
+            let totalCompressed = 0;
+            let hasJpg = false;
+
+            queue.forEach(id => {
+                const file = mockFiles.find(f => f.id === id);
+                if (file) {
+                    totalOriginal += file.originalSize;
+                    totalCompressed += file.compressedSize;
+                    if (file.type === 'jpg') hasJpg = true;
+
+                    const tag = document.createElement('div');
+                    tag.className = 'queue-tag';
+                    tag.innerHTML = `
+                        <span>${file.name}</span>
+                        <span class="remove-btn" onclick="removeFromZip('${file.id}')">✕</span>
+                    `;
+                    queueContainer.appendChild(tag);
+                }
+            });
+
+            const savedSize = totalOriginal - totalCompressed;
+            let ratio = 0;
+            if (totalOriginal > 0) {
+                ratio = ((savedSize / totalOriginal) * 100).toFixed(1);
+            }
+
+            document.getElementById('stat-original').innerText = formatSize(totalOriginal);
+            document.getElementById('stat-compressed').innerText = formatSize(totalCompressed);
+
+            const savedElement = document.getElementById('stat-saved');
+            const ratioTag = document.getElementById('ratio-tag');
+            const warningCard = document.getElementById('warning-card');
+
+            // 雙柱狀圖 DOM
+            const barOrig = document.getElementById('bar-orig');
+            const barComp = document.getElementById('bar-comp');
+
+            if (totalOriginal === 0) {
+                savedElement.innerText = '0 KB (0%)';
+                savedElement.style.color = 'var(--text-main)';
+                ratioTag.innerText = '體積縮減: -- %';
+                ratioTag.className = 'ratio-badge';
+                warningCard.style.display = 'none';
+
+                barOrig.style.height = '0%';
+                barComp.style.height = '0%';
+            } else {
+                if (savedSize < 0) {
+                    savedElement.innerText = `體積增加 ${formatSize(Math.abs(savedSize))} (${ratio}%)`;
+                    savedElement.style.color = 'var(--accent-rose)';
+                } else {
+                    savedElement.innerText = `${formatSize(savedSize)} (縮減 ${ratio}%)`;
+                    savedElement.style.color = 'var(--accent-green)';
+                }
+
+                // 更新柱狀圖長度
+                barOrig.style.height = '100%';
+                let compHeightPct = Math.min(Math.max(Math.round((totalCompressed / totalOriginal) * 100), 5), 100);
+                barComp.style.height = `${compHeightPct}%`;
+
+                ratioTag.innerText = `體積縮減: ${ratio}%`;
+                if (parseFloat(ratio) > 50) {
+                    ratioTag.className = 'ratio-badge';
+                } else if (parseFloat(ratio) > 0) {
+                    ratioTag.className = 'ratio-badge low';
+                } else {
+                    ratioTag.className = 'ratio-badge none';
+                }
+
+                // 觸發二次壓縮提醒
+                if (hasJpg && parseFloat(ratio) <= 5) {
+                    warningCard.style.display = 'flex';
+                } else {
+                    warningCard.style.display = 'none';
+                }
+            }
+        }
+
+        // 拖放 (Drag & Drop)
+        function handleDragOver(e) {
+            e.preventDefault();
+            document.getElementById('drop-zone').classList.add('drag-over');
+        }
+
+        function handleDragLeave(e) {
+            e.preventDefault();
+            document.getElementById('drop-zone').classList.remove('drag-over');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            document.getElementById('drop-zone').classList.remove('drag-over');
+            const fileId = e.dataTransfer.getData('text/plain') || draggedFileId;
+            if (fileId) {
+                addToZip(fileId);
+                draggedFileId = null;
+            }
+        }
+
+        // Modal 操作
+        function openModal(id) {
+            const file = mockFiles.find(f => f.id === id);
+            if (!file) return;
+            document.getElementById('modal-title').innerText = file.name;
+            document.getElementById('modal-body').innerHTML = file.details;
+            document.getElementById('modal-overlay').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modal-overlay').classList.remove('active');
+        }
+
+        // RLE 計算小工具
+        function calculateRLE() {
+            const input = document.getElementById('rle-input').value.toUpperCase().replace(/[^A-Z]/g, '');
+            document.getElementById('rle-input').value = input;
+            const container = document.getElementById('rle-result');
+
+            if (!input) {
+                container.innerHTML = '<span style="color:#94a3b8;">請輸入英文字母進行壓縮測試</span>';
+                return;
+            }
+
+            let encoded = '';
+            let count = 1;
+
+            for (let i = 0; i < input.length; i++) {
+                if (input[i] === input[i + 1]) {
+                    count++;
+                } else {
+                    encoded += count + input[i];
+                    count = 1;
+                }
+            }
+
+            const origLen = input.length; // 假定每個字元 1 Byte
+            const encLen = encoded.length;
+            const saved = Math.round(((origLen - encLen) / origLen) * 100);
+
+            container.innerHTML = `
+                <div>原始資料 (${origLen} 字元): <br><strong style="color:#475569;">${input}</strong></div>
+                <div class="rle-arrow">➔ RLE 壓縮 ➔</div>
+                <div>壓縮結果 (${encLen} 字元): <br><strong style="color:var(--accent-indigo);">${encoded}</strong></div>
+                <div>節省容量: <br><strong style="color:${saved >= 0 ? 'var(--accent-green)' : 'var(--accent-rose)'}">${saved}%</strong></div>
+            `;
+        }
+
+        function setRLEExample(str) {
+            document.getElementById('rle-input').value = str;
+            calculateRLE();
+        }
+
+        // 測驗單元
+        let quizAnswered = false;
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-options-container');
+            container.innerHTML = '';
+            quizAnswered = false;
+
+            document.getElementById('quiz-feedback').className = 'quiz-feedback';
+
+            quizData.options.forEach((opt, idx) => {
+                const div = document.createElement('div');
+                div.className = 'quiz-option';
+                div.onclick = () => checkQuiz(idx, opt.correct);
+                div.innerHTML = `<span><strong>${String.fromCharCode(65 + idx)}.</strong> ${opt.text}</span>`;
+                container.appendChild(div);
+            });
+        }
+
+        function checkQuiz(selectedIndex, isCorrect) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+
+            const options = document.querySelectorAll('.quiz-option');
+            const feedback = document.getElementById('quiz-feedback');
+
+            options.forEach((opt, idx) => {
+                opt.classList.add('disabled');
+                if (quizData.options[idx].correct) {
+                    opt.classList.add('correct');
+                } else if (idx === selectedIndex) {
+                    opt.classList.add('wrong');
+                }
+            });
+
+            feedback.classList.add('show');
+            if (isCorrect) {
+                feedback.className = 'quiz-feedback show correct-bg';
+                feedback.innerHTML = `<strong>🎉 觀念完全正確！</strong><br>${quizData.explanation}`;
+            } else {
+                feedback.className = 'quiz-feedback show wrong-bg';
+                feedback.innerHTML = `<strong>❌ 再思考一下喔！</strong><br>${quizData.explanation}`;
+            }
+        }
+
+        function resetQuiz() {
+            renderQuiz();
+            showToast('測驗已重置');
+        }
+
+        // 工具函式
+        function formatSize(kb) {
+            if (kb >= 1024) return (kb / 1024).toFixed(2) + ' MB';
+            return kb + ' KB';
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('msg-toast');
+            toast.innerText = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2200);
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>

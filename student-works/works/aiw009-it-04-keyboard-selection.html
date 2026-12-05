@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>鍵盤操作｜文字選取與游標</title>
+  <style>
+    /* 全局樣式與變數 */
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-light: #eff6ff;
+      --bg-slate: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --accent: #f59e0b;
+      --success: #10b981;
+      --danger: #ef4444;
+      --selection-bg: #b4d5fe;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-slate);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 16px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* 標頭區 */
+    header {
+      background-color: var(--card-bg);
+      padding: 20px 24px;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    header .subtitle {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* 按鈕樣式 */
+    .btn {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+    }
+
+    .btn:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: #64748b;
+    }
+    .btn-secondary:hover {
+      background-color: #475569;
+    }
+
+    .btn-outline {
+      background-color: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+    }
+    .btn-outline:hover {
+      background-color: var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    /* 主要雙欄區域 */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 900px) {
+      .main-grid {
+        grid-template-columns: 360px 1fr;
+      }
+    }
+
+    /* 卡片通用樣式 */
+    .card {
+      background-color: var(--card-bg);
+      border-radius: 12px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--primary-light);
+      padding-bottom: 8px;
+    }
+
+    /* 左側：按鍵指南與動態按鍵狀態 */
+    .guide-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .guide-item {
+      font-size: 0.9rem;
+      background-color: var(--bg-slate);
+      padding: 10px;
+      border-radius: 8px;
+      border-left: 4px solid var(--primary);
+    }
+
+    kbd {
+      background-color: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-bottom-width: 2px;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-family: monospace;
+      font-size: 0.85em;
+      font-weight: bold;
+      color: #334155;
+      box-shadow: 0 1px 1px rgba(0,0,0,0.1);
+    }
+
+    /* 動態按鍵面板 */
+    .key-monitor {
+      background-color: #1e293b;
+      color: #f8fafc;
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 12px;
+    }
+
+    .key-monitor-title {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .active-keys-display {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-height: 32px;
+      align-items: center;
+    }
+
+    .key-badge {
+      background-color: #3b82f6;
+      color: white;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      font-family: monospace;
+      font-weight: bold;
+      animation: popIn 0.1s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* 情境文字按鈕群組 */
+    .presets-wrapper {
+      margin-top: 14px;
+    }
+    .preset-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    /* 右側：文字操作區與觀察數據 */
+    .editor-wrapper {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .editor-textarea {
+      width: 100%;
+      height: 140px;
+      padding: 12px;
+      font-size: 1.1rem;
+      line-height: 1.8;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      outline: none;
+      resize: vertical;
+      font-family: inherit;
+      transition: border-color 0.2s;
+    }
+
+    .editor-textarea:focus {
+      border-color: var(--primary);
+    }
+
+    /* 即時數據面板 */
+    .data-panel {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      background-color: var(--primary-light);
+      padding: 12px;
+      border-radius: 8px;
+    }
+
+    .data-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .data-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .data-value {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--primary-hover);
+      font-family: monospace;
+    }
+
+    /* 選取文字透視預覽 */
+    .selection-preview-box {
+      margin-top: 12px;
+      background-color: #f1f5f9;
+      border: 1px dashed #cbd5e1;
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      min-height: 42px;
+      word-break: break-all;
+    }
+
+    .highlight-text {
+      background-color: var(--selection-bg);
+      color: #1e3a8a;
+      padding: 2px 0;
+      border-radius: 2px;
+      font-weight: bold;
+    }
+
+    /* 下方：觀念解釋與練習題 */
+    .bottom-section {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .concept-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .concept-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .concept-card {
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 14px;
+      border-radius: 8px;
+    }
+
+    .concept-card h4 {
+      color: var(--primary);
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+    }
+
+    .concept-card p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* 練習題題庫系統 */
+    .quiz-card {
+      border: 2px solid #cbd5e1;
+    }
+
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .quiz-progress-bar {
+      width: 100%;
+      height: 6px;
+      background-color: var(--border);
+      border-radius: 3px;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .quiz-progress-fill {
+      height: 100%;
+      background-color: var(--primary);
+      width: 25%;
+      transition: width 0.3s;
+    }
+
+    .quiz-question {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .quiz-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .quiz-option:hover {
+      background-color: var(--primary-light);
+    }
+
+    .quiz-option input {
+      accent-color: var(--primary);
+    }
+
+    .quiz-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .feedback-box {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 10px;
+      display: none;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+    }
+
+    .feedback-box.correct {
+      display: block;
+      background-color: #f0fdf4;
+      color: #14532d;
+      border: 1px solid #86efac;
+      border-left: 5px solid var(--success);
+    }
+
+    .feedback-box.incorrect {
+      display: block;
+      background-color: #fef2f2;
+      color: #7f1d1d;
+      border: 1px solid #fca5a5;
+      border-left: 5px solid var(--danger);
+    }
+
+    /* 結構化回饋內部卡片 */
+    .fb-status {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .fb-answer-box {
+      background-color: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      padding: 10px 12px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+
+    .fb-label {
+      display: inline-block;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-right: 6px;
+    }
+
+    .fb-label-ans {
+      background-color: #dbeafe;
+      color: #1e40af;
+    }
+
+    .fb-label-exp {
+      background-color: #fef3c7;
+      color: #92400e;
+    }
+
+    .fb-explain-box {
+      padding: 4px 2px;
+    }
+
+    .quiz-summary-card {
+      margin-top: 14px;
+      padding: 16px;
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+      border: 1px solid #93c5fd;
+      border-radius: 8px;
+      color: #1e3a8a;
+      text-align: center;
+    }
+
+    .quiz-summary-score {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 6px 0;
+    }
+
+    .quiz-option.opt-correct {
+      background-color: #dcfce7;
+      border-color: var(--success);
+      font-weight: 600;
+    }
+
+    .quiz-option.opt-wrong {
+      background-color: #fee2e2;
+      border-color: var(--danger);
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- 頁頭 -->
+    <header>
+      <div>
+        <h1>⌨️ 鍵盤操作｜文字選取與游標</h1>
+        <div class="subtitle">高中資訊科技基礎技能：探索文字編輯器中的游標與選取機制</div>
+      </div>
+      <button class="btn btn-secondary" onclick="resetDemo()">🔄 重設文字與狀態</button>
+    </header>
+
+    <!-- 主操作區域 -->
+    <div class="main-grid">
+      
+      <!-- 左欄：操作說明與即時鍵盤偵測 -->
+      <div class="card">
+        <div class="card-title">
+          <span>🎮 快捷鍵操作指南</span>
+        </div>
+        <ul class="guide-list">
+          <li class="guide-item">
+            <strong>移動游標：</strong> 按 <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> 鍵微調插入點位置。
+          </li>
+          <li class="guide-item">
+            <strong>選取文字：</strong> 按住 <kbd>Shift</kbd> + 方向鍵，可精準擴展或縮減選取範圍。
+          </li>
+          <li class="guide-item">
+            <strong>全選文字：</strong> 按 <kbd>Ctrl</kbd> + <kbd>A</kbd>（Mac: <kbd>Cmd</kbd> + <kbd>A</kbd>）可一次選取全部內容。
+          </li>
+          <li class="guide-item">
+            <strong>替換/刪除：</strong> 選取文字後直接輸入任意字元，或按 <kbd>Backspace</kbd> / <kbd>Delete</kbd>。
+          </li>
+        </ul>
+
+        <div class="key-monitor">
+          <div class="key-monitor-title">實時按鍵偵測 (Key Monitor)</div>
+          <div class="active-keys-display" id="keyDisplay">
+            <span style="color: #64748b; font-size: 0.85rem;">點擊右側輸入框並按下鍵盤...</span>
+          </div>
+        </div>
+
+        <!-- 快速載入情境範例 -->
+        <div class="presets-wrapper">
+          <div class="data-label" style="margin-bottom: 4px;">快速載入練習情境：</div>
+          <div class="preset-btns">
+            <button class="btn btn-outline" onclick="loadPreset('Hello World!')" style="font-size:0.8rem; padding:4px 8px;">英文短句</button>
+            <button class="btn btn-outline" onclick="loadPreset('1234567890')" style="font-size:0.8rem; padding:4px 8px;">數字序列</button>
+            <button class="btn btn-outline" onclick="loadPreset('資訊科技課本：文字編輯器依靠「游標」定位。')" style="font-size:0.8rem; padding:4px 8px;">預設中文</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右欄：可操作編輯器與數據觀察 -->
+      <div class="card">
+        <div class="card-title">
+          <span>📝 實作實驗室</span>
+          <span style="font-size: 0.8rem; font-weight: normal; color: var(--text-muted);">請點擊下方框內進行操作</span>
+        </div>
+
+        <div class="editor-wrapper">
+          <textarea 
+            id="editor" 
+            class="editor-textarea" 
+            placeholder="請在此輸入或選取文字..."
+            spellcheck="false"
+          >資訊科技課本：文字編輯器依靠「游標」定位。當你選取一段文字時，系統會記錄起始與結束點！</textarea>
+        </div>
+
+        <!-- 即時狀態檢視器 -->
+        <div class="data-panel">
+          <div class="data-item">
+            <span class="data-label">游標起點 (selectionStart)</span>
+            <span class="data-value" id="valStart">0</span>
+          </div>
+          <div class="data-item">
+            <span class="data-label">游標終點 (selectionEnd)</span>
+            <span class="data-value" id="valEnd">0</span>
+          </div>
+          <div class="data-item">
+            <span class="data-label">選取字數 (Length)</span>
+            <span class="data-value" id="valLength">0</span>
+          </div>
+        </div>
+
+        <!-- 高亮透視區 -->
+        <div style="margin-top: 14px;">
+          <div class="data-label" style="margin-bottom: 4px;">透視圖：系統視角下的當前選取內容</div>
+          <div class="selection-preview-box" id="selectionPreview">
+            （未選取任何文字）
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 下方：原理解釋與多題練習題 -->
+    <div class="bottom-section">
+      
+      <!-- 原理解釋卡片 -->
+      <div class="card">
+        <div class="card-title">💡 關鍵原理剖析</div>
+        <div class="concept-grid">
+          <div class="concept-card">
+            <h4>1. 游標（Cursor / Insertion Point）的本質</h4>
+            <p>游標代表文字輸入的「插入點」，在系統內部為一個數字索引（Index），代表第幾個字元之間的位置。游標不佔用任何字元空間。</p>
+          </div>
+          <div class="concept-card">
+            <h4>2. 選取範圍（Selection）的運作</h4>
+            <p>當 <code>Start</code> 與 <code>End</code> 位置不相等時，兩者之間的字元就會被高亮選取。當兩者相等時，選取長度為 0，恢復為一般閃爍游標。</p>
+          </div>
+          <div class="concept-card">
+            <h4>3. 「直接輸入即替換」機制</h4>
+            <p>若在有選取文字（Length > 0）的情況下按下任何字母或刪除鍵，系統會<b>先將選取範圍內的文字全部刪除</b>，再將新內容插入該位置。</p>
+          </div>
+          <div class="concept-card">
+            <h4>4. Backspace 與 Delete 的差異</h4>
+            <p><kbd>Backspace</kbd> 刪除游標<b>左側</b>字元；<kbd>Delete</kbd> 刪除游標<b>右側</b>字元。若有選取範圍，兩者的行為皆變為「刪除整個選取區」。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 多題隨堂測驗 -->
+      <div class="card quiz-card">
+        <div class="card-title">
+          <span>🎯 隨堂概念驗證題庫</span>
+          <span id="quizScore" style="font-size:0.85rem; font-weight:normal; color:var(--text-muted);">正確率: 0/0</span>
+        </div>
+
+        <div class="quiz-header">
+          <span id="quizNumber">題目 1 / 4</span>
+          <span id="quizTag" style="background:#e2e8f0; padding:2px 8px; border-radius:12px; font-size:0.8rem;">基礎觀念</span>
+        </div>
+
+        <div class="quiz-progress-bar">
+          <div class="quiz-progress-fill" id="quizProgress"></div>
+        </div>
+
+        <div class="quiz-question" id="quizQuestionText">正在載入題目...</div>
+        
+        <div class="quiz-options" id="quizOptionsContainer">
+          <!-- 動態生成選項 -->
+        </div>
+
+        <div class="quiz-actions">
+          <button class="btn" id="quizSubmitBtn" onclick="checkAnswer()">提交答案</button>
+          <button class="btn btn-outline" id="quizNextBtn" onclick="nextQuestion()" style="display:none;">下一題 ➔</button>
+        </div>
+
+        <div id="quizFeedback" class="feedback-box"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // 預設示範文字
+    const INITIAL_TEXT = "資訊科技課本：文字編輯器依靠「游標」定位。當你選取一段文字時，系統會記錄起始與結束點！";
+
+    // 題庫資料
+    const quizData = [
+      {
+        id: 1,
+        tag: "覆蓋機制",
+        question: "小明在編輯器中輸入了文字「Hello World」，接著按 Ctrl + A 全選後，不小心按下了字母鍵「K」。請問畫面上的內容會變成什麼？",
+        options: [
+          { key: "A", text: "Hello WorldK" },
+          { key: "B", text: "KHello World" },
+          { key: "C", text: "K" },
+          { key: "D", text: "完全沒有變化" }
+        ],
+        answer: "C",
+        explain: "因為 Ctrl+A 會全選所有字元。當有文字被高亮選取（選取長度 > 0）時，按鍵輸入會觸發「覆蓋」機制，系統會先刪除被選取的所有內容，再寫入新按下的字元「K」。"
+      },
+      {
+        id: 2,
+        tag: "刪除方向 (Backspace)",
+        question: "游標目前停在文字「Python」的字母 't' 與 'h' 之間（Py-t|h-on）。若此時按下 Backspace 鍵一次，內容會變成？",
+        options: [
+          { key: "A", text: "Pyhon" },
+          { key: "B", text: "Pyton" },
+          { key: "C", text: "Pyt-on" },
+          { key: "D", text: "Python" }
+        ],
+        answer: "A",
+        explain: "Backspace（退格鍵）的作用是刪除游標『左側』的單一字元。游標位於 t 與 h 之間時，左側字元為 't'，因此 't' 被刪除，剩下 Pyhon。"
+      },
+      {
+        id: 3,
+        tag: "刪除方向 (Delete)",
+        question: "承上題，若游標同樣停在「Python」的字母 't' 與 'h' 之間（Py-t|h-on），但這次改按 Delete 鍵一次，內容會變成？",
+        options: [
+          { key: "A", text: "Pyhon" },
+          { key: "B", text: "Pyton" },
+          { key: "C", text: "Pythn" },
+          { key: "D", text: "Pytho" }
+        ],
+        answer: "B",
+        explain: "Delete（刪除鍵）的作用與 Backspace 相反，它會刪除游標『右側』的單一字元。游標右側為 'h'，因此 'h' 被刪除，剩下 Pyton。"
+      },
+      {
+        id: 4,
+        tag: "選取快捷鍵",
+        question: "若想要從當前游標位置向右『擴充選取』3 個字元，應該結合哪一個組合鍵？",
+        options: [
+          { key: "A", text: "Ctrl + 向右方向鍵 (➔)" },
+          { key: "B", text: "Shift + 向右方向鍵 (➔)" },
+          { key: "C", text: "Alt + 向右方向鍵 (➔)" },
+          { key: "D", text: "Tab + 向右方向鍵 (➔)" }
+        ],
+        answer: "B",
+        explain: "在文字編輯器中，按住 Shift 配合方向鍵可以逐字擴充或縮減選取範圍；若只按 Ctrl + 方向鍵則是以『單字/詞彙』為單位移動游標，不會產生選取。"
+      },
+      {
+        id: 5,
+        tag: "游標索引",
+        question: "在一段長度為 10 個字元的文字中，若將游標移到『最開頭』，請問系統中的 selectionStart 與 selectionEnd 數值分別是多少？",
+        options: [
+          { key: "A", text: "selectionStart: 1, selectionEnd: 1" },
+          { key: "B", text: "selectionStart: 0, selectionEnd: 0" },
+          { key: "C", text: "selectionStart: 0, selectionEnd: 10" },
+          { key: "D", text: "selectionStart: -1, selectionEnd: -1" }
+        ],
+        answer: "B",
+        explain: "程式與作業系統中的文字索引是從 0 開始計算的。最開頭位置的索引值為 0。當沒有選取任何文字時，起點與終點相等，皆為 0。"
+      },
+      {
+        id: 6,
+        tag: "行首與行尾控制",
+        question: "在單行文字編輯中，若游標目前在句子正中央，想要一口氣『選取從游標位置到該行最末端』的所有文字，最高效的組合鍵為何？",
+        options: [
+          { key: "A", text: "Ctrl + End" },
+          { key: "B", text: "Shift + Home" },
+          { key: "C", text: "Shift + End" },
+          { key: "D", text: "Alt + End" }
+        ],
+        answer: "C",
+        explain: "End 鍵可將游標直接移動到該行最末端；加上 Shift 鍵（Shift + End）則會保留原本的起點，將選取範圍直接延伸至行尾。"
+      },
+      {
+        id: 7,
+        tag: "選取區刪除行為",
+        question: "當你已經用滑鼠或 Shift 鍵選取了「資訊科技」四個字（selectionStart: 0, selectionEnd: 4），此時按下 Backspace 與按下 Delete 鍵的結果有何不同？",
+        options: [
+          { key: "A", text: "Backspace 刪除「技」，Delete 刪除「資」" },
+          { key: "B", text: "兩者結果完全相同，都會將「資訊科技」四個字整段刪除" },
+          { key: "C", text: "Backspace 會清除全部，Delete 沒有反應" },
+          { key: "D", text: "Backspace 會取消選取，Delete 才會刪除" }
+        ],
+        answer: "B",
+        explain: "當選取長度（Length）大於 0 時，無論按下 Backspace 還是 Delete，系統的邏輯都是「刪除當前整個選取範圍」，兩者執行結果完全一致。"
+      },
+      {
+        id: 8,
+        tag: "字數與索引計算",
+        question: "若編輯器顯示 selectionStart 為 5，selectionEnd 為 12，請問目前反白選取的文字總共有幾個字元？",
+        options: [
+          { key: "A", text: "6 個字元" },
+          { key: "B", text: "7 個字元" },
+          { key: "C", text: "8 個字元" },
+          { key: "D", text: "17 個字元" }
+        ],
+        answer: "B",
+        explain: "選取長度公式為：selectionEnd - selectionStart。代入數值 12 - 5 = 7，代表剛好框選了索引 5 到索引 11 共 7 個字元。"
+      }
+    ];
+
+    let currentQuizIndex = 0;
+    let score = 0;
+    let answeredQuestions = new Set();
+
+    // 儲存當前被按下的按鍵
+    const activeKeys = new Set();
+
+    // 安全取得 DOM 元素的輔助函式
+    function getDomElements() {
+      return {
+        editor: document.getElementById('editor'),
+        valStart: document.getElementById('valStart'),
+        valEnd: document.getElementById('valEnd'),
+        valLength: document.getElementById('valLength'),
+        selectionPreview: document.getElementById('selectionPreview'),
+        keyDisplay: document.getElementById('keyDisplay')
+      };
+    }
+
+    // 更新選取數據與預覽
+    function updateSelectionData() {
+      const els = getDomElements();
+      if (!els.editor || !els.valStart || !els.valEnd || !els.valLength || !els.selectionPreview) {
+        return; // 防護機制，確保 DOM 載入完畢
+      }
+
+      const start = els.editor.selectionStart || 0;
+      const end = els.editor.selectionEnd || 0;
+      const text = els.editor.value || "";
+      const selectedText = text.substring(start, end);
+      const length = end - start;
+
+      els.valStart.textContent = start;
+      els.valEnd.textContent = end;
+      els.valLength.textContent = length;
+
+      if (length > 0) {
+        const before = escapeHtml(text.substring(0, start));
+        const highlighted = escapeHtml(selectedText);
+        const after = escapeHtml(text.substring(end));
+        els.selectionPreview.innerHTML = `${before}<span class="highlight-text">${highlighted}</span>${after}`;
+      } else {
+        if (text.length === 0) {
+          els.selectionPreview.innerHTML = '<span style="color:#94a3b8;">（編輯器目前為空白）</span>';
+        } else {
+          const before = escapeHtml(text.substring(0, start));
+          const after = escapeHtml(text.substring(start));
+          els.selectionPreview.innerHTML = `${before}<span style="border-left: 2px solid #2563eb; margin: 0 1px; animation: blink 1s infinite;"></span>${after}`;
+        }
+      }
+    }
+
+    // HTML 特殊字元轉義保護
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // 重設功能
+    function resetDemo() {
+      const els = getDomElements();
+      if (els.editor) {
+        els.editor.value = INITIAL_TEXT;
+        els.editor.focus();
+        els.editor.setSelectionRange(0, 0);
+      }
+      updateSelectionData();
+    }
+
+    // 快速載入情境文字
+    function loadPreset(text) {
+      const els = getDomElements();
+      if (els.editor) {
+        els.editor.value = text;
+        els.editor.focus();
+        els.editor.setSelectionRange(0, 0);
+      }
+      updateSelectionData();
+    }
+
+    // 按鍵狀態顯示更新
+    function updateKeyMonitor() {
+      const els = getDomElements();
+      if (!els.keyDisplay) return;
+
+      els.keyDisplay.innerHTML = '';
+      if (activeKeys.size === 0) {
+        els.keyDisplay.innerHTML = '<span style="color: #64748b; font-size: 0.85rem;">等待鍵盤輸入...</span>';
+        return;
+      }
+      activeKeys.forEach(key => {
+        const badge = document.createElement('span');
+        badge.className = 'key-badge';
+        badge.textContent = key;
+        els.keyDisplay.appendChild(badge);
+      });
+    }
+
+    // 渲染練習題
+    function renderQuestion(index) {
+      const q = quizData[index];
+      document.getElementById('quizNumber').textContent = `題目 ${index + 1} / ${quizData.length}`;
+      document.getElementById('quizTag').textContent = q.tag;
+      document.getElementById('quizQuestionText').textContent = q.question;
+      
+      const progressPercent = ((index + 1) / quizData.length) * 100;
+      document.getElementById('quizProgress').style.width = `${progressPercent}%`;
+
+      const optionsContainer = document.getElementById('quizOptionsContainer');
+      optionsContainer.innerHTML = '';
+
+      q.options.forEach(opt => {
+        const label = document.createElement('label');
+        label.className = 'quiz-option';
+        label.dataset.key = opt.key;
+        label.innerHTML = `
+          <input type="radio" name="quiz" value="${opt.key}">
+          <span><strong>${opt.key})</strong> ${escapeHtml(opt.text)}</span>
+        `;
+        optionsContainer.appendChild(label);
+      });
+
+      // 重設按鈕與反饋框
+      document.getElementById('quizSubmitBtn').style.display = 'inline-flex';
+      document.getElementById('quizNextBtn').style.display = 'none';
+      const feedback = document.getElementById('quizFeedback');
+      feedback.className = 'feedback-box';
+      feedback.style.display = 'none';
+    }
+
+    // 檢查隨堂測驗答案
+    function checkAnswer() {
+      const selected = document.querySelector('input[name="quiz"]:checked');
+      const feedback = document.getElementById('quizFeedback');
+
+      if (!selected) {
+        feedback.className = 'feedback-box incorrect';
+        feedback.innerHTML = `<div class="fb-status">⚠️ 請先選擇一個選項再提交答案！</div>`;
+        feedback.style.display = 'block';
+        return;
+      }
+
+      const q = quizData[currentQuizIndex];
+      const correctOptionObj = q.options.find(opt => opt.key === q.answer);
+      const correctAnswerText = correctOptionObj ? `${correctOptionObj.key}) ${correctOptionObj.text}` : q.answer;
+      const isCorrect = selected.value === q.answer;
+
+      // 鎖定選項並標示對錯顏色
+      document.querySelectorAll('.quiz-option').forEach(label => {
+        const input = label.querySelector('input');
+        input.disabled = true;
+        if (label.dataset.key === q.answer) {
+          label.classList.add('opt-correct');
+        } else if (label.dataset.key === selected.value && !isCorrect) {
+          label.classList.add('opt-wrong');
+        }
+      });
+
+      if (!answeredQuestions.has(currentQuizIndex)) {
+        answeredQuestions.add(currentQuizIndex);
+        if (isCorrect) score++;
+        document.getElementById('quizScore').textContent = `正確率: ${score}/${answeredQuestions.size}`;
+      }
+
+      // 結構化回饋 HTML 模板
+      const statusHeader = isCorrect 
+        ? `<div class="fb-status">✅ 回答正確！觀念非常清晰</div>` 
+        : `<div class="fb-status">❌ 回答錯誤，請參考下方正確答案與解析</div>`;
+
+      const structuredBody = `
+        ${statusHeader}
+        <div class="fb-answer-box">
+          <span class="fb-label fb-label-ans">【正確答案】</span>
+          <strong>${escapeHtml(correctAnswerText)}</strong>
+        </div>
+        <div class="fb-explain-box">
+          <span class="fb-label fb-label-exp">【概念解析】</span>
+          <span>${q.explain}</span>
+        </div>
+      `;
+
+      feedback.className = `feedback-box ${isCorrect ? 'correct' : 'incorrect'}`;
+      feedback.innerHTML = structuredBody;
+      feedback.style.display = 'block';
+
+      document.getElementById('quizSubmitBtn').style.display = 'none';
+      if (currentQuizIndex < quizData.length - 1) {
+        document.getElementById('quizNextBtn').style.display = 'inline-flex';
+      } else {
+        const percentage = Math.round((score / quizData.length) * 100);
+        let comment = percentage === 100 ? "太厲害了！全數通關，完全掌握鍵盤游標操作！" :
+                      percentage >= 75 ? "表現優秀！大部分的快捷鍵觀念都已經熟練了。" :
+                      "建議搭配上方的「實作實驗室」實際操作體驗後再挑戰一次！";
+
+        feedback.innerHTML += `
+          <div class="quiz-summary-card">
+            <div style="font-weight:700; font-size:1.05rem;">🏆 測驗完成！學習成果總結</div>
+            <div class="quiz-summary-score">答對 ${score} / ${quizData.length} 題（${percentage} 分）</div>
+            <div style="font-size:0.9rem; margin-bottom:12px;">${comment}</div>
+            <button class="btn" onclick="restartQuiz()">🔄 重新開始測驗</button>
+          </div>
+        `;
+      }
+    }
+
+    // 重新開始測驗
+    function restartQuiz() {
+      currentQuizIndex = 0;
+      score = 0;
+      answeredQuestions.clear();
+      document.getElementById('quizScore').textContent = `正確率: 0/0`;
+      renderQuestion(0);
+    }
+
+    // 下一題
+    function nextQuestion() {
+      if (currentQuizIndex < quizData.length - 1) {
+        currentQuizIndex++;
+        renderQuestion(currentQuizIndex);
+      }
+    }
+
+    // 初始化事件監聽
+    function initEventListeners() {
+      const els = getDomElements();
+      if (!els.editor) return;
+
+      els.editor.addEventListener('keydown', (e) => {
+        let keyName = e.key;
+        if (keyName === ' ') keyName = 'Space';
+        if (keyName === 'Control') keyName = 'Ctrl';
+        
+        activeKeys.add(keyName);
+        updateKeyMonitor();
+
+        setTimeout(updateSelectionData, 0);
+      });
+
+      els.editor.addEventListener('keyup', (e) => {
+        let keyName = e.key;
+        if (keyName === ' ') keyName = 'Space';
+        if (keyName === 'Control') keyName = 'Ctrl';
+
+        activeKeys.delete(keyName);
+        updateKeyMonitor();
+        updateSelectionData();
+      });
+
+      ['mouseup', 'keyup', 'input', 'focus', 'click'].forEach(evt => {
+        els.editor.addEventListener(evt, updateSelectionData);
+      });
+    }
+
+    // 頁面初次載入
+    window.addEventListener('DOMContentLoaded', () => {
+      initEventListeners();
+      updateSelectionData();
+      renderQuestion(0);
+    });
+  </script>
+</body>
+</html>

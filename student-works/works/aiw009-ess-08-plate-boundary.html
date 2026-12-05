@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高中地球科學：板塊邊界類型與地質現象</title>
+    <style>
+        /* === 全局與基礎樣式 === */
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --accent-color: #38bdf8;
+            --accent-hover: #0284c7;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --success-color: #22c55e;
+            --warning-color: #f59e0b;
+            --error-color: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 16px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            color: var(--accent-color);
+            margin-bottom: 4px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* === 響應式網格版面 (桌面左右，手機上下) === */
+        .app-container {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 868px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* === 卡片組件 === */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--accent-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* === 表單與控制項 === */
+        .control-group {
+            margin-bottom: 18px;
+        }
+
+        .control-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .btn-option {
+            background-color: #0f172a;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            padding: 10px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-option:hover {
+            border-color: var(--accent-color);
+            color: var(--text-main);
+        }
+
+        .btn-option.active {
+            background-color: rgba(56, 189, 248, 0.15);
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+            font-weight: 700;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            background-color: #0f172a;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            outline: none;
+            cursor: pointer;
+        }
+
+        select:focus {
+            border-color: var(--accent-color);
+        }
+
+        .range-slider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            accent-color: var(--accent-color);
+            cursor: pointer;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            user-select: none;
+        }
+
+        .checkbox-label input {
+            accent-color: var(--accent-color);
+            width: 16px;
+            height: 16px;
+        }
+
+        .btn-action {
+            padding: 10px 16px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--accent-color);
+            color: var(--accent-color);
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn-action:hover {
+            background-color: var(--accent-color);
+            color: #0f172a;
+        }
+
+        .btn-full {
+            width: 100%;
+        }
+
+        /* === 提示與操作說明包裝 === */
+        .instruction-box {
+            background-color: rgba(56, 189, 248, 0.08);
+            border-left: 4px solid var(--accent-color);
+            padding: 12px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            margin-bottom: 16px;
+            color: #cbd5e1;
+        }
+
+        /* === 模擬繪圖區域 === */
+        .simulation-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            position: relative;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            min-height: 280px;
+            background-color: #020617;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .info-overlay {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            background-color: rgba(15, 23, 42, 0.8);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .info-tag {
+            font-size: 0.85rem;
+        }
+
+        .info-tag strong {
+            color: var(--accent-color);
+        }
+
+        /* === 下方學習區與題目區 === */
+        .bottom-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .explanation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .explanation-item {
+            background-color: rgba(15, 23, 42, 0.6);
+            padding: 14px;
+            border-radius: 8px;
+            border-left: 3px solid var(--accent-color);
+        }
+
+        .explanation-item h4 {
+            color: var(--accent-color);
+            margin-bottom: 6px;
+            font-size: 1rem;
+        }
+
+        .explanation-item p {
+            font-size: 0.88rem;
+            color: #cbd5e1;
+        }
+
+        /* === 測驗題樣式 === */
+        .quiz-header-info {
+            font-size: 0.9rem;
+            color: var(--accent-color);
+            background-color: rgba(56, 189, 248, 0.1);
+            padding: 4px 10px;
+            border-radius: 12px;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+
+        .quiz-container {
+            margin-top: 8px;
+        }
+
+        .quiz-question {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 14px;
+            color: #f8fafc;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .quiz-option {
+            background-color: #0f172a;
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.95rem;
+        }
+
+        .quiz-option:hover {
+            border-color: var(--accent-color);
+        }
+
+        .quiz-option input[type="radio"] {
+            accent-color: var(--accent-color);
+        }
+
+        .quiz-btn-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .feedback-box {
+            display: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            margin-top: 14px;
+            line-height: 1.5;
+        }
+
+        .feedback-box.correct {
+            display: block;
+            background-color: rgba(34, 197, 94, 0.15);
+            border: 1px solid var(--success-color);
+            color: #4ade80;
+        }
+
+        .feedback-box.incorrect {
+            display: block;
+            background-color: rgba(239, 68, 68, 0.15);
+            border: 1px solid var(--error-color);
+            color: #fca5a5;
+        }
+
+        .feedback-box.warning {
+            display: block;
+            background-color: rgba(245, 158, 11, 0.15);
+            border: 1px solid var(--warning-color);
+            color: #fde047;
+        }
+
+        .score-box {
+            text-align: center;
+            padding: 24px;
+            background-color: #0f172a;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .score-box h3 {
+            color: var(--accent-color);
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+
+        .badge {
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 12px;
+            background-color: rgba(255, 255, 255, 0.1);
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>地球科學：板塊邊界類型與地質現象</h1>
+        <p>動態觀察板塊相對運動、岩漿活動、山脈形成與地震深度分布</p>
+    </header>
+
+    <div class="app-container">
+        <!-- 左側操作設定面板 -->
+        <aside class="card">
+            <h2 class="card-title">
+                <div class="card-title-left">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                    操作與控制
+                </div>
+            </h2>
+
+            <div class="instruction-box">
+                💡 <strong>操作說明：</strong>選擇邊界類型，觀察右側剖面的相對運動方向、熱對流方向與產生的地貌構造。
+            </div>
+
+            <!-- 邊界類型選擇 -->
+            <div class="control-group">
+                <label>1. 選擇板塊邊界類型</label>
+                <div class="btn-group">
+                    <button class="btn-option active" onclick="setBoundary('divergent')" id="btn-divergent">
+                        <span>張裂性邊界</span>
+                        <span class="badge">拉張</span>
+                    </button>
+                    <button class="btn-option" onclick="setBoundary('convergent')" id="btn-convergent">
+                        <span>聚合性邊界</span>
+                        <span class="badge">擠壓</span>
+                    </button>
+                    <button class="btn-option" onclick="setBoundary('transform')" id="btn-transform">
+                        <span>錯動性邊界</span>
+                        <span class="badge">平移</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 子類型選擇（僅聚合性顯示） -->
+            <div class="control-group" id="sub-type-group" style="display: none;">
+                <label for="sub-type-select">2. 聚合板塊組合</label>
+                <select id="sub-type-select" onchange="handleSubtypeChange()">
+                    <option value="oceanic-continental">海洋板塊 - 大陸板塊 (如：安地斯山脈)</option>
+                    <option value="oceanic-oceanic">海洋板塊 - 海洋板塊 (如：馬里亞納海溝)</option>
+                    <option value="continental-continental">大陸板塊 - 大陸板塊 (如：喜馬拉雅山)</option>
+                </select>
+            </div>
+
+            <!-- 運動速度調節 -->
+            <div class="control-group">
+                <label for="speed-slider">板塊運動速率: <span id="speed-val">中速</span></label>
+                <div class="range-slider">
+                    <input type="range" id="speed-slider" min="1" max="3" value="2" oninput="updateSpeed()">
+                </div>
+            </div>
+
+            <!-- 輔助標示開關 -->
+            <div class="control-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="show-labels" checked onchange="draw()">
+                    顯示構造標籤與箭頭
+                </label>
+                <label class="checkbox-label" style="margin-top: 6px;">
+                    <input type="checkbox" id="show-earthquakes" checked onchange="draw()">
+                    顯示地震震源位置
+                </label>
+            </div>
+
+            <button class="btn-action btn-full" onclick="resetSimulation()">🔄 重設動畫與設定</button>
+        </aside>
+
+        <!-- 右側即時模擬面板 -->
+        <main class="card simulation-container">
+            <h2 class="card-title">
+                <div class="card-title-left">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
+                    即時剖面與動態模擬
+                </div>
+            </h2>
+
+            <div class="canvas-wrapper" id="canvas-container">
+                <canvas id="simCanvas"></canvas>
+            </div>
+
+            <!-- 地質特徵動態摘要 -->
+            <div class="info-overlay">
+                <div class="info-tag">地應力類型：<strong id="info-stress">張應力 (拉張)</strong></div>
+                <div class="info-tag">典型地形：<strong id="info-landform">中洋脊 / 裂谷</strong></div>
+                <div class="info-tag">火山活動：<strong id="info-volcano">有 (基性玄武岩質)</strong></div>
+                <div class="info-tag">震源深度：<strong id="info-quake">淺層地震</strong></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 下方說明與測試學習區 -->
+    <div class="bottom-section">
+        <!-- 原理解釋卡片 -->
+        <article class="card">
+            <h2 class="card-title">
+                <div class="card-title-left">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                    核心地質原理說明
+                </div>
+            </h2>
+            <div class="explanation-grid">
+                <div class="explanation-item">
+                    <h4>張裂性邊界 (Divergent)</h4>
+                    <p>地幔熱對流上升帶動板塊向兩側拉張分離。常見地形為<strong>中洋脊</strong>或<strong>陸裂谷</strong>。因岩漿上升補給，會形成新海洋地殼，伴隨<strong>淺層地震</strong>與噴發型火山活動。</p>
+                </div>
+                <div class="explanation-item">
+                    <h4>聚合性邊界 (Convergent)</h4>
+                    <p>板塊相互擠壓碰撞。密度較大者（如海板塊）會<strong>隱沒</strong>至地幔，形成<strong>海溝</strong>與<strong>班尼奧夫帶</strong>（淺到深層地震）。若兩大陸板塊碰撞，則無隱沒但會褶皺隆起形成高聳的<strong>褶皺山脈</strong>。</p>
+                </div>
+                <div class="explanation-item">
+                    <h4>錯動性邊界 (Transform)</h4>
+                    <p>板塊兩側發生水平錯動剪切，既不產生新地殼也不銷毀舊地殼。主要發育<strong>轉向斷層</strong>（如聖安德烈斯斷層），火山活動極少，但頻繁發生<strong>淺層地震</strong>。</p>
+                </div>
+            </div>
+        </article>
+
+        <!-- 隨堂驗證測驗 (多題切換) -->
+        <article class="card">
+            <h2 class="card-title">
+                <div class="card-title-left">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+                    概念理解隨堂測驗
+                </div>
+                <div class="quiz-header-info" id="quiz-progress-badge">
+                    第 1 / 5 題
+                </div>
+            </h2>
+
+            <div class="quiz-container" id="quiz-box">
+                <div class="quiz-question" id="quiz-question-text">
+                    <!-- 動態載入題目 -->
+                </div>
+                <div class="quiz-options" id="quiz-options-container">
+                    <!-- 動態載入選項 -->
+                </div>
+                <div class="quiz-btn-row">
+                    <button class="btn-action" id="btn-submit-quiz" onclick="checkQuiz()">提交答案</button>
+                    <button class="btn-action" id="btn-next-quiz" style="display: none; background-color: var(--accent-color); color: #0f172a;" onclick="nextQuestion()">下一題 ➔</button>
+                </div>
+
+                <div id="quiz-feedback" class="feedback-box"></div>
+            </div>
+        </article>
+    </div>
+
+    <script>
+        // === 全局狀態變數 ===
+        let currentBoundary = 'divergent'; // divergent, convergent, transform
+        let currentSubtype = 'oceanic-continental'; // oceanic-continental, oceanic-oceanic, continental-continental
+        let animSpeed = 2; // 1: slow, 2: normal, 3: fast
+        let tick = 0;
+
+        // Canvas DOM & Context
+        const canvas = document.getElementById('simCanvas');
+        const ctx = canvas.getContext('2d');
+        const container = document.getElementById('canvas-container');
+
+        // === 題庫資料 (5題) ===
+        const quizBank = [
+            {
+                question: "1. 當「海洋板塊」與「大陸板塊」在聚合性邊界相遇時，為什麼是海洋板塊發生隱沒？",
+                options: [
+                    { key: "A", text: "A. 因為海洋板塊的厚度較厚，重力較大" },
+                    { key: "B", text: "B. 因為海洋板塊主要由玄武岩構成，密度比主要為花崗岩質的大陸板塊大" },
+                    { key: "C", text: "C. 因為大陸板塊移動速度快，推擠海洋板塊向下" },
+                    { key: "D", text: "D. 因為海洋上方的海水重量將海洋板塊向下壓入軟流圈" }
+                ],
+                answer: "B",
+                explanation: "海洋板塊主要由密度較大的玄武岩組成（約 3.0 g/cm³），而大陸板塊主要由密度較小的花崗岩質組成（約 2.7 g/cm³）。當兩者碰撞時，密度較大者會隱沒入軟流圈。"
+            },
+            {
+                question: "2. 在「大陸板塊」與「大陸板塊」碰撞的聚合性邊界（如喜馬拉雅山脈），通常具有下列何種特徵？",
+                options: [
+                    { key: "A", text: "A. 發育深達數百公里的海溝" },
+                    { key: "B", text: "B. 頻繁且強烈的劇烈火山噴發活動" },
+                    { key: "C", text: "C. 兩側板塊密度相近均不隱沒，形成高聳褶皺山脈" },
+                    { key: "D", text: "D. 產生新的海洋地殼與裂谷" }
+                ],
+                answer: "C",
+                explanation: "兩大陸板塊密度皆較小且相近，碰撞時無法輕易隱沒入軟流圈，因強烈擠壓致使地層褶皺隆起，形成高山脈；由於缺乏板塊隱沒帶熔融岩漿上升，故火山活動極為少見。"
+            },
+            {
+                question: "3. 關於「張裂性邊界」（如中洋脊）的地質特徵描述，下列何者正確？",
+                options: [
+                    { key: "A", text: "A. 板塊受到擠壓形成向斜與背斜" },
+                    { key: "B", text: "B. 地幔熱對流上升，帶動板塊拉張並產生新地殼" },
+                    { key: "C", text: "C. 常出現深達 600 公里的深層地震" },
+                    { key: "D", text: "D. 屬於銷毀舊地殼的板塊邊界" }
+                ],
+                answer: "B",
+                explanation: "張裂性邊界由地幔熱對流上升引發拉張應力，岩漿湧出冷卻形成新地殼（如中洋脊），震源深度普遍較淺（集中於脊軸附近）。"
+            },
+            {
+                question: "4. 下列哪一種板塊邊界類型「既不產生新地殼，也不銷毀舊地殼」？",
+                options: [
+                    { key: "A", text: "A. 聚合性邊界（海洋-大陸）" },
+                    { key: "B", text: "B. 張裂性邊界（陸裂谷）" },
+                    { key: "C", text: "C. 錯動性邊界（轉向斷層）" },
+                    { key: "D", text: "D. 聚合性邊界（海洋-海洋）" }
+                ],
+                answer: "C",
+                explanation: "錯動性邊界（轉向斷層）係由板塊兩側水平滑移剪切而成，無地殼的張裂新建或隱沒消融，故稱為守恆型邊界。"
+            },
+            {
+                question: "5. 在板塊隱沒帶（如海洋-海洋聚合），震源深度從海溝向火山島弧方向呈現由淺變深的規律分布，這個地震帶稱作什麼？",
+                options: [
+                    { key: "A", text: "A. 環太平洋火山帶" },
+                    { key: "B", text: "B. 班尼奧夫帶 (Benioff zone)" },
+                    { key: "C", text: "C. 聖安德烈斯斷層帶" },
+                    { key: "D", text: "D. 莫氏不連續面" }
+                ],
+                answer: "B",
+                explanation: "隱沒的海洋板塊傾斜進入軟流圈，沿著板塊隱沒面發生的地震深度會隨距離海溝越遠而越深，此地震面稱為「班尼奧夫帶」。"
+            }
+        ];
+
+        let currentQuizIndex = 0;
+        let score = 0;
+        let answeredCurrent = false;
+
+        // === 自動適應 Canvas 解析度 ===
+        function resizeCanvas() {
+            const rect = container.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+        }
+
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            draw();
+        });
+
+        // === 切換邊界類型 ===
+        function setBoundary(type) {
+            currentBoundary = type;
+            
+            // 更新 UI 按鈕狀態
+            document.querySelectorAll('.btn-option').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`btn-${type}`).classList.add('active');
+
+            // 顯示/隱藏子選項
+            const subTypeGroup = document.getElementById('sub-type-group');
+            if (type === 'convergent') {
+                subTypeGroup.style.display = 'block';
+            } else {
+                subTypeGroup.style.display = 'none';
+            }
+
+            updateInfoText();
+            draw();
+        }
+
+        function handleSubtypeChange() {
+            currentSubtype = document.getElementById('sub-type-select').value;
+            updateInfoText();
+            draw();
+        }
+
+        function updateSpeed() {
+            animSpeed = parseInt(document.getElementById('speed-slider').value);
+            const speedMap = {1: '慢速', 2: '中速', 3: '快速'};
+            document.getElementById('speed-val').innerText = speedMap[animSpeed];
+        }
+
+        // === 更新文字資訊面板 ===
+        function updateInfoText() {
+            const infoStress = document.getElementById('info-stress');
+            const infoLandform = document.getElementById('info-landform');
+            const infoVolcano = document.getElementById('info-volcano');
+            const infoQuake = document.getElementById('info-quake');
+
+            if (currentBoundary === 'divergent') {
+                infoStress.innerText = '張應力 (拉張)';
+                infoLandform.innerText = '中洋脊 / 裂谷';
+                infoVolcano.innerText = '有 (噴發平緩，玄武岩質)';
+                infoQuake.innerText = '淺層地震 (集中於脊軸)';
+            } else if (currentBoundary === 'transform') {
+                infoStress.innerText = '剪應力 (平移錯動)';
+                infoLandform.innerText = '轉向斷層 / 斷層崖';
+                infoVolcano.innerText = '無或極罕見';
+                infoQuake.innerText = '淺層地震';
+            } else if (currentBoundary === 'convergent') {
+                infoStress.innerText = '壓應力 (擠壓)';
+                if (currentSubtype === 'oceanic-continental') {
+                    infoLandform.innerText = '海溝 + 安地斯型火山弧 / 山脈';
+                    infoVolcano.innerText = '有 (劇烈噴發，安山岩質)';
+                    infoQuake.innerText = '淺層至深層地震 (班尼奧夫帶)';
+                } else if (currentSubtype === 'oceanic-oceanic') {
+                    infoLandform.innerText = '海溝 + 島弧 (如日本列島)';
+                    infoVolcano.innerText = '有 (島弧火山活動)';
+                    infoQuake.innerText = '淺層至深層地震';
+                } else if (currentSubtype === 'continental-continental') {
+                    infoLandform.innerText = '高聳褶皺山脈 (如喜馬拉雅山)';
+                    infoVolcano.innerText = '無 (岩漿難以噴出地表)';
+                    infoQuake.innerText = '淺層至中層地震 (無班尼奧夫帶)';
+                }
+            }
+        }
+
+        // === 重設動畫與模擬設定 ===
+        function resetSimulation() {
+            setBoundary('divergent');
+            document.getElementById('speed-slider').value = 2;
+            updateSpeed();
+            document.getElementById('sub-type-select').value = 'oceanic-continental';
+            document.getElementById('show-labels').checked = true;
+            document.getElementById('show-earthquakes').checked = true;
+            tick = 0;
+        }
+
+        // === 測驗系統邏輯 ===
+        function loadQuiz(index) {
+            answeredCurrent = false;
+            const qData = quizBank[index];
+            document.getElementById('quiz-progress-badge').innerText = `第 ${index + 1} / ${quizBank.length} 題`;
+            document.getElementById('quiz-question-text').innerText = qData.question;
+            
+            const optionsContainer = document.getElementById('quiz-options-container');
+            optionsContainer.innerHTML = '';
+            
+            qData.options.forEach(opt => {
+                const label = document.createElement('label');
+                label.className = 'quiz-option';
+                label.innerHTML = `
+                    <input type="radio" name="quiz" value="${opt.key}">
+                    ${opt.text}
+                `;
+                optionsContainer.appendChild(label);
+            });
+
+            // 隱藏回饋與「下一題」按鈕
+            const feedback = document.getElementById('quiz-feedback');
+            feedback.className = 'feedback-box';
+            feedback.style.display = 'none';
+
+            document.getElementById('btn-submit-quiz').style.display = 'inline-block';
+            document.getElementById('btn-next-quiz').style.display = 'none';
+        }
+
+        function checkQuiz() {
+            if (answeredCurrent) return;
+
+            const selected = document.querySelector('input[name="quiz"]:checked');
+            const feedback = document.getElementById('quiz-feedback');
+
+            if (!selected) {
+                feedback.className = 'feedback-box warning';
+                feedback.innerHTML = '⚠️ 請先選擇一個選項再提交作答！';
+                feedback.style.display = 'block';
+                return;
+            }
+
+            answeredCurrent = true;
+            const currentQ = quizBank[currentQuizIndex];
+            const isCorrect = selected.value === currentQ.answer;
+
+            // 停用所有選項輸入，防止重複點選
+            const radioButtons = document.querySelectorAll('input[name="quiz"]');
+            radioButtons.forEach(rb => rb.disabled = true);
+
+            // 立刻顯示答案與詳細解答
+            if (isCorrect) {
+                score++;
+                feedback.className = 'feedback-box correct';
+                feedback.innerHTML = `✅ <strong>回答正確！</strong><br><strong>正確答案：(${currentQ.answer})</strong><br><br>💡 <strong>詳細解析：</strong><br>${currentQ.explanation}`;
+            } else {
+                feedback.className = 'feedback-box incorrect';
+                feedback.innerHTML = `❌ <strong>回答錯誤！</strong><br>你的選擇：(${selected.value})｜<strong>正確答案：(${currentQ.answer})</strong><br><br>💡 <strong>詳細解析：</strong><br>${currentQ.explanation}`;
+            }
+
+            // 顯示即時詳解
+            feedback.style.display = 'block';
+
+            // 切換按鈕狀態：隱藏「提交答案」，顯示「下一題」
+            document.getElementById('btn-submit-quiz').style.display = 'none';
+            document.getElementById('btn-next-quiz').style.display = 'inline-block';
+            
+            if (currentQuizIndex === quizBank.length - 1) {
+                document.getElementById('btn-next-quiz').innerText = '查看總結成績 🏆';
+            } else {
+                document.getElementById('btn-next-quiz').innerText = '下一題 ➔';
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuizIndex < quizBank.length - 1) {
+                currentQuizIndex++;
+                loadQuiz(currentQuizIndex);
+            } else {
+                showQuizSummary();
+            }
+        }
+
+        function showQuizSummary() {
+            const quizBox = document.getElementById('quiz-box');
+            document.getElementById('quiz-progress-badge').innerText = '測驗完成';
+            
+            const percentage = Math.round((score / quizBank.length) * 100);
+            let comment = '';
+            if (percentage === 100) comment = '太厲害了！你完全掌握了板塊邊界的觀念！🎯';
+            else if (percentage >= 60) comment = '做得好！大部份觀念都相當清晰，可以複習錯題再接再厲！👍';
+            else comment = '加油！建議對照上方操作動畫與說明，再挑戰一次！💪';
+
+            quizBox.innerHTML = `
+                <div class="score-box">
+                    <h3>測驗得分：${score} / ${quizBank.length} (${percentage}分)</h3>
+                    <p style="margin-bottom: 16px; color: #cbd5e1;">${comment}</p>
+                    <button class="btn-action" onclick="restartQuiz()" style="background-color: var(--accent-color); color: #0f172a;">🔄 重新挑戰全套題目</button>
+                </div>
+            `;
+        }
+
+        function restartQuiz() {
+            currentQuizIndex = 0;
+            score = 0;
+            const quizBox = document.getElementById('quiz-box');
+            quizBox.innerHTML = `
+                <div class="quiz-question" id="quiz-question-text"></div>
+                <div class="quiz-options" id="quiz-options-container"></div>
+                <div class="quiz-btn-row">
+                    <button class="btn-action" id="btn-submit-quiz" onclick="checkQuiz()">提交答案</button>
+                    <button class="btn-action" id="btn-next-quiz" style="display: none; background-color: var(--accent-color); color: #0f172a;" onclick="nextQuestion()">下一題 ➔</button>
+                </div>
+                <div id="quiz-feedback" class="feedback-box"></div>
+            `;
+            loadQuiz(0);
+        }
+
+        // === Canvas 繪圖主邏輯 ===
+        function draw() {
+            const w = canvas.width;
+            const h = canvas.height;
+
+            // 清空畫布
+            ctx.clearRect(0, 0, w, h);
+
+            // 背景天空與海洋
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, w, h);
+
+            const showLabels = document.getElementById('show-labels').checked;
+            const showQuakes = document.getElementById('show-earthquakes').checked;
+
+            if (currentBoundary === 'divergent') {
+                drawDivergent(w, h, showLabels, showQuakes);
+            } else if (currentBoundary === 'convergent') {
+                drawConvergent(w, h, showLabels, showQuakes);
+            } else if (currentBoundary === 'transform') {
+                drawTransform(w, h, showLabels, showQuakes);
+            }
+        }
+
+        // --- 1. 張裂性邊界繪製 ---
+        function drawDivergent(w, h, showLabels, showQuakes) {
+            const seaLevel = h * 0.3;
+            const mantleY = h * 0.55;
+
+            // 繪製海洋水體
+            ctx.fillStyle = 'rgba(14, 116, 144, 0.4)';
+            ctx.fillRect(0, seaLevel, w, mantleY - seaLevel);
+
+            // 地幔 (軟流圈)
+            ctx.fillStyle = '#451a03';
+            ctx.fillRect(0, mantleY, w, h - mantleY);
+
+            // 軟流圈對流熱流 (動畫箭頭/線條)
+            ctx.strokeStyle = '#f97316';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([6, 6]);
+            
+            // 左對流
+            ctx.beginPath();
+            ctx.arc(w * 0.35, mantleY + 50, 30, Math.PI, 1.5 * Math.PI, false);
+            ctx.stroke();
+
+            // 右對流
+            ctx.beginPath();
+            ctx.arc(w * 0.65, mantleY + 50, 30, 0, -0.5 * Math.PI, true);
+            ctx.stroke();
+            ctx.setLineDash([]); // 恢復實線
+
+            // 左海洋板塊
+            ctx.fillStyle = '#334155';
+            ctx.beginPath();
+            ctx.moveTo(0, seaLevel + 40);
+            ctx.lineTo(w * 0.48, mantleY - 10);
+            ctx.lineTo(w * 0.48, mantleY);
+            ctx.lineTo(0, mantleY);
+            ctx.fill();
+
+            // 右海洋板塊
+            ctx.fillStyle = '#334155';
+            ctx.beginPath();
+            ctx.moveTo(w, seaLevel + 40);
+            ctx.lineTo(w * 0.52, mantleY - 10);
+            ctx.lineTo(w * 0.52, mantleY);
+            ctx.lineTo(w, mantleY);
+            ctx.fill();
+
+            // 上升岩漿與新地殼
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.moveTo(w * 0.47, mantleY + 40);
+            ctx.lineTo(w * 0.5, mantleY - 20 - (Math.sin(tick * 0.1) * 3));
+            ctx.lineTo(w * 0.53, mantleY + 40);
+            ctx.fill();
+
+            // 運動箭頭
+            drawArrow(w * 0.35, mantleY - 25, -25, 0, '#38bdf8');
+            drawArrow(w * 0.65, mantleY - 25, 25, 0, '#38bdf8');
+
+            // 地震位置 (張裂中央淺層)
+            if (showQuakes) {
+                drawStar(w * 0.5, mantleY - 10, '#facc15');
+                drawStar(w * 0.48, mantleY - 5, '#facc15');
+                drawStar(w * 0.52, mantleY - 5, '#facc15');
+            }
+
+            // 構造標籤
+            if (showLabels) {
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '13px sans-serif';
+                ctx.fillText('海洋水層', 20, seaLevel + 20);
+                ctx.fillText('中洋脊軸裂谷', w * 0.5 - 40, seaLevel + 30);
+                ctx.fillText('海洋地殼 (拉張中)', w * 0.15, mantleY - 15);
+                ctx.fillText('地幔熱對流上升', w * 0.5 - 45, mantleY + 70);
+            }
+        }
+
+        // --- 2. 聚合性邊界繪製 ---
+        function drawConvergent(w, h, showLabels, showQuakes) {
+            const mantleY = h * 0.5;
+
+            // 背景地幔
+            ctx.fillStyle = '#3a1507';
+            ctx.fillRect(0, mantleY, w, h - mantleY);
+
+            if (currentSubtype === 'oceanic-continental') {
+                // 海海水體
+                ctx.fillStyle = 'rgba(14, 116, 144, 0.4)';
+                ctx.fillRect(0, h * 0.25, w * 0.55, mantleY - h * 0.25);
+
+                // 隱沒海洋板塊
+                ctx.fillStyle = '#475569';
+                ctx.beginPath();
+                ctx.moveTo(0, mantleY - 15);
+                ctx.lineTo(w * 0.45, mantleY - 15);
+                ctx.lineTo(w * 0.75, h - 10);
+                ctx.lineTo(w * 0.68, h - 10);
+                ctx.lineTo(w * 0.38, mantleY + 15);
+                ctx.lineTo(0, mantleY + 15);
+                ctx.fill();
+
+                // 大陸板塊 (帶火山)
+                ctx.fillStyle = '#78350f';
+                ctx.beginPath();
+                ctx.moveTo(w * 0.48, mantleY - 15);
+                ctx.lineTo(w * 0.55, mantleY - 40);
+                ctx.lineTo(w * 0.65, mantleY - 90);
+                ctx.lineTo(w * 0.72, mantleY - 50);
+                ctx.lineTo(w, mantleY - 50);
+                ctx.lineTo(w, mantleY + 30);
+                ctx.lineTo(w * 0.48, mantleY + 15);
+                ctx.fill();
+
+                // 岩漿房與噴發
+                ctx.fillStyle = '#ef4444';
+                ctx.beginPath();
+                ctx.arc(w * 0.65, mantleY - 30, 12, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(239, 68, 68, 0.7)';
+                ctx.beginPath();
+                ctx.moveTo(w * 0.64, mantleY - 85);
+                ctx.lineTo(w * 0.66, mantleY - 85);
+                ctx.lineTo(w * 0.68 + Math.sin(tick * 0.2) * 4, mantleY - 110);
+                ctx.lineTo(w * 0.62 - Math.sin(tick * 0.2) * 4, mantleY - 110);
+                ctx.fill();
+
+                // 運動箭頭
+                drawArrow(w * 0.2, mantleY - 30, 25, 0, '#38bdf8');
+                drawArrow(w * 0.85, mantleY - 65, -25, 0, '#38bdf8');
+
+                // 地震 (班尼奧夫帶)
+                if (showQuakes) {
+                    drawStar(w * 0.46, mantleY - 10, '#facc15');
+                    drawStar(w * 0.54, mantleY + 25, '#facc15');
+                    drawStar(w * 0.62, mantleY + 65, '#facc15');
+                    drawStar(w * 0.70, mantleY + 105, '#facc15');
+                }
+
+                if (showLabels) {
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.font = '13px sans-serif';
+                    ctx.fillText('海溝', w * 0.42, mantleY - 25);
+                    ctx.fillText('火山弧 / 陸緣山脈', w * 0.60, mantleY - 100);
+                    ctx.fillText('海洋板塊 (隱沒)', w * 0.15, mantleY + 5);
+                    ctx.fillText('大陸板塊', w * 0.8, mantleY - 30);
+                    ctx.fillText('班尼奧夫帶 (地震面)', w * 0.68, h - 35);
+                }
+
+            } else if (currentSubtype === 'oceanic-oceanic') {
+                ctx.fillStyle = 'rgba(14, 116, 144, 0.4)';
+                ctx.fillRect(0, h * 0.2, w, mantleY - h * 0.2);
+
+                ctx.fillStyle = '#334155';
+                ctx.beginPath();
+                ctx.moveTo(0, mantleY - 10);
+                ctx.lineTo(w * 0.45, mantleY - 10);
+                ctx.lineTo(w * 0.72, h - 10);
+                ctx.lineTo(w * 0.65, h - 10);
+                ctx.lineTo(w * 0.38, mantleY + 15);
+                ctx.lineTo(0, mantleY + 15);
+                ctx.fill();
+
+                ctx.fillStyle = '#475569';
+                ctx.beginPath();
+                ctx.moveTo(w, mantleY - 10);
+                ctx.lineTo(w * 0.48, mantleY - 10);
+                ctx.lineTo(w * 0.58, mantleY - 35);
+                ctx.lineTo(w * 0.62, mantleY - 10);
+                ctx.lineTo(w, mantleY - 10);
+                ctx.fill();
+
+                if (showQuakes) {
+                    drawStar(w * 0.45, mantleY - 5, '#facc15');
+                    drawStar(w * 0.52, mantleY + 30, '#facc15');
+                    drawStar(w * 0.60, mantleY + 70, '#facc15');
+                }
+
+                if (showLabels) {
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.font = '13px sans-serif';
+                    ctx.fillText('海溝', w * 0.41, mantleY - 20);
+                    ctx.fillText('火山島弧', w * 0.55, mantleY - 45);
+                }
+
+            } else if (currentSubtype === 'continental-continental') {
+                ctx.fillStyle = '#78350f';
+                ctx.beginPath();
+                ctx.moveTo(0, mantleY - 30);
+                ctx.lineTo(w * 0.4, mantleY - 30);
+                ctx.lineTo(w * 0.48, mantleY - 110);
+                ctx.lineTo(w * 0.5, mantleY - 120);
+                ctx.lineTo(w * 0.52, mantleY - 100);
+                ctx.lineTo(w * 0.6, mantleY - 30);
+                ctx.lineTo(w, mantleY - 30);
+                ctx.lineTo(w, mantleY + 50);
+                ctx.lineTo(0, mantleY + 50);
+                ctx.fill();
+
+                ctx.strokeStyle = '#b45309';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(w * 0.2, mantleY - 10);
+                ctx.bezierCurveTo(w * 0.35, mantleY - 60, w * 0.45, mantleY - 100, w * 0.5, mantleY - 90);
+                ctx.bezierCurveTo(w * 0.55, mantleY - 100, w * 0.65, mantleY - 60, w * 0.8, mantleY - 10);
+                ctx.stroke();
+
+                drawArrow(w * 0.25, mantleY - 50, 30, 0, '#38bdf8');
+                drawArrow(w * 0.75, mantleY - 50, -30, 0, '#38bdf8');
+
+                if (showQuakes) {
+                    drawStar(w * 0.48, mantleY - 40, '#facc15');
+                    drawStar(w * 0.52, mantleY - 20, '#facc15');
+                    drawStar(w * 0.50, mantleY + 10, '#facc15');
+                }
+
+                if (showLabels) {
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.font = '13px sans-serif';
+                    ctx.fillText('高聳褶皺山脈 (如喜馬拉雅山)', w * 0.36, mantleY - 130);
+                    ctx.fillText('廣泛淺~中層地震區', w * 0.41, mantleY + 30);
+                }
+            }
+        }
+
+        // --- 3. 錯動性邊界繪製 (鳥瞰圖/俯視角) ---
+        function drawTransform(w, h, showLabels, showQuakes) {
+            const midY = h * 0.5;
+
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(0, 0, w, h);
+
+            const topOffset = (tick * animSpeed) % 40;
+            ctx.fillStyle = '#334155';
+            ctx.fillRect(0, 0, w, midY - 2);
+
+            ctx.fillStyle = '#475569';
+            ctx.fillRect(0, midY + 2, w, h - midY);
+
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, midY);
+            ctx.lineTo(w, midY);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 4;
+            
+            ctx.beginPath();
+            ctx.moveTo(w * 0.3 + topOffset, 20);
+            ctx.lineTo(w * 0.4 + topOffset, midY - 2);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(w * 0.4 - topOffset, midY + 2);
+            ctx.lineTo(w * 0.5 - topOffset, h - 20);
+            ctx.stroke();
+
+            drawArrow(w * 0.7, midY - 30, 30, 0, '#38bdf8');
+            drawArrow(w * 0.3, midY + 30, -30, 0, '#38bdf8');
+
+            if (showQuakes) {
+                drawStar(w * 0.4, midY, '#facc15');
+                drawStar(w * 0.6, midY, '#facc15');
+            }
+
+            if (showLabels) {
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '13px sans-serif';
+                ctx.fillText('上板塊往右錯動 ➔', 50, midY - 40);
+                ctx.fillText('⬅ 下板塊往左錯動', w - 180, midY + 50);
+                ctx.fillText('轉向斷層 (剪切帶)', w * 0.42, midY - 8);
+                ctx.fillText('被錯斷的地貌線 (如河流)', w * 0.1, h - 30);
+            }
+        }
+
+        // === 繪圖輔助函式 ===
+        function drawArrow(x, y, dx, dy, color) {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + dx, y + dy);
+            ctx.stroke();
+
+            const angle = Math.atan2(dy, dx);
+            const headLen = 8;
+            ctx.beginPath();
+            ctx.moveTo(x + dx, y + dy);
+            ctx.lineTo(x + dx - headLen * Math.cos(angle - Math.PI / 6), y + dy - headLen * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(x + dx - headLen * Math.cos(angle + Math.PI / 6), y + dy - headLen * Math.sin(angle + Math.PI / 6));
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawStar(cx, cy, color) {
+            ctx.save();
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            for (let i = 0; i < 5; i++) {
+                ctx.lineTo(Math.cos((18 + i * 72) * Math.PI / 180) * 8 + cx, -Math.sin((18 + i * 72) * Math.PI / 180) * 8 + cy);
+                ctx.lineTo(Math.cos((54 + i * 72) * Math.PI / 180) * 3 + cx, -Math.sin((54 + i * 72) * Math.PI / 180) * 3 + cy);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // === 動畫迴圈 ===
+        function animateLoop() {
+            tick++;
+            draw();
+            requestAnimationFrame(animateLoop);
+        }
+
+        // 初始化
+        window.onload = function() {
+            resizeCanvas();
+            updateInfoText();
+            loadQuiz(0);
+            animateLoop();
+        };
+    </script>
+</body>
+</html>

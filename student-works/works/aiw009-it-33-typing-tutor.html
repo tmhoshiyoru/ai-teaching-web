@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>鍵盤大師 - 互動式打字與指法教學網</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts (Noto Sans TC 與 JetBrains Mono 用於顯示按鍵與數據) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- 引入 Tone.js 用於合成清脆的機械鍵盤音效 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            user-select: none;
+        }
+        .mono-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* 鍵盤按鍵立體質感與過渡動畫 */
+        .key-cap {
+            transition: all 0.08s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 0 #cbd5e1, 0 5px 10px rgba(0, 0, 0, 0.08);
+        }
+        .key-cap:active, .key-pressed {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #94a3b8, 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        /* 目標按鍵提示呼吸燈效果 */
+        @keyframes pulse-ring {
+            0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7), 0 4px 0 #2563eb; }
+            70% { box-shadow: 0 0 0 8px rgba(59, 130, 246, 0), 0 4px 0 #2563eb; }
+            100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0), 0 4px 0 #2563eb; }
+        }
+        .key-target {
+            background-color: #3b82f6 !important;
+            color: #ffffff !important;
+            border-color: #2563eb !important;
+            animation: pulse-ring 1.5s infinite;
+        }
+        /* 按錯按鍵震動效果 */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+        .key-error {
+            background-color: #ef4444 !important;
+            color: #ffffff !important;
+            animation: shake 0.2s ease-in-out;
+        }
+        /* 定位鍵 F 與 J 的小凸起 */
+        .homing-bump::after {
+            content: '';
+            position: absolute;
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 12px;
+            height: 2.5px;
+            background-color: currentColor;
+            border-radius: 2px;
+            opacity: 0.7;
+        }
+        /* 手指顏色標示 */
+        .finger-l-pinky { border-bottom: 4px solid #f43f5e; }
+        .finger-l-ring { border-bottom: 4px solid #f97316; }
+        .finger-l-middle { border-bottom: 4px solid #eab308; }
+        .finger-l-index { border-bottom: 4px solid #22c55e; }
+        .finger-thumb { border-bottom: 4px solid #64748b; }
+        .finger-r-index { border-bottom: 4px solid #06b6d4; }
+        .finger-r-middle { border-bottom: 4px solid #3b82f6; }
+        .finger-r-ring { border-bottom: 4px solid #8b5cf6; }
+        .finger-r-pinky { border-bottom: 4px solid #ec4899; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <!-- 頂部導覽列 -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-md">
+                    ⌨️
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-800 tracking-tight">鍵盤大師 <span class="text-blue-600">KeyMaster</span></h1>
+                    <p class="text-xs text-slate-500 hidden sm:block">從零開始掌握標準盲打指法與高效快捷鍵</p>
+                </div>
+            </div>
+
+            <!-- 功能分頁切換 -->
+            <nav class="flex space-x-1 sm:space-x-2 bg-slate-100 p-1 rounded-xl">
+                <button onclick="switchTab('practice')" id="tab-practice" class="px-3 sm:px-4 py-1.5 rounded-lg text-sm font-medium transition-all bg-white text-blue-600 shadow-sm">
+                    🎯 指法與打字練習
+                </button>
+                <button onclick="switchTab('guide')" id="tab-guide" class="px-3 sm:px-4 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900">
+                    🖐️ 正確指法圖解
+                </button>
+                <button onclick="switchTab('shortcuts')" id="tab-shortcuts" class="px-3 sm:px-4 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900">
+                    ⚡ 常用快捷鍵挑戰
+                </button>
+            </nav>
+
+            <!-- 音效開關 -->
+            <button onclick="toggleSound()" id="sound-btn" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center space-x-1" title="切換機械鍵盤音效">
+                <span id="sound-icon">🔊</span>
+                <span class="text-xs font-medium hidden md:inline">音效開</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+
+        <!-- ================= 1. 指法與打字練習分頁 ================= -->
+        <section id="view-practice" class="space-y-6">
+            
+            <!-- 課程選擇與即時數據面板 -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+                <!-- 關卡選擇 -->
+                <div class="lg:col-span-5 flex flex-col sm:flex-row sm:items-center gap-2">
+                    <label for="lesson-select" class="text-sm font-semibold text-slate-700 whitespace-nowrap">選擇課程：</label>
+                    <select id="lesson-select" onchange="changeLesson()" class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-xl focus:ring-blue-500 focus:border-blue-500 p-2.5 font-medium">
+                        <option value="0">第 1 課：基準鍵位定位 (F & J 定位鍵)</option>
+                        <option value="1">第 2 課：中排基準鍵全掌握 (ASDF JKL;)</option>
+                        <option value="2">第 3 課：食指上下延伸練習 (R T Y U V B N M)</option>
+                        <option value="3">第 4 課：上排字母全面練習 (QWERTYUIOP)</option>
+                        <option value="4">第 5 課：下排字母與標點符號 (ZXCVBNM,.)</option>
+                        <option value="5">第 6 課：實戰英文單字與短句綜合</option>
+                    </select>
+                </div>
+
+                <!-- 手指提示膠囊 -->
+                <div class="lg:col-span-4 flex items-center justify-center bg-blue-50 border border-blue-100 px-4 py-2 rounded-xl">
+                    <span class="text-xs text-blue-600 font-semibold mr-2">建議手指：</span>
+                    <span id="finger-hint" class="text-sm font-bold text-blue-900">左手食指 (定位鍵 F)</span>
+                </div>
+
+                <!-- 即時數據 WPM / 準確率 / 重置 -->
+                <div class="lg:col-span-3 flex items-center justify-between lg:justify-end space-x-4">
+                    <div class="text-center">
+                        <div class="text-xs text-slate-400 font-medium">速度 (WPM)</div>
+                        <div id="stat-wpm" class="text-xl font-bold text-slate-800 mono-font">0</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-xs text-slate-400 font-medium">準確率</div>
+                        <div id="stat-acc" class="text-xl font-bold text-emerald-600 mono-font">100%</div>
+                    </div>
+                    <button onclick="resetPractice()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition">
+                        ↻ 重新開始
+                    </button>
+                </div>
+            </div>
+
+            <!-- 題目顯示框 -->
+            <div id="practice-box" tabindex="0" onclick="focusPracticeBox()" class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border-2 border-blue-400 text-center relative overflow-hidden cursor-text focus:outline-none focus:ring-4 focus:ring-blue-500/20 transition-all">
+                <!-- 進度條 -->
+                <div class="absolute top-0 left-0 h-1.5 bg-blue-600 transition-all duration-300" id="progress-bar" style="width: 0%"></div>
+                
+                <!-- 狀態提示列（聚焦狀態 / CapsLock / 輸入法警告） -->
+                <div class="flex flex-wrap justify-center items-center gap-2 mb-3">
+                    <span id="focus-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">
+                        🟢 鍵盤已就緒，請直接開始打字
+                    </span>
+                    <span id="capslock-badge" class="hidden inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
+                        ⚠️ 大寫鎖定 (CapsLock) 已開啟
+                    </span>
+                    <span id="ime-badge" class="hidden inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-700">
+                        ⚠️ 請切換為「英文輸入法 (英數)」
+                    </span>
+                </div>
+
+                <p id="lesson-desc" class="text-xs sm:text-sm text-slate-500 mb-4">將雙手食指輕放在有凸起橫線的 F 與 J 鍵上，不看鍵盤完成以下輸入：</p>
+                
+                <!-- 目標文字容器 -->
+                <div id="target-text-display" class="mono-font text-2xl sm:text-4xl tracking-widest font-bold py-4 px-2 bg-slate-50 rounded-xl border border-slate-200 flex flex-wrap justify-center gap-y-2 min-h-[84px] items-center">
+                    <!-- JS 動態生成字元 -->
+                </div>
+
+                <!-- 手機/平板虛擬輸入輔助提示 -->
+                <div class="mt-3 flex justify-center items-center space-x-2 text-xs text-slate-400">
+                    <span>💡 若按鍵無反應，請點一下此白色區塊或確認輸入法已切換為半形英文</span>
+                </div>
+            </div>
+
+            <!-- 互動式虛擬鍵盤 (含手指分區色條與 F/J 定位凸起) -->
+            <div class="bg-slate-200/80 p-3 sm:p-5 rounded-3xl shadow-inner border border-slate-300 overflow-x-auto">
+                <div id="virtual-keyboard" class="min-w-[680px] max-w-4xl mx-auto space-y-2 select-none">
+                    <!-- JS 動態生成標準 QWERTY 鍵盤 -->
+                </div>
+
+                <!-- 手指顏色圖例 -->
+                <div class="min-w-[680px] max-w-4xl mx-auto mt-4 pt-3 border-t border-slate-300/80 flex flex-wrap justify-between text-xs text-slate-600 gap-2">
+                    <div class="flex items-center space-x-3">
+                        <span class="font-bold text-slate-700">左手：</span>
+                        <span class="flex items-center"><i class="w-3 h-3 rounded-full bg-rose-500 mr-1"></i>小指</span>
+                        <span class="flex items-center"><i class="w-3 h-3 rounded-full bg-orange-500 mr-1"></i>無名指</span>
+                        <span class="flex items-center"><i class="w-3 h-3 rounded-full bg-yellow-500 mr-1"></i>中指</span>
+                        <span class="flex items-center"><i class="w-3 h-3 rounded-full bg-green-500 mr-1"></i>食指</span>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="flex items-center"><i class="w-3 h-3 rounded-full bg-slate-500 mr-1"></i>大拇指 (空白鍵)</span>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <span class="font-bold text-slate-700">右手：</span>
+                        <span class="flex items-center"><i class="w-3 h-3 rounded-full bg-cyan-500 mr-1"></i>食指</span>
+                        <span class="flex items-center"><i class="w-3 h-3 rounded-full bg-blue-500 mr-1"></i>中指</span>
+                        <span class="flex items-center"><i class="w-3 h-3 rounded-full bg-violet-500 mr-1"></i>無名指</span>
+                        <span class="flex items-center"><i class="w-3 h-3 rounded-full bg-pink-500 mr-1"></i>小指</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 2. 正確指法圖解分頁 ================= -->
+        <section id="view-guide" class="hidden space-y-6">
+            <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200">
+                <h2 class="text-2xl font-bold text-slate-800 mb-2">盲打的黃金法則：基準鍵位與指法分工</h2>
+                <p class="text-slate-600 mb-6">學會不看鍵盤打字（盲打）的第一步，是讓雙手養成肌肉記憶，每次敲擊後都回到「基準鍵位」。</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- 卡片 1 -->
+                    <div class="bg-blue-50/60 p-5 rounded-2xl border border-blue-100">
+                        <div class="w-10 h-10 bg-blue-600 text-white rounded-xl flex items-center justify-center font-bold mb-3">1</div>
+                        <h3 class="font-bold text-lg text-slate-800 mb-2">尋找 F 與 J 的定位凸起</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            摸摸看鍵盤上的 <kbd class="px-2 py-0.5 bg-white border rounded shadow-sm font-bold">F</kbd> 和 <kbd class="px-2 py-0.5 bg-white border rounded shadow-sm font-bold">J</kbd> 鍵，上面有兩個小小的橫線凸起。這是專為<strong>左右手食指</strong>設計的「盲打定位點」，讓你不用低頭也能確認雙手位置。
+                        </p>
+                    </div>
+
+                    <!-- 卡片 2 -->
+                    <div class="bg-emerald-50/60 p-5 rounded-2xl border border-emerald-100">
+                        <div class="w-10 h-10 bg-emerald-600 text-white rounded-xl flex items-center justify-center font-bold mb-3">2</div>
+                        <h3 class="font-bold text-lg text-slate-800 mb-2">八指歸位 (Home Row)</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            左手四指依序放在 <kbd class="px-1.5 py-0.5 bg-white border rounded text-xs font-bold">A</kbd> <kbd class="px-1.5 py-0.5 bg-white border rounded text-xs font-bold">S</kbd> <kbd class="px-1.5 py-0.5 bg-white border rounded text-xs font-bold">D</kbd> <kbd class="px-1.5 py-0.5 bg-white border rounded text-xs font-bold">F</kbd>，右手四指依序放在 <kbd class="px-1.5 py-0.5 bg-white border rounded text-xs font-bold">J</kbd> <kbd class="px-1.5 py-0.5 bg-white border rounded text-xs font-bold">K</kbd> <kbd class="px-1.5 py-0.5 bg-white border rounded text-xs font-bold">L</kbd> <kbd class="px-1.5 py-0.5 bg-white border rounded text-xs font-bold">;</kbd>，雙手大拇指輕觸空白鍵。
+                        </p>
+                    </div>
+
+                    <!-- 卡片 3 -->
+                    <div class="bg-amber-50/60 p-5 rounded-2xl border border-amber-100">
+                        <div class="w-10 h-10 bg-amber-500 text-white rounded-xl flex items-center justify-center font-bold mb-3">3</div>
+                        <h3 class="font-bold text-lg text-slate-800 mb-2">斜向分工原則</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            觀察鍵盤會發現按鍵是向左上傾斜排列的。每根手指負責「自己基準鍵」以及「左上方、右下方」的斜線按鍵，食指則額外負責中間兩排（G/H、T/Y、B/N）。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 坐姿與手腕健康提醒 -->
+                <div class="mt-8 p-5 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col sm:flex-row items-center gap-4">
+                    <div class="text-4xl">🪑</div>
+                    <div>
+                        <h4 class="font-bold text-slate-800">健康打字姿勢小叮嚀</h4>
+                        <p class="text-sm text-slate-600 mt-1">
+                            手腕保持自然懸空或輕靠護腕墊，避免手腕過度向上彎曲；手肘呈約 90 度自然垂放，眼睛平視螢幕上方三分之一處，可大幅減少肩頸與手腕疲勞。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= 3. 常用快捷鍵挑戰分頁 ================= -->
+        <section id="view-shortcuts" class="hidden space-y-6">
+            <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800">⚡ 效率倍增：常用鍵盤快捷鍵實戰</h2>
+                        <p class="text-sm text-slate-500 mt-1">直接在鍵盤上按下對應的組合鍵（支援 Windows Ctrl 與 Mac Command），測試你的反應！</p>
+                    </div>
+                    <div class="bg-indigo-50 text-indigo-700 px-4 py-2 rounded-xl text-sm font-bold">
+                        已完成挑戰：<span id="shortcut-score">0</span> / <span id="shortcut-total">6</span>
+                    </div>
+                </div>
+
+                <!-- 快捷鍵任務卡片網格 -->
+                <div id="shortcuts-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- JS 動態生成快捷鍵任務 -->
+                </div>
+            </div>
+
+            <!-- 新增：常用快捷鍵使用方式完整一覽表 -->
+            <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-slate-800">📖 常用快捷鍵使用方式一覽表</h2>
+                        <p class="text-sm text-slate-500 mt-1">完整收錄日常文書、網頁瀏覽與系統管理必學組合鍵，支援即時搜尋與分類篩選。</p>
+                    </div>
+                    
+                    <!-- 搜尋框 -->
+                    <div class="relative w-full md:w-64">
+                        <input type="text" id="shortcut-search" oninput="filterShortcutTable()" placeholder="搜尋功能或按鍵 (如：截圖、C)..." class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-blue-500 focus:border-blue-500 outline-none">
+                        <span class="absolute left-3 top-2.5 text-slate-400 text-sm">🔍</span>
+                    </div>
+                </div>
+
+                <!-- 分類篩選標籤 -->
+                <div class="flex flex-wrap gap-2 mb-5" id="shortcut-category-tabs">
+                    <button onclick="setShortcutCategory('all')" data-cat="all" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-sm transition">
+                        全部 (18)
+                    </button>
+                    <button onclick="setShortcutCategory('text')" data-cat="text" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+                        📝 文書與編輯
+                    </button>
+                    <button onclick="setShortcutCategory('browser')" data-cat="browser" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+                        🌐 網頁瀏覽器
+                    </button>
+                    <button onclick="setShortcutCategory('system')" data-cat="system" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+                        💻 視窗與系統
+                    </button>
+                </div>
+
+                <!-- 響應式表格容器 -->
+                <div class="overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase">
+                                <th class="py-3.5 px-4 whitespace-nowrap">分類</th>
+                                <th class="py-3.5 px-4 whitespace-nowrap">功能名稱</th>
+                                <th class="py-3.5 px-4 whitespace-nowrap">Windows 按鍵</th>
+                                <th class="py-3.5 px-4 whitespace-nowrap">Mac 按鍵</th>
+                                <th class="py-3.5 px-4">使用方式與實用情境說明</th>
+                            </tr>
+                        </thead>
+                        <tbody id="shortcut-table-body" class="divide-y divide-slate-200 text-sm text-slate-700">
+                            <!-- JS 動態生成一覽表列 -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 組合鍵按法小技巧提示 -->
+                <div class="mt-5 p-4 bg-blue-50/70 border border-blue-100 rounded-xl flex items-start space-x-3 text-xs sm:text-sm text-slate-600">
+                    <span class="text-lg">💡</span>
+                    <div>
+                        <strong class="text-slate-800">組合鍵正確按法口訣：「先按住修飾鍵，再輕點字母鍵」</strong><br>
+                        例如 <kbd class="px-1.5 py-0.5 bg-white border rounded text-xs font-bold">Ctrl</kbd> + <kbd class="px-1.5 py-0.5 bg-white border rounded text-xs font-bold">C</kbd>，請先用左手小指<strong>按住</strong> Ctrl 不放，再用左手食指<strong>按一下</strong> C，接著兩手同時放開即可，不需要兩顆鍵完全同一毫秒按下喔！
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 課程完成彈窗 (自製 Modal，不使用 alert) -->
+    <div id="completion-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl transform transition-all">
+            <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center text-3xl mx-auto mb-4">
+                🎉
+            </div>
+            <h3 class="text-2xl font-bold text-slate-800 mb-2">課程完成！太棒了！</h3>
+            <p class="text-slate-500 text-sm mb-6">你已經成功完成本階段的指法訓練，繼續保持！</p>
+            
+            <div class="grid grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl mb-6">
+                <div>
+                    <div class="text-xs text-slate-400">平均速度</div>
+                    <div id="modal-wpm" class="text-2xl font-bold text-blue-600 mono-font">0 WPM</div>
+                </div>
+                <div>
+                    <div class="text-xs text-slate-400">打字準確率</div>
+                    <div id="modal-acc" class="text-2xl font-bold text-emerald-600 mono-font">100%</div>
+                </div>
+            </div>
+
+            <div class="flex space-x-3">
+                <button onclick="closeModalAndRetry()" class="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition">
+                    再練一次
+                </button>
+                <button onclick="nextLesson()" class="flex-1 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-md transition">
+                    下一課 ➔
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 頁尾 -->
+    <footer class="text-center py-4 text-xs text-slate-400 border-t border-slate-200 bg-white">
+        鍵盤大師 KeyMaster • 專為初學者打造的互動式指法與快捷鍵學習平台
+    </footer>
+
+    <script>
+        // ==================== 1. 音效引擎 (Tone.js) ====================
+        let soundEnabled = true;
+        let clickSynth = null;
+        let errorSynth = null;
+
+        function initAudio() {
+            if (!clickSynth && typeof Tone !== 'undefined') {
+                // 清脆的機械鍵盤青軸模擬音效
+                clickSynth = new Tone.MembraneSynth({
+                    pitchDecay: 0.01,
+                    octaves: 2,
+                    oscillator: { type: 'sine' },
+                    envelope: { attack: 0.001, decay: 0.04, sustain: 0, release: 0.01 }
+                }).toDestination();
+                clickSynth.volume.value = -10;
+
+                // 按錯時的低沉提示音
+                errorSynth = new Tone.Synth({
+                    oscillator: { type: 'triangle' },
+                    envelope: { attack: 0.005, decay: 0.1, sustain: 0, release: 0.05 }
+                }).toDestination();
+                errorSynth.volume.value = -12;
+            }
+        }
+
+        function playKeySound(isError = false) {
+            if (!soundEnabled) return;
+            try {
+                if (Tone.context.state !== 'running') Tone.start();
+                initAudio();
+                if (isError) {
+                    errorSynth.triggerAttackRelease('G2', '16n');
+                } else {
+                    clickSynth.triggerAttackRelease('C5', '32n');
+                }
+            } catch (e) {
+                // 忽略瀏覽器音訊自動播放限制錯誤
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            const btn = document.getElementById('sound-btn');
+            if (soundEnabled) {
+                icon.textContent = '🔊';
+                btn.querySelector('span:last-child').textContent = '音效開';
+            } else {
+                icon.textContent = '🔇';
+                btn.querySelector('span:last-child').textContent = '音效關';
+            }
+        }
+
+        // ==================== 2. 鍵盤結構與手指對應資料 ====================
+        // 定義每個按鍵所屬的手指代碼與中文名稱
+        const fingerMap = {
+            '`': { code: 'l-pinky', name: '左手小指' }, '1': { code: 'l-pinky', name: '左手小指' }, 'q': { code: 'l-pinky', name: '左手小指' }, 'a': { code: 'l-pinky', name: '左手小指' }, 'z': { code: 'l-pinky', name: '左手小指' },
+            '2': { code: 'l-ring', name: '左手無名指' }, 'w': { code: 'l-ring', name: '左手無名指' }, 's': { code: 'l-ring', name: '左手無名指' }, 'x': { code: 'l-ring', name: '左手無名指' },
+            '3': { code: 'l-middle', name: '左手中指' }, 'e': { code: 'l-middle', name: '左手中指' }, 'd': { code: 'l-middle', name: '左手中指' }, 'c': { code: 'l-middle', name: '左手中指' },
+            '4': { code: 'l-index', name: '左手食指' }, '5': { code: 'l-index', name: '左手食指' }, 'r': { code: 'l-index', name: '左手食指' }, 't': { code: 'l-index', name: '左手食指' },
+            'f': { code: 'l-index', name: '左手食指 (定位鍵)' }, 'g': { code: 'l-index', name: '左手食指' }, 'v': { code: 'l-index', name: '左手食指' }, 'b': { code: 'l-index', name: '左手食指' },
+            ' ': { code: 'thumb', name: '雙手大拇指' },
+            '6': { code: 'r-index', name: '右手食指' }, '7': { code: 'r-index', name: '右手食指' }, 'y': { code: 'r-index', name: '右手食指' }, 'u': { code: 'r-index', name: '右手食指' },
+            'h': { code: 'r-index', name: '右手食指 (定位鍵)' }, 'j': { code: 'r-index', name: '右手食指 (定位鍵)' }, 'n': { code: 'r-index', name: '右手食指' }, 'm': { code: 'r-index', name: '右手食指' },
+            '8': { code: 'r-middle', name: '右手中指' }, 'i': { code: 'r-middle', name: '右手中指' }, 'k': { code: 'r-middle', name: '右手中指' }, ',': { code: 'r-middle', name: '右手中指' },
+            '9': { code: 'r-ring', name: '右手無名指' }, 'o': { code: 'r-ring', name: '右手無名指' }, 'l': { code: 'r-ring', name: '右手無名指' }, '.': { code: 'r-ring', name: '右手無名指' },
+            '0': { code: 'r-pinky', name: '右手小指' }, '-': { code: 'r-pinky', name: '右手小指' }, '=': { code: 'r-pinky', name: '右手小指' }, 'p': { code: 'r-pinky', name: '右手小指' },
+            '[': { code: 'r-pinky', name: '右手小指' }, ']': { code: 'r-pinky', name: '右手小指' }, ';': { code: 'r-pinky', name: '右手小指' }, "'": { code: 'r-pinky', name: '右手小指' }, '/': { code: 'r-pinky', name: '右手小指' }
+        };
+
+        // 鍵盤五列佈局
+        const keyboardRows = [
+            [
+                { label: '`', key: '`', w: 'w-11' }, { label: '1', key: '1', w: 'w-11' }, { label: '2', key: '2', w: 'w-11' }, { label: '3', key: '3', w: 'w-11' },
+                { label: '4', key: '4', w: 'w-11' }, { label: '5', key: '5', w: 'w-11' }, { label: '6', key: '6', w: 'w-11' }, { label: '7', key: '7', w: 'w-11' },
+                { label: '8', key: '8', w: 'w-11' }, { label: '9', key: '9', w: 'w-11' }, { label: '0', key: '0', w: 'w-11' }, { label: '-', key: '-', w: 'w-11' },
+                { label: '=', key: '=', w: 'w-11' }, { label: 'Backspace', key: 'Backspace', w: 'flex-1' }
+            ],
+            [
+                { label: 'Tab', key: 'Tab', w: 'w-16' }, { label: 'Q', key: 'q', w: 'w-11' }, { label: 'W', key: 'w', w: 'w-11' }, { label: 'E', key: 'e', w: 'w-11' },
+                { label: 'R', key: 'r', w: 'w-11' }, { label: 'T', key: 't', w: 'w-11' }, { label: 'Y', key: 'y', w: 'w-11' }, { label: 'U', key: 'u', w: 'w-11' },
+                { label: 'I', key: 'i', w: 'w-11' }, { label: 'O', key: 'o', w: 'w-11' }, { label: 'P', key: 'p', w: 'w-11' }, { label: '[', key: '[', w: 'w-11' },
+                { label: ']', key: ']', w: 'w-11' }, { label: '\\', key: '\\', w: 'flex-1' }
+            ],
+            [
+                { label: 'Caps', key: 'CapsLock', w: 'w-20' }, { label: 'A', key: 'a', w: 'w-11' }, { label: 'S', key: 's', w: 'w-11' }, { label: 'D', key: 'd', w: 'w-11' },
+                { label: 'F', key: 'f', w: 'w-11', bump: true }, { label: 'G', key: 'g', w: 'w-11' }, { label: 'H', key: 'h', w: 'w-11' }, { label: 'J', key: 'j', w: 'w-11', bump: true },
+                { label: 'K', key: 'k', w: 'w-11' }, { label: 'L', key: 'l', w: 'w-11' }, { label: ';', key: ';', w: 'w-11' }, { label: "'", key: "'", w: 'w-11' },
+                { label: 'Enter', key: 'Enter', w: 'flex-1' }
+            ],
+            [
+                { label: 'Shift', key: 'Shift', w: 'w-24' }, { label: 'Z', key: 'z', w: 'w-11' }, { label: 'X', key: 'x', w: 'w-11' }, { label: 'C', key: 'c', w: 'w-11' },
+                { label: 'V', key: 'v', w: 'w-11' }, { label: 'B', key: 'b', w: 'w-11' }, { label: 'N', key: 'n', w: 'w-11' }, { label: 'M', key: 'm', w: 'w-11' },
+                { label: ',', key: ',', w: 'w-11' }, { label: '.', key: '.', w: 'w-11' }, { label: '/', key: '/', w: 'w-11' }, { label: 'Shift', key: 'ShiftRight', w: 'flex-1' }
+            ],
+            [
+                { label: 'Ctrl', key: 'Control', w: 'w-16' }, { label: 'Win/Cmd', key: 'Meta', w: 'w-16' }, { label: 'Alt', key: 'Alt', w: 'w-16' },
+                { label: 'Space (空白鍵)', key: ' ', w: 'flex-1' },
+                { label: 'Alt', key: 'AltRight', w: 'w-16' }, { label: 'Ctrl', key: 'ControlRight', w: 'w-16' }
+            ]
+        ];
+
+        // 渲染虛擬鍵盤
+        function renderKeyboard() {
+            const container = document.getElementById('virtual-keyboard');
+            container.innerHTML = '';
+
+            keyboardRows.forEach(row => {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'flex justify-center gap-1.5';
+
+                row.forEach(item => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.dataset.key = item.key.toLowerCase();
+                    
+                    const fingerInfo = fingerMap[item.key.toLowerCase()];
+                    const fingerClass = fingerInfo ? `finger-${fingerInfo.code}` : '';
+                    const bumpClass = item.bump ? 'homing-bump font-extrabold text-blue-700' : '';
+
+                    btn.className = `key-cap relative h-11 sm:h-12 ${item.w} bg-white hover:bg-slate-50 text-slate-700 rounded-xl border border-slate-300 flex items-center justify-center text-xs sm:text-sm font-semibold ${fingerClass} ${bumpClass}`;
+                    btn.textContent = item.label;
+
+                    // 支援滑鼠點擊與觸控點擊虛擬按鍵
+                    btn.addEventListener('click', () => {
+                        if (item.key.length === 1) {
+                            handleCharacterInput(item.key);
+                        }
+                    });
+
+                    rowDiv.appendChild(btn);
+                });
+
+                container.appendChild(rowDiv);
+            });
+        }
+
+        // ==================== 3. 打字課程資料庫與狀態管理 ====================
+        const lessons = [
+            {
+                desc: '將左右手食指分別放在有凸起的 F 與 J 鍵上，大拇指按空白鍵，熟悉基準定位：',
+                text: 'fff jjj fjf jfj ff jj fj jf fff jjj'
+            },
+            {
+                desc: '中排基準鍵（Home Row）全指練習，保持其餘手指輕貼鍵帽不亂跑：',
+                text: 'asdf jkl; asdf jkl; fdsa ;lkj salad fall flask'
+            },
+            {
+                desc: '食指負責範圍最大！練習食指向上（R T Y U）與向下（V B N M）伸展並回到 F/J：',
+                text: 'frf juj ftf jyj fvf jmj fbf jnj fun try buy rhythm'
+            },
+            {
+                desc: '上排字母練習，手指向上移動敲擊後，記得立刻回到中排基準鍵位：',
+                text: 'qwer uiop power quite type writer quote poetry'
+            },
+            {
+                desc: '下排字母與常用標點符號（逗號、句號），注意無名指與小指的協調：',
+                text: 'zxcv bnm,. zebra calm van, next moon. basic zone.'
+            },
+            {
+                desc: '綜合實戰練習！試著不看鍵盤，用穩定的節奏完成這句經典的英文全字母句：',
+                text: 'the quick brown fox jumps over the lazy dog.'
+            }
+        ];
+
+        let currentLessonIdx = 0;
+        let currentIndex = 0;
+        let startTime = null;
+        let totalKeystrokes = 0;
+        let errorKeystrokes = 0;
+        let wpmTimer = null;
+
+        function loadLesson(idx) {
+            currentLessonIdx = idx;
+            currentIndex = 0;
+            startTime = null;
+            totalKeystrokes = 0;
+            errorKeystrokes = 0;
+            clearInterval(wpmTimer);
+
+            document.getElementById('stat-wpm').textContent = '0';
+            document.getElementById('stat-acc').textContent = '100%';
+            document.getElementById('progress-bar').style.width = '0%';
+            document.getElementById('lesson-desc').textContent = lessons[idx].desc;
+
+            renderTargetText();
+            highlightNextKey();
+        }
+
+        function renderTargetText() {
+            const display = document.getElementById('target-text-display');
+            const text = lessons[currentLessonIdx].text;
+            display.innerHTML = '';
+
+            text.split('').forEach((char, i) => {
+                const span = document.createElement('span');
+                span.textContent = char === ' ' ? '␣' : char;
+                span.className = 'px-1 py-0.5 rounded transition-colors ';
+
+                if (i < currentIndex) {
+                    span.className += 'text-emerald-600 bg-emerald-50';
+                } else if (i === currentIndex) {
+                    span.className += 'text-white bg-blue-600 shadow-sm scale-110';
+                } else {
+                    span.className += char === ' ' ? 'text-slate-300' : 'text-slate-400';
+                }
+                display.appendChild(span);
+            });
+        }
+
+        function highlightNextKey() {
+            // 清除所有目標高亮
+            document.querySelectorAll('.key-target').forEach(el => el.classList.remove('key-target'));
+
+            const text = lessons[currentLessonIdx].text;
+            if (currentIndex >= text.length) return;
+
+            const targetChar = text[currentIndex].toLowerCase();
+            const keyEl = document.querySelector(`.key-cap[data-key="${CSS.escape(targetChar)}"]`);
+            if (keyEl) {
+                keyEl.classList.add('key-target');
+            }
+
+            // 更新手指提示膠囊
+            const fingerInfo = fingerMap[targetChar];
+            document.getElementById('finger-hint').textContent = fingerInfo ? fingerInfo.name : '對應手指';
+        }
+
+        function updateStats() {
+            if (!startTime) return;
+            const elapsedMinutes = (Date.now() - startTime) / 60000;
+            if (elapsedMinutes > 0) {
+                // 標準 WPM 計算：每 5 個字元算 1 個單字
+                const wpm = Math.round((currentIndex / 5) / elapsedMinutes);
+                document.getElementById('stat-wpm').textContent = wpm;
+            }
+            const acc = totalKeystrokes > 0 
+                ? Math.max(0, Math.round(((totalKeystrokes - errorKeystrokes) / totalKeystrokes) * 100)) 
+                : 100;
+            document.getElementById('stat-acc').textContent = acc + '%';
+        }
+
+        function handleCharacterInput(char) {
+            // 僅在打字練習分頁啟動
+            if (document.getElementById('view-practice').classList.contains('hidden')) return;
+
+            const text = lessons[currentLessonIdx].text;
+            if (currentIndex >= text.length) return;
+
+            if (!startTime) {
+                startTime = Date.now();
+                wpmTimer = setInterval(updateStats, 500);
+            }
+
+            totalKeystrokes++;
+            const expectedChar = text[currentIndex];
+            const pressedKeyEl = document.querySelector(`.key-cap[data-key="${CSS.escape(char.toLowerCase())}"]`);
+
+            if (char === expectedChar) {
+                // 輸入正確
+                playKeySound(false);
+                if (pressedKeyEl) {
+                    pressedKeyEl.classList.add('key-pressed');
+                    setTimeout(() => pressedKeyEl.classList.remove('key-pressed'), 100);
+                }
+                currentIndex++;
+                
+                // 更新進度條
+                const progress = Math.round((currentIndex / text.length) * 100);
+                document.getElementById('progress-bar').style.width = progress + '%';
+
+                renderTargetText();
+                updateStats();
+
+                if (currentIndex >= text.length) {
+                    // 課程完成
+                    clearInterval(wpmTimer);
+                    showCompletionModal();
+                } else {
+                    highlightNextKey();
+                }
+            } else {
+                // 輸入錯誤
+                errorKeystrokes++;
+                playKeySound(true);
+                updateStats();
+                if (pressedKeyEl) {
+                    pressedKeyEl.classList.add('key-error');
+                    setTimeout(() => pressedKeyEl.classList.remove('key-error'), 250);
+                }
+            }
+        }
+
+        function changeLesson() {
+            const select = document.getElementById('lesson-select');
+            loadLesson(parseInt(select.value));
+            select.blur(); // 移除焦點避免按空白鍵誤觸下拉選單
+        }
+
+        function resetPractice() {
+            loadLesson(currentLessonIdx);
+            focusPracticeBox();
+        }
+
+        // 讓練習框取得焦點（解決 iFrame 預覽視窗需點擊一次才能接收實體鍵盤訊號的問題）
+        function focusPracticeBox() {
+            const box = document.getElementById('practice-box');
+            if (box) {
+                box.focus({ preventScroll: true });
+            }
+        }
+
+        function showCompletionModal() {
+            document.getElementById('modal-wpm').textContent = document.getElementById('stat-wpm').textContent + ' WPM';
+            document.getElementById('modal-acc').textContent = document.getElementById('stat-acc').textContent;
+            const modal = document.getElementById('completion-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModalAndRetry() {
+            const modal = document.getElementById('completion-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            resetPractice();
+        }
+
+        function nextLesson() {
+            const modal = document.getElementById('completion-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            const nextIdx = (currentLessonIdx + 1) % lessons.length;
+            document.getElementById('lesson-select').value = nextIdx;
+            loadLesson(nextIdx);
+        }
+
+        // ==================== 4. 常用快捷鍵挑戰模組 ====================
+        const shortcutsData = [
+            { id: 'copy', title: '複製選取內容', keys: ['Ctrl / Cmd', 'C'], keyChar: 'c', desc: '文書處理最常用的基礎指令', done: false },
+            { id: 'paste', title: '貼上剪貼簿內容', keys: ['Ctrl / Cmd', 'V'], keyChar: 'v', desc: '將剛剛複製的文字或檔案貼上', done: false },
+            { id: 'cut', title: '剪下選取內容', keys: ['Ctrl / Cmd', 'X'], keyChar: 'x', desc: '像剪刀一樣移動文字或檔案', done: false },
+            { id: 'undo', title: '復原上一步動作', keys: ['Ctrl / Cmd', 'Z'], keyChar: 'z', desc: '打錯字或誤刪時的救命神鍵', done: false },
+            { id: 'selectall', title: '全選所有內容', keys: ['Ctrl / Cmd', 'A'], keyChar: 'a', desc: '一次選取整份文件或所有檔案', done: false },
+            { id: 'find', title: '尋找關鍵字', keys: ['Ctrl / Cmd', 'F'], keyChar: 'f', desc: '在長篇文章或網頁中快速搜尋', done: false }
+        ];
+
+        function renderShortcuts() {
+            const grid = document.getElementById('shortcuts-grid');
+            grid.innerHTML = '';
+            let doneCount = 0;
+
+            shortcutsData.forEach(item => {
+                if (item.done) doneCount++;
+                const card = document.createElement('div');
+                card.className = `p-5 rounded-2xl border transition-all ${
+                    item.done 
+                    ? 'bg-emerald-50/70 border-emerald-300 shadow-sm' 
+                    : 'bg-slate-50 border-slate-200 hover:border-blue-300'
+                }`;
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-3">
+                        <h3 class="font-bold text-slate-800">${item.title}</h3>
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-full ${item.done ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-600'}">
+                            ${item.done ? '✓ 已完成' : '待測試'}
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-4">${item.desc}</p>
+                    <div class="flex items-center space-x-2">
+                        <kbd class="px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-700 shadow-sm">${item.keys[0]}</kbd>
+                        <span class="text-slate-400 font-bold">+</span>
+                        <kbd class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold text-blue-600 shadow-sm">${item.keys[1]}</kbd>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            document.getElementById('shortcut-score').textContent = doneCount;
+            document.getElementById('shortcut-total').textContent = shortcutsData.length;
+        }
+
+        // ==================== 4.5 常用快捷鍵完整一覽表資料與篩選 ====================
+        const shortcutReferenceList = [
+            // 文書與編輯
+            { cat: 'text', catName: '文書編輯', catColor: 'bg-blue-100 text-blue-700', name: '複製', win: ['Ctrl', 'C'], mac: ['Cmd ⌘', 'C'], usage: '先反白選取文字或點選檔案，按下後會將內容暫存到剪貼簿（原內容保留）。' },
+            { cat: 'text', catName: '文書編輯', catColor: 'bg-blue-100 text-blue-700', name: '貼上', win: ['Ctrl', 'V'], mac: ['Cmd ⌘', 'V'], usage: '將剪貼簿中最新複製或剪下的內容，放置到目前游標所在位置。' },
+            { cat: 'text', catName: '文書編輯', catColor: 'bg-blue-100 text-blue-700', name: '剪下', win: ['Ctrl', 'X'], mac: ['Cmd ⌘', 'X'], usage: '將選取的文字或檔案移至剪貼簿，貼上後原位置的項目會被移除（適合搬移段落）。' },
+            { cat: 'text', catName: '文書編輯', catColor: 'bg-blue-100 text-blue-700', name: '復原上一步', win: ['Ctrl', 'Z'], mac: ['Cmd ⌘', 'Z'], usage: '不小心刪錯字、改錯格式時，立即回到上一個狀態，可連續按多次。' },
+            { cat: 'text', catName: '文書編輯', catColor: 'bg-blue-100 text-blue-700', name: '取消復原 (重做)', win: ['Ctrl', 'Y'], mac: ['Cmd ⌘', 'Shift', 'Z'], usage: '當 Ctrl+Z 按太多次時，用來恢復剛剛被復原的動作。' },
+            { cat: 'text', catName: '文書編輯', catColor: 'bg-blue-100 text-blue-700', name: '全選', win: ['Ctrl', 'A'], mac: ['Cmd ⌘', 'A'], usage: '一鍵選取整份文件、輸入框內所有文字，或資料夾內的全部檔案。' },
+            { cat: 'text', catName: '文書編輯', catColor: 'bg-blue-100 text-blue-700', name: '儲存檔案', win: ['Ctrl', 'S'], mac: ['Cmd ⌘', 'S'], usage: '在 Word、記事本或繪圖軟體中隨時存檔，養成好習慣避免電腦當機白做工。' },
+            { cat: 'text', catName: '文書編輯', catColor: 'bg-blue-100 text-blue-700', name: '尋找關鍵字', win: ['Ctrl', 'F'], mac: ['Cmd ⌘', 'F'], usage: '在網頁、PDF 或長篇文件中開啟搜尋框，輸入關鍵字快速定位。' },
+
+            // 網頁瀏覽器
+            { cat: 'browser', catName: '網頁瀏覽', catColor: 'bg-emerald-100 text-emerald-700', name: '開啟新分頁', win: ['Ctrl', 'T'], mac: ['Cmd ⌘', 'T'], usage: '在 Chrome、Edge 或 Safari 中快速新增一個空白分頁。' },
+            { cat: 'browser', catName: '網頁瀏覽', catColor: 'bg-emerald-100 text-emerald-700', name: '關閉目前分頁', win: ['Ctrl', 'W'], mac: ['Cmd ⌘', 'W'], usage: '不用拿滑鼠瞄準分頁右上角的小叉叉，直接關閉正在看的網頁分頁。' },
+            { cat: 'browser', catName: '網頁瀏覽', catColor: 'bg-emerald-100 text-emerald-700', name: '救回誤關分頁', win: ['Ctrl', 'Shift', 'T'], mac: ['Cmd ⌘', 'Shift', 'T'], usage: '不小心把重要網頁關掉時，按下此組合鍵可立刻重新開啟剛剛關閉的分頁！' },
+            { cat: 'browser', catName: '網頁瀏覽', catColor: 'bg-emerald-100 text-emerald-700', name: '重新整理網頁', win: ['F5'], mac: ['Cmd ⌘', 'R'], usage: '當網頁載入不完整或需要更新最新動態時重新載入頁面。' },
+            { cat: 'browser', catName: '網頁瀏覽', catColor: 'bg-emerald-100 text-emerald-700', name: '縮放網頁字體', win: ['Ctrl', '+ / -'], mac: ['Cmd ⌘', '+ / -'], usage: '覺得網頁文字太小或太大時，快速放大或縮小畫面比例（Ctrl+0 可恢復 100%）。' },
+
+            // 視窗與系統
+            { cat: 'system', catName: '系統視窗', catColor: 'bg-purple-100 text-purple-700', name: '切換應用程式視窗', win: ['Alt', 'Tab'], mac: ['Cmd ⌘', 'Tab'], usage: '按住 Alt/Cmd 不放並連續按 Tab，可在多個開啟的軟體視窗間快速切換。' },
+            { cat: 'system', catName: '系統視窗', catColor: 'bg-purple-100 text-purple-700', name: '區域螢幕截圖', win: ['Win', 'Shift', 'S'], mac: ['Cmd ⌘', 'Shift', '4'], usage: '滑鼠會變成十字準星，拖曳框選畫面任意區域即可完成截圖。' },
+            { cat: 'system', catName: '系統視窗', catColor: 'bg-purple-100 text-purple-700', name: '切換輸入法', win: ['Win', 'Space'], mac: ['Ctrl', 'Space'], usage: '在中文（注音/倉頡）與英文輸入法之間快速輪流切換。' },
+            { cat: 'system', catName: '系統視窗', catColor: 'bg-purple-100 text-purple-700', name: '顯示/回到桌面', win: ['Win', 'D'], mac: ['F11'], usage: '一次將所有開啟中的視窗縮小，立刻看到電腦桌面。' },
+            { cat: 'system', catName: '系統視窗', catColor: 'bg-purple-100 text-purple-700', name: '鎖定電腦螢幕', win: ['Win', 'L'], mac: ['Ctrl', 'Cmd ⌘', 'Q'], usage: '暫時離開座位時一鍵鎖定畫面，保護個人隱私與資料安全。' }
+        ];
+
+        let currentShortcutCat = 'all';
+
+        function formatKeyBadges(keysArray) {
+            return keysArray.map(k => `<kbd class="px-2 py-0.5 bg-slate-100 border border-slate-300 rounded-md text-xs font-bold text-slate-700 shadow-xs mono-font">${k}</kbd>`).join(' <span class="text-slate-400 text-xs font-bold">+</span> ');
+        }
+
+        function renderShortcutTable() {
+            const tbody = document.getElementById('shortcut-table-body');
+            if (!tbody) return;
+            const keyword = (document.getElementById('shortcut-search')?.value || '').trim().toLowerCase();
+
+            const filtered = shortcutReferenceList.filter(item => {
+                const matchCat = currentShortcutCat === 'all' || item.cat === currentShortcutCat;
+                const matchText = !keyword || 
+                    item.name.toLowerCase().includes(keyword) || 
+                    item.usage.toLowerCase().includes(keyword) ||
+                    item.win.join(' ').toLowerCase().includes(keyword) ||
+                    item.mac.join(' ').toLowerCase().includes(keyword);
+                return matchCat && matchText;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400 text-sm">找不到符合「${keyword}」的快捷鍵，請嘗試其他關鍵字。</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(item => `
+                <tr class="hover:bg-slate-50/90 transition-colors">
+                    <td class="py-3.5 px-4 whitespace-nowrap">
+                        <span class="px-2.5 py-1 rounded-full text-xs font-bold ${item.catColor}">${item.catName}</span>
+                    </td>
+                    <td class="py-3.5 px-4 font-bold text-slate-800 whitespace-nowrap">${item.name}</td>
+                    <td class="py-3.5 px-4 whitespace-nowrap">${formatKeyBadges(item.win)}</td>
+                    <td class="py-3.5 px-4 whitespace-nowrap">${formatKeyBadges(item.mac)}</td>
+                    <td class="py-3.5 px-4 text-xs sm:text-sm text-slate-600 leading-relaxed">${item.usage}</td>
+                </tr>
+            `).join('');
+        }
+
+        function setShortcutCategory(cat) {
+            currentShortcutCat = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-blue-600 text-white shadow-sm transition';
+                } else {
+                    btn.className = 'cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+                }
+            });
+            renderShortcutTable();
+        }
+
+        function filterShortcutTable() {
+            renderShortcutTable();
+        }
+
+        // ==================== 5. 實體鍵盤事件全域監聽 ====================
+        window.addEventListener('keydown', (e) => {
+            // 偵測 CapsLock 狀態並顯示提醒
+            const capsBadge = document.getElementById('capslock-badge');
+            if (capsBadge && e.getModifierState) {
+                if (e.getModifierState('CapsLock')) {
+                    capsBadge.classList.remove('hidden');
+                } else {
+                    capsBadge.classList.add('hidden');
+                }
+            }
+
+            // 1. 處理快捷鍵分頁測試
+            if (!document.getElementById('view-shortcuts').classList.contains('hidden')) {
+                if (e.ctrlKey || e.metaKey) {
+                    const keyLower = e.key.toLowerCase();
+                    const matched = shortcutsData.find(s => s.keyChar === keyLower);
+                    if (matched) {
+                        e.preventDefault(); // 防止瀏覽器預設行為（如 Ctrl+F 跳出搜尋框）
+                        if (!matched.done) {
+                            matched.done = true;
+                            playKeySound(false);
+                            renderShortcuts();
+                        }
+                    }
+                }
+                return;
+            }
+
+            // 2. 處理打字練習分頁
+            if (!document.getElementById('view-practice').classList.contains('hidden')) {
+                const imeBadge = document.getElementById('ime-badge');
+
+                // 偵測是否處於中文/全形輸入法狀態 (e.key === 'Process' 或 e.keyCode === 229)
+                if (e.key === 'Process' || e.keyCode === 229) {
+                    if (imeBadge) imeBadge.classList.remove('hidden');
+                    // 嘗試透過 e.code 推算實體按鍵（例如 KeyF -> f, Space -> ' '）讓練習不中斷
+                    let fallbackChar = '';
+                    if (e.code && e.code.startsWith('Key')) {
+                        fallbackChar = e.code.slice(3).toLowerCase();
+                    } else if (e.code === 'Space') {
+                        fallbackChar = ' ';
+                    } else if (e.code === 'Semicolon') {
+                        fallbackChar = ';';
+                    } else if (e.code === 'Comma') {
+                        fallbackChar = ',';
+                    } else if (e.code === 'Period') {
+                        fallbackChar = '.';
+                    }
+                    if (fallbackChar) {
+                        e.preventDefault();
+                        handleCharacterInput(fallbackChar);
+                    }
+                    return;
+                } else {
+                    if (imeBadge) imeBadge.classList.add('hidden');
+                }
+
+                // 防止空白鍵捲動網頁
+                if (e.key === ' ') {
+                    e.preventDefault();
+                }
+                // 忽略功能鍵與組合鍵
+                if (e.ctrlKey || e.metaKey || e.altKey) return;
+                if (e.key.length === 1) {
+                    handleCharacterInput(e.key);
+                }
+            }
+        });
+
+        // 監聽視窗與練習框焦點狀態，提示使用者是否可直接打字
+        window.addEventListener('focus', () => {
+            const badge = document.getElementById('focus-badge');
+            const box = document.getElementById('practice-box');
+            if (badge && box) {
+                badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700';
+                badge.textContent = '🟢 鍵盤已就緒，請直接開始打字';
+                box.classList.replace('border-slate-300', 'border-blue-400');
+            }
+        });
+
+        window.addEventListener('blur', () => {
+            const badge = document.getElementById('focus-badge');
+            const box = document.getElementById('practice-box');
+            if (badge && box) {
+                badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800';
+                badge.textContent = '👆 請先點一下此區塊以啟用實體鍵盤';
+                box.classList.replace('border-blue-400', 'border-slate-300');
+            }
+        });
+
+        // ==================== 6. 分頁切換控制 ====================
+        function switchTab(tabName) {
+            const tabs = ['practice', 'guide', 'shortcuts'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                const view = document.getElementById(`view-${t}`);
+                if (t === tabName) {
+                    btn.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-sm font-medium transition-all bg-white text-blue-600 shadow-sm';
+                    view.classList.remove('hidden');
+                } else {
+                    btn.className = 'px-3 sm:px-4 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900';
+                    view.classList.add('hidden');
+                }
+            });
+        }
+
+        // 頁面初始化
+        window.onload = function() {
+            renderKeyboard();
+            loadLesson(0);
+            renderShortcuts();
+            renderShortcutTable();
+            focusPracticeBox();
+        };
+    </script>
+</body>
+</html>

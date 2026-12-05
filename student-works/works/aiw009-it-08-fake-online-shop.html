@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>網路防詐互動教材｜假網拍與交易陷阱</title>
+    <style>
+        /* === CSS RESET & GLOBAL STYLES === */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Microsoft JhengHei", sans-serif;
+        }
+
+        :root {
+            --bg-primary: #090d16;
+            --bg-secondary: #131c2e;
+            --card-bg: #1e293b;
+            --card-hover: #2d3d54;
+            --accent-blue: #38bdf8;
+            --accent-cyan: #22d3ee;
+            --accent-green: #4ade80;
+            --accent-red: #f87171;
+            --accent-yellow: #fbbf24;
+            --accent-purple: #c084fc;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --glow-blue: rgba(56, 189, 248, 0.25);
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 16px;
+        }
+
+        /* Header */
+        header {
+            max-width: 1280px;
+            margin: 0 auto 20px auto;
+            text-align: center;
+            padding: 24px;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple), var(--accent-cyan));
+        }
+
+        header h1 {
+            color: var(--accent-blue);
+            font-size: 1.9rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            max-width: 1280px;
+            margin: 0 auto 20px auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 14px;
+            text-align: center;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: rgba(255,255,255,0.02);
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .stat-val {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: var(--accent-cyan);
+        }
+
+        /* Layout Grid */
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .main-workspace {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 20px;
+        }
+
+        /* Cards */
+        .card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--accent-blue);
+            margin-bottom: 14px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Control & Scenarios Panel */
+        .instruction-box {
+            background-color: var(--card-bg);
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--accent-cyan);
+        }
+
+        .scenario-selector {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .scenario-btn {
+            background-color: var(--card-bg);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 10px 12px;
+            border-radius: 8px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .scenario-btn:hover {
+            border-color: var(--accent-blue);
+            background-color: var(--card-hover);
+        }
+
+        .scenario-btn.active {
+            border-color: var(--accent-blue);
+            background-color: rgba(56, 189, 248, 0.15);
+            font-weight: bold;
+            box-shadow: 0 0 10px var(--glow-blue);
+        }
+
+        .scenario-btn .tag {
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background-color: #0284c7;
+            color: white;
+            white-space: nowrap;
+        }
+
+        .action-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .opt-btn {
+            background-color: var(--card-bg);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: left;
+            cursor: pointer;
+            font-size: 0.88rem;
+            transition: all 0.2s ease;
+        }
+
+        .opt-btn:hover:not(:disabled) {
+            background-color: var(--card-hover);
+            border-color: var(--accent-cyan);
+            transform: translateY(-2px);
+        }
+
+        .opt-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .reset-btn {
+            width: 100%;
+            margin-top: 15px;
+            padding: 10px;
+            background-color: transparent;
+            border: 1px solid var(--accent-red);
+            color: var(--accent-red);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s ease;
+        }
+
+        .reset-btn:hover {
+            background-color: rgba(248, 113, 113, 0.15);
+        }
+
+        /* Simulation Area */
+        .simulation-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .store-mock {
+            background-color: #0b1120;
+            border-radius: 10px;
+            padding: 14px;
+            border: 1px solid var(--border-color);
+        }
+
+        .store-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        .store-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background-color: var(--accent-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #0f172a;
+        }
+
+        .product-img {
+            width: 100%;
+            height: 140px;
+            background-color: #1e293b;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+        }
+
+        .product-price {
+            color: var(--accent-red);
+            font-size: 1.25rem;
+            font-weight: bold;
+        }
+
+        .product-original-price {
+            text-decoration: line-through;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-left: 8px;
+        }
+
+        /* Chat Mock */
+        .chat-mock {
+            background-color: #0b1120;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            height: 340px;
+        }
+
+        .chat-header {
+            padding: 10px 14px;
+            background-color: #1e293b;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.85rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .online-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-green);
+            border-radius: 50%;
+        }
+
+        .chat-body {
+            flex: 1;
+            padding: 12px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .chat-bubble {
+            max-width: 85%;
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            line-height: 1.4;
+            word-break: break-word;
+        }
+
+        .chat-bubble.seller {
+            background-color: #334155;
+            color: var(--text-main);
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+        }
+
+        .chat-bubble.user {
+            background-color: #0284c7;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+        }
+
+        .chat-bubble.system {
+            background-color: rgba(251, 191, 36, 0.15);
+            color: var(--accent-yellow);
+            border: 1px dashed var(--accent-yellow);
+            align-self: center;
+            font-size: 0.78rem;
+            text-align: center;
+            max-width: 95%;
+        }
+
+        .feedback-box {
+            grid-column: 1 / -1;
+            padding: 14px;
+            border-radius: 8px;
+            margin-top: 10px;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .feedback-box.success {
+            background-color: rgba(34, 197, 94, 0.15);
+            border: 1px solid var(--accent-green);
+            color: #86efac;
+        }
+
+        .feedback-box.danger {
+            background-color: rgba(239, 68, 68, 0.15);
+            border: 1px solid var(--accent-red);
+            color: #fca5a5;
+        }
+
+        /* [INTERACTIVE 2]: URL DIAGNOSTIC TOOL */
+        .url-checker-box {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .url-input-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .url-input {
+            flex: 1;
+            background-color: #0f172a;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-family: monospace;
+        }
+
+        .url-input:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 8px rgba(34, 211, 238, 0.3);
+        }
+
+        .btn-primary {
+            background-color: #0284c7;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-primary:hover {
+            background-color: #0369a1;
+        }
+
+        .url-samples {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .sample-tag {
+            font-size: 0.75rem;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 4px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: monospace;
+            transition: all 0.2s;
+        }
+
+        .sample-tag:hover {
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+        }
+
+        .diagnostic-result {
+            display: none;
+            background-color: #0b1120;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 14px;
+            font-size: 0.88rem;
+        }
+
+        .diag-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border-color);
+            font-weight: bold;
+        }
+
+        .diag-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        /* [INTERACTIVE 3]: SPOT-THE-SCAM STORE WALL */
+        .scam-wall-container {
+            position: relative;
+            background-color: #0b1120;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+        }
+
+        .hotspot-card {
+            background-color: var(--card-bg);
+            border: 2px dashed var(--accent-yellow);
+            border-radius: 10px;
+            padding: 12px;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s;
+        }
+
+        .hotspot-card:hover {
+            border-color: var(--accent-cyan);
+            background-color: var(--card-hover);
+            transform: scale(1.02);
+        }
+
+        .hotspot-card.revealed {
+            border-style: solid;
+            border-color: var(--accent-red);
+            background-color: rgba(239, 68, 68, 0.1);
+        }
+
+        .hotspot-badge {
+            position: absolute;
+            top: -10px;
+            right: 10px;
+            background-color: var(--accent-yellow);
+            color: #0f172a;
+            font-size: 0.7rem;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        .hotspot-card.revealed .hotspot-badge {
+            background-color: var(--accent-red);
+            color: white;
+        }
+
+        .hotspot-desc {
+            display: none;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed var(--border-color);
+            font-size: 0.82rem;
+            color: #fca5a5;
+        }
+
+        /* [INTERACTIVE 4]: QUIZ AREA */
+        .quiz-section {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .quiz-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 16px;
+        }
+
+        .quiz-q-title {
+            font-size: 0.95rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: var(--accent-cyan);
+        }
+
+        .quiz-opts {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .q-opt-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background-color: #0f172a;
+            border: 1px solid var(--border-color);
+            padding: 10px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            transition: all 0.2s;
+        }
+
+        .q-opt-label:hover {
+            border-color: var(--accent-blue);
+        }
+
+        .q-opt-label input {
+            accent-color: var(--accent-cyan);
+        }
+
+        /* 測驗檢討回饋樣式 */
+        .quiz-card.is-correct {
+            border: 1px solid var(--accent-green);
+        }
+
+        .quiz-card.is-wrong {
+            border: 1px solid var(--accent-red);
+        }
+
+        .quiz-explanation {
+            margin-top: 10px;
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 0.83rem;
+            line-height: 1.5;
+        }
+
+        .quiz-explanation.correct-explain {
+            background-color: rgba(74, 222, 128, 0.1);
+            border-left: 3px solid var(--accent-green);
+            color: #86efac;
+        }
+
+        .quiz-explanation.wrong-explain {
+            background-color: rgba(248, 113, 113, 0.1);
+            border-left: 3px solid var(--accent-red);
+            color: #fca5a5;
+        }
+
+        .q-opt-label.opt-correct-ans {
+            border-color: var(--accent-green);
+            background-color: rgba(74, 222, 128, 0.15);
+            font-weight: bold;
+        }
+
+        .q-opt-label.opt-wrong-user {
+            border-color: var(--accent-red);
+            background-color: rgba(248, 113, 113, 0.15);
+        }
+
+        .quiz-result-box {
+            display: none;
+            padding: 14px;
+            border-radius: 8px;
+            background-color: rgba(56, 189, 248, 0.1);
+            border: 1px solid var(--accent-blue);
+            font-size: 0.9rem;
+        }
+
+        /* KNOWLEDGE MODULES (SOP & Theory) */
+        .knowledge-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .k-card {
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            padding: 14px;
+            border-left: 4px solid var(--accent-blue);
+        }
+
+        .k-card h4 {
+            color: var(--accent-blue);
+            font-size: 0.95rem;
+            margin-bottom: 6px;
+        }
+
+        .k-card p, .k-card ul {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .k-card ul {
+            padding-left: 18px;
+            margin-top: 4px;
+        }
+
+        .sop-step-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .sop-step {
+            background-color: #0b1120;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+            position: relative;
+        }
+
+        .sop-num {
+            display: inline-block;
+            background-color: var(--accent-purple);
+            color: #0f172a;
+            font-weight: bold;
+            font-size: 0.75rem;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 22px;
+            margin-bottom: 6px;
+        }
+
+        .sop-title {
+            font-weight: bold;
+            font-size: 0.9rem;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Mobile Layout */
+        @media (max-width: 868px) {
+            .main-workspace {
+                grid-template-columns: 1fr;
+            }
+
+            .simulation-container {
+                grid-template-columns: 1fr;
+            }
+
+            .url-input-group {
+                flex-direction: column;
+            }
+
+            .btn-primary {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🛡️ 網路防詐高階實戰教室：假網拍與交易陷阱</h1>
+        <p>高中生數位素養整合教材｜包含網購情境模擬、釣魚網址診斷、賣場漏洞解密與法律SOP解析</p>
+    </header>
+
+    <!-- 學習進度與指標 -->
+    <div class="stats-bar">
+        <div class="stat-item">
+            <span class="stat-label">網購模擬挑戰</span>
+            <span class="stat-val" id="sim-progress">0 / 5</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">防禦得分</span>
+            <span class="stat-val" style="color: var(--accent-green);" id="score-val">0 分</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">特徵牆解密</span>
+            <span class="stat-val" style="color: var(--accent-yellow);" id="wall-progress">0 / 4</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">防禦稱號</span>
+            <span class="stat-val" style="color: var(--accent-purple);" id="rank-val">實習偵探</span>
+        </div>
+    </div>
+
+    <div class="container">
+
+        <!-- ===== [互動 1] 網購情境模擬器 ===== -->
+        <div class="main-workspace">
+            <!-- 左側控制 -->
+            <div class="card">
+                <div class="card-title">
+                    <span>1. 網購防詐情境模擬</span>
+                    <span style="font-size: 0.75rem; color: var(--text-muted);">請點擊體驗</span>
+                </div>
+
+                <div class="instruction-box">
+                    <strong>📌 模擬操作說明：</strong><br>
+                    選擇情境，閱讀右側模擬對話與賣場狀況，並在底下做決策。體驗不同選擇對財產安全產生的即時影響！
+                </div>
+
+                <div class="scenario-selector" id="scenario-selector"></div>
+
+                <div class="card-title" style="margin-top: 15px;">
+                    <span>2. 你的防禦決策</span>
+                </div>
+
+                <div id="action-options" class="action-options"></div>
+
+                <button class="reset-btn" onclick="resetCurrentScenario()">🔄 重設目前情境</button>
+            </div>
+
+            <!-- 右側即時模擬 -->
+            <div class="card">
+                <div class="card-title">
+                    <span>即時畫面與模擬反饋</span>
+                    <span id="scenario-status-tag" style="font-size: 0.8rem; color: var(--accent-yellow);">進行中</span>
+                </div>
+
+                <div class="simulation-container">
+                    <!-- 虛構賣場 -->
+                    <div class="store-mock">
+                        <div class="store-header">
+                            <div class="store-avatar" id="seller-avatar">賣</div>
+                            <div>
+                                <div id="seller-name" style="font-weight: bold; font-size: 0.9rem;">超值精品小舖</div>
+                                <div style="font-size: 0.7rem; color: var(--text-muted);" id="seller-rating">⭐ 5.0 (評價數: 2)</div>
+                            </div>
+                        </div>
+                        <div class="product-img" id="product-icon">👟</div>
+                        <div id="product-title" style="font-weight: bold; font-size: 0.95rem; margin-bottom: 4px;">全新限量聯名潮鞋</div>
+                        <div>
+                            <span class="product-price" id="product-price">NT$ 3,200</span>
+                            <span class="product-original-price" id="product-origin-price">NT$ 8,500</span>
+                        </div>
+                    </div>
+
+                    <!-- 模擬對話框 -->
+                    <div class="chat-mock">
+                        <div class="chat-header">
+                            <div class="online-dot"></div>
+                            <span id="chat-with-name">與 賣家 聊天中</span>
+                        </div>
+                        <div class="chat-body" id="chat-body"></div>
+                    </div>
+
+                    <!-- 模擬解析與反饋 -->
+                    <div id="feedback-box" class="feedback-box">
+                        <h4 id="feedback-title">解析標題</h4>
+                        <p id="feedback-desc" style="font-size: 0.85rem; margin-top: 4px;"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== [互動 2] 釣魚網址與詐騙訊息診斷器 ===== -->
+        <div class="card">
+            <div class="card-title">
+                <span>🔍 [互動工具] 釣魚網址與訊息安全診斷器</span>
+                <span style="font-size: 0.75rem; color: var(--accent-cyan);">即時分析域名特徵</span>
+            </div>
+            
+            <div class="url-checker-box">
+                <p style="font-size: 0.88rem; color: var(--text-muted);">
+                    輸入收到可疑的網址或點擊下方範例，診斷是否包含常見的釣魚網站特徵（例如偽造網域、使用 `.xyz` 廉價後綴、拼寫變體等）：
+                </p>
+
+                <div class="url-input-group">
+                    <input type="text" id="url-input-field" class="url-input" placeholder="例如: http://7-eleven-verifications.xyz/login" value="http://7-eleven-pay-service.xyz/verify">
+                    <button class="btn-primary" onclick="diagnoseUrl()">開始診斷</button>
+                </div>
+
+                <div class="url-samples">
+                    <span style="font-size: 0.8rem; color: var(--text-muted);">測試範例：</span>
+                    <span class="sample-tag" onclick="setUrlAndCheck('https://myship.7-11.com.tw')">https://myship.7-11.com.tw (正版)</span>
+                    <span class="sample-tag" onclick="setUrlAndCheck('http://7-eleven-pay-service.xyz/login')">http://7-eleven-pay-service.xyz (假客服)</span>
+                    <span class="sample-tag" onclick="setUrlAndCheck('https://shopee.tw/product/123')">https://shopee.tw (正版)</span>
+                    <span class="sample-tag" onclick="setUrlAndCheck('http://shopee-vip-auth.com/account')">http://shopee-vip-auth.com (假蝦皮)</span>
+                </div>
+
+                <div id="diagnostic-result" class="diagnostic-result">
+                    <div class="diag-header">
+                        <span>診斷結果分析</span>
+                        <span id="diag-risk-level">高風險</span>
+                    </div>
+                    <div id="diag-details"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== [互動 3] 辨識假賣場特徵牆 ===== -->
+        <div class="card">
+            <div class="card-title">
+                <span>🎯 [互動解密] 假賣場漏洞檢查牆</span>
+                <span style="font-size: 0.75rem; color: var(--accent-yellow);">點擊下方 4 個黃框區域點擊揭密</span>
+            </div>
+
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">
+                詐騙賣場通常存在許多漏洞。請試著點擊下方賣場卡片中的可疑區域，找出危險徵兆！
+            </p>
+
+            <div class="scam-wall-container">
+                <!-- 漏洞 1 -->
+                <div class="hotspot-card" onclick="revealHotspot(this, 1)">
+                    <span class="hotspot-badge">漏洞 A</span>
+                    <div style="font-weight: bold; color: var(--accent-cyan); font-size: 0.9rem;">商品標價</div>
+                    <div style="font-size: 1.1rem; color: var(--accent-red); font-weight: bold; margin: 4px 0;">NT$ 1,999 <span style="font-size: 0.75rem; text-decoration: line-through; color: var(--text-muted);">原價 $28,000</span></div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">全新 iPhone 15 Pro 限量特惠</div>
+                    <div class="hotspot-desc">
+                        ⚠️ <strong>價格過度背離市價：</strong> 遠低於市場行情暴利折扣往往是吸引急躁買家上鉤的釣魚餌。
+                    </div>
+                </div>
+
+                <!-- 漏洞 2 -->
+                <div class="hotspot-card" onclick="revealHotspot(this, 2)">
+                    <span class="hotspot-badge">漏洞 B</span>
+                    <div style="font-weight: bold; color: var(--accent-cyan); font-size: 0.9rem;">付款與交易方式</div>
+                    <div style="font-size: 0.85rem; color: var(--text-main); margin: 4px 0;">🔴 不走平台購物車，僅限加 Line 私訊匯款</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">賣家備註：不接受面交與平台第三方支付</div>
+                    <div class="hotspot-desc">
+                        ⚠️ <strong>拒絕第三方支付：</strong> 強烈要求私下轉帳並拒絕履約保障，一旦匯款賣家封鎖帳號即無從追討。
+                    </div>
+                </div>
+
+                <!-- 漏洞 3 -->
+                <div class="hotspot-card" onclick="revealHotspot(this, 3)">
+                    <span class="hotspot-badge">漏洞 C</span>
+                    <div style="font-weight: bold; color: var(--accent-cyan); font-size: 0.9rem;">賣家帳號資訊</div>
+                    <div style="font-size: 0.85rem; color: var(--text-main); margin: 4px 0;">👤 帳號創立時間：3 天前</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">無實名認證、無電話聯絡方式</div>
+                    <div class="hotspot-desc">
+                        ⚠️ <strong>免洗新帳號：</strong> 詐騙集團常批量創立免洗帳號或使用盜用帳號，隨時準備棄號逃逸。
+                    </div>
+                </div>
+
+                <!-- 漏洞 4 -->
+                <div class="hotspot-card" onclick="revealHotspot(this, 4)">
+                    <span class="hotspot-badge">漏洞 D</span>
+                    <div style="font-weight: bold; color: var(--accent-cyan); font-size: 0.9rem;">買家評價專區</div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted); margin: 4px 0;">"品質非常好質量很大氣質量過關！" (簡體字/機械式罐頭留言)</div>
+                    <div class="hotspot-desc">
+                        ⚠️ <strong>偽造罐頭評價：</strong> 評價多為簡體轉繁體、文不對題或短時間內集中洗版的高分評價。
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 深度知識模組：法律與課本知識 / 遇詐 SOP ===== -->
+        <div class="card">
+            <div class="card-title">
+                <span>📚 課本知識與應變 SOP 指南</span>
+                <span style="font-size: 0.75rem; color: var(--accent-purple);">公民、法律與實務應對</span>
+            </div>
+
+            <div class="knowledge-grid">
+                <div class="k-card">
+                    <h4>⚖️ 《刑法》詐欺罪與加重詐欺</h4>
+                    <p>
+                        • <strong>刑法第 339 條（普通詐欺罪）：</strong> 意圖為自己或第三人不法之所有，以詐術使人將本人或第三人之物交付者，處五年以下有期徒刑。<br>
+                        • <strong>刑法第 339-4 條（加重詐欺罪）：</strong> 若冒用政府機關/公務員名義，或<strong>「利用網際網路對公眾散布」</strong>施詐，提升為 1 年以上 7 年以下有期徒刑，刑責極重！
+                    </p>
+                </div>
+
+                <div class="k-card">
+                    <h4>🛍️ 《消費者保護法》鑑賞期機制</h4>
+                    <p>
+                        • <strong>消保法第 19 條：</strong> 通訊交易（網購）消費者享有 7 天內無條件退貨解除契約權利。<br>
+                        • <strong>例外排除：</strong> 客製化給付、易腐敗商品、已拆封之個人衛生用品或<strong>數位內容/線上遊戲虛寶</strong>不適用 7 天無條件退款！
+                    </p>
+                </div>
+
+                <div class="k-card">
+                    <h4>🏛️ 民事責任：不當得利與侵權賠償</h4>
+                    <p>
+                        • <strong>民法第 179 條（不當得利）：</strong> 無法律上之原因而受利益，致他人受損害者，應返還其利益。<br>
+                        • <strong>民法第 184 條（侵權行為）：</strong> 因故意或過失，不法侵害他人之權利者，負損害賠償責任。
+                    </p>
+                </div>
+            </div>
+
+            <h4 style="margin-top: 18px; margin-bottom: 8px; color: var(--accent-cyan);">🚨 不幸遇詐應變 SOP 標準處理流程：</h4>
+            <div class="sop-step-container">
+                <div class="sop-step">
+                    <span class="sop-num">1</span>
+                    <div class="sop-title">保留所有對話與交易憑證</div>
+                    <p style="font-size: 0.8rem; color: var(--text-muted);">立即將賣場頁面、Line聊天對話、轉帳交易明細、郵寄單號完整截圖備份。</p>
+                </div>
+                <div class="sop-step">
+                    <span class="sop-num">2</span>
+                    <div class="sop-title">撥打 165 專線申請圈存</div>
+                    <p style="font-size: 0.8rem; color: var(--text-muted);">24小時內撥打 165 防詐專線，若剛匯款可即時啟動「銀行圈存機制」凍結對方帳戶 24 小時。</p>
+                </div>
+                <div class="sop-step">
+                    <span class="sop-num">3</span>
+                    <div class="sop-title">至派出所報案取得報案三聯單</div>
+                    <p style="font-size: 0.8rem; color: var(--text-muted);">攜帶截圖與匯款證明至警察局報案，將詐騙帳號列為「警示帳戶」避免更多人受害。</p>
+                </div>
+                <div class="sop-step">
+                    <span class="sop-num">4</span>
+                    <div class="sop-title">申訴第三方支付/超商申訴平台</div>
+                    <p style="font-size: 0.8rem; color: var(--text-muted);">若為幽靈包裹，透過 7-11/全家「爭議包裹申訴平台」申請止付與退款手續。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== [互動 4] 綜合防禦知識小測驗 (5題) ===== -->
+        <div class="card">
+            <div class="card-title">
+                <span>✍️ [綜合小測驗] 網購防詐觀念會考 (5題)</span>
+                <span style="font-size: 0.75rem; color: var(--accent-green);">即時提交計算成績</span>
+            </div>
+
+            <div class="quiz-section" id="quiz-container">
+                <!-- 5 題單選題將透過 JS 動態渲染 -->
+            </div>
+
+            <button class="btn-primary" style="margin-top: 16px; width: 100%; padding: 12px; font-size: 1rem;" onclick="submitQuiz()">提交測驗並計算總成績</button>
+
+            <div id="quiz-final-result" class="quiz-result-box" style="margin-top: 16px;"></div>
+        </div>
+
+    </div>
+
+    <script>
+        // === DATA STRUCTURES ===
+        const scenarios = [
+            {
+                id: 0,
+                title: "情境 1：限量潮鞋誘騙私下轉帳",
+                tag: "私下交易陷阱",
+                sellerName: "TrendySneakers_2026",
+                sellerAvatar: "鞋",
+                sellerRating: "⭐ 5.0 (僅 2 筆評價)",
+                productIcon: "👟",
+                productTitle: "全新限量名牌聯名籃球鞋 (市面完售)",
+                price: "NT$ 3,200",
+                originPrice: "NT$ 9,800",
+                chatHistory: [
+                    { sender: "seller", text: "同學你好！這雙鞋子目前很多人在問喔～" },
+                    { sender: "seller", text: "如果你願意加我 Line 私下轉帳交易，我可以扣掉平台抽成，直接算你 $2,800 還包郵！" },
+                    { sender: "system", text: "⚠️ 賣家正在誘騙你離開官方購物平台" }
+                ],
+                options: [
+                    {
+                        text: "🅰️ 同意！加 Line 私下轉帳可以省下 $400 很划算",
+                        isCorrect: false,
+                        sellerReply: "太好了！請匯款到帳號 700-1234567xxxx，收到後我馬上安排黑貓寄出送你小禮物！",
+                        userActionText: "我已經加 Line 並完成ATM轉帳了！請問什麼時候寄出？",
+                        afterSellerReply: "(系統提示：賣家已讀不回，並將你的 Line 與平台帳號封鎖，商品頁面已被關閉...)",
+                        feedbackTitle: "❌ 詐騙陷阱中招！（損失 $2,800）",
+                        feedbackDesc: "這是經典的「離場私下交易」詐騙。詐騙集團利用高折價誘騙消費者離開電商平台。一旦私下匯款，失去第三方支付履約保障，商品往往不會寄出且難以追回款項。"
+                    },
+                    {
+                        text: "🅱️ 拒絕！堅持留在電商平台使用官方購物車與第三方支付下單",
+                        isCorrect: true,
+                        sellerReply: "蛤...那太麻煩了啦，平台提領資金要等很久。如果不私下轉帳那我就賣給別人囉！",
+                        userActionText: "沒關係，如果不走平台交易保障我就不下單了，謝謝。",
+                        afterSellerReply: "(系統提示：賣家隨即取消訂單並封鎖對話。你成功避免了一次詐騙風險！)",
+                        feedbackTitle: "✅ 防禦成功！機警度滿分",
+                        feedbackDesc: "正確決策！官方電商平台的「第三方支付（如託管機制）」會在買家確認收貨無誤後才撥款給賣家。正當賣家不會強烈拒絕正規交易平台保障。"
+                    }
+                ]
+            },
+            {
+                id: 1,
+                title: "情境 2：二手 PS5 詐騙假客服金流凍結",
+                tag: "假賣貨便/假客服",
+                sellerName: "小林二手3C賣場",
+                sellerAvatar: "電",
+                sellerRating: "⭐ 4.9 (評價 120 筆)",
+                productIcon: "🎮",
+                productTitle: "九成新 PS5 主機 (含雙控制器+熱門遊戲)",
+                price: "NT$ 8,000",
+                originPrice: "NT$ 15,500",
+                chatHistory: [
+                    { sender: "seller", text: "你好，我想用 7-11 賣貨便下單購買你的二手商品。" },
+                    { sender: "seller", text: "但我剛剛要下單時系統顯示『賣家尚未開通金流協議，無法下單』並跳出這個驗證連結：http://7-eleven-pay-service.xyz/0981" },
+                    { sender: "seller", text: "請你點進去掃 QR Code 聯繫線上客服開通，開通後我才能付款喔！" },
+                    { sender: "system", text: "⚠️ 賣家傳送了非官方的可疑外部網址" }
+                ],
+                options: [
+                    {
+                        text: "🅰️ 點擊連結，依照假客服指示輸入銀行帳號與簡訊驗證碼",
+                        isCorrect: false,
+                        sellerReply: "請快點完成簽署喔，客服說驗證完才能解鎖扣款！",
+                        userActionText: "我已經進去網站，輸入了網路銀行帳號密碼，並填寫了剛收到的簡訊驗證碼！",
+                        afterSellerReply: "(系統提示：你的銀行帳戶被立刻轉走 50,000 元！該網站為釣魚網站，驗證碼實為轉帳授權碼！)",
+                        feedbackTitle: "❌ 陷阱中招！釣魚網站剝削存款",
+                        feedbackDesc: "這是近年最猖獗的「假買家/假客服金流凍結」詐騙！物流平台（如賣貨便、好賣+）絕不會透過私訊連結要求賣家登入網銀或簽署「金流安全保障」。任何要求輸入信用卡號或簡訊驗證碼解除凍結的都是詐騙！"
+                    },
+                    {
+                        text: "🅱️ 不點擊連結，自行開啟官方 App 或聯繫官方真實客服查證",
+                        isCorrect: true,
+                        sellerReply: "你這樣很沒誠意欸，到底有沒有要賣？不開通我就檢舉你賣場！",
+                        userActionText: "我向 7-11 官方客服確認過了，官方表示絕無此驗證程序，且該網址非官方網域。請勿使用詐騙手法！",
+                        afterSellerReply: "(系統提示：對方發現被識破後立刻離開聊天室並註銷帳號。)",
+                        feedbackTitle: "✅ 防禦成功！切斷釣魚連結害處",
+                        feedbackDesc: "非常警覺！遇到任何聲稱「帳號遭凍結、需簽署安全認證」的連結，切勿點擊。請自行透過官方管道求證，避免資安與財產損失。"
+                    }
+                ]
+            },
+            {
+                id: 2,
+                title: "情境 3：演唱會門票個人轉帳無保障",
+                tag: "無保障匯款",
+                sellerName: "門票轉讓小幫手",
+                sellerAvatar: "票",
+                sellerRating: "⭐ 尚無評價 (無頭像)",
+                productIcon: "🎟️",
+                productTitle: "當紅天團 演唱會搖滾區門票 2 張",
+                price: "NT$ 4,500",
+                originPrice: "NT$ 4,500",
+                chatHistory: [
+                    { sender: "seller", text: "朋友臨時不能去，原價讓出！搶手熱門票，先匯款者優先保留！" },
+                    { sender: "seller", text: "因為被放鴿子過很多次，不接受面交也不開賣場，只接受全額先 ATM 轉帳，確認後郵寄領票！" },
+                    { sender: "system", text: "⚠️ 社群交易無平台履約保障，且拒絕面交或安全交易" }
+                ],
+                options: [
+                    {
+                        text: "🅰️ 怕票被搶走，立刻照對方提供的個人帳號全額匯款",
+                        isCorrect: false,
+                        sellerReply: "好的收到，我明天早上幫你郵寄，單號再拍給你。",
+                        userActionText: "請問寄出了嗎？拍郵寄單號給我謝謝！",
+                        afterSellerReply: "(系統提示：三天後你依然沒收到票，至警局報案才發現該匯款帳號也是詐騙集團向其他受害者騙來的『警示帳號』！)",
+                        feedbackTitle: "❌ 陷阱中招！錢票兩空並捲入詐騙",
+                        feedbackDesc: "社群平台（FB、Line社團）並非電商購物網站，無任何身分驗證與履約保障。熱門門票是假網拍重災區，要求「先全額匯款且拒絕面交/平台保障」極高機率是詐騙。"
+                    },
+                    {
+                        text: "🅱️ 堅持主張面交驗票，或透過支援面交/平台履約託管的管道交易",
+                        isCorrect: true,
+                        sellerReply: "我平常工作很忙沒時間面交啦，你不買就算了，後面還有一堆人排隊。",
+                        userActionText: "高單價與熱門門票若無法面交驗貨或平台託管，風險過高，那我放棄購買。",
+                        afterSellerReply: "(系統提示：當天下午該社團即有多名網友發文舉報該帳號為詐騙人頭帳號。你成功避開了損失！)",
+                        feedbackTitle: "✅ 防禦成功！理性消費避開高風險管道",
+                        feedbackDesc: "做得好！面對飢餓行銷時容易衝動決策。社群交易務必保持理性，堅持面交或使用具有買方退款保障之交易機制。"
+                    }
+                ]
+            },
+            {
+                id: 3,
+                title: "情境 4：未訂購的超商貨到付款包裹",
+                tag: "幽靈包裹詐騙",
+                sellerName: "【簡訊通知】OK物流門市",
+                sellerAvatar: "簡",
+                sellerRating: "📱 簡訊發送系統",
+                productIcon: "📦",
+                productTitle: "包裹到店通知：請至超商領取包裹並付款",
+                price: "NT$ 1,290",
+                originPrice: "NT$ --",
+                chatHistory: [
+                    { sender: "seller", text: "【簡訊】您的包裹(編號: TW88219)已送達OK超商中正店，應付金額 $1,290 元，請於 3 日內憑身分證領取。" },
+                    { sender: "seller", text: "（你想起來最近確實買了不少東西，但不確定有沒有這一筆...）" },
+                    { sender: "system", text: "⚠️ 您不確定自己是否有下單購買此商品" }
+                ],
+                options: [
+                    {
+                        text: "🅰️ 直接去超商付 $1,290 領包裹，開箱後才知道買了什麼",
+                        isCorrect: false,
+                        sellerReply: "（超商店員開立發票，你給付 $1,290 元領取包裹...）",
+                        userActionText: "拆開包裹後發現裡面只有價值 10 元的劣質廉價護手霜，賣家寄件資訊完全空白！",
+                        afterSellerReply: "(系統提示：這是典型的『幽靈包裹』！由於是你自願付領，超商無法直接退款，申訴流程漫長！)",
+                        feedbackTitle: "❌ 陷阱中招！慘遭強迫消費廉價垃圾",
+                        feedbackDesc: "詐騙集團透過不法管道取得個資後，批量寄送低價雜物並設定高額貨到付款。收到不確定的包裹簡訊，切記『先核對購買紀錄，未訂購一律拒絕領取與付款』！"
+                    },
+                    {
+                        text: "🅱️ 開啟購物電商 App 仔細比對出貨單號，確定未訂購後拒絕取貨",
+                        isCorrect: true,
+                        sellerReply: "（超商包裹放置 7 天後未領取，自動退回原寄件集運商）",
+                        userActionText: "經比對蝦皮與 Momo 訂單，完全沒有對應單號，確定是幽靈包裹，我不去取貨付款！",
+                        afterSellerReply: "(系統提示：7 天後包裹退回，你完全沒有任何財產損失！)",
+                        feedbackTitle: "✅ 防禦成功！堅守不核對不付款原則",
+                        feedbackDesc: "讚！面對貨到付款包裹，務必培養『先核對訂單資料』的習慣。若誤領幽靈包裹，應第一時間透過超商『爭議包裹申訴平台』申請止付退款。"
+                    }
+                ]
+            },
+            {
+                id: 4,
+                title: "情境 5：遊戲帳號與虛寶三方詐騙",
+                tag: "三方詐騙陷阱",
+                sellerName: "寶物交易大神 (Line私下)",
+                sellerAvatar: "寶",
+                sellerRating: "⭐ 無認證個人帳號",
+                productIcon: "🛡️",
+                productTitle: "熱門遊戲稀有神裝 + 10萬虛擬幣",
+                price: "NT$ 5,000",
+                originPrice: "NT$ 12,000",
+                chatHistory: [
+                    { sender: "seller", text: "同學！這套裝備急售，只要匯款 $5,000 到指定銀行帳號：(822) 98765432101" },
+                    { sender: "seller", text: "匯款完截圖給我，我立刻遊戲內轉交裝備給你的角色！" },
+                    { sender: "system", text: "⚠️ 歹徒正在同時操作：向你賣虛寶，同時向另一個真賣家買手機" }
+                ],
+                options: [
+                    {
+                        text: "🅰️ 覺得有銀行帳號很安全，立刻轉帳 $5,000 並拍下明細",
+                        isCorrect: false,
+                        sellerReply: "收到！謝謝！",
+                        userActionText: "我已經匯款了！請快點把裝備交易給我！",
+                        afterSellerReply: "(系統提示：歹徒拿著你的匯款明細去跟真賣家領走了手機後失聯！真賣家收到錢但不出貨給你，你甚至被警方列為洗錢嫌疑人...)",
+                        feedbackTitle: "❌ 陷阱中招！慘遭『三方詐騙』利用",
+                        feedbackDesc: "這就是恐怖的『三方詐騙（買空賣空）』！詐騙犯同時扮演假賣家（騙你匯款）與假買家（拿你的匯款向真賣家買東西）。結果你沒拿到裝備，真賣家的帳號被警察凍結成警示帳戶，雙雙受害！"
+                    },
+                    {
+                        text: "🅱️ 拒絕私下轉帳，堅持使用具備身分認證的正規寶物交易平台",
+                        isCorrect: true,
+                        sellerReply: "走平台要扣手續費還好麻煩，不私下匯款就不賣你了啦！",
+                        userActionText: "虛寶與遊戲帳號私下匯款極易遇到三方詐騙與找回風險，非正規平台我不交易。",
+                        afterSellerReply: "(系統提示：你成功避開了極高風險的三方詐騙陷阱！)",
+                        feedbackTitle: "✅ 防禦成功！辨識雙向交易詐騙機制",
+                        feedbackDesc: "觀念非常正確！遊戲虛寶與高單價商品極易成為『三方詐騙』工具。私下匯款給陌生帳戶不僅可能錢貨兩空，還可能因款項來源可疑而受牽連。"
+                    }
+                ]
+            }
+        ];
+
+        const quizQuestions = [
+            {
+                q: "1. 詐騙集團在 FB 散布假網拍訊息，騙取 20 名高中生匯款，關於此行為的法律責任，下列敘述何者正確？",
+                options: [
+                    "屬於單純民事債務不履行，不構成刑事犯罪",
+                    "利用網際網路對公眾散布詐術，觸犯《刑法》第 339-4 條「加重詐欺罪」",
+                    "只要未滿 18 歲，行為人即不需承擔任何法律責任",
+                    "因為是在 FB 私下交易，台灣警察無權管轄"
+                ],
+                ans: 1,
+                desc: "依據《刑法》第 339-4 條，利用網際網路對公眾散布而犯詐欺罪者，構成「加重詐欺罪」，可處 1 年以上 7 年以下有期徒刑，罰則非常重！"
+            },
+            {
+                q: "2. 關於網購《消費者保護法》7 天鑑賞期的規定，下列哪一類商品「不適用」無條件退款？",
+                options: [
+                    "在網路購物平台購買的全新品牌外套",
+                    "在網拍下單購買的市售全新藍牙耳機",
+                    "已完成線上交付之遊戲虛寶與線上影音數位內容",
+                    "在網路上購買的未拆封實體書本"
+                ],
+                ans: 2,
+                desc: "依據消保法規定，「非以有形媒介提供之數位內容或一經提供即為完成之線上服務（如遊戲虛寶、軟體）」經消費者事先同意即排除 7 天鑑賞期適用。"
+            },
+            {
+                q: "3. 小明剛匯款 $3,000 給賣家，不到 10 分鐘發現對方封鎖 Line 帳號。小明應採取什麼最適當的緊急 SOP 救回款項？",
+                options: [
+                    "自認倒楣，在 FB 發文罵對方",
+                    "立刻撥打 165 防詐專線啟動「銀行圈存機制」，並儘速至派出所報案",
+                    "一直打電話給賣家直到對方接聽",
+                    "向信用卡公司申請卡片掛失即可自動退款"
+                ],
+                ans: 1,
+                desc: "匯款後 24 小時內是黃金救回期！撥打 165 可即時通報銀行啟動圈存機制，圈存凍結對方帳戶 24 小時，阻止詐騙集團提走款項。"
+            },
+            {
+                q: "4. 什麼是網購交易中的「三方詐騙（買空賣空）」？",
+                options: [
+                    "三個朋友一起團購被賣家騙錢",
+                    "詐騙犯同時假冒買家與賣家，誘騙真買家將款項匯入真賣家的帳戶並趁機截走商品",
+                    "電商平台、銀行與物流公司三方聯合收取高額手續費",
+                    "買家下單後連續三次拒絕取貨付款"
+                ],
+                ans: 1,
+                desc: "三方詐騙是歹徒雙向施詐，讓真買家的錢匯給真賣家，自己憑假匯款單拿走商品，導致真買家沒收到貨、真賣家帳戶被當成詐騙帳戶凍結。"
+            },
+            {
+                q: "5. 收到簡訊通知「您的包裹已送達超商，應付金額 $1,500 元」，但你不記得最近有買此商品，該如何處置？",
+                options: [
+                    "先付錢取貨，開箱發現是垃圾再找超商店員現場退錢",
+                    "開啟電商 App 仔細比對出貨單號，若確認未購買則堅決「拒絕領取與付款」",
+                    "把包裹拿回家拆開，若是不喜歡的商品再寄還給寄件人",
+                    "只要有發票就代表是正版官方商品，可以放心付款"
+                ],
+                ans: 1,
+                desc: "這是幽靈包裹詐騙！超商店員無權現場辦理退款。面對不確定的貨到付款包裹，務必「先比對單號，未訂購堅決不取貨不付款」。"
+            }
+        ];
+
+        // === STATE MANAGEMENT ===
+        let currentScenarioIndex = 0;
+        let scenarioStates = [null, null, null, null, null];
+        let revealedHotspots = new Set();
+
+        // === INITIALIZATION ===
+        window.onload = function() {
+            renderScenarioList();
+            renderScenario(0);
+            renderQuiz();
+        };
+
+        // === SCENARIO RENDER ===
+        function renderScenarioList() {
+            const selector = document.getElementById('scenario-selector');
+            selector.innerHTML = '';
+            scenarios.forEach((sc, idx) => {
+                const btn = document.createElement('button');
+                btn.className = `scenario-btn ${idx === currentScenarioIndex ? 'active' : ''}`;
+                
+                let icon = '⚪';
+                if (scenarioStates[idx] !== null) {
+                    const isCorrect = scenarios[idx].options[scenarioStates[idx]].isCorrect;
+                    icon = isCorrect ? '✅' : '❌';
+                }
+
+                btn.innerHTML = `
+                    <div>
+                        <span style="font-size:0.85rem;">${sc.title}</span><br>
+                        <span class="tag">${sc.tag}</span>
+                    </div>
+                    <span style="font-size:0.9rem;">${icon}</span>
+                `;
+                btn.onclick = () => renderScenario(idx);
+                selector.appendChild(btn);
+            });
+            updateStats();
+        }
+
+        function renderScenario(index) {
+            currentScenarioIndex = index;
+            const data = scenarios[index];
+            const state = scenarioStates[index];
+
+            renderScenarioList();
+
+            document.getElementById('seller-avatar').textContent = data.sellerAvatar;
+            document.getElementById('seller-name').textContent = data.sellerName;
+            document.getElementById('seller-rating').textContent = data.sellerRating;
+            document.getElementById('product-icon').textContent = data.productIcon;
+            document.getElementById('product-title').textContent = data.productTitle;
+            document.getElementById('product-price').textContent = data.price;
+            document.getElementById('product-origin-price').textContent = data.originPrice;
+            document.getElementById('chat-with-name').textContent = `與 ${data.sellerName} 聊天中`;
+
+            const chatBody = document.getElementById('chat-body');
+            chatBody.innerHTML = '';
+            data.chatHistory.forEach(msg => appendChatBubble(msg.sender, msg.text));
+
+            const actionOpts = document.getElementById('action-options');
+            actionOpts.innerHTML = '';
+            data.options.forEach((opt, optIndex) => {
+                const btn = document.createElement('button');
+                btn.className = 'opt-btn';
+                btn.textContent = opt.text;
+                btn.onclick = () => handleUserChoice(optIndex);
+                if (state !== null) btn.disabled = true;
+                actionOpts.appendChild(btn);
+            });
+
+            const feedbackBox = document.getElementById('feedback-box');
+            const statusTag = document.getElementById('scenario-status-tag');
+
+            if (state !== null) {
+                const selectedOpt = data.options[state];
+                appendChatBubble('user', selectedOpt.userActionText);
+                appendChatBubble('seller', selectedOpt.sellerReply);
+                appendChatBubble('system', selectedOpt.afterSellerReply);
+
+                feedbackBox.style.display = "block";
+                if (selectedOpt.isCorrect) {
+                    feedbackBox.className = "feedback-box success";
+                    document.getElementById('feedback-title').textContent = selectedOpt.feedbackTitle;
+                    statusTag.textContent = "成功避坑";
+                    statusTag.style.color = "var(--accent-green)";
+                } else {
+                    feedbackBox.className = "feedback-box danger";
+                    document.getElementById('feedback-title').textContent = selectedOpt.feedbackTitle;
+                    statusTag.textContent = "遭到詐騙";
+                    statusTag.style.color = "var(--accent-red)";
+                }
+                document.getElementById('feedback-desc').textContent = selectedOpt.feedbackDesc;
+            } else {
+                statusTag.textContent = "決策中";
+                statusTag.style.color = "var(--accent-yellow)";
+                feedbackBox.style.display = "none";
+            }
+        }
+
+        function appendChatBubble(sender, text) {
+            const chatBody = document.getElementById('chat-body');
+            const bubble = document.createElement('div');
+            bubble.className = `chat-bubble ${sender}`;
+            bubble.textContent = text;
+            chatBody.appendChild(bubble);
+            chatBody.scrollTop = chatBody.scrollHeight;
+        }
+
+        function handleUserChoice(optionIndex) {
+            if (scenarioStates[currentScenarioIndex] !== null) return;
+            scenarioStates[currentScenarioIndex] = optionIndex;
+
+            const scenario = scenarios[currentScenarioIndex];
+            const selectedOpt = scenario.options[optionIndex];
+
+            const optBtns = document.getElementById('action-options').querySelectorAll('.opt-btn');
+            optBtns.forEach(btn => btn.disabled = true);
+
+            appendChatBubble('user', selectedOpt.userActionText);
+
+            setTimeout(() => {
+                appendChatBubble('seller', selectedOpt.sellerReply);
+                setTimeout(() => {
+                    appendChatBubble('system', selectedOpt.afterSellerReply);
+
+                    const feedbackBox = document.getElementById('feedback-box');
+                    const statusTag = document.getElementById('scenario-status-tag');
+                    feedbackBox.style.display = "block";
+
+                    if (selectedOpt.isCorrect) {
+                        feedbackBox.className = "feedback-box success";
+                        document.getElementById('feedback-title').textContent = selectedOpt.feedbackTitle;
+                        statusTag.textContent = "成功避坑";
+                        statusTag.style.color = "var(--accent-green)";
+                    } else {
+                        feedbackBox.className = "feedback-box danger";
+                        document.getElementById('feedback-title').textContent = selectedOpt.feedbackTitle;
+                        statusTag.textContent = "遭到詐騙";
+                        statusTag.style.color = "var(--accent-red)";
+                    }
+                    document.getElementById('feedback-desc').textContent = selectedOpt.feedbackDesc;
+
+                    renderScenarioList();
+                }, 500);
+            }, 400);
+        }
+
+        function resetCurrentScenario() {
+            scenarioStates[currentScenarioIndex] = null;
+            renderScenario(currentScenarioIndex);
+        }
+
+        // === URL DIAGNOSTIC TOOL LOGIC ===
+        function setUrlAndCheck(url) {
+            document.getElementById('url-input-field').value = url;
+            diagnoseUrl();
+        }
+
+        function diagnoseUrl() {
+            const urlInput = document.getElementById('url-input-field').value.trim();
+            const resultBox = document.getElementById('diagnostic-result');
+            const riskLevel = document.getElementById('diag-risk-level');
+            const detailsBox = document.getElementById('diag-details');
+
+            if (!urlInput) {
+                alert("請輸入欲診斷的網址！");
+                return;
+            }
+
+            resultBox.style.display = "block";
+            detailsBox.innerHTML = "";
+
+            let isSuspicious = false;
+            let warnings = [];
+            let safePoints = [];
+
+            // Protocol Check
+            if (urlInput.startsWith("http://")) {
+                isSuspicious = true;
+                warnings.push("⚠️ 傳輸協定為不安全的 http://（缺乏 SSL 加密憑證）");
+            } else if (urlInput.startsWith("https://")) {
+                safePoints.push("✅ 使用 SSL 安全加密連線 (https://)");
+            }
+
+            // Domain TLD Check
+            if (urlInput.includes(".xyz") || urlInput.includes(".top") || urlInput.includes(".cc") || urlInput.includes(".vip")) {
+                isSuspicious = true;
+                warnings.push("🚨 使用高風險、廉價或常見於詐騙的網域後綴（如 .xyz, .top, .vip）");
+            }
+
+            // Brand Impersonation Check
+            if (urlInput.includes("7-eleven") || urlInput.includes("myship") || urlInput.includes("shopee")) {
+                if (urlInput.includes("7-11.com.tw") || urlInput.includes("shopee.tw")) {
+                    safePoints.push("✅ 為官方認證註冊網域");
+                } else {
+                    isSuspicious = true;
+                    warnings.push("🚨 疑似偽造知名品牌名稱（如拼寫變體或加綴 -pay, -service, -verification）");
+                }
+            } else if (!isSuspicious && warnings.length === 0) {
+                warnings.push("⚠️ 非已知官方常見電商網域，請提高警覺");
+            }
+
+            if (isSuspicious) {
+                riskLevel.textContent = "🚨 高度詐騙風險網址";
+                riskLevel.style.color = "var(--accent-red)";
+                resultBox.style.borderColor = "var(--accent-red)";
+            } else {
+                riskLevel.textContent = "🛡️ 網址特徵正常";
+                riskLevel.style.color = "var(--accent-green)";
+                resultBox.style.borderColor = "var(--accent-green)";
+            }
+
+            let html = "";
+            warnings.forEach(w => html += `<div class="diag-item" style="color:#fca5a5;">${w}</div>`);
+            safePoints.forEach(s => html += `<div class="diag-item" style="color:#86efac;">${s}</div>`);
+            detailsBox.innerHTML = html;
+        }
+
+        // === SPOT THE SCAM WALL ===
+        function revealHotspot(element, id) {
+            element.classList.add('revealed');
+            const desc = element.querySelector('.hotspot-desc');
+            if (desc) desc.style.display = 'block';
+
+            revealedHotspots.add(id);
+            document.getElementById('wall-progress').textContent = `${revealedHotspots.size} / 4`;
+            updateStats();
+        }
+
+        // === QUIZ LOGIC ===
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = "";
+
+            quizQuestions.forEach((qObj, qIdx) => {
+                const card = document.createElement('div');
+                card.className = "quiz-card";
+                card.id = `quiz-card-${qIdx}`;
+
+                let optionsHtml = "";
+                qObj.options.forEach((optText, oIdx) => {
+                    optionsHtml += `
+                        <label class="q-opt-label" id="q-opt-label-${qIdx}-${oIdx}">
+                            <input type="radio" name="quiz_q_${qIdx}" value="${oIdx}">
+                            <span>${optText}</span>
+                        </label>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="quiz-q-title">${qObj.q}</div>
+                    <div class="quiz-opts">${optionsHtml}</div>
+                    <div class="quiz-explanation" id="quiz-explain-${qIdx}" style="display:none;"></div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function submitQuiz() {
+            let correctCount = 0;
+            let wrongCount = 0;
+
+            quizQuestions.forEach((qObj, qIdx) => {
+                const card = document.getElementById(`quiz-card-${qIdx}`);
+                const explainBox = document.getElementById(`quiz-explain-${qIdx}`);
+                const selected = document.querySelector(`input[name="quiz_q_${qIdx}"]:checked`);
+                const userChoice = selected ? parseInt(selected.value) : -1;
+
+                // 清除之前的反饋樣式
+                card.classList.remove('is-correct', 'is-wrong');
+                qObj.options.forEach((_, oIdx) => {
+                    const label = document.getElementById(`q-opt-label-${qIdx}-${oIdx}`);
+                    if (label) label.classList.remove('opt-correct-ans', 'opt-wrong-user');
+                });
+
+                // 標示正確答案
+                const correctLabel = document.getElementById(`q-opt-label-${qIdx}-${qObj.ans}`);
+                if (correctLabel) correctLabel.classList.add('opt-correct-ans');
+
+                if (userChoice === qObj.ans) {
+                    correctCount++;
+                    card.classList.add('is-correct');
+                    explainBox.className = "quiz-explanation correct-explain";
+                    explainBox.innerHTML = `<strong>✅ 答對了！觀念正確：</strong><br>${qObj.desc}`;
+                    explainBox.style.display = "block";
+                } else {
+                    wrongCount++;
+                    card.classList.add('is-wrong');
+                    
+                    if (userChoice !== -1) {
+                        const wrongLabel = document.getElementById(`q-opt-label-${qIdx}-${userChoice}`);
+                        if (wrongLabel) wrongLabel.classList.add('opt-wrong-user');
+                    }
+
+                    explainBox.className = "quiz-explanation wrong-explain";
+                    explainBox.innerHTML = `
+                        <strong>❌ 答錯解析與觀念補充：</strong><br>
+                        ${userChoice === -1 ? "⚠️ 提醒：本題未作答。<br>" : ""}
+                        <strong>【正確答案】：</strong> (${qObj.ans + 1}) ${qObj.options[qObj.ans]}<br>
+                        <strong>【詳解】：</strong> ${qObj.desc}
+                    `;
+                    explainBox.style.display = "block";
+                }
+            });
+
+            const resultBox = document.getElementById('quiz-final-result');
+            resultBox.style.display = "block";
+            const score = correctCount * 20;
+
+            resultBox.innerHTML = `
+                <div style="font-size: 1.1rem; font-weight: bold; margin-bottom: 6px;">
+                    🎯 測驗檢討分析完成！得分：<span style="color: var(--accent-cyan); font-size: 1.3rem;">${score}</span> / 100 分 (答對 ${correctCount} 題，答錯 ${wrongCount} 題)
+                </div>
+                <p style="font-size: 0.85rem; color: var(--text-muted);">
+                    ${score === 100 
+                        ? "🎉 完美全對！你已完全精通假網拍防禦與相關課本法律觀念！" 
+                        : "💡 系統已為你在每一題下方呈現錯題原因與詳細法律觀念解析，請向下對照複習補強弱點！"}
+                </p>
+            `;
+
+            // 平滑滾動至測驗結果
+            resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // === GLOBAL STATS UPDATE ===
+        function updateStats() {
+            const completedScenarios = scenarioStates.filter(s => s !== null).length;
+            let score = 0;
+            scenarioStates.forEach((st, idx) => {
+                if (st !== null && scenarios[idx].options[st].isCorrect) score += 20;
+            });
+
+            document.getElementById('sim-progress').textContent = `${completedScenarios} / 5`;
+            document.getElementById('score-val').textContent = `${score} 分`;
+
+            const rankVal = document.getElementById('rank-val');
+            if (score === 100 && revealedHotspots.size === 4) {
+                rankVal.textContent = "👑 網路防務總指揮";
+                rankVal.style.color = "#38bdf8";
+            } else if (score >= 60) {
+                rankVal.textContent = "🛡️ 資安資深偵探";
+                rankVal.style.color = "#4ade80";
+            } else if (completedScenarios > 0) {
+                rankVal.textContent = "🔍 防詐新手上路";
+                rankVal.style.color = "#fbbf24";
+            } else {
+                rankVal.textContent = "實習偵探";
+                rankVal.style.color = "var(--text-muted)";
+            }
+        }
+    </script>
+</body>
+</html>

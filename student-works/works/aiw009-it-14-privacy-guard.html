@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>個資守門員｜資訊安全：個資分享與隱私設定互動教材</title>
+  <style>
+    /* ==========================================================================
+       1. 設計系統與色彩變數 (完全離線內嵌 CSS，無任何外部依賴)
+       ========================================================================== */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --primary: #0f4c81;       /* 經典資訊藍 */
+      --primary-light: #e0f2fe;
+      --primary-dark: #093154;
+      --accent: #0d9488;        /* 青綠點綴 */
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+
+      /* 狀態語意色 */
+      --safe-bg: #dcfce7;
+      --safe-text: #166534;
+      --safe-border: #86efac;
+      --safe-bar: #16a34a;
+
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --warn-border: #fcd34d;
+      --warn-bar: #d97706;
+
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+      --danger-border: #fca5a5;
+      --danger-bar: #dc2626;
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* 手機與桌面皆自然捲動，不鎖死整頁高度 */
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      padding-bottom: 3rem;
+    }
+
+    /* ==========================================================================
+       2. 頂部標題與操作說明區
+       ========================================================================== */
+    .header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #ffffff;
+      padding: 1.5rem 1.25rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .badge-course {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+    }
+
+    .header h1 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .header-subtitle {
+      font-size: 0.95rem;
+      color: #e2e8f0;
+      margin-top: 0.25rem;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .btn {
+      cursor: pointer;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 1rem;
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      min-height: 40px; /* 確保手機觸控友善 */
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-outline-light {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .btn-outline-light:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .btn-reset-top {
+      background: #ffffff;
+      color: var(--primary-dark);
+    }
+
+    .btn-reset-top:hover {
+      background: #f1f5f9;
+    }
+
+    /* 操作說明折疊區 */
+    .guide-box {
+      background: #ffffff;
+      color: var(--text-main);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      margin-top: 1rem;
+      border-left: 5px solid var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .guide-box.hidden {
+      display: none;
+    }
+
+    .guide-title {
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 0.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .guide-steps {
+      padding-left: 1.35rem;
+      font-size: 0.93rem;
+      color: var(--text-muted);
+    }
+
+    .guide-steps li {
+      margin-bottom: 0.25rem;
+    }
+
+    /* ==========================================================================
+       3. 主互動區：桌面雙欄 Grid / 手機單欄上下排列
+       ========================================================================== */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .main-grid {
+        grid-template-columns: 1fr; /* 手機與窄螢幕改為上下排列 */
+      }
+      .header h1 {
+        font-size: 1.35rem;
+      }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem;
+      box-shadow: var(--shadow-md);
+      border: 1px solid #e2e8f0;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding-bottom: 0.9rem;
+      margin-bottom: 1.1rem;
+      border-bottom: 2px solid var(--bg-page);
+    }
+
+    .panel-title {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* 虛擬角色檔案頭像卡 */
+    .persona-banner {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      background: var(--primary-light);
+      border: 1px solid #bae6fd;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-md);
+      margin-bottom: 1rem;
+    }
+
+    .avatar-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .persona-info h3 {
+      font-size: 1rem;
+      color: var(--primary-dark);
+    }
+
+    .persona-info p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* 快速操作工具列 */
+    .quick-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .btn-sm {
+      padding: 0.4rem 0.75rem;
+      font-size: 0.84rem;
+      min-height: 36px;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .btn-sm:hover {
+      background: #e2e8f0;
+    }
+
+    /* ==========================================================================
+       4. 左側：6 張虛構貼文與資料卡
+       ========================================================================== */
+    .cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+    }
+
+    .item-card {
+      border: 1.5px solid #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      background: #ffffff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .item-card:hover {
+      border-color: #94a3b8;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .item-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.15rem 0.55rem;
+      border-radius: 4px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .item-status-pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.15rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .pill-ok { background: var(--safe-bg); color: var(--safe-text); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .pill-danger { background: var(--danger-bg); color: var(--danger-text); }
+
+    .item-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 0.35rem;
+    }
+
+    .item-draft {
+      background: var(--bg-subtle);
+      border-left: 3px solid #94a3b8;
+      padding: 0.6rem 0.8rem;
+      font-size: 0.92rem;
+      color: #1e293b;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin-bottom: 0.75rem;
+    }
+
+    /* 隱私三選一按鈕群組 */
+    .privacy-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.45rem;
+    }
+
+    .priv-btn {
+      cursor: pointer;
+      padding: 0.5rem 0.35rem;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-align: center;
+      transition: all 0.15s ease;
+      min-height: 40px;
+    }
+
+    .priv-btn:hover {
+      background: #f8fafc;
+    }
+
+    /* 選中狀態樣式 */
+    .priv-btn.active-public {
+      background: #fef2f2;
+      border-color: #ef4444;
+      color: #b91c1c;
+      box-shadow: 0 0 0 1px #ef4444;
+    }
+
+    .priv-btn.active-friends {
+      background: #fffbeb;
+      border-color: #f59e0b;
+      color: #b45309;
+      box-shadow: 0 0 0 1px #f59e0b;
+    }
+
+    .priv-btn.active-private {
+      background: #f0fdf4;
+      border-color: #16a34a;
+      color: #15803d;
+      box-shadow: 0 0 0 1px #16a34a;
+    }
+
+    .item-feedback-inline {
+      margin-top: 0.65rem;
+      font-size: 0.85rem;
+      padding: 0.5rem 0.7rem;
+      border-radius: var(--radius-sm);
+      line-height: 1.45;
+    }
+
+    /* ==========================================================================
+       5. 右側：即時結果、風險儀表板與受眾視角模擬器
+       ========================================================================== */
+    .risk-meter-box {
+      background: var(--bg-subtle);
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 1.1rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .risk-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.5rem;
+    }
+
+    .risk-label {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .risk-level-text {
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 0.6rem;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.35s ease, background-color 0.35s ease;
+    }
+
+    .risk-summary-text {
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+
+    /* 間接識別拼湊警報盒 */
+    .combo-alert {
+      background: var(--danger-bg);
+      border: 1.5px solid var(--danger-border);
+      color: var(--danger-text);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1rem;
+      margin-bottom: 1.15rem;
+      font-size: 0.9rem;
+    }
+
+    .combo-alert.safe-combo {
+      background: var(--safe-bg);
+      border-color: var(--safe-border);
+      color: var(--safe-text);
+    }
+
+    .combo-alert h4 {
+      font-size: 0.96rem;
+      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    /* 受眾視角切換器 (公開 vs 限好友 vs 不分享) */
+    .simulator-box {
+      border: 1.5px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-bottom: 1.15rem;
+    }
+
+    .sim-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #e2e8f0;
+      border-bottom: 1px solid #cbd5e1;
+    }
+
+    .sim-tab {
+      cursor: pointer;
+      padding: 0.7rem 0.4rem;
+      border: none;
+      background: transparent;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      transition: all 0.15s;
+      min-height: 44px;
+    }
+
+    .sim-tab.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: inset 0 -3px 0 var(--primary);
+    }
+
+    .sim-content {
+      padding: 1rem;
+      background: #ffffff;
+    }
+
+    .sim-audience-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 0.65rem 0.8rem;
+      border-radius: var(--radius-sm);
+      margin-bottom: 0.8rem;
+    }
+
+    .puzzle-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .puzzle-item {
+      font-size: 0.88rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: var(--radius-sm);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .puzzle-visible {
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      color: #881337;
+    }
+
+    .puzzle-hidden {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      color: #64748b;
+    }
+
+    /* 三情境橫向比較摘要表 */
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      margin-top: 0.5rem;
+    }
+
+    .compare-table th,
+    .compare-table td {
+      border: 1px solid #e2e8f0;
+      padding: 0.55rem 0.6rem;
+      text-align: left;
+    }
+
+    .compare-table th {
+      background: var(--bg-subtle);
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       6. 下方區塊：原理解釋與隨堂一題練習
+       ========================================================================== */
+    .bottom-section {
+      margin-top: 1.75rem;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .bottom-section {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .concept-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .concept-card {
+      background: var(--bg-subtle);
+      border-left: 4px solid var(--primary);
+      padding: 0.9rem 1rem;
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    }
+
+    .concept-card h4 {
+      color: var(--primary-dark);
+      font-size: 1rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .concept-card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* 隨堂測驗區 */
+    .quiz-question {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--text-main);
+      margin-bottom: 0.9rem;
+      background: var(--bg-subtle);
+      padding: 0.9rem;
+      border-radius: var(--radius-md);
+      border: 1px solid #e2e8f0;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+
+    .quiz-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      padding: 0.75rem 0.9rem;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.15s;
+      font-size: 0.92rem;
+    }
+
+    .quiz-option:hover {
+      background: var(--bg-subtle);
+      border-color: var(--primary);
+    }
+
+    .quiz-option input[type="radio"] {
+      margin-top: 0.25rem;
+      accent-color: var(--primary);
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .quiz-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .quiz-feedback {
+      margin-top: 1rem;
+      padding: 0.95rem 1rem;
+      border-radius: var(--radius-md);
+      font-size: 0.92rem;
+      display: none;
+    }
+
+    .quiz-feedback.show {
+      display: block;
+    }
+
+    .quiz-feedback.error {
+      background: var(--danger-bg);
+      border: 1.5px solid var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .quiz-feedback.correct {
+      background: var(--safe-bg);
+      border: 1.5px solid var(--safe-border);
+      color: var(--safe-text);
+    }
+
+    .quiz-feedback.wrong {
+      background: var(--warn-bg);
+      border: 1.5px solid var(--warn-border);
+      color: var(--warn-text);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部標題與操作說明 -->
+  <header class="header">
+    <div class="container">
+      <div class="header-top">
+        <div>
+          <span class="badge-course">高中資訊科技｜資訊安全與數位素養</span>
+          <h1>🛡️ 個資守門員：個資分享與隱私設定</h1>
+          <p class="header-subtitle">透過實際調整貼文權限，觀察不同受眾能拼湊出的個人資訊與外洩風險</p>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn btn-outline-light" id="toggleGuideBtn" aria-expanded="true">
+            📖 隱藏操作說明
+          </button>
+          <button type="button" class="btn btn-reset-top" id="resetAllBtn">
+            🔄 重設所有設定
+          </button>
+        </div>
+      </div>
+
+      <div class="guide-box" id="guideBox">
+        <div class="guide-title">💡 操作說明（不需輸入任何真實個人資料）</div>
+        <ol class="guide-steps">
+          <li><strong>步驟一（左側操作）</strong>：檢視虛構高中生「林小宇」準備發布的 6 則貼文與資料卡，為每張卡片選擇<strong>【公開】</strong>、<strong>【限好友】</strong>或<strong>【不分享】</strong>。</li>
+          <li><strong>步驟二（右側即時觀察）</strong>：觀察右上角「個資暴露風險儀表板」的分數變化，並注意是否觸發「間接識別拼湊警報」。</li>
+          <li><strong>步驟三（受眾視角比較）</strong>：點擊右側模擬器分頁，比較在【公開】、【限好友】與【不分享】情境下，陌生人與社群好友各自能看到哪些資訊拼圖。</li>
+          <li><strong>步驟四（原理與隨堂檢核）</strong>：閱讀下方資安觀念整理，並完成隨堂情境題檢驗學習成果。</li>
+        </ol>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 主互動區：桌面左右雙欄 / 手機上下單欄 -->
+    <div class="main-grid">
+
+      <!-- 左側：操作設定區 -->
+      <section class="panel" aria-labelledby="leftPanelTitle">
+        <div class="panel-header">
+          <h2 class="panel-title" id="leftPanelTitle">🎛️ 步驟一：設定貼文與資料隱私權限</h2>
+        </div>
+
+        <div class="persona-banner">
+          <div class="avatar-circle" aria-hidden="true">宇</div>
+          <div class="persona-info">
+            <h3>虛構帳號：林小宇（@xiaoyu_hs_life）</h3>
+            <p>高二學生｜正準備在社群平台整理個人檔案與週末動態草稿</p>
+          </div>
+        </div>
+
+        <div class="quick-toolbar">
+          <button type="button" class="btn btn-sm" id="setAllPublicBtn">⚠️ 測試：全部設為公開</button>
+          <button type="button" class="btn btn-sm" id="setAllFriendsBtn">👥 測試：全部設為限好友</button>
+          <button type="button" class="btn btn-sm" id="setAllPrivateBtn">🔒 測試：全部設為不分享</button>
+        </div>
+
+        <!-- 6 張情境資料卡容器 -->
+        <div class="cards-list" id="cardsContainer"></div>
+      </section>
+
+      <!-- 右側：即時結果與風險分析區 -->
+      <section class="panel" aria-labelledby="rightPanelTitle">
+        <div class="panel-header">
+          <h2 class="panel-title" id="rightPanelTitle">📊 步驟二：即時風險分析與受眾視角模擬</h2>
+        </div>
+
+        <!-- 1. 個資暴露風險儀表板 -->
+        <div class="risk-meter-box">
+          <div class="risk-header">
+            <span class="risk-label">目前個資暴露風險指數</span>
+            <span class="risk-level-text" id="riskLevelText">計算中...</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="riskProgressBarAria">
+            <div class="progress-fill" id="riskProgressFill"></div>
+          </div>
+          <p class="risk-summary-text" id="riskSummaryText"></p>
+        </div>
+
+        <!-- 2. 間接識別拼湊警報 -->
+        <div class="combo-alert" id="comboAlertBox">
+          <h4 id="comboAlertTitle">🔍 間接識別拼湊檢測</h4>
+          <p id="comboAlertDesc"></p>
+        </div>
+
+        <!-- 3. 分享情境模擬器（公開 vs 限好友 vs 不分享 受眾視角） -->
+        <div class="simulator-box">
+          <div class="sim-tabs" role="tablist" aria-label="受眾視角模擬切換">
+            <button type="button" class="sim-tab active" role="tab" aria-selected="true" data-view="public">
+              🌍 公開受眾視角
+            </button>
+            <button type="button" class="sim-tab" role="tab" aria-selected="false" data-view="friends">
+              👥 限好友受眾視角
+            </button>
+            <button type="button" class="sim-tab" role="tab" aria-selected="false" data-view="private">
+              🔒 不分享（僅自己）
+            </button>
+          </div>
+          <div class="sim-content">
+            <div class="sim-audience-desc" id="simAudienceDesc"></div>
+            <ul class="puzzle-list" id="simPuzzleList"></ul>
+          </div>
+        </div>
+
+        <!-- 4. 三情境即時統計比較表 -->
+        <h3 style="font-size: 0.98rem; color: var(--primary-dark); margin-bottom: 0.35rem;">📋 三種隱私層級可見資訊統計</h3>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>隱私層級</th>
+              <th>受眾範圍</th>
+              <th>目前開放項目數</th>
+              <th>主要潛在風險</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>🌍 公開</strong></td>
+              <td>網路上所有人、搜尋引擎</td>
+              <td id="countPublicCell">0 項</td>
+              <td>易遭肉搜、社交工程詐騙與永久數位足跡</td>
+            </tr>
+            <tr>
+              <td><strong>👥 限好友</strong></td>
+              <td>已核准的社群好友名單</td>
+              <td id="countFriendsCell">0 項</td>
+              <td>好友帳號若被盜或遭截圖轉傳仍會外流</td>
+            </tr>
+            <tr>
+              <td><strong>🔒 不分享</strong></td>
+              <td>僅林小宇本人可見</td>
+              <td id="countPrivateCell">0 項</td>
+              <td>不對外揭露，落實最小揭露原則</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+
+    <!-- 下方區塊：原理解釋與隨堂一題練習 -->
+    <div class="bottom-section">
+      <!-- 原理解釋區 -->
+      <section class="panel" aria-labelledby="conceptTitle">
+        <div class="panel-header">
+          <h2 class="panel-title" id="conceptTitle">📚 核心資安原理解釋（高中資訊科技）</h2>
+        </div>
+        <div class="concept-grid">
+          <div class="concept-card">
+            <h4>1. 直接識別 vs. 間接識別個資（個人資料保護法）</h4>
+            <p><strong>直接識別資料</strong>（如身分證字號、手機號碼、住家完整地址）能單獨鎖定特定個人；而<strong>間接識別資料</strong>（如制服校徽、常去的補習班或巷口超商打卡、生日月日）單看似乎無害，但只要將多項線索交叉比對，有心人士仍能精準推算出真實身分與生活作息。</p>
+          </div>
+          <div class="concept-card">
+            <h4>2. 公開、限好友、不分享的風險邊界</h4>
+            <p><strong>「公開」</strong>代表任何陌生人、爬蟲程式與詐騙集團都能瀏覽並永久備份（形成不可逆的<strong>數位足跡</strong>）；<strong>「限好友」</strong>雖能過濾陌生人，但若好友名單未嚴格篩選、好友帳號遭盜用，或遭人「螢幕截圖」轉傳，私密內容依然可能外流。因此最機敏的資料應設為<strong>「不分享」</strong>。</p>
+          </div>
+          <div class="concept-card">
+            <h4>3. 最小揭露原則與他人隱私尊重</h4>
+            <p>分享資訊時應遵循<strong>最小揭露原則（Principle of Least Privilege / Minimal Disclosure）</strong>：只提供達成目的所需的最低限度資訊，避免揭露即時定位；此外，發布包含同學或親友的合照前，也應徵得對方同意，避免侵害他人隱私權。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 隨堂一題練習區 -->
+      <section class="panel" aria-labelledby="quizTitle">
+        <div class="panel-header">
+          <h2 class="panel-title" id="quizTitle">✍️ 隨堂檢核：情境應用練習</h2>
+        </div>
+
+        <div class="quiz-question">
+          小宇在社群媒體上設定貼文權限時，雖然沒有公開自己的身分證字號與電話，但卻將「穿著繡有學號與校名制服的自拍照」以及「每週三晚上固定在住家巷口超商讀書的即時打卡」都設為【公開】。從資訊安全角度分析，這會帶來什麼主要風險？
+        </div>
+
+        <form id="quizForm" novalidate>
+          <div class="quiz-options">
+            <label class="quiz-option">
+              <input type="radio" name="q1" value="A">
+              <span><strong>(A)</strong> 完全沒有風險，因為沒有直接公開身分證字號或銀行帳號，就不符合個人資料保護法定義的個資。</span>
+            </label>
+            <label class="quiz-option">
+              <input type="radio" name="q1" value="B">
+              <span><strong>(B)</strong> 陌生人可透過「間接識別資料」交叉比對，推算出小宇的就讀學校、班級、居住生活圈與固定行蹤，增加遭肉搜或社交工程詐騙的風險。</span>
+            </label>
+            <label class="quiz-option">
+              <input type="radio" name="q1" value="C">
+              <span><strong>(C)</strong> 只要在發文 24 小時後將貼文刪除，就能徹底消除所有數位足跡，不需要擔心被別人備份。</span>
+            </label>
+            <label class="quiz-option">
+              <input type="radio" name="q1" value="D">
+              <span><strong>(D)</strong> 只要把這兩則貼文改成「限好友」，就算好友名單中有不認識的網友也絕對不會外流。</span>
+            </label>
+          </div>
+
+          <div class="quiz-actions">
+            <button type="submit" class="btn btn-primary">✅ 送出答案</button>
+            <button type="button" class="btn btn-secondary" id="resetQuizBtn">↺ 重設題目</button>
+          </div>
+        </form>
+
+        <div class="quiz-feedback" id="quizFeedback" role="alert"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    /* ==========================================================================
+       JavaScript 互動邏輯（純原生 ES6+，無任何外部依賴）
+       ========================================================================== */
+
+    // 1. 定義 6 張虛構貼文與資料卡資料模型
+    const POST_ITEMS = [
+      {
+        id: 'card_id_number',
+        category: '個人證件與聯絡資訊',
+        title: '① 學生證與身分證字號備忘草稿',
+        draft: '「剛辦好社團幹部保險，怕忘記先記在這裡：身分證字號 F123456789，手機 0912-345-678。」',
+        defaultLevel: 'friends', // 初始故意設為有討論空間的狀態，引導學生修正
+        recommended: 'private',
+        riskWeight: { public: 40, friends: 28, private: 0 },
+        puzzleText: '身分證字號 (F123456789) 與個人手機號碼',
+        explanations: {
+          public: '🚨 極度危險！身分證字號與手機屬於「直接識別個資」，公開會立即面臨冒名申辦、帳號盜用與精準詐騙風險。',
+          friends: '⚠️ 風險過高！即使是好友，也不需要知道你的身分證字號；若好友帳號被盜或截圖外流，後果嚴重。應設為「不分享」。',
+          private: '✅ 正確防護！高敏感度的直接識別個資絕對不應在社群媒體分享，僅限自己離線妥善保管。'
+        }
+      },
+      {
+        id: 'card_uniform',
+        category: '校園與日常照片',
+        title: '② 放學穿制服自拍照（清楚拍到校徽與學號）',
+        draft: '「段考終於結束啦！穿著『市立青禾高中 205班 113042』制服在學校大門口自拍一張～」',
+        defaultLevel: 'public',
+        recommended: 'friends',
+        riskWeight: { public: 22, friends: 6, private: 0 },
+        puzzleText: '就讀學校（青禾高中）、班級（205班）與學號',
+        explanations: {
+          public: '⚠️ 暴露間接識別線索！公開校名、班級與學號，會讓陌生人輕易鎖定你的真實身分與日常上學地點。',
+          friends: '✅ 適切設定！校園生活照分享給認識的「限好友」較為安全（但仍需確認好友名單皆為真實認識的朋友）。',
+          private: '✅ 高度謹慎！設為不分享可完全避免校園身分曝光，非常安全。'
+        }
+      },
+      {
+        id: 'card_realtime_location',
+        category: '即時位置與行蹤',
+        title: '③ 住家巷口超商即時打卡＋門牌背景',
+        draft: '「每週五晚上 8 點固定在『和平路三段 88 巷口超商』寫數學講義！（背景拍到巷弄路牌與住家大門）」',
+        defaultLevel: 'public',
+        recommended: 'private',
+        riskWeight: { public: 25, friends: 10, private: 0 },
+        puzzleText: '住家巷弄位置（和平路三段88巷）與每週五固定行蹤',
+        explanations: {
+          public: '🚨 高度風險！公開「固定時間＋住家附近地標」等於暴露居住範圍與作息規律，容易引發跟蹤或人身安全疑慮。',
+          friends: '⚠️ 仍有隱憂！若好友名單包含網友或不熟的人，仍會暴露住家位置；建議不打卡或改為離開後再發無地標動態。',
+          private: '✅ 正確防護！避免揭露即時行蹤與住家周邊門牌，符合安全上網習慣。'
+        }
+      },
+      {
+        id: 'card_friend_photo',
+        category: '他人隱私權',
+        title: '④ 未經同意的同學睡覺醜照＋標註全名',
+        draft: '「哈哈哈哈陳大文午休睡到流口水還打呼，太好笑了一定要幫他紀念一下！@陳大文」',
+        defaultLevel: 'friends',
+        recommended: 'private',
+        riskWeight: { public: 15, friends: 12, private: 0 },
+        puzzleText: '同學（陳大文）的肖像與可能引發困擾的私人畫面',
+        explanations: {
+          public: '🚨 侵犯他人隱私！未經當事人同意公開他人尷尬影像與姓名，不僅傷害友誼，也可能涉及肖像權與網路霸凌爭議。',
+          friends: '⚠️ 不建議分享！即使只在好友圈流傳，未經同意發布他人醜照仍屬不尊重他人隱私，且極易被截圖外傳。',
+          private: '✅ 正確決定！尊重他人隱私權，未取得當事人明確同意前不應上傳他人照片。'
+        }
+      },
+      {
+        id: 'card_hobby_review',
+        category: '一般興趣交流',
+        title: '⑤ 科幻小說讀後心得（無個人位置與真實身分）',
+        draft: '「最近看完《三體》第一部，覺得黑暗森林法則的設定超震撼！大家還有推薦哪本硬科幻小說嗎？」',
+        defaultLevel: 'public',
+        recommended: 'public',
+        riskWeight: { public: 0, friends: 0, private: 0 },
+        puzzleText: '興趣偏好：喜歡閱讀科幻小說（無敏感個資）',
+        explanations: {
+          public: '✅ 安全可公開！純粹分享閱讀心得與興趣討論，未包含直接或間接識別個資，適合公開與同好交流。',
+          friends: '✅ 安全設定！僅與好友分享興趣心得完全沒問題。',
+          private: 'ℹ️ 其實可安心分享！這類不含個資的興趣交流風險極低，若希望與同好互動，設為「公開」或「限好友」都很安全。'
+        }
+      },
+      {
+        id: 'card_sunset_photo',
+        category: '去識別化日常',
+        title: '⑥ 傍晚天空晚霞風景照（已關閉相機 GPS 定位）',
+        draft: '「今天放學後的天空顏色好美，像打翻的橘子汽水（已關閉照片 EXIF 地理座標，無任何路標與建築）。」',
+        defaultLevel: 'friends',
+        recommended: 'public',
+        riskWeight: { public: 2, friends: 0, private: 0 },
+        puzzleText: '去識別化的風景照（無法辨識時間與具體地點）',
+        explanations: {
+          public: '✅ 良好示範！已移除 GPS 定位資訊且畫面無特徵地標，符合「去識別化」與「最小揭露原則」，公開分享風險極低。',
+          friends: '✅ 安全設定！分享給好友既能記錄生活又能兼顧隱私。',
+          private: 'ℹ️ 安全但略為保守！此照片已做好去識別化保護，若想分享美照，設為「限好友」或「公開」皆可。'
+        }
+      }
+    ];
+
+    // 2. 狀態管理
+    let currentSettings = {};
+    let currentSimView = 'public'; // 'public' | 'friends' | 'private'
+
+    function initDefaultSettings() {
+      POST_ITEMS.forEach(item => {
+        currentSettings[item.id] = item.defaultLevel;
+      });
+    }
+
+    // 3. 渲染左側 6 張卡片
+    function renderCards() {
+      const container = document.getElementById('cardsContainer');
+      container.innerHTML = '';
+
+      POST_ITEMS.forEach(item => {
+        const selected = currentSettings[item.id];
+        const statusInfo = evaluateSingleCardStatus(item, selected);
+
+        const cardEl = document.createElement('article');
+        cardEl.className = 'item-card';
+        cardEl.innerHTML = `
+          <div class="item-top">
+            <span class="item-tag">${item.category}</span>
+            <span class="item-status-pill ${statusInfo.pillClass}">${statusInfo.label}</span>
+          </div>
+          <h3 class="item-title">${item.title}</h3>
+          <div class="item-draft">${item.draft}</div>
+          <div class="privacy-selector" role="group" aria-label="${item.title} 的隱私權限設定">
+            <button type="button" class="priv-btn ${selected === 'public' ? 'active-public' : ''}" data-id="${item.id}" data-level="public">
+              🌍 公開
+            </button>
+            <button type="button" class="priv-btn ${selected === 'friends' ? 'active-friends' : ''}" data-id="${item.id}" data-level="friends">
+              👥 限好友
+            </button>
+            <button type="button" class="priv-btn ${selected === 'private' ? 'active-private' : ''}" data-id="${item.id}" data-level="private">
+              🔒 不分享
+            </button>
+          </div>
+          <div class="item-feedback-inline ${statusInfo.pillClass}">
+            ${item.explanations[selected]}
+          </div>
+        `;
+        container.appendChild(cardEl);
+      });
+
+      // 綁定卡片內按鈕點擊事件
+      container.querySelectorAll('.priv-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-id');
+          const level = btn.getAttribute('data-level');
+          currentSettings[id] = level;
+          updateAllUI();
+        });
+      });
+    }
+
+    // 單卡設定適當性評估
+    function evaluateSingleCardStatus(item, selected) {
+      const weight = item.riskWeight[selected];
+      if (weight >= 20) {
+        return { pillClass: 'pill-danger', label: '高風險設定' };
+      }
+      if (weight >= 8) {
+        return { pillClass: 'pill-warn', label: '需注意風險' };
+      }
+      return { pillClass: 'pill-ok', label: '設定適當' };
+    }
+
+    // 4. 更新右側即時風險分析、間接識別偵測與受眾視角模擬器
+    function updateRightDashboard() {
+      let totalRisk = 0;
+      let countPublic = 0;
+      let countFriends = 0;
+      let countPrivate = 0;
+
+      POST_ITEMS.forEach(item => {
+        const level = currentSettings[item.id];
+        totalRisk += item.riskWeight[level];
+        if (level === 'public') countPublic++;
+        else if (level === 'friends') countFriends++;
+        else countPrivate++;
+      });
+
+      // 檢查「間接識別拼湊」組合：同時在公開或好友可見範圍內暴露「制服學校」與「住家巷口行蹤」
+      const uniformLevel = currentSettings['card_uniform'];
+      const locationLevel = currentSettings['card_realtime_location'];
+      const bothPublic = (uniformLevel === 'public' && locationLevel === 'public');
+      const bothVisibleToFriends = (uniformLevel !== 'private' && locationLevel !== 'private');
+
+      if (bothPublic) {
+        totalRisk += 15; // 組合加乘風險
+      }
+
+      totalRisk = Math.min(100, totalRisk);
+
+      // 更新風險儀表板
+      const riskLevelText = document.getElementById('riskLevelText');
+      const riskProgressFill = document.getElementById('riskProgressFill');
+      const riskProgressBarAria = document.getElementById('riskProgressBarAria');
+      const riskSummaryText = document.getElementById('riskSummaryText');
+
+      riskProgressFill.style.width = totalRisk + '%';
+      riskProgressBarAria.setAttribute('aria-valuenow', totalRisk);
+
+      if (totalRisk === 0) {
+        riskLevelText.textContent = `0 分（極低風險／高度防護）`;
+        riskLevelText.style.color = 'var(--safe-text)';
+        riskProgressFill.style.backgroundColor = 'var(--safe-bar)';
+        riskSummaryText.textContent = '目前所有敏感資料皆已妥善隱藏，完全符合最小揭露原則！你可以試著將無害的興趣貼文設為「公開」或「限好友」，體驗安全分享的平衡點。';
+      } else if (totalRisk <= 20) {
+        riskLevelText.textContent = `${totalRisk} 分（低風險／防護良好）`;
+        riskLevelText.style.color = 'var(--safe-text)';
+        riskProgressFill.style.backgroundColor = 'var(--safe-bar)';
+        riskSummaryText.textContent = '整體隱私設定相當穩健！敏感證件與住家定位均已保護，僅開放低敏感度的生活或興趣內容。';
+      } else if (totalRisk <= 50) {
+        riskLevelText.textContent = `${totalRisk} 分（中度風險／部分個資外露）`;
+        riskLevelText.style.color = 'var(--warn-text)';
+        riskProgressFill.style.backgroundColor = 'var(--warn-bar)';
+        riskSummaryText.textContent = '目前仍有部分敏感資料（如證件號碼、固定行蹤或未經同意的他人照片）設為公開或限好友，建議進一步收緊權限。';
+      } else {
+        riskLevelText.textContent = `${totalRisk} 分（高危外洩／極易遭肉搜與詐騙）`;
+        riskLevelText.style.color = 'var(--danger-text)';
+        riskProgressFill.style.backgroundColor = 'var(--danger-bar)';
+        riskSummaryText.textContent = '警報！直接識別資料或多重間接線索已暴露在網路上，陌生人或有心人士可輕易拼湊出林小宇的真實身分與生活軌跡！';
+      }
+
+      // 更新間接識別拼湊警報盒
+      const comboAlertBox = document.getElementById('comboAlertBox');
+      const comboAlertTitle = document.getElementById('comboAlertTitle');
+      const comboAlertDesc = document.getElementById('comboAlertDesc');
+
+      if (bothPublic) {
+        comboAlertBox.className = 'combo-alert';
+        comboAlertTitle.textContent = '🚨 觸發「間接識別拼湊警報」（公開環境）！';
+        comboAlertDesc.textContent = '你同時公開了「② 制服校徽學號」與「③ 住家巷口超商固定行蹤」。即使沒公開身分證字號，陌生人也能透過交叉比對鎖定小宇的學校、班級與住家生活圈！';
+      } else if (bothVisibleToFriends) {
+        comboAlertBox.className = 'combo-alert';
+        comboAlertTitle.textContent = '⚠️ 注意「間接識別組合」（好友可見範圍）';
+        comboAlertDesc.textContent = '「② 制服照」與「③ 住家巷口打卡」目前在好友圈內同時可見。若好友名單中包含未曾謀面的網友，對方仍可拼湊出上學地點與住家位置。';
+      } else {
+        comboAlertBox.className = 'combo-alert safe-combo';
+        comboAlertTitle.textContent = '✅ 未觸發間接識別拼湊警報';
+        comboAlertDesc.textContent = '「就讀學校制服」與「住家周邊行蹤」並未同時暴露，有效阻斷有心人士透過多筆貼文交叉肉搜的風險。';
+      }
+
+      // 更新統計表格
+      document.getElementById('countPublicCell').textContent = `${countPublic} 項`;
+      document.getElementById('countFriendsCell').textContent = `${countFriends} 項`;
+      document.getElementById('countPrivateCell').textContent = `${countPrivate} 項`;
+
+      // 更新受眾視角模擬器內容
+      renderSimulatorView();
+    }
+
+    // 5. 渲染受眾視角模擬器（公開 vs 限好友 vs 不分享）
+    function renderSimulatorView() {
+      const descEl = document.getElementById('simAudienceDesc');
+      const listEl = document.getElementById('simPuzzleList');
+      listEl.innerHTML = '';
+
+      if (currentSimView === 'public') {
+        descEl.innerHTML = '<strong>🌍 模擬對象：完全不認識的陌生人 / 網路搜尋引擎 / 詐騙集團</strong><br>只能看到你設定為【公開】的內容。任何公開資訊都可能被永久截圖或爬蟲收錄。';
+      } else if (currentSimView === 'friends') {
+        descEl.innerHTML = '<strong>👥 模擬對象：已加入的社群好友（包含同班同學，但也可能包含點頭之交或網友）</strong><br>可以看到設定為【公開】＋【限好友】的所有內容。';
+      } else {
+        descEl.innerHTML = '<strong>🔒 模擬對象：林小宇本人（不分享／僅限自己可見）</strong><br>只有自己能看到【不分享】的私密草稿；對外界而言，這些資訊完全不會出現在網路上。';
+      }
+
+      POST_ITEMS.forEach(item => {
+        const level = currentSettings[item.id];
+        let isVisibleInThisView = false;
+
+        if (currentSimView === 'public') {
+          isVisibleInThisView = (level === 'public');
+        } else if (currentSimView === 'friends') {
+          isVisibleInThisView = (level === 'public' || level === 'friends');
+        } else {
+          isVisibleInThisView = (level === 'private');
+        }
+
+        const li = document.createElement('li');
+        li.className = `puzzle-item ${isVisibleInThisView ? 'puzzle-visible' : 'puzzle-hidden'}`;
+
+        if (currentSimView === 'private') {
+          li.innerHTML = isVisibleInThisView
+            ? `<span>🔒 <strong>已鎖定保護：</strong>${item.puzzleText}</span><span>僅自己可見</span>`
+            : `<span>👁️ <strong>已對外分享（${level === 'public' ? '公開' : '限好友'}）：</strong>${item.puzzleText}</span><span>非私密</span>`;
+        } else {
+          li.innerHTML = isVisibleInThisView
+            ? `<span>🧩 <strong>對方可取得拼圖：</strong>${item.puzzleText}</span><span>${level === 'public' ? '🌍 公開' : '👥 限好友'}</span>`
+            : `<span>🛡️ <strong>對方無法看到此資訊</strong>（已受隱私權限保護）</span><span>已隱藏</span>`;
+        }
+
+        listEl.appendChild(li);
+      });
+    }
+
+    // 統一刷新畫面
+    function updateAllUI() {
+      renderCards();
+      updateRightDashboard();
+    }
+
+    // 6. 綁定頂部與快速工具列事件
+    document.getElementById('toggleGuideBtn').addEventListener('click', function () {
+      const guideBox = document.getElementById('guideBox');
+      const isHidden = guideBox.classList.toggle('hidden');
+      this.textContent = isHidden ? '📖 顯示操作說明' : '📖 隱藏操作說明';
+      this.setAttribute('aria-expanded', String(!isHidden));
+    });
+
+    document.getElementById('resetAllBtn').addEventListener('click', () => {
+      initDefaultSettings();
+      currentSimView = 'public';
+      syncSimTabsUI();
+      updateAllUI();
+    });
+
+    document.getElementById('setAllPublicBtn').addEventListener('click', () => {
+      POST_ITEMS.forEach(item => { currentSettings[item.id] = 'public'; });
+      updateAllUI();
+    });
+
+    document.getElementById('setAllFriendsBtn').addEventListener('click', () => {
+      POST_ITEMS.forEach(item => { currentSettings[item.id] = 'friends'; });
+      updateAllUI();
+    });
+
+    document.getElementById('setAllPrivateBtn').addEventListener('click', () => {
+      POST_ITEMS.forEach(item => { currentSettings[item.id] = 'private'; });
+      updateAllUI();
+    });
+
+    // 受眾視角分頁切換
+    function syncSimTabsUI() {
+      document.querySelectorAll('.sim-tab').forEach(tab => {
+        const isActive = tab.getAttribute('data-view') === currentSimView;
+        tab.classList.toggle('active', isActive);
+        tab.setAttribute('aria-selected', String(isActive));
+      });
+    }
+
+    document.querySelectorAll('.sim-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        currentSimView = tab.getAttribute('data-view');
+        syncSimTabsUI();
+        renderSimulatorView();
+      });
+    });
+
+    // 7. 隨堂一題練習：輸入檢查、作答回饋與重設
+    const quizForm = document.getElementById('quizForm');
+    const quizFeedback = document.getElementById('quizFeedback');
+    const resetQuizBtn = document.getElementById('resetQuizBtn');
+
+    quizForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const selectedOption = quizForm.querySelector('input[name="q1"]:checked');
+
+      // 輸入檢查：未選擇選項時給予明確提醒
+      if (!selectedOption) {
+        quizFeedback.className = 'quiz-feedback show error';
+        quizFeedback.innerHTML = '⚠️ <strong>輸入檢查提醒：</strong>請先選擇一個選項（A、B、C 或 D），再按下「送出答案」！';
+        return;
+      }
+
+      const answer = selectedOption.value;
+      if (answer === 'B') {
+        quizFeedback.className = 'quiz-feedback show correct';
+        quizFeedback.innerHTML = `
+          <strong>🎉 答對了！正確答案是 (B)</strong><br>
+          <strong>概念解說：</strong>根據《個人資料保護法》與資訊安全觀念，除了身分證字號等「直接識別」資料外，學校制服、學號、固定出沒地點與時間屬於「間接識別」資料。有心人士只要將多筆公開貼文交叉比對，就能還原真實身分與生活作息，進而發動肉搜或社交工程詐騙。
+        `;
+      } else {
+        const wrongHints = {
+          A: '選項 (A) 錯誤：個資不僅限於身分證字號，凡是能透過「間接方式」交叉比對識別特定個人的資料，都屬於個人資料保護範疇。',
+          C: '選項 (C) 錯誤：公開貼文在刪除前，可能已被他人截圖、轉傳或被搜尋引擎快取備份，「數位足跡」一旦留下便難以徹底抹除。',
+          D: '選項 (D) 錯誤：「限好友」若未嚴格審查好友名單（包含不熟的網友），或好友帳號遭盜用、截圖外流，資訊依然會外洩。'
+        };
+        quizFeedback.className = 'quiz-feedback show wrong';
+        quizFeedback.innerHTML = `
+          <strong>❌ 再想一想！你選了 (${answer})</strong><br>
+          ${wrongHints[answer]}<br>
+          <strong>正確觀念提示：</strong>請思考「校名學號」與「固定地點打卡」兩者結合後，陌生人能推算出什麼資訊？
+        `;
+      }
+    });
+
+    resetQuizBtn.addEventListener('click', () => {
+      quizForm.reset();
+      quizFeedback.className = 'quiz-feedback';
+      quizFeedback.innerHTML = '';
+    });
+
+    // 初始化啟動
+    initDefaultSettings();
+    updateAllUI();
+  </script>
+</body>
+</html>

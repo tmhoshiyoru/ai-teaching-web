@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高一上數學：二次函數與圖形變化互動教學網</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome 圖示 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- MathJax 數學公式渲染 -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        
+        /* 自訂滑桿樣式 */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: #334155;
+            border-radius: 6px;
+            height: 6px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: #3b82f6;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+            transition: all 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background: #60a5fa;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+
+    <!-- 頂部導覽列 -->
+    <header class="sticky top-0 z-50 bg-slate-900/90 backdrop-blur border-b border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center font-bold text-white shadow-lg shadow-blue-500/30">
+                    <i class="fa-solid fa-chart-area"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight text-white">高一上數學教室</h1>
+                    <p class="text-xs text-slate-400">主題：二次函數與圖形變化 (108課綱)</p>
+                </div>
+            </div>
+            <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+                <a href="#lab" class="hover:text-blue-400 transition"><i class="fa-solid fa-flask mr-1"></i>動態實驗室</a>
+                <a href="#concept" class="hover:text-blue-400 transition"><i class="fa-solid fa-book-open mr-1"></i>觀念拆解</a>
+                <a href="#examples" class="hover:text-blue-400 transition"><i class="fa-solid fa-pen-to-square mr-1"></i>經典題型</a>
+                <a href="#quiz" class="hover:text-blue-400 transition"><i class="fa-solid fa-circle-question mr-1"></i>隨堂測驗</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-8 space-y-12">
+
+        <!-- 標題與簡介 Section -->
+        <section class="text-center space-y-4 max-w-3xl mx-auto py-4">
+            <span class="px-3 py-1 rounded-full bg-blue-500/10 text-blue-400 text-xs font-semibold border border-blue-500/20">
+                高一上單元核心重點
+            </span>
+            <h2 class="text-3xl md:text-4xl font-extrabold text-white tracking-tight">
+                二次函數頂點式與圖形平移
+            </h2>
+            <p class="text-slate-400 text-sm md:text-base leading-relaxed">
+                擺脫死記公式！透過互動實驗室拖拉參數 $a, h, k$，直觀掌握頂點 $(h, k)$、開口方向與平移規律。
+            </p>
+        </section>
+
+        <!-- 互動實驗室 Section -->
+        <section id="lab" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 md:p-6 shadow-2xl">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                <!-- 左側：控制面板 -->
+                <div class="lg:col-span-5 space-y-6 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-bold text-white mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-blue-400"></i> 函數參數控制面板
+                        </h3>
+                        <p class="text-xs text-slate-400 mb-4">
+                            頂點式：$y = a(x - h)^2 + k$。可滑動拉桿或直接填入精確數字。
+                        </p>
+
+                        <!-- 控制項 a -->
+                        <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 mb-3">
+                            <div class="flex justify-between items-center mb-2">
+                                <label class="text-xs font-semibold text-slate-300">
+                                    開口方向與係數 $a$
+                                </label>
+                                <div class="flex items-center gap-1 bg-slate-900 px-2 py-0.5 rounded border border-slate-700">
+                                    <span class="text-xs text-slate-400">a =</span>
+                                    <input type="number" id="numA" step="0.01" value="1.00" class="w-16 bg-transparent text-xs text-right font-mono text-blue-400 focus:outline-none">
+                                </div>
+                            </div>
+                            <input type="range" id="sliderA" min="-3" max="3" step="0.01" value="1" class="w-full">
+                            <div class="flex justify-between text-[10px] text-slate-500 mt-1">
+                                <span>-3.0 (開口向下)</span>
+                                <span>0 (直線)</span>
+                                <span>+3.0 (開口向上)</span>
+                            </div>
+                        </div>
+
+                        <!-- 控制項 h -->
+                        <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 mb-3">
+                            <div class="flex justify-between items-center mb-2">
+                                <label class="text-xs font-semibold text-slate-300">
+                                    水平平移 $h$ (X軸頂點)
+                                </label>
+                                <div class="flex items-center gap-1 bg-slate-900 px-2 py-0.5 rounded border border-slate-700">
+                                    <span class="text-xs text-slate-400">h =</span>
+                                    <input type="number" id="numH" step="0.01" value="2.00" class="w-16 bg-transparent text-xs text-right font-mono text-amber-400 focus:outline-none">
+                                </div>
+                            </div>
+                            <input type="range" id="sliderH" min="-5" max="5" step="0.01" value="2" class="w-full">
+                            <div class="flex justify-between text-[10px] text-slate-500 mt-1">
+                                <span>-5.0 (向左)</span>
+                                <span>0 (原點)</span>
+                                <span>+5.0 (向右)</span>
+                            </div>
+                        </div>
+
+                        <!-- 控制項 k -->
+                        <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 mb-3">
+                            <div class="flex justify-between items-center mb-2">
+                                <label class="text-xs font-semibold text-slate-300">
+                                    垂直平移 $k$ (Y軸頂點)
+                                </label>
+                                <div class="flex items-center gap-1 bg-slate-900 px-2 py-0.5 rounded border border-slate-700">
+                                    <span class="text-xs text-slate-400">k =</span>
+                                    <input type="number" id="numK" step="0.01" value="-1.00" class="w-16 bg-transparent text-xs text-right font-mono text-emerald-400 focus:outline-none">
+                                </div>
+                            </div>
+                            <input type="range" id="sliderK" min="-5" max="5" step="0.01" value="-1" class="w-full">
+                            <div class="flex justify-between text-[10px] text-slate-500 mt-1">
+                                <span>-5.0 (向下)</span>
+                                <span>0 (原點)</span>
+                                <span>+5.0 (向上)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 即時分析卡片 -->
+                    <div class="bg-slate-950/80 p-4 rounded-xl border border-blue-900/40 space-y-2">
+                        <div class="text-xs font-semibold text-blue-400 flex items-center justify-between">
+                            <span><i class="fa-solid fa-square-root-variable mr-1"></i>當前二次函數解析</span>
+                            <span id="formulaDisplay" class="font-mono text-sm text-white">y = 1.00(x - 2.00)² - 1.00</span>
+                        </div>
+                        <div class="text-xs text-slate-300 grid grid-cols-2 gap-2 pt-2 border-t border-slate-800">
+                            <div>頂點坐標：<span id="vertexDisplay" class="text-amber-400 font-mono font-bold">(2.00, -1.00)</span></div>
+                            <div>對稱軸：<span id="axisDisplay" class="text-amber-400 font-mono font-bold">x = 2.00</span></div>
+                            <div>開口特徵：<span id="openDisplay" class="font-medium text-emerald-400">開口向上</span></div>
+                            <div>極值狀態：<span id="optimumDisplay" class="text-blue-300">最小值 = -1.00</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右側：繪圖 Canvas -->
+                <div class="lg:col-span-7 flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-chart-line text-blue-400"></i> 動態座標畫布
+                        </h3>
+                        <button id="resetBtn" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-xs transition flex items-center gap-1 border border-slate-700">
+                            <i class="fa-solid fa-rotate-left"></i> 重置視角與參數
+                        </button>
+                    </div>
+
+                    <!-- Canvas 畫布容器 (固定 400px 高度) -->
+                    <div id="canvasContainer" class="w-full h-[400px] relative bg-slate-950 rounded-xl overflow-hidden border border-slate-800 select-none">
+                        <canvas id="functionCanvas" width="700" height="400" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+                        <div class="absolute bottom-2 right-2 bg-slate-900/80 backdrop-blur text-[10px] text-slate-400 px-2 py-1 rounded border border-slate-700 pointer-events-none">
+                            <i class="fa-solid fa-hand-pointer mr-1"></i> 可拖曳移動視角 | 雙擊畫布歸位
+                        </div>
+                    </div>
+
+                    <div class="w-full mt-3 flex justify-between text-xs text-slate-400 px-1">
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block"></span> 拋物線 $y = f(x)$</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> 對稱軸 $x = h$</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-500 inline-block"></span> 頂點 $(h, k)$</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 觀念拆解 Section -->
+        <section id="concept" class="space-y-6">
+            <div class="border-l-4 border-blue-500 pl-4">
+                <h3 class="text-2xl font-bold text-white">核心觀念拆解</h3>
+                <p class="text-xs text-slate-400">高一上冊 key points 快速整理</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- 觀念 1 -->
+                <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 hover:border-slate-700 transition">
+                    <div class="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center font-bold mb-3">1</div>
+                    <h4 class="text-base font-bold text-white mb-2">一般式 vs 頂點式</h4>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-3">
+                        一般式 $y = ax^2 + bx + c$ 可經由<b>配方法</b>化為頂點式：
+                    </p>
+                    <div class="bg-slate-950 p-2.5 rounded text-xs font-mono text-blue-300 border border-slate-800">
+                        $y = a\left(x + \frac{b}{2a}\right)^2 + \frac{4ac-b^2}{4a}$
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-2">
+                        頂點坐標即為 $\left(-\frac{b}{2a}, \frac{4ac-b^2}{4a}\right)$。
+                    </p>
+                </div>
+
+                <!-- 觀念 2 -->
+                <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 hover:border-slate-700 transition">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center font-bold mb-3">2</div>
+                    <h4 class="text-base font-bold text-white mb-2">圖形的平移法則</h4>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-3">
+                        將 $y = ax^2$ 進行平面平移：
+                    </p>
+                    <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
+                        <li>向右平移 $h$ 單位 $\rightarrow$ $x$ 換成 $(x-h)$</li>
+                        <li>向左平移 $h$ 單位 $\rightarrow$ $x$ 換成 $(x+h)$</li>
+                        <li>向上平移 $k$ 單位 $\rightarrow$ 式尾 $+ k$</li>
+                        <li>向下平移 $k$ 單位 $\rightarrow$ 式尾 $- k$</li>
+                    </ul>
+                </div>
+
+                <!-- 觀念 3 -->
+                <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 hover:border-slate-700 transition">
+                    <div class="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center font-bold mb-3">3</div>
+                    <h4 class="text-base font-bold text-white mb-2">判別式與 X 軸交點</h4>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-3">
+                        判別式 $D = b^2 - 4ac$ 決定與 X 軸的相交情況：
+                    </p>
+                    <div class="space-y-1 text-xs text-slate-300">
+                        <div class="flex justify-between"><span class="text-emerald-400 font-bold">$D > 0$</span><span>相交於相異兩點</span></div>
+                        <div class="flex justify-between"><span class="text-amber-400 font-bold">$D = 0$</span><span>相切於一點 (頂點在X軸)</span></div>
+                        <div class="flex justify-between"><span class="text-rose-400 font-bold">$D < 0$</span><span>無實根 (不相交)</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 經典例題 Section -->
+        <section id="examples" class="space-y-6">
+            <div class="border-l-4 border-emerald-500 pl-4">
+                <h3 class="text-2xl font-bold text-white">高一段考經典題型</h3>
+                <p class="text-xs text-slate-400">點擊展開觀看詳細演算步驟</p>
+            </div>
+
+            <div class="space-y-4">
+                <!-- 例題 1 -->
+                <details class="group bg-slate-900 border border-slate-800 rounded-xl overflow-hidden transition">
+                    <summary class="p-4 cursor-pointer flex items-center justify-between font-semibold text-white hover:bg-slate-800/50">
+                        <span class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 bg-blue-500/20 text-blue-400 text-xs rounded">例題 1</span>
+                            求拋物線 $y = 2x^2 - 8x + 5$ 的頂點與對稱軸？
+                        </span>
+                        <i class="fa-solid fa-chevron-down text-slate-400 transition transform group-open:rotate-180"></i>
+                    </summary>
+                    <div class="p-4 pt-2 border-t border-slate-800 text-xs text-slate-300 space-y-2 bg-slate-950/50">
+                        <p class="font-bold text-emerald-400">【詳細解析】：</p>
+                        <p>1. 提出二次項係數 $2$： $y = 2(x^2 - 4x) + 5$</p>
+                        <p>2. 進行配方（加上一次項係數一半的平方 $(4/2)^2 = 4$）：</p>
+                        <p class="pl-4 font-mono text-blue-300">$y = 2(x^2 - 4x + 4) + 5 - 2(4)$</p>
+                        <p class="pl-4 font-mono text-blue-300">$y = 2(x - 2)^2 - 3$</p>
+                        <p>3. 結論：頂點為 <span class="text-amber-400 font-bold">(2, -3)</span>，對稱軸為 <span class="text-amber-400 font-bold">x = 2</span>。</p>
+                    </div>
+                </details>
+
+                <!-- 例題 2 -->
+                <details class="group bg-slate-900 border border-slate-800 rounded-xl overflow-hidden transition">
+                    <summary class="p-4 cursor-pointer flex items-center justify-between font-semibold text-white hover:bg-slate-800/50">
+                        <span class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-400 text-xs rounded">例題 2</span>
+                            將 $y = -x^2$ 向右平移 3 單位、向上平移 4 單位後的新函數方程式為何？
+                        </span>
+                        <i class="fa-solid fa-chevron-down text-slate-400 transition transform group-open:rotate-180"></i>
+                    </summary>
+                    <div class="p-4 pt-2 border-t border-slate-800 text-xs text-slate-300 space-y-2 bg-slate-950/50">
+                        <p class="font-bold text-emerald-400">【詳細解析】：</p>
+                        <p>根據平移法則：</p>
+                        <p>• 向右平移 3 單位：將 $x$ 替換為 $(x - 3)$</p>
+                        <p>• 向上平移 4 單位：在全式後方 $+ 4$</p>
+                        <p>故新方程式為：<span class="font-mono text-blue-300">$y = -(x - 3)^2 + 4$</span></p>
+                        <p>（展開後為 $y = -x^2 + 6x - 5$）</p>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <!-- 互動隨堂測驗 Section -->
+        <section id="quiz" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-xl font-bold text-white">隨堂觀念自我小測驗</h3>
+                    <p class="text-xs text-slate-400">即時測試你的理解程度</p>
+                </div>
+                <div id="quizScore" class="text-sm font-bold text-blue-400 bg-blue-500/10 px-3 py-1 rounded-full border border-blue-500/20">
+                    得分：0 / 2
+                </div>
+            </div>
+
+            <!-- 題目 1 -->
+            <div class="space-y-3 bg-slate-950 p-4 rounded-xl border border-slate-800">
+                <p class="text-sm text-white font-medium">1. 二次函數 $y = -3(x + 1)^2 + 5$ 的頂點坐標為何？</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                    <button onclick="checkAnswer(1, 'A', false)" class="q1-opt p-2.5 bg-slate-900 border border-slate-800 rounded-lg text-left hover:bg-slate-800 transition">A. (1, 5)</button>
+                    <button onclick="checkAnswer(1, 'B', true)" class="q1-opt p-2.5 bg-slate-900 border border-slate-800 rounded-lg text-left hover:bg-slate-800 transition">B. (-1, 5)</button>
+                    <button onclick="checkAnswer(1, 'C', false)" class="q1-opt p-2.5 bg-slate-900 border border-slate-800 rounded-lg text-left hover:bg-slate-800 transition">C. (-1, -5)</button>
+                    <button onclick="checkAnswer(1, 'D', false)" class="q1-opt p-2.5 bg-slate-900 border border-slate-800 rounded-lg text-left hover:bg-slate-800 transition">D. (3, 5)</button>
+                </div>
+                <div id="q1-feedback" class="hidden text-xs mt-2 p-2 rounded"></div>
+            </div>
+
+            <!-- 題目 2 -->
+            <div class="space-y-3 bg-slate-950 p-4 rounded-xl border border-slate-800">
+                <p class="text-sm text-white font-medium">2. 若二次函數 $y = ax^2 + bx + c$ 的開口向下，且判別式 $D < 0$，則圖形與 X 軸有幾個交點？</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                    <button onclick="checkAnswer(2, 'A', true)" class="q2-opt p-2.5 bg-slate-900 border border-slate-800 rounded-lg text-left hover:bg-slate-800 transition">A. 0 個交點 (完全在X軸下方)</button>
+                    <button onclick="checkAnswer(2, 'B', false)" class="q2-opt p-2.5 bg-slate-900 border border-slate-800 rounded-lg text-left hover:bg-slate-800 transition">B. 1 個交點</button>
+                    <button onclick="checkAnswer(2, 'C', false)" class="q2-opt p-2.5 bg-slate-900 border border-slate-800 rounded-lg text-left hover:bg-slate-800 transition">C. 2 個交點</button>
+                    <button onclick="checkAnswer(2, 'D', false)" class="q2-opt p-2.5 bg-slate-900 border border-slate-800 rounded-lg text-left hover:bg-slate-800 transition">D. 無法判定</button>
+                </div>
+                <div id="q2-feedback" class="hidden text-xs mt-2 p-2 rounded"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="border-t border-slate-800 mt-12 py-6 text-center text-xs text-slate-500">
+        高一上數學 - 二次函數與圖形變化 互動教學網
+    </footer>
+
+    <!-- 腳本區域 -->
+    <script>
+        // 測驗邏輯
+        let score = 0;
+        let answered = { 1: false, 2: false };
+
+        function checkAnswer(qNum, option, isCorrect) {
+            if (answered[qNum]) return;
+            answered[qNum] = true;
+
+            const feedbackEl = document.getElementById(`q${qNum}-feedback`);
+            feedbackEl.classList.remove('hidden');
+
+            const opts = document.querySelectorAll(`.q${qNum}-opt`);
+            opts.forEach(opt => opt.disabled = true);
+
+            if (isCorrect) {
+                score += 50;
+                feedbackEl.className = "text-xs mt-2 p-2 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+                feedbackEl.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> 答對了！非常棒。`;
+            } else {
+                feedbackEl.className = "text-xs mt-2 p-2 rounded bg-rose-500/10 text-rose-400 border border-rose-500/20";
+                feedbackEl.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1"></i> 答錯囉！請參考上面觀念拆解部分。`;
+            }
+
+            document.getElementById('quizScore').innerText = `得分：${score} / 100`;
+        }
+
+        // Canvas 畫布邏輯 (封裝保護)
+        (function() {
+            let canvas, ctx;
+            let sliderA, sliderH, sliderK;
+            let numA, numH, numK;
+            let resetBtn;
+
+            let state = { a: 1.0, h: 2.0, k: -1.0 };
+            let viewOffset = { x: 0, y: 0 };
+            let isDragging = false;
+            let dragStart = { x: 0, y: 0 };
+            const scale = 35; // 1單位 = 35像素
+
+            function initElements() {
+                canvas = document.getElementById('functionCanvas');
+                if (!canvas) return false;
+                ctx = canvas.getContext('2d');
+                sliderA = document.getElementById('sliderA');
+                sliderH = document.getElementById('sliderH');
+                sliderK = document.getElementById('sliderK');
+                numA = document.getElementById('numA');
+                numH = document.getElementById('numH');
+                numK = document.getElementById('numK');
+                resetBtn = document.getElementById('resetBtn');
+                return true;
+            }
+
+            function draw() {
+                if (!canvas || !ctx) {
+                    if (!initElements()) return;
+                }
+
+                const width = canvas.parentElement.clientWidth || 700;
+                const height = 400;
+
+                canvas.width = width;
+                canvas.height = height;
+
+                const originX = width / 2 + viewOffset.x;
+                const originY = height / 2 + viewOffset.y;
+
+                // 背景
+                ctx.fillStyle = '#090d16';
+                ctx.fillRect(0, 0, width, height);
+
+                // 網格
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 1;
+
+                const startGridX = ((originX % scale) + scale) % scale;
+                for (let x = startGridX; x < width; x += scale) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, 0);
+                    ctx.lineTo(x, height);
+                    ctx.stroke();
+                }
+
+                const startGridY = ((originY % scale) + scale) % scale;
+                for (let y = startGridY; y < height; y += scale) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(width, y);
+                    ctx.stroke();
+                }
+
+                // X / Y 軸
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 2;
+
+                ctx.beginPath();
+                ctx.moveTo(0, originY);
+                ctx.lineTo(width, originY);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(originX, 0);
+                ctx.lineTo(originX, height);
+                ctx.stroke();
+
+                // 數字標籤
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'top';
+
+                const minMathX = Math.floor((0 - originX) / scale);
+                const maxMathX = Math.ceil((width - originX) / scale);
+
+                for (let x = minMathX; x <= maxMathX; x++) {
+                    if (x === 0) continue;
+                    const cx = originX + x * scale;
+                    if (cx > 0 && cx < width) {
+                        ctx.beginPath();
+                        ctx.moveTo(cx, originY - 3);
+                        ctx.lineTo(cx, originY + 3);
+                        ctx.stroke();
+                        ctx.fillText(x, cx, originY + 6);
+                    }
+                }
+
+                const minMathY = Math.floor((originY - height) / scale);
+                const maxMathY = Math.ceil((originY - 0) / scale);
+
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                for (let y = minMathY; y <= maxMathY; y++) {
+                    if (y === 0) continue;
+                    const cy = originY - y * scale;
+                    if (cy > 0 && cy < height) {
+                        ctx.beginPath();
+                        ctx.moveTo(originX - 3, cy);
+                        ctx.lineTo(originX + 3, cy);
+                        ctx.stroke();
+                        ctx.fillText(y, originX - 6, cy);
+                    }
+                }
+
+                ctx.fillText("0", originX - 6, originY + 12);
+
+                // 對稱軸 (x = h)
+                const symX = originX + state.h * scale;
+                ctx.setLineDash([5, 5]);
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(symX, 0);
+                ctx.lineTo(symX, height);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // 二次函數拋物線
+                ctx.strokeStyle = '#3b82f6';
+                ctx.lineWidth = 3.5;
+                ctx.beginPath();
+
+                let started = false;
+                for (let px = 0; px <= width; px += 2) {
+                    const mathX = (px - originX) / scale;
+                    const mathY = state.a * Math.pow(mathX - state.h, 2) + state.k;
+                    const py = originY - mathY * scale;
+
+                    if (!started) {
+                        ctx.moveTo(px, py);
+                        started = true;
+                    } else {
+                        ctx.lineTo(px, py);
+                    }
+                }
+                ctx.stroke();
+
+                // 頂點 (h, k)
+                const vPx = originX + state.h * scale;
+                const vPy = originY - state.k * scale;
+
+                ctx.fillStyle = '#ef4444';
+                ctx.beginPath();
+                ctx.arc(vPx, vPy, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 12px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                let vLabelY = vPy - 12;
+                if (vLabelY < 20) vLabelY = vPy + 20;
+                ctx.fillText(`頂點 (${state.h.toFixed(2)}, ${state.k.toFixed(2)})`, vPx, vLabelY);
+
+                updateTextCard();
+            }
+
+            function updateTextCard() {
+                const formulaEl = document.getElementById('formulaDisplay');
+                const vertexEl = document.getElementById('vertexDisplay');
+                const axisEl = document.getElementById('axisDisplay');
+                const openEl = document.getElementById('openDisplay');
+                const optEl = document.getElementById('optimumDisplay');
+
+                const aVal = state.a;
+                const hVal = state.h;
+                const kVal = state.k;
+
+                if (formulaEl) {
+                    const hSign = hVal >= 0 ? `- ${hVal.toFixed(2)}` : `+ ${Math.abs(hVal).toFixed(2)}`;
+                    const kSign = kVal >= 0 ? `+ ${kVal.toFixed(2)}` : `- ${Math.abs(kVal).toFixed(2)}`;
+                    formulaEl.innerText = `y = ${aVal.toFixed(2)}(x ${hSign})² ${kSign}`;
+                }
+
+                if (vertexEl) vertexEl.innerText = `(${hVal.toFixed(2)}, ${kVal.toFixed(2)})`;
+                if (axisEl) axisEl.innerText = `x = ${hVal.toFixed(2)}`;
+
+                if (openEl) {
+                    if (aVal > 0) openEl.innerText = '開口向上 (a > 0)';
+                    else if (aVal < 0) openEl.innerText = '開口向下 (a < 0)';
+                    else openEl.innerText = '水平直線 (a = 0)';
+                }
+
+                if (optEl) {
+                    if (aVal > 0) optEl.innerText = `當 x = ${hVal.toFixed(2)} 時，最小值 = ${kVal.toFixed(2)}`;
+                    else if (aVal < 0) optEl.innerText = `當 x = ${hVal.toFixed(2)} 時，最大值 = ${kVal.toFixed(2)}`;
+                    else optEl.innerText = `常數值 = ${kVal.toFixed(2)}`;
+                }
+            }
+
+            function bindEvents() {
+                if (!initElements()) return;
+
+                function syncState(a, h, k) {
+                    state.a = a; state.h = h; state.k = k;
+                    if (sliderA) sliderA.value = a;
+                    if (sliderH) sliderH.value = h;
+                    if (sliderK) sliderK.value = k;
+                    if (numA) numA.value = a.toFixed(2);
+                    if (numH) numH.value = h.toFixed(2);
+                    if (numK) numK.value = k.toFixed(2);
+                    draw();
+                }
+
+                if (sliderA) sliderA.addEventListener('input', (e) => { state.a = parseFloat(e.target.value); if(numA) numA.value = state.a.toFixed(2); draw(); });
+                if (numA) numA.addEventListener('input', (e) => { const v = parseFloat(e.target.value); if(!isNaN(v)){ state.a = v; if(sliderA) sliderA.value = v; draw(); } });
+
+                if (sliderH) sliderH.addEventListener('input', (e) => { state.h = parseFloat(e.target.value); if(numH) numH.value = state.h.toFixed(2); draw(); });
+                if (numH) numH.addEventListener('input', (e) => { const v = parseFloat(e.target.value); if(!isNaN(v)){ state.h = v; if(sliderH) sliderH.value = v; draw(); } });
+
+                if (sliderK) sliderK.addEventListener('input', (e) => { state.k = parseFloat(e.target.value); if(numK) numK.value = state.k.toFixed(2); draw(); });
+                if (numK) numK.addEventListener('input', (e) => { const v = parseFloat(e.target.value); if(!isNaN(v)){ state.k = v; if(sliderK) sliderK.value = v; draw(); } });
+
+                if (canvas) {
+                    canvas.addEventListener('mousedown', (e) => {
+                        isDragging = true;
+                        dragStart.x = e.clientX - viewOffset.x;
+                        dragStart.y = e.clientY - viewOffset.y;
+                    });
+                    canvas.addEventListener('dblclick', () => { viewOffset = { x: 0, y: 0 }; draw(); });
+                }
+
+                window.addEventListener('mousemove', (e) => {
+                    if (!isDragging) return;
+                    viewOffset.x = e.clientX - dragStart.x;
+                    viewOffset.y = e.clientY - dragStart.y;
+                    draw();
+                });
+                window.addEventListener('mouseup', () => { isDragging = false; });
+
+                if (resetBtn) {
+                    resetBtn.addEventListener('click', () => {
+                        viewOffset = { x: 0, y: 0 };
+                        syncState(1.0, 2.0, -1.0);
+                    });
+                }
+
+                window.addEventListener('resize', draw);
+            }
+
+            function start() {
+                if (initElements()) {
+                    bindEvents();
+                    draw();
+                }
+                setTimeout(draw, 100);
+                setTimeout(draw, 500);
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', start);
+            } else {
+                start();
+            }
+            window.addEventListener('load', start);
+        })();
+    </script>
+</body>
+</html>

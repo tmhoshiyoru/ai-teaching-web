@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>板塊邊界與形狀實驗室｜地球科學教材</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --panel-bg: #1e293b;
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #38bdf8;
+            --primary-hover: #0ea5e9;
+            --accent: #f43f5e;
+            --success: #10b981;
+            --border: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            max-width: 1000px;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            color: var(--primary);
+            margin-bottom: 6px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* 桌面版左右排版容器 */
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr 1.3fr;
+            gap: 20px;
+            width: 100%;
+            max-width: 1100px;
+            margin-bottom: 20px;
+        }
+
+        .panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+        }
+
+        .panel h2 {
+            font-size: 1.1rem;
+            margin-bottom: 14px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid var(--border);
+            color: #e2e8f0;
+        }
+
+        /* 表單控制項 */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+        }
+
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            background: #0f172a;
+            color: var(--text-color);
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: background 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: #0f172a;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background-color: #334155;
+            color: var(--text-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: #475569;
+        }
+
+        /* 動畫畫布模擬區 */
+        .simulation-box {
+            background: #090d16;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            height: 260px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .sim-info {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            background: rgba(15, 23, 42, 0.9);
+            padding: 12px;
+            border-radius: 6px;
+            border-left: 3px solid var(--primary);
+        }
+
+        /* 下方原理解釋與五題隨堂測驗區 */
+        .bottom-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            width: 100%;
+            max-width: 1100px;
+        }
+
+        .theory-box, .quiz-box {
+            background: var(--panel-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .theory-box h3, .quiz-box h3 {
+            font-size: 1.05rem;
+            margin-bottom: 10px;
+            color: #e2e8f0;
+        }
+
+        .theory-box ul {
+            padding-left: 18px;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+        }
+
+        .theory-box li {
+            margin-bottom: 6px;
+        }
+
+        .quiz-card {
+            background: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 14px;
+        }
+
+        .quiz-question {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #f8fafc;
+            margin-bottom: 10px;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .quiz-option {
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: #1e293b;
+            color: var(--text-color);
+            cursor: pointer;
+            text-align: left;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .quiz-option:hover {
+            border-color: var(--primary);
+            background: #334155;
+        }
+
+        .quiz-feedback {
+            margin-top: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .main-container, .bottom-container {
+                grid-template-columns: 1fr;
+            }
+            body {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🌍 板塊邊界與形狀實驗室</h1>
+        <p>地球科學互動教材：點擊開始模擬，觀察真實單向推進與地質剖面運動</p>
+    </header>
+
+    <div class="main-container">
+        <!-- 左側：操作設定 -->
+        <div class="panel">
+            <h2>⚙️ 板塊模擬設定</h2>
+            <div class="form-group">
+                <label for="boundaryType">選擇板塊邊界類型：</label>
+                <select id="boundaryType" onchange="updateSimulation()">
+                    <option value="convergent">聚合板塊邊界 (Convergent)</option>
+                    <option value="divergent">張裂板塊邊界 (Divergent)</option>
+                    <option value="transform">錯動板塊邊界 (Transform)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="speedRange">運動速率：</label>
+                <select id="speedRange">
+                    <option value="1">慢速平穩</option>
+                    <option value="2" selected>正常速率</option>
+                    <option value="3">快速劇烈</option>
+                </select>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn-primary" id="startBtn" onclick="toggleSimulation()">▶ 開始模擬</button>
+                <button class="btn-secondary" onclick="resetSim()">重設狀態</button>
+            </div>
+        </div>
+
+        <!-- 右側：即時視覺呈現 -->
+        <div class="panel">
+            <h2>🔭 單向板塊運動與地質剖面模擬</h2>
+            <div class="simulation-box">
+                <canvas id="simCanvas" width="520" height="260"></canvas>
+            </div>
+            <div id="simDescription" class="sim-info">
+                請點擊左側的「<strong>▶ 開始模擬</strong>」按鈕來啟動實驗室！
+            </div>
+        </div>
+    </div>
+
+    <!-- 下方原理解釋與五題隨堂測驗 -->
+    <div class="bottom-container">
+        <div class="theory-box">
+            <h3>📖 核心概念與單向運動解說</h3>
+            <ul>
+                <li><strong>單向持續推進：</strong>地質運動為持續性的擠壓、拉開或滑動，而非原地來回擺動。</li>
+                <li><strong>聚合隱沒帶：</strong>海洋板塊單向向下插入軟流圈，上覆板塊持續受擠壓隆起形成山脈。</li>
+                <li><strong>張裂中洋脊：</strong>板塊自中心單向向外拉開，地函岩漿持續向上湧升形成新地殼。</li>
+            </ul>
+        </div>
+
+        <!-- 五題隨堂測驗區 -->
+        <div class="quiz-box">
+            <h3>📝 小試身手：隨堂挑戰（共 5 題）</h3>
+
+            <!-- 第 1 題 -->
+            <div class="quiz-card">
+                <div class="quiz-question">1. 大西洋底著名的「中洋脊」主要是由哪一種板塊邊界運動所造成的？</div>
+                <div class="quiz-options">
+                    <button class="quiz-option" onclick="checkQuiz(1, false)">A. 聚合板塊邊界（互相擠壓）</button>
+                    <button class="quiz-option" onclick="checkQuiz(1, true)">B. 張裂板塊邊界（向兩側分離拉開）</button>
+                    <button class="quiz-option" onclick="checkQuiz(1, false)">C. 錯動板塊邊界（水平錯動）</button>
+                </div>
+                <div id="fb1" class="quiz-feedback"></div>
+            </div>
+
+            <!-- 第 2 題 -->
+            <div class="quiz-card">
+                <div class="quiz-question">2. 當兩板塊互相聚合碰撞時，下列哪一項地質構造通常不會在邊界附近出現？</div>
+                <div class="quiz-options">
+                    <button class="quiz-option" onclick="checkQuiz(2, false)">A. 深海溝</button>
+                    <button class="quiz-option" onclick="checkQuiz(2, true)">B. 中洋脊</button>
+                    <button class="quiz-option" onclick="checkQuiz(2, false)">C. 褶皺山脈</button>
+                </div>
+                <div id="fb2" class="quiz-feedback"></div>
+            </div>
+
+            <!-- 第 3 題 -->
+            <div class="quiz-card">
+                <div class="quiz-question">3. 聖安德烈斯斷層（San Andreas Fault）是知名的哪一種板塊邊界？</div>
+                <div class="quiz-options">
+                    <button class="quiz-option" onclick="checkQuiz(3, true)">A. 錯動板塊邊界（滑動型）</button>
+                    <button class="quiz-option" onclick="checkQuiz(3, false)">B. 張裂板塊邊界（生長型）</button>
+                    <button class="quiz-option" onclick="checkQuiz(3, false)">C. 聚合板塊邊界（消滅型）</button>
+                </div>
+                <div id="fb3" class="quiz-feedback"></div>
+            </div>
+
+            <!-- 第 4 題 -->
+            <div class="quiz-card">
+                <div class="quiz-question">4. 為什麼密度較大的海洋板塊在聚合邊界會向下隱沒入軟流圈？</div>
+                <div class="quiz-options">
+                    <button class="quiz-option" onclick="checkQuiz(4, false)">A. 因為海洋板塊溫度比大陸板塊高很多</button>
+                    <button class="quiz-option" onclick="checkQuiz(4, true)">B. 因為海洋板塊材質較重且密度較大</button>
+                    <button class="quiz-option" onclick="checkQuiz(4, false)">C. 因為海洋板塊受海水的重量壓迫</button>
+                </div>
+                <div id="fb4" class="quiz-feedback"></div>
+            </div>
+
+            <!-- 第 5 題 -->
+            <div class="quiz-card">
+                <div class="quiz-question">5. 關於錯動板塊邊界的特徵，下列敘述何者正確？</div>
+                <div class="quiz-options">
+                    <button class="quiz-option" onclick="checkQuiz(5, false)">A. 會產生大規模且劇烈的火山爆發</button>
+                    <button class="quiz-option" onclick="checkQuiz(5, false)">B. 板塊會不斷增生出新的海洋地殼</button>
+                    <button class="quiz-option" onclick="checkQuiz(5, true)">C. 不造山也不產生火山，但常伴隨強烈淺源地震</button>
+                </div>
+                <div id="fb5" class="quiz-feedback"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById("simCanvas");
+        const ctx = canvas.getContext("2d");
+
+        let isRunning = false;
+        let animationId = null;
+
+        function updateSimulation() {
+            const type = document.getElementById("boundaryType").value;
+            const descBox = document.getElementById("simDescription");
+
+            if (!isRunning) {
+                descBox.innerHTML = "已暫停。請點擊「<strong>▶ 開始模擬</strong>」按鈕觀看單向推進過程。";
+                return;
+            }
+
+            if (type === "convergent") {
+                descBox.innerHTML = "<strong>【聚合邊界（單向推擠）】</strong> 觀察兩塊不規則板塊持續向中央迎面靠近。右側海洋板塊單向斜向下隱沒，交界處擠壓出褶皺山脈與深海溝。";
+            } else if (type === "divergent") {
+                descBox.innerHTML = "<strong>【張裂邊界（向外拉開）】</strong> 兩側不規則板塊自中央裂谷持續向外背離拉開。下方軟流圈岩漿單向向上湧升，形成中洋脊。";
+            } else if (type === "transform") {
+                descBox.innerHTML = "<strong>【錯動邊界（單向滑動）】</strong> 兩大塊岩石圈沿著垂直斷層面進行單向平行的反向錯動滑動，持續累積剪應力。";
+            }
+        }
+
+        function toggleSimulation() {
+            isRunning = !isRunning;
+            const btn = document.getElementById("startBtn");
+            if (isRunning) {
+                btn.innerText = "⏸ 暫停模擬";
+                btn.style.backgroundColor = "#f43f5e";
+                updateSimulation();
+                draw();
+            } else {
+                btn.innerText = "▶ 繼續模擬";
+                btn.style.backgroundColor = "var(--primary)";
+                if (animationId) cancelAnimationFrame(animationId);
+                document.getElementById("simDescription").innerHTML = "<strong>【模擬已暫停】</strong> 可切換不同邊界類型或點擊繼續模擬。";
+            }
+        }
+
+        function resetSim() {
+            isRunning = false;
+            if (animationId) cancelAnimationFrame(animationId);
+            const btn = document.getElementById("startBtn");
+            btn.innerText = "▶ 開始模擬";
+            btn.style.backgroundColor = "var(--primary)";
+            
+            document.getElementById("boundaryType").value = "convergent";
+            document.getElementById("speedRange").value = "2";
+            
+            for (let i = 1; i <= 5; i++) {
+                document.getElementById("fb" + i).innerText = "";
+            }
+            
+            ctx.fillStyle = "#090d16";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            document.getElementById("simDescription").innerHTML = "已重設。請點擊左側「<strong>▶ 開始模擬</strong>」按鈕。";
+        }
+
+        function draw() {
+            if (!isRunning) return;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const type = document.getElementById("boundaryType").value;
+            const speed = parseInt(document.getElementById("speedRange").value) * 0.0003;
+
+            ctx.fillStyle = "#0f172a";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = "rgba(239, 68, 68, 0.08)";
+            ctx.fillRect(0, 160, canvas.width, 100);
+
+            // 改用單向線性循環 (0 到 1 循環播放)
+            let progress = (Date.now() * speed) % 1.0;
+
+            if (type === "convergent") {
+                let push = progress * 25; // 單向向內推進 0~25px
+
+                ctx.fillStyle = "#3b82f6";
+                ctx.beginPath();
+                ctx.moveTo(20, 110);
+                ctx.lineTo(100 + push*0.3, 105);
+                ctx.lineTo(180 + push*0.5, 115);
+                ctx.lineTo(230 + push, 100);
+                ctx.lineTo(230 + push, 145);
+                ctx.lineTo(20, 145);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = "#f59e0b";
+                ctx.beginPath();
+                ctx.moveTo(170, 105);
+                ctx.lineTo(195, 60 - push*0.2);
+                ctx.lineTo(215, 80 - push*0.1);
+                ctx.lineTo(235, 50 - push*0.2);
+                ctx.lineTo(255, 100);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = "#10b981";
+                ctx.save();
+                ctx.translate(245 - push, 110);
+                ctx.rotate(0.35);
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(220, 0);
+                ctx.lineTo(220, 25);
+                ctx.lineTo(0, 25);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+
+            } else if (type === "divergent") {
+                let pull = progress * 28; // 單向向外拉開 0~28px
+
+                ctx.fillStyle = "#3b82f6";
+                ctx.beginPath();
+                ctx.moveTo(40 - pull, 100);
+                ctx.lineTo(120 - pull, 110);
+                ctx.lineTo(230 - pull, 105);
+                ctx.lineTo(230 - pull, 140);
+                ctx.lineTo(40 - pull, 140);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = "#10b981";
+                ctx.beginPath();
+                ctx.moveTo(270 + pull, 105);
+                ctx.lineTo(380 + pull, 110);
+                ctx.lineTo(480 + pull, 100);
+                ctx.lineTo(480 + pull, 140);
+                ctx.lineTo(270 + pull, 140);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = "#ef4444";
+                ctx.beginPath();
+                ctx.moveTo(240, 155);
+                ctx.lineTo(250, 80 + pull*0.6);
+                ctx.lineTo(260, 155);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = "#f59e0b";
+                ctx.beginPath();
+                ctx.moveTo(235, 105);
+                ctx.lineTo(250, 70);
+                ctx.lineTo(265, 105);
+                ctx.closePath();
+                ctx.fill();
+
+            } else if (type === "transform") {
+                let slide = (progress * 50) - 25; // 單向滑動 -25 到 +25
+
+                ctx.fillStyle = "#3b82f6";
+                ctx.beginPath();
+                ctx.moveTo(60 + slide, 90);
+                ctx.lineTo(200 + slide, 85);
+                ctx.lineTo(440 + slide, 95);
+                ctx.lineTo(440 + slide, 130);
+                ctx.lineTo(60 + slide, 130);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = "#10b981";
+                ctx.beginPath();
+                ctx.moveTo(60 - slide, 135);
+                ctx.lineTo(220 - slide, 140);
+                ctx.lineTo(440 - slide, 135);
+                ctx.lineTo(440 - slide, 175);
+                ctx.lineTo(60 - slide, 175);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.strokeStyle = "#f43f5e";
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(250, 70);
+                ctx.lineTo(255, 100);
+                ctx.lineTo(245, 130);
+                ctx.lineTo(255, 160);
+                ctx.lineTo(250, 195);
+                ctx.stroke();
+            }
+
+            animationId = requestAnimationFrame(draw);
+        }
+
+        ctx.fillStyle = "#090d16";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        function checkQuiz(qNum, isCorrect) {
+            const fb = document.getElementById("fb" + qNum);
+            if (isCorrect) {
+                fb.style.color = "var(--success)";
+                if (qNum === 1) fb.innerText = "✅ 正確！中洋脊是典型的張裂邊界。";
+                if (qNum === 2) fb.innerText = "✅ 正確！中洋脊出現在張裂邊界，聚合邊界不會有中洋脊。";
+                if (qNum === 3) fb.innerText = "✅ 正確！聖安德烈斯斷層是陸地著名的錯動（平移）邊界。";
+                if (qNum === 4) fb.innerText = "✅ 正確！海洋板塊（主要為玄武岩質）密度較大，碰撞時會向下隱沒。";
+                if (qNum === 5) fb.innerText = "✅ 正確！錯動邊界不造山也不產生火山，但會累積應力發生強震。";
+            } else {
+                fb.style.color = "var(--accent)";
+                if (qNum === 1) fb.innerText = "❌ 答錯囉。大西洋中洋脊是由板塊向兩側「張裂」形成的。";
+                if (qNum === 2) fb.innerText = "❌ 答錯囉。中洋脊屬於張裂邊界，聚合邊界會產生海溝與山脈。";
+                if (qNum === 3) fb.innerText = "❌ 答錯囉。聖安德烈斯斷層是水平錯動滑動的錯動邊界。";
+                if (qNum === 4) fb.innerText = "❌ 答錯囉。關鍵在於海洋板塊的「密度較大、材質較重」。";
+                if (qNum === 5) fb.innerText = "❌ 答錯囉。錯動邊界沒有火山活動，主要特色是強烈淺源地震。";
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1781 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>高中地理互動教材｜地圖比例尺（Map Scale）</title>
+  <style>
+    /* ==========================================================================
+       全域變數與制圖學教學介面基礎樣式（完全離線無外部依賴）
+       ========================================================================== */
+    :root {
+      --bg-page: #f5f5f2;
+      --bg-card: #ffffff;
+      --bg-subtle: #eef1f4;
+      --bg-accent-soft: #e6f4f1;
+      --text-primary: #1a2433;
+      --text-secondary: #4a5568;
+      --text-muted: #718096;
+      --primary-navy: #1b365d;
+      --primary-navy-hover: #132744;
+      --accent-teal: #0d7377;
+      --accent-teal-light: #14919b;
+      --measure-red: #d93829;
+      --measure-red-soft: #fdecea;
+      --border-color: #d8dee6;
+      --success-bg: #e8f5e9;
+      --success-text: #1b5e20;
+      --success-border: #a5d6a7;
+      --error-bg: #fdecea;
+      --error-text: #b71c1c;
+      --error-border: #ef9a9a;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --shadow-sm: 0 2px 6px rgba(27, 54, 93, 0.06);
+      --shadow-md: 0 6px 18px rgba(27, 54, 93, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.6;
+      /* 確保手機版與桌面版皆自然捲動，不鎖死整頁高度 */
+      min-height: 100%;
+      overflow-x: hidden;
+    }
+
+    /* 頁面主容器 */
+    .app-container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ==========================================================================
+       1. 頂部標題列與操作說明區塊
+       ========================================================================== */
+    .top-header {
+      background: var(--primary-navy);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 18px 22px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .title-group h1 {
+      font-size: clamp(1.2rem, 2.5vw, 1.55rem);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title-badge {
+      background: var(--accent-teal);
+      color: #ffffff;
+      font-size: 0.78rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .title-subtitle {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-outline-light {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-outline-light:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-reset {
+      background: #ffffff;
+      color: var(--primary-navy);
+    }
+
+    .btn-reset:hover {
+      background: #e2e8f0;
+    }
+
+    /* 操作說明面板（預設展開，可收合） */
+    .guide-panel {
+      background: var(--bg-card);
+      border-left: 5px solid var(--accent-teal);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s ease;
+    }
+
+    .guide-panel.hidden {
+      display: none;
+    }
+
+    .guide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .guide-header h2 {
+      font-size: 1.05rem;
+      color: var(--primary-navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .guide-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    .guide-step-item {
+      background: var(--bg-subtle);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+    }
+
+    .guide-step-item strong {
+      color: var(--accent-teal);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* ==========================================================================
+       2. 主工作區：手機單欄堆疊 (< 900px)，桌面雙欄 (>= 900px)
+       ========================================================================== */
+    .main-workspace {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    @media (min-width: 900px) {
+      .main-workspace {
+        flex-direction: row;
+        align-items: flex-start;
+      }
+
+      .control-column {
+        width: 400px;
+        flex-shrink: 0;
+        position: sticky;
+        top: 16px;
+      }
+
+      .visual-column {
+        flex: 1;
+        min-width: 0;
+      }
+    }
+
+    /* 通用卡片樣式 */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--primary-navy);
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       左側：操作設定面板
+       ========================================================================== */
+    .control-group {
+      margin-bottom: 22px;
+    }
+
+    .control-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-weight: 600;
+      font-size: 0.96rem;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .control-hint {
+      font-size: 0.82rem;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    /* 常用比例尺預設按鈕群組 */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .preset-btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent-teal);
+      background: var(--bg-accent-soft);
+    }
+
+    .preset-btn.active {
+      background: var(--primary-navy);
+      color: #ffffff;
+      border-color: var(--primary-navy);
+    }
+
+    .preset-btn .preset-ratio {
+      display: block;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .preset-btn .preset-desc {
+      display: block;
+      font-size: 0.76rem;
+      opacity: 0.85;
+    }
+
+    /* 數字輸入與滑桿組合 */
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .input-prefix,
+    .input-suffix {
+      font-weight: 700;
+      color: var(--text-secondary);
+      font-size: 1rem;
+      white-space: nowrap;
+    }
+
+    .num-input {
+      width: 100%;
+      padding: 9px 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color 0.15s;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .num-input:focus {
+      border-color: var(--accent-teal);
+    }
+
+    .num-input.invalid {
+      border-color: var(--measure-red);
+      background-color: var(--error-bg);
+    }
+
+    /* 自訂範圍滑桿 */
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 8px;
+      background: #dce3ec;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent-teal);
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+    }
+
+    .range-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+    }
+
+    /* 輸入檢查錯誤提示框 */
+    .error-banner {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid var(--error-border);
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .error-banner.visible {
+      display: block;
+    }
+
+    /* 比例尺類型即時診斷徽章 */
+    .scale-diagnosis {
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-accent-soft);
+      border: 1px solid #b2dfdb;
+    }
+
+    .diagnosis-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .diagnosis-tag {
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--accent-teal);
+      color: #ffffff;
+    }
+
+    .diagnosis-list {
+      list-style: none;
+      font-size: 0.88rem;
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* ==========================================================================
+       右側：即時結果與動態視覺對照
+       ========================================================================== */
+    .visual-column {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* 數值結果摘要網格 */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .metric-box {
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      border: 1px solid var(--border-color);
+    }
+
+    .metric-box.highlight {
+      background: linear-gradient(135deg, #1b365d 0%, #0d7377 100%);
+      color: #ffffff;
+      border: none;
+    }
+
+    .metric-label {
+      font-size: 0.82rem;
+      opacity: 0.85;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .metric-value {
+      font-size: 1.38rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.01em;
+    }
+
+    .metric-sub {
+      font-size: 0.82rem;
+      margin-top: 3px;
+      opacity: 0.9;
+    }
+
+    /* 逐步換算算式框 */
+    .formula-box {
+      background: #fafbfc;
+      border: 1px dashed #b8c4d4;
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      font-size: 0.92rem;
+      color: var(--text-primary);
+      margin-bottom: 18px;
+    }
+
+    .formula-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent-teal);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .formula-steps {
+      font-family: "Consolas", "Monaco", "Microsoft JhengHei", monospace;
+      font-size: 0.92rem;
+      line-height: 1.65;
+      word-break: break-word;
+    }
+
+    /* 圖示比例尺（線段比例尺）區塊 */
+    .graphic-scale-container {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .section-mini-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary-navy);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* 動態地圖涵蓋範圍對照畫布 */
+    .viewport-wrapper {
+      position: relative;
+      width: 100%;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 2px solid var(--primary-navy);
+      background: #e9eef2;
+    }
+
+    .viewport-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 360px;
+    }
+
+    .viewport-caption {
+      background: var(--primary-navy);
+      color: #ffffff;
+      padding: 10px 14px;
+      font-size: 0.86rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.8rem;
+    }
+
+    .legend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dot-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* ==========================================================================
+       3. 下方全寬：原理解釋與隨堂練習區塊
+       ========================================================================== */
+    .bottom-section {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 900px) {
+      .bottom-section {
+        grid-template-columns: 1.15fr 0.85fr;
+      }
+    }
+
+    /* 原理解釋排版 */
+    .concept-block {
+      margin-bottom: 14px;
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+    }
+
+    .concept-highlight {
+      background: var(--bg-subtle);
+      border-left: 4px solid var(--primary-navy);
+      padding: 10px 14px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin: 10px 0;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    /* 比較表格 */
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      text-align: left;
+    }
+
+    .compare-table th,
+    .compare-table td {
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+    }
+
+    .compare-table th {
+      background: var(--primary-navy);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .compare-table tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    /* 隨堂練習題樣式 */
+    .quiz-header-tools {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-small {
+      padding: 5px 11px;
+      font-size: 0.82rem;
+      background: var(--bg-subtle);
+      color: var(--primary-navy);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-small:hover {
+      background: #e2e8f0;
+    }
+
+    .quiz-question {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+      line-height: 1.6;
+      background: #f8fafc;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    .option-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 14px;
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-size: 0.93rem;
+    }
+
+    .option-label:hover {
+      border-color: var(--accent-teal);
+      background: #f4fbfa;
+    }
+
+    .option-label input[type="radio"] {
+      margin-top: 4px;
+      accent-color: var(--accent-teal);
+      transform: scale(1.15);
+    }
+
+    .option-label.selected {
+      border-color: var(--primary-navy);
+      background: #eef3f9;
+    }
+
+    .option-label.correct-ans {
+      border-color: #2e7d32;
+      background: var(--success-bg);
+      color: var(--success-text);
+      font-weight: 600;
+    }
+
+    .option-label.wrong-ans {
+      border-color: var(--measure-red);
+      background: var(--error-bg);
+      color: var(--error-text);
+    }
+
+    .btn-submit-quiz {
+      width: 100%;
+      background: var(--accent-teal);
+      color: #ffffff;
+      padding: 11px;
+      font-size: 0.98rem;
+    }
+
+    .btn-submit-quiz:hover {
+      background: var(--accent-teal-light);
+    }
+
+    .quiz-feedback {
+      display: none;
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+
+    .quiz-feedback.visible {
+      display: block;
+    }
+
+    .quiz-feedback.correct {
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--success-text);
+    }
+
+    .quiz-feedback.incorrect {
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error-text);
+    }
+
+    .quiz-feedback h4 {
+      margin-bottom: 6px;
+      font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- ========================================================================
+         1. 頂部標題列
+         ======================================================================== -->
+    <header class="top-header">
+      <div class="title-group">
+        <h1>
+          <span>高中地理互動教材｜地圖比例尺（Map Scale）</span>
+          <span class="title-badge">互動實驗室</span>
+        </h1>
+        <p class="title-subtitle">透過調整比例尺分母與圖上距離，觀察實際空間換算與圖幅涵蓋範圍變化</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="toggleGuideBtn" class="btn btn-outline-light" aria-expanded="true">
+          📖 操作說明
+        </button>
+        <button type="button" id="resetAllBtn" class="btn btn-reset">
+          ↺ 重設預設值
+        </button>
+      </div>
+    </header>
+
+    <!-- 可收合操作說明區塊 -->
+    <section id="guidePanel" class="guide-panel" aria-label="教材操作說明">
+      <div class="guide-header">
+        <h2>🧭 學習操作指引</h2>
+        <button type="button" id="closeGuideBtn" class="btn btn-small">收合說明 ▲</button>
+      </div>
+      <div class="guide-steps">
+        <div class="guide-step-item">
+          <strong>1. 調整比例尺分母（1 : N）</strong>
+          點擊常用地圖預設鈕，或拖動比例尺滑桿／輸入數字，觀察「大比例尺」與「小比例尺」的切換。
+        </div>
+        <div class="guide-step-item">
+          <strong>2. 改變圖上測量距離（cm）</strong>
+          調整圖上兩點間的公分數，右側紅線會即時伸縮，並自動完成「公分 → 公尺 → 公里」單位換算。
+        </div>
+        <div class="guide-step-item">
+          <strong>3. 對照涵蓋範圍與詳細度</strong>
+          觀察右側地圖視窗：同一張紙張大小下，分母越小，街道建築越清楚，但涵蓋面積越小。
+        </div>
+        <div class="guide-step-item">
+          <strong>4. 完成下方隨堂練習</strong>
+          操作熟悉後，挑戰頁面下方的地理計算與觀念題，即時檢核學習成果。
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         2. 主互動工作區（左：操作設定 / 右：即時結果與視覺化）
+         ======================================================================== -->
+    <main class="main-workspace">
+      <!-- 左側操作設定欄 -->
+      <aside class="control-column">
+        <div class="card">
+          <div class="card-title">
+            <span>⚙️ 參數操作設定</span>
+            <span class="control-hint">即時連動計算</span>
+          </div>
+
+          <!-- 比例尺分母設定 -->
+          <div class="control-group">
+            <div class="control-label">
+              <label for="scaleDenomInput">比例尺分母（1 : N）</label>
+              <span class="control-hint">範圍：100 ～ 100,000,000</span>
+            </div>
+
+            <!-- 課本常用比例尺快速預設 -->
+            <div class="preset-grid" id="presetContainer">
+              <button type="button" class="preset-btn" data-scale="5000">
+                <span class="preset-ratio">1 : 5,000</span>
+                <span class="preset-desc">校園／社區大比例尺</span>
+              </button>
+              <button type="button" class="preset-btn active" data-scale="25000">
+                <span class="preset-ratio">1 : 25,000</span>
+                <span class="preset-desc">臺灣經建版地形圖</span>
+              </button>
+              <button type="button" class="preset-btn" data-scale="100000">
+                <span class="preset-ratio">1 : 100,000</span>
+                <span class="preset-desc">縣市全圖（中比例尺）</span>
+              </button>
+              <button type="button" class="preset-btn" data-scale="1000000">
+                <span class="preset-ratio">1 : 1,000,000</span>
+                <span class="preset-desc">區域／全國小比例尺</span>
+              </button>
+            </div>
+
+            <div class="input-row">
+              <span class="input-prefix">1 :</span>
+              <input
+                type="number"
+                id="scaleDenomInput"
+                class="num-input"
+                value="25000"
+                min="100"
+                max="100000000"
+                step="100"
+                aria-label="比例尺分母數值"
+              />
+            </div>
+
+            <!-- 對數刻度滑桿（0 ~ 1000 對應 1,000 ~ 1,000,000） -->
+            <input
+              type="range"
+              id="scaleSlider"
+              min="0"
+              max="1000"
+              value="466"
+              aria-label="比例尺分母對數滑桿"
+            />
+            <div class="range-ticks">
+              <span>1:1,000 (大)</span>
+              <span>1:25,000</span>
+              <span>1:100,000</span>
+              <span>1:1,000,000 (小)</span>
+            </div>
+          </div>
+
+          <!-- 圖上距離設定 -->
+          <div class="control-group">
+            <div class="control-label">
+              <label for="mapDistInput">圖上測量距離（cm）</label>
+              <span class="control-hint">範圍：0.1 ～ 100 cm</span>
+            </div>
+
+            <div class="input-row">
+              <input
+                type="number"
+                id="mapDistInput"
+                class="num-input"
+                value="4"
+                min="0.1"
+                max="100"
+                step="0.5"
+                aria-label="圖上距離公分數"
+              />
+              <span class="input-suffix">公分 (cm)</span>
+            </div>
+
+            <input
+              type="range"
+              id="mapDistSlider"
+              min="0.5"
+              max="20"
+              step="0.5"
+              value="4"
+              aria-label="圖上距離滑桿"
+            />
+            <div class="range-ticks">
+              <span>0.5 cm</span>
+              <span>5 cm</span>
+              <span>10 cm</span>
+              <span>15 cm</span>
+              <span>20 cm</span>
+            </div>
+          </div>
+
+          <!-- 輸入檢查錯誤提示區 -->
+          <div id="inputErrorBanner" class="error-banner" role="alert"></div>
+
+          <!-- 即時比例尺性質摘要 -->
+          <div class="scale-diagnosis" id="scaleDiagnosisBox">
+            <div class="diagnosis-header">
+              <strong>目前地圖性質判讀</strong>
+              <span class="diagnosis-tag" id="scaleTypeBadge">大比例尺地圖</span>
+            </div>
+            <ul class="diagnosis-list" id="diagnosisDetails">
+              <li>• 分母較小（1 : 25,000），比值較大</li>
+              <li>• 涵蓋實際地理範圍：<strong>較小（鄉鎮市區級）</strong></li>
+              <li>• 地表內容詳細度：<strong>高（可見街道、等高線與地標）</strong></li>
+            </ul>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 右側即時結果與視覺對照欄 -->
+      <section class="visual-column">
+        <!-- 卡片 A：即時距離換算與圖示比例尺 -->
+        <div class="card">
+          <div class="card-title">
+            <span>📐 即時比例尺換算與線段比例尺</span>
+            <span class="control-hint" id="ratioDisplayTop">數字比例尺 1 : 25,000</span>
+          </div>
+
+          <!-- 數值結果摘要卡 -->
+          <div class="metrics-grid">
+            <div class="metric-box highlight">
+              <div class="metric-label">實際地面距離（主要單位）</div>
+              <div class="metric-value" id="actualDistPrimary">1 公里 (km)</div>
+              <div class="metric-sub" id="actualDistSecondary">= 1,000 公尺 (m) = 100,000 公分</div>
+            </div>
+
+            <div class="metric-box">
+              <div class="metric-label">文字比例尺（圖上 1 公分代表）</div>
+              <div class="metric-value" id="verbalScaleValue">250 公尺</div>
+              <div class="metric-sub" id="verbalScaleSub">即 0.25 公里 / cm</div>
+            </div>
+          </div>
+
+          <!-- 逐步計算過程 -->
+          <div class="formula-box">
+            <div class="formula-title">🧮 單位換算與計算過程</div>
+            <div class="formula-steps" id="formulaStepsText">
+              1. 實際距離(cm) = 圖上距離 4 cm × 25,000 = 100,000 cm<br />
+              2. 換算為公尺(÷100) = 1,000 m ｜ 換算為公里(÷100,000) = 1 km
+            </div>
+          </div>
+
+          <!-- 圖示比例尺（線段比例尺）SVG -->
+          <div class="graphic-scale-container">
+            <div class="section-mini-title">
+              <span>📏 圖示比例尺（Graphic / Bar Scale）對照尺</span>
+              <span class="control-hint">紅線標示目前圖上測量長度對應的實際距離</span>
+            </div>
+            <svg id="barScaleSvg" viewBox="0 0 640 96" width="100%" height="96" role="img" aria-label="圖示比例尺刻度尺"></svg>
+          </div>
+        </div>
+
+        <!-- 卡片 B：大比例尺 vs 小比例尺 涵蓋範圍與詳細度對照畫布 -->
+        <div class="card">
+          <div class="card-title">
+            <span>🗺️ 相同圖幅下的「涵蓋範圍」與「詳細度」動態對照</span>
+            <span class="control-hint" id="viewportSpanLabel">圖幅寬度約涵蓋：5 公里</span>
+          </div>
+
+          <div class="viewport-wrapper">
+            <!-- 動態向量地圖畫布 -->
+            <svg id="mapViewportSvg" class="viewport-svg" viewBox="0 0 680 340" role="img" aria-label="地圖比例尺涵蓋範圍對照示意圖">
+              <defs>
+                <!-- 網格背景 -->
+                <pattern id="mapGrid" width="34" height="34" patternUnits="userSpaceOnUse">
+                  <path d="M 34 0 L 0 0 0 34" fill="none" stroke="#d5dee7" stroke-width="1" />
+                </pattern>
+                <!-- 建築物斜線陰影 -->
+                <pattern id="urbanHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                  <line x1="0" y1="0" x2="0" y2="8" stroke="#94a3b8" stroke-width="2" />
+                </pattern>
+              </defs>
+
+              <!-- 底圖與方格網 -->
+              <rect x="0" y="0" width="680" height="340" fill="#f3f6f4" />
+              <rect x="0" y="0" width="680" height="340" fill="url(#mapGrid)" />
+
+              <!-- 動態縮放的世界地圖圖層（以畫布中心 340, 170 為縮放原點） -->
+              <g id="mapWorldLayer">
+                <!-- 1. 區域/小比例尺層級可見的廣域地形：山脈帶、大片農田與盆地水系 -->
+                <g id="macroFeatures">
+                  <!-- 東側中央山脈丘陵帶 -->
+                  <path d="M 480 -420 Q 430 -150 470 80 T 440 520 L 980 520 L 980 -420 Z" fill="#dce8d5" />
+                  <path d="M 560 -420 Q 510 -120 550 110 T 520 520 L 980 520 L 980 -420 Z" fill="#cadbc0" />
+                  <!-- 遠方衛星城鎮聚落（小比例尺才看得到多個城鎮） -->
+                  <circle cx="110" cy="-90" r="26" fill="#cbd5e1" stroke="#64748b" stroke-width="2" />
+                  <text x="110" y="-124" text-anchor="middle" font-size="18" font-weight="700" fill="#334155">北港鎮</text>
+
+                  <circle cx="140" cy="410" r="28" fill="#cbd5e1" stroke="#64748b" stroke-width="2" />
+                  <text x="140" y="458" text-anchor="middle" font-size="18" font-weight="700" fill="#334155">南溪市</text>
+
+                  <circle cx="620" cy="-60" r="24" fill="#cbd5e1" stroke="#64748b" stroke-width="2" />
+                  <text x="620" y="-94" text-anchor="middle" font-size="18" font-weight="700" fill="#334155">山城鄉</text>
+
+                  <!-- 聯外省道與國道幹線 -->
+                  <path d="M 110 -90 Q 240 40 340 170 T 140 410" fill="none" stroke="#f59e0b" stroke-width="8" stroke-linecap="round" />
+                  <path d="M 340 170 Q 480 60 620 -60" fill="none" stroke="#f59e0b" stroke-width="7" stroke-linecap="round" />
+                </g>
+
+                <!-- 2. 主河流系統（貫穿全域） -->
+                <path d="M 250 -480 C 210 -220, 290 -40, 260 170 C 230 360, 310 520, 280 720" fill="none" stroke="#60a5fa" stroke-width="24" stroke-linecap="round" opacity="0.85" />
+                <path d="M 250 -480 C 210 -220, 290 -40, 260 170 C 230 360, 310 520, 280 720" fill="none" stroke="#2563eb" stroke-width="3" stroke-dasharray="10 8" opacity="0.6" />
+
+                <!-- 3. 中/大比例尺層級可見的等高線與公園綠地 -->
+                <g id="mesoFeatures">
+                  <!-- 河濱公園 -->
+                  <rect x="282" y="95" width="44" height="145" rx="8" fill="#bbf7d0" stroke="#4ade80" stroke-width="1.5" />
+                  <!-- 東側山麓等高線 -->
+                  <path d="M 445 20 Q 410 170 450 320" fill="none" stroke="#b45309" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.7" />
+                  <path d="M 475 10 Q 440 170 480 330" fill="none" stroke="#b45309" stroke-width="1.5" opacity="0.7" />
+                  <text x="462" y="165" font-size="11" fill="#92400e" transform="rotate(-85 462 165)">100m 等高線</text>
+
+                  <!-- 市區主幹道（十字軸線） -->
+                  <line x1="120" y1="170" x2="540" y2="170" stroke="#ffffff" stroke-width="12" />
+                  <line x1="120" y1="170" x2="540" y2="170" stroke="#94a3b8" stroke-width="1.5" />
+                  <line x1="340" y1="10" x2="340" y2="330" stroke="#ffffff" stroke-width="12" />
+                  <line x1="340" y1="10" x2="340" y2="330" stroke="#94a3b8" stroke-width="1.5" />
+                </g>
+
+                <!-- 4. 大比例尺精細街廓、建築物與地標（分母小時清晰浮現） -->
+                <g id="microFeatures">
+                  <!-- 細部巷弄網 -->
+                  <g stroke="#cbd5e1" stroke-width="4">
+                    <line x1="290" y1="115" x2="430" y2="115" />
+                    <line x1="290" y1="225" x2="430" y2="225" />
+                    <line x1="385" y1="70" x2="385" y2="270" />
+                    <line x1="425" y1="70" x2="425" y2="270" />
+                  </g>
+
+                  <!-- 建築物輪廓與地標 -->
+                  <!-- 高中校園 -->
+                  <rect x="350" y="122" width="30" height="38" rx="3" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5" />
+                  <text x="365" y="144" text-anchor="middle" font-size="9.5" font-weight="700" fill="#854d0e">高中</text>
+
+                  <!-- 火車站 -->
+                  <rect x="350" y="180" width="30" height="36" rx="3" fill="#fecaca" stroke="#dc2626" stroke-width="1.5" />
+                  <text x="365" y="201" text-anchor="middle" font-size="9.5" font-weight="700" fill="#991b1b">車站</text>
+
+                  <!-- 住宅與商業街廓 -->
+                  <rect x="392" y="122" width="26" height="16" fill="url(#urbanHatch)" stroke="#64748b" stroke-width="1" />
+                  <rect x="392" y="144" width="26" height="16" fill="url(#urbanHatch)" stroke="#64748b" stroke-width="1" />
+                  <rect x="392" y="180" width="26" height="18" fill="url(#urbanHatch)" stroke="#64748b" stroke-width="1" />
+                  <rect x="392" y="204" width="26" height="15" fill="url(#urbanHatch)" stroke="#64748b" stroke-width="1" />
+
+                  <!-- 橋梁 -->
+                  <rect x="242" y="162" width="36" height="16" fill="#475569" />
+                  <text x="260" y="156" text-anchor="middle" font-size="9" font-weight="700" fill="#1e293b">中正橋</text>
+                </g>
+
+                <!-- 中心聚落名稱標籤 -->
+                <g id="centerTownLabel">
+                  <rect x="304" y="74" width="72" height="22" rx="4" fill="rgba(27,54,93,0.88)" />
+                  <text x="340" y="89" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">新興市中心</text>
+                </g>
+              </g>
+
+              <!-- 圖幅外框裝飾（模擬固定大小的紙張圖框） -->
+              <rect x="6" y="6" width="668" height="328" fill="none" stroke="#1b365d" stroke-width="3" />
+
+              <!-- 指北針（右上角固定顯示） -->
+              <g transform="translate(642, 38)">
+                <circle cx="0" cy="0" r="18" fill="rgba(255,255,255,0.9)" stroke="#1b365d" stroke-width="1.5" />
+                <polygon points="0,-13 4,2 0,-1 -4,2" fill="#d93829" />
+                <polygon points="0,13 4,-2 0,1 -4,-2" fill="#1b365d" />
+                <text x="0" y="-19" text-anchor="middle" font-size="10" font-weight="800" fill="#1b365d">N</text>
+              </g>
+
+              <!-- 圖上距離測量紅線疊加層（固定在視窗中下方，隨圖上距離參數即時伸縮） -->
+              <g id="measureOverlay" transform="translate(340, 292)">
+                <!-- 半透明底板確保文字清晰 -->
+                <rect id="measureBackdrop" x="-140" y="-28" width="280" height="44" rx="8" fill="rgba(255,255,255,0.94)" stroke="#d93829" stroke-width="1.5" />
+                <!-- 測量線段 -->
+                <line id="measureLine" x1="-60" y1="4" x2="60" y2="4" stroke="#d93829" stroke-width="4" stroke-linecap="round" />
+                <!-- 兩端端點圓圈 -->
+                <circle id="measureStartDot" cx="-60" cy="4" r="5.5" fill="#d93829" stroke="#ffffff" stroke-width="1.5" />
+                <circle id="measureEndDot" cx="60" cy="4" r="5.5" fill="#d93829" stroke="#ffffff" stroke-width="1.5" />
+                <!-- 測量標籤 -->
+                <text id="measureBadgeText" x="0" y="-8" text-anchor="middle" font-size="12.5" font-weight="800" fill="#b71c1c">
+                  圖上 4 cm ＝ 實際 1 km
+                </text>
+              </g>
+            </svg>
+
+            <!-- 底部圖例與狀態說明列 -->
+            <div class="viewport-caption">
+              <div class="legend-pills">
+                <span class="legend-pill"><span class="dot-swatch" style="background:#3b82f6;"></span>河川水系</span>
+                <span class="legend-pill"><span class="dot-swatch" style="background:#f59e0b;"></span>主要公路</span>
+                <span class="legend-pill"><span class="dot-swatch" style="background:#eab308;"></span>建物／街廓（大比例尺可見）</span>
+                <span class="legend-pill"><span class="dot-swatch" style="background:#d93829;"></span>圖上測量距離</span>
+              </div>
+              <span id="detailLevelIndicator" style="font-weight:700; color:#99f6e4;">詳細度：高（街廓與建築清晰）</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ========================================================================
+         3. 下方全寬：原理解釋與隨堂練習題
+         ======================================================================== -->
+    <section class="bottom-section">
+      <!-- 原理解釋與對照表 -->
+      <article class="card">
+        <div class="card-title">
+          <span>📚 核心概念與大小比例尺對照</span>
+        </div>
+
+        <div class="concept-block">
+          <p>
+            <strong>一、比例尺的定義與單位換算：</strong><br />
+            比例尺是指「圖上距離」與「實際地面距離」的縮放比值，計算時<strong>兩者必須化為相同單位（通常為公分 cm）</strong>：
+          </p>
+          <div class="concept-highlight">
+            比例尺 ＝ 圖上距離 ÷ 實際距離 ＝ 1 : N &nbsp;&nbsp;➜&nbsp;&nbsp; <strong>實際距離 ＝ 圖上距離 × N</strong><br />
+            <span style="font-size:0.86rem; color:#4a5568;">常用單位換算：1 公里 (km) ＝ 1,000 公尺 (m) ＝ 100,000 公分 (cm)（去掉 5 個零即為公里）</span>
+          </div>
+          <p>
+            <strong>二、為何分母越大，反而是「小比例尺」？</strong><br />
+            因為比例尺本質上是分數 <strong>1 / N</strong>。當分母 N 越大（如 1/1,000,000），代表縮小的倍數越多、比值越小，因此稱為<strong>小比例尺</strong>；反之分母 N 越小（如 1/5,000），比值越大，稱為<strong>大比例尺</strong>。
+          </p>
+        </div>
+
+        <div class="table-responsive">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>比較項目</th>
+                <th>大比例尺地圖（如 1 : 5,000）</th>
+                <th>小比例尺地圖（如 1 : 1,000,000）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>分母與比值</strong></td>
+                <td>分母小、比值大（縮小倍數少）</td>
+                <td>分母大、比值小（縮小倍數多）</td>
+              </tr>
+              <tr>
+                <td><strong>涵蓋實際範圍</strong></td>
+                <td><strong>較小</strong>（如單一學校、社區、鄉鎮）</td>
+                <td><strong>較大</strong>（如整個縣市、國家、世界洲際）</td>
+              </tr>
+              <tr>
+                <td><strong>地圖內容詳細度</strong></td>
+                <td><strong>高</strong>（可繪出建築輪廓、巷弄、等高線）</td>
+                <td><strong>低</strong>（僅能呈現主要公路、河川與城鎮點位）</td>
+              </tr>
+              <tr>
+                <td><strong>常見生活應用</strong></td>
+                <td>校園導覽圖、都市計畫圖、經建版地形圖</td>
+                <td>臺灣全圖、世界政區圖、氣象衛星雲圖底圖</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- 隨堂練習區 -->
+      <article class="card">
+        <div class="card-title">
+          <span>✍️ 高中地理隨堂練習</span>
+          <div class="quiz-header-tools">
+            <button type="button" id="nextQuestionBtn" class="btn btn-small">🔄 換一題練習</button>
+          </div>
+        </div>
+
+        <div id="quizQuestionText" class="quiz-question"></div>
+
+        <div id="quizOptionsContainer" class="quiz-options" role="radiogroup" aria-label="練習題選項"></div>
+
+        <button type="button" id="submitQuizBtn" class="btn btn-submit-quiz">送出答案並檢查</button>
+
+        <div id="quizFeedbackBox" class="quiz-feedback" role="status"></div>
+      </article>
+    </section>
+  </div>
+
+  <!-- ==========================================================================
+       內嵌互動邏輯 JavaScript（模組化、無外部相依）
+       ========================================================================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* ----------------------------------------------------------------------
+         1. 狀態定義與預設常數
+         ---------------------------------------------------------------------- */
+      const DEFAULTS = {
+        scaleDenom: 25000, // 預設 1:25,000 經建版地形圖
+        mapDistCm: 4,      // 預設圖上距離 4 cm
+        minScale: 100,
+        maxScale: 100000000,
+        sliderMinScale: 1000,
+        sliderMaxScale: 1000000,
+        minDist: 0.1,
+        maxDist: 100
+      };
+
+      const state = {
+        scaleDenom: DEFAULTS.scaleDenom,
+        mapDistCm: DEFAULTS.mapDistCm,
+        hasError: false,
+        currentQuestionIndex: 0,
+        selectedOptionIndex: null
+      };
+
+      /* ----------------------------------------------------------------------
+         2. 題庫資料（第 1 題固定為經典可驗證題，支援換題練習）
+         ---------------------------------------------------------------------- */
+      const QUIZ_BANK = [
+        {
+          question:
+            "【題組 1／3】某校地理實察使用比例尺 1：25,000 的臺灣經建版地形圖，同學在圖上量得學校到火車站的直線距離為 6 公分。請問兩地的實際直線距離為多少？若改用比例尺 1：100,000 的地圖繪製同一地區，圖幅大小不變下會有何變化？",
+          options: [
+            "實際距離 1.5 公里；新地圖涵蓋範圍變大、內容變簡略",
+            "實際距離 15 公里；新地圖涵蓋範圍變小、內容變詳細",
+            "實際距離 1.5 公里；新地圖涵蓋範圍變小、內容變詳細",
+            "實際距離 150 公尺；新地圖涵蓋範圍變大、內容變簡略"
+          ],
+          correctIndex: 0,
+          explanation:
+            "① 實際距離計算：6 cm × 25,000 ＝ 150,000 cm ＝ 1,500 m ＝ 1.5 公里。\n② 比例尺大小比較：1：100,000 的分母比 1：25,000 大，屬於「小比例尺」，因此在相同紙張大小下，能涵蓋更廣大的實際範圍，但地物細節會變簡略。"
+        },
+        {
+          question:
+            "【題組 2／3】在比例尺 1：50,000 的地圖上，一條筆直的河濱自行車道長度為 8 公分。請問這條自行車道在地面上的實際長度是多少公里？",
+          options: [
+            "0.4 公里",
+            "4 公里",
+            "40 公里",
+            "400 公尺"
+          ],
+          correctIndex: 1,
+          explanation:
+            "實際距離 ＝ 圖上距離 × 比例尺分母 ＝ 8 cm × 50,000 ＝ 400,000 cm。\n將公分換算為公里需除以 100,000（去掉 5 個零）：400,000 ÷ 100,000 ＝ 4 公里。"
+        },
+        {
+          question:
+            "【題組 3／3】若想規劃「單一社區防災避難路線圖」，需要清楚標示每棟建築物出入口與狹窄巷弄寬度，下列哪一種比例尺最為適合？",
+          options: [
+            "1：1,000,000",
+            "1：250,000",
+            "1：50,000",
+            "1：2,500"
+          ],
+          correctIndex: 3,
+          explanation:
+            "要清楚呈現建築物輪廓與巷弄細節，需要「內容詳細度高」的「大比例尺地圖」。\n四個選項中，1：2,500 的分母最小、比值最大，屬於大比例尺，最能精細呈現社區建築與巷道配置。"
+        }
+      ];
+
+      /* ----------------------------------------------------------------------
+         3. DOM 元素快取
+         ---------------------------------------------------------------------- */
+      const els = {
+        toggleGuideBtn: document.getElementById("toggleGuideBtn"),
+        closeGuideBtn: document.getElementById("closeGuideBtn"),
+        guidePanel: document.getElementById("guidePanel"),
+        resetAllBtn: document.getElementById("resetAllBtn"),
+
+        presetContainer: document.getElementById("presetContainer"),
+        scaleDenomInput: document.getElementById("scaleDenomInput"),
+        scaleSlider: document.getElementById("scaleSlider"),
+        mapDistInput: document.getElementById("mapDistInput"),
+        mapDistSlider: document.getElementById("mapDistSlider"),
+        inputErrorBanner: document.getElementById("inputErrorBanner"),
+
+        scaleTypeBadge: document.getElementById("scaleTypeBadge"),
+        diagnosisDetails: document.getElementById("diagnosisDetails"),
+
+        ratioDisplayTop: document.getElementById("ratioDisplayTop"),
+        actualDistPrimary: document.getElementById("actualDistPrimary"),
+        actualDistSecondary: document.getElementById("actualDistSecondary"),
+        verbalScaleValue: document.getElementById("verbalScaleValue"),
+        verbalScaleSub: document.getElementById("verbalScaleSub"),
+        formulaStepsText: document.getElementById("formulaStepsText"),
+
+        barScaleSvg: document.getElementById("barScaleSvg"),
+        mapWorldLayer: document.getElementById("mapWorldLayer"),
+        macroFeatures: document.getElementById("macroFeatures"),
+        mesoFeatures: document.getElementById("mesoFeatures"),
+        microFeatures: document.getElementById("microFeatures"),
+        viewportSpanLabel: document.getElementById("viewportSpanLabel"),
+        detailLevelIndicator: document.getElementById("detailLevelIndicator"),
+
+        measureBackdrop: document.getElementById("measureBackdrop"),
+        measureLine: document.getElementById("measureLine"),
+        measureStartDot: document.getElementById("measureStartDot"),
+        measureEndDot: document.getElementById("measureEndDot"),
+        measureBadgeText: document.getElementById("measureBadgeText"),
+
+        quizQuestionText: document.getElementById("quizQuestionText"),
+        quizOptionsContainer: document.getElementById("quizOptionsContainer"),
+        submitQuizBtn: document.getElementById("submitQuizBtn"),
+        nextQuestionBtn: document.getElementById("nextQuestionBtn"),
+        quizFeedbackBox: document.getElementById("quizFeedbackBox")
+      };
+
+      /* ----------------------------------------------------------------------
+         4. 數值格式化與對數滑桿轉換工具函式
+         ---------------------------------------------------------------------- */
+      function formatNumber(num) {
+        if (!Number.isFinite(num)) return "0";
+        // 避免浮點數尾數誤差（例如 1.5000000000000002）
+        const rounded = Math.round(num * 10000) / 10000;
+        return rounded.toLocaleString("zh-TW", { maximumFractionDigits: 4 });
+      }
+
+      // 將比例尺分母（1,000 ~ 1,000,000）映射到滑桿刻度（0 ~ 1000）
+      function scaleToSlider(scale) {
+        const clamped = Math.min(Math.max(scale, DEFAULTS.sliderMinScale), DEFAULTS.sliderMaxScale);
+        const minLog = Math.log10(DEFAULTS.sliderMinScale); // 3
+        const maxLog = Math.log10(DEFAULTS.sliderMaxScale); // 6
+        return Math.round(((Math.log10(clamped) - minLog) / (maxLog - minLog)) * 1000);
+      }
+
+      // 將滑桿刻度（0 ~ 1000）轉回乾淨的整數比例尺分母
+      function sliderToScale(sliderVal) {
+        const minLog = Math.log10(DEFAULTS.sliderMinScale);
+        const maxLog = Math.log10(DEFAULTS.sliderMaxScale);
+        const raw = Math.pow(10, minLog + (sliderVal / 1000) * (maxLog - minLog));
+        // 依數量級四捨五入，讓操作數值更整齊易讀
+        if (raw < 5000) return Math.round(raw / 100) * 100;
+        if (raw < 50000) return Math.round(raw / 500) * 500;
+        if (raw < 250000) return Math.round(raw / 5000) * 5000;
+        return Math.round(raw / 25000) * 25000;
+      }
+
+      // 智慧選擇最適閱讀單位（公尺或公里）
+      function formatSmartDistance(cm) {
+        const meters = cm / 100;
+        const km = cm / 100000;
+        if (km >= 1) {
+          return `${formatNumber(km)} 公里 (km)`;
+        }
+        return `${formatNumber(meters)} 公尺 (m)`;
+      }
+
+      /* ----------------------------------------------------------------------
+         5. 輸入檢查機制
+         ---------------------------------------------------------------------- */
+      function validateInputs() {
+        const rawScale = els.scaleDenomInput.value.trim();
+        const rawDist = els.mapDistInput.value.trim();
+        const scaleVal = Number(rawScale);
+        const distVal = Number(rawDist);
+
+        let errorMsg = "";
+        let scaleInvalid = false;
+        let distInvalid = false;
+
+        if (rawScale === "" || Number.isNaN(scaleVal) || scaleVal < DEFAULTS.minScale || scaleVal > DEFAULTS.maxScale) {
+          scaleInvalid = true;
+          errorMsg += `⚠️ 比例尺分母請輸入 ${formatNumber(DEFAULTS.minScale)} 至 ${formatNumber(DEFAULTS.maxScale)} 之間的有效正數。`;
+        }
+
+        if (rawDist === "" || Number.isNaN(distVal) || distVal < DEFAULTS.minDist || distVal > DEFAULTS.maxDist) {
+          distInvalid = true;
+          if (errorMsg) errorMsg += "<br/>";
+          errorMsg += `⚠️ 圖上距離請輸入 ${DEFAULTS.minDist} 至 ${DEFAULTS.maxDist} 公分之間的有效正數。`;
+        }
+
+        els.scaleDenomInput.classList.toggle("invalid", scaleInvalid);
+        els.mapDistInput.classList.toggle("invalid", distInvalid);
+
+        if (errorMsg) {
+          state.hasError = true;
+          els.inputErrorBanner.innerHTML = errorMsg;
+          els.inputErrorBanner.classList.add("visible");
+          return false;
+        }
+
+        state.hasError = false;
+        els.inputErrorBanner.classList.remove("visible");
+        state.scaleDenom = scaleVal;
+        state.mapDistCm = distVal;
+        return true;
+      }
+
+      /* ----------------------------------------------------------------------
+         6. 核心渲染引擎：更新數值、線段比例尺與地圖涵蓋範圍畫布
+         ---------------------------------------------------------------------- */
+      function updateAllVisuals() {
+        const N = state.scaleDenom;
+        const dCm = state.mapDistCm;
+
+        // 1. 更新預設按鈕高亮狀態
+        const presetButtons = els.presetContainer.querySelectorAll(".preset-btn");
+        presetButtons.forEach((btn) => {
+          const btnScale = Number(btn.dataset.scale);
+          btn.classList.toggle("active", btnScale === N);
+        });
+
+        // 2. 計算實際距離（公分、公尺、公里）
+        const actualCm = dCm * N;
+        const actualM = actualCm / 100;
+        const actualKm = actualCm / 100000;
+
+        // 文字比例尺（圖上 1 公分代表實際多少）
+        const oneCmMeters = N / 100;
+        const oneCmKm = N / 100000;
+
+        els.ratioDisplayTop.textContent = `數字比例尺 1 : ${formatNumber(N)}`;
+        els.actualDistPrimary.textContent = formatSmartDistance(actualCm);
+        els.actualDistSecondary.textContent = `＝ ${formatNumber(actualM)} 公尺 (m) ＝ ${formatNumber(actualKm)} 公里 (km)`;
+
+        if (oneCmKm >= 1) {
+          els.verbalScaleValue.textContent = `${formatNumber(oneCmKm)} 公里`;
+          els.verbalScaleSub.textContent = `即每 1 cm 代表 ${formatNumber(oneCmMeters)} 公尺`;
+        } else {
+          els.verbalScaleValue.textContent = `${formatNumber(oneCmMeters)} 公尺`;
+          els.verbalScaleSub.textContent = `即每 1 cm 代表 ${formatNumber(oneCmKm)} 公里`;
+        }
+
+        // 更新逐步算式
+        els.formulaStepsText.innerHTML =
+          `1. 實際距離(cm) ＝ 圖上 ${formatNumber(dCm)} cm × ${formatNumber(N)} ＝ <strong>${formatNumber(actualCm)} cm</strong><br/>` +
+          `2. 換算公尺(÷100) ＝ <strong>${formatNumber(actualM)} m</strong> ｜ 換算公里(÷100,000) ＝ <strong>${formatNumber(actualKm)} km</strong>`;
+
+        // 3. 更新比例尺大小判讀卡片
+        updateScaleDiagnosis(N);
+
+        // 4. 重繪圖示比例尺（線段比例尺）
+        renderGraphicBarScale(N, dCm);
+
+        // 5. 更新右側地圖視窗縮放、圖層詳細度與測量紅線
+        renderMapViewport(N, dCm, actualCm);
+      }
+
+      function updateScaleDiagnosis(N) {
+        let category = "";
+        let badgeColor = "";
+        let rangeDesc = "";
+        let detailDesc = "";
+        let indicatorText = "";
+
+        if (N <= 25000) {
+          category = "大比例尺地圖";
+          badgeColor = "#0d7377";
+          rangeDesc = "較小（單一校園、社區或鄉鎮市區）";
+          detailDesc = "高（可清楚辨識建築輪廓、巷弄與等高線）";
+          indicatorText = "詳細度：高（街廓、建築與地標清晰）";
+        } else if (N <= 250000) {
+          category = "中比例尺地圖";
+          badgeColor = "#1b365d";
+          rangeDesc = "適中（整個縣市或都會生活圈）";
+          detailDesc = "中等（呈現主要幹道、河流水系與聚落分布）";
+          indicatorText = "詳細度：中（主要幹道與聚落輪廓）";
+        } else {
+          category = "小比例尺地圖";
+          badgeColor = "#b45309";
+          rangeDesc = "廣大（跨縣市區域、全國或洲際尺度）";
+          detailDesc = "低（細節高度簡化，僅保留主要公路與城鎮點）";
+          indicatorText = "詳細度：低（涵蓋廣大區域，細節簡化）";
+        }
+
+        els.scaleTypeBadge.textContent = category;
+        els.scaleTypeBadge.style.backgroundColor = badgeColor;
+        els.detailLevelIndicator.textContent = indicatorText;
+
+        els.diagnosisDetails.innerHTML =
+          `<li>• 分母為 <strong>${formatNumber(N)}</strong>（比值 1 / ${formatNumber(N)}）</li>` +
+          `<li>• 涵蓋實際範圍：<strong>${rangeDesc}</strong></li>` +
+          `<li>• 地表內容詳細度：<strong>${detailDesc}</strong></li>`;
+      }
+
+      /* 繪製圖示比例尺（線段比例尺） */
+      function renderGraphicBarScale(N, dCm) {
+        const svg = els.barScaleSvg;
+        const startX = 36;
+        const barY = 38;
+        const barHeight = 12;
+        // 教學視窗中，設定 1 cm 在螢幕上對應 26 px（最大可清晰呈現 20 cm = 520 px）
+        const pxPerCm = 26;
+        const totalSegments = 10; // 繪製 0 ~ 10 cm 的標準比例尺刻度
+        const totalWidth = totalSegments * pxPerCm;
+
+        let html = "";
+
+        // 繪製 10 格黑白相間比例尺方塊（每格代表圖上 1 cm）
+        for (let i = 0; i < totalSegments; i++) {
+          const x = startX + i * pxPerCm;
+          const isDark = i % 2 === 0;
+          html += `<rect x="${x}" y="${barY}" width="${pxPerCm}" height="${barHeight}" fill="${
+            isDark ? "#1b365d" : "#ffffff"
+          }" stroke="#1b365d" stroke-width="1.5" />`;
+
+          // 每 2 cm 標示實際距離刻度
+          if (i % 2 === 0) {
+            const distAtTickCm = i * N;
+            const label = formatTickLabel(distAtTickCm);
+            html += `<text x="${x}" y="${barY - 8}" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">${label}</text>`;
+          }
+        }
+        // 最右端 10 cm 刻度標籤
+        const endLabel = formatTickLabel(totalSegments * N);
+        html += `<text x="${startX + totalWidth}" y="${barY - 8}" text-anchor="middle" font-size="11" font-weight="700" fill="#1b365d">${endLabel}</text>`;
+
+        // 繪製下方圖上公分刻度輔助線
+        html += `<text x="${startX}" y="${barY + 28}" text-anchor="middle" font-size="10" fill="#64748b">0 cm</text>`;
+        html += `<text x="${startX + 5 * pxPerCm}" y="${barY + 28}" text-anchor="middle" font-size="10" fill="#64748b">圖上 5 cm</text>`;
+        html += `<text x="${startX + 10 * pxPerCm}" y="${barY + 28}" text-anchor="middle" font-size="10" fill="#64748b">圖上 10 cm</text>`;
+
+        // 繪製目前「圖上測量距離」紅色指示條（上限裁切至 21 cm 內避免超出畫布）
+        const clampedCm = Math.min(dCm, 21.5);
+        const redWidth = clampedCm * pxPerCm;
+        const actualLabel = formatSmartDistance(dCm * N);
+
+        html += `<line x1="${startX}" y1="${barY + barHeight + 24}" x2="${startX + redWidth}" y2="${
+          barY + barHeight + 24
+        }" stroke="#d93829" stroke-width="4" stroke-linecap="round" />`;
+        html += `<circle cx="${startX}" cy="${barY + barHeight + 24}" r="4.5" fill="#d93829" />`;
+        html += `<circle cx="${startX + redWidth}" cy="${barY + barHeight + 24}" r="4.5" fill="#d93829" />`;
+
+        const textAnchorX = Math.min(startX + redWidth + 8, 520);
+        html += `<text x="${textAnchorX}" y="${barY + barHeight + 28}" font-size="11.5" font-weight="700" fill="#b71c1c">目前測量：${formatNumber(
+          dCm
+        )} cm ＝ ${actualLabel}</text>`;
+
+        svg.innerHTML = html;
+      }
+
+      function formatTickLabel(cm) {
+        if (cm === 0) return "0";
+        const km = cm / 100000;
+        if (km >= 1) return `${formatNumber(km)} km`;
+        return `${formatNumber(cm / 100)} m`;
+      }
+
+      /* 更新右側地圖視窗縮放、圖層詳細度與測量紅線 */
+      function renderMapViewport(N, dCm, actualCm) {
+        // 基準比例尺設為 1:25,000（zoom = 1.0）
+        // 當分母 N 變小（大比例尺），zoom 變大（放大看細節）；當 N 變大（小比例尺），zoom 變小（縮小看全區）
+        const rawZoom = 25000 / N;
+        const visualZoom = Math.min(Math.max(rawZoom, 0.22), 3.6);
+
+        // 以畫布中心 (340, 170) 進行縮放變換
+        els.mapWorldLayer.setAttribute(
+          "transform",
+          `translate(340, 170) scale(${visualZoom.toFixed(4)}) translate(-340, -170)`
+        );
+
+        // 依比例尺動態調整「製圖概括化（Generalization）」圖層透明度
+        // 大比例尺（N <= 35,000）顯示精細建築與街廓；小比例尺（N > 80,000）淡出微觀建築、凸顯宏觀山脈與多城鎮
+        const microOpacity = N <= 25000 ? 1 : N >= 100000 ? 0.08 : 1 - (N - 25000) / 75000;
+        const mesoOpacity = N <= 100000 ? 1 : N >= 500000 ? 0.25 : 1 - ((N - 100000) / 400000) * 0.75;
+        const macroOpacity = N >= 100000 ? 1 : N <= 15000 ? 0.25 : 0.25 + ((N - 15000) / 85000) * 0.75;
+
+        els.microFeatures.style.opacity = microOpacity.toFixed(2);
+        els.mesoFeatures.style.opacity = mesoOpacity.toFixed(2);
+        els.macroFeatures.style.opacity = macroOpacity.toFixed(2);
+
+        // 計算整張圖幅視窗（假設紙張寬度固定為 20 cm）所涵蓋的實際地理寬度
+        const paperWidthCm = 20;
+        const viewportRealWidthCm = paperWidthCm * N;
+        els.viewportSpanLabel.textContent = `圖幅寬度(20cm)約涵蓋：${formatSmartDistance(viewportRealWidthCm)}`;
+
+        // 更新視窗上的紅色測量線段長度（映射圖上距離 0.1~20cm 到 24px~560px）
+        const clampedCm = Math.min(dCm, 22);
+        const linePx = Math.max(20, clampedCm * 26);
+        const halfPx = linePx / 2;
+
+        els.measureLine.setAttribute("x1", (-halfPx).toFixed(1));
+        els.measureLine.setAttribute("x2", halfPx.toFixed(1));
+        els.measureStartDot.setAttribute("cx", (-halfPx).toFixed(1));
+        els.measureEndDot.setAttribute("cx", halfPx.toFixed(1));
+
+        const badgeText = `圖上 ${formatNumber(dCm)} cm ＝ 實際 ${formatSmartDistance(actualCm)}`;
+        els.measureBadgeText.textContent = badgeText;
+
+        const boxWidth = Math.max(linePx + 44, badgeText.length * 9.5 + 32);
+        els.measureBackdrop.setAttribute("x", (-boxWidth / 2).toFixed(1));
+        els.measureBackdrop.setAttribute("width", boxWidth.toFixed(1));
+      }
+
+      /* ----------------------------------------------------------------------
+         7. 隨堂練習互動邏輯
+         ---------------------------------------------------------------------- */
+      function renderQuizQuestion() {
+        const q = QUIZ_BANK[state.currentQuestionIndex];
+        state.selectedOptionIndex = null;
+
+        els.quizQuestionText.textContent = q.question;
+        els.quizFeedbackBox.className = "quiz-feedback";
+        els.quizFeedbackBox.innerHTML = "";
+
+        let optionsHtml = "";
+        const labels = ["(A)", "(B)", "(C)", "(D)"];
+        q.options.forEach((optText, idx) => {
+          optionsHtml += `
+            <label class="option-label" data-index="${idx}">
+              <input type="radio" name="geoQuizOption" value="${idx}" />
+              <span><strong>${labels[idx]}</strong> ${optText}</span>
+            </label>
+          `;
+        });
+        els.quizOptionsContainer.innerHTML = optionsHtml;
+
+        // 綁定選項點擊事件
+        const optionNodes = els.quizOptionsContainer.querySelectorAll(".option-label");
+        optionNodes.forEach((node) => {
+          node.addEventListener("click", () => {
+            optionNodes.forEach((n) => n.classList.remove("selected"));
+            node.classList.add("selected");
+            const radio = node.querySelector("input[type='radio']");
+            if (radio) radio.checked = true;
+            state.selectedOptionIndex = Number(node.dataset.index);
+          });
+        });
+      }
+
+      function handleQuizSubmit() {
+        const q = QUIZ_BANK[state.currentQuestionIndex];
+        const feedback = els.quizFeedbackBox;
+
+        if (state.selectedOptionIndex === null) {
+          feedback.className = "quiz-feedback visible incorrect";
+          feedback.innerHTML = "<h4>⚠️ 請先選擇一個選項</h4>請點選上方的 (A)～(D) 選項後，再按下「送出答案並檢查」。";
+          return;
+        }
+
+        const optionNodes = els.quizOptionsContainer.querySelectorAll(".option-label");
+        optionNodes.forEach((node, idx) => {
+          node.classList.remove("correct-ans", "wrong-ans");
+          if (idx === q.correctIndex) {
+            node.classList.add("correct-ans");
+          } else if (idx === state.selectedOptionIndex && idx !== q.correctIndex) {
+            node.classList.add("wrong-ans");
+          }
+        });
+
+        const isCorrect = state.selectedOptionIndex === q.correctIndex;
+        const formattedExplanation = q.explanation.replace(/\n/g, "<br/>");
+
+        if (isCorrect) {
+          feedback.className = "quiz-feedback visible correct";
+          feedback.innerHTML = `<h4>✅ 答對了！觀念非常清晰</h4><p>${formattedExplanation}</p>`;
+        } else {
+          feedback.className = "quiz-feedback visible incorrect";
+          feedback.innerHTML = `<h4>❌ 再想一想喔！請參考下方解析</h4><p>${formattedExplanation}</p>`;
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         8. 事件監聽器綁定與重設功能
+         ---------------------------------------------------------------------- */
+      function bindEvents() {
+        // 操作說明收合／展開
+        els.toggleGuideBtn.addEventListener("click", () => {
+          const isHidden = els.guidePanel.classList.toggle("hidden");
+          els.toggleGuideBtn.setAttribute("aria-expanded", String(!isHidden));
+        });
+
+        els.closeGuideBtn.addEventListener("click", () => {
+          els.guidePanel.classList.add("hidden");
+          els.toggleGuideBtn.setAttribute("aria-expanded", "false");
+        });
+
+        // 常用比例尺預設鈕
+        els.presetContainer.addEventListener("click", (e) => {
+          const btn = e.target.closest(".preset-btn");
+          if (!btn) return;
+          const targetScale = Number(btn.dataset.scale);
+          els.scaleDenomInput.value = targetScale;
+          els.scaleSlider.value = scaleToSlider(targetScale);
+          if (validateInputs()) {
+            updateAllVisuals();
+          }
+        });
+
+        // 比例尺數字輸入框雙向同步
+        els.scaleDenomInput.addEventListener("input", () => {
+          if (validateInputs()) {
+            els.scaleSlider.value = scaleToSlider(state.scaleDenom);
+            updateAllVisuals();
+          }
+        });
+
+        // 比例尺滑桿雙向同步
+        els.scaleSlider.addEventListener("input", () => {
+          const newScale = sliderToScale(Number(els.scaleSlider.value));
+          els.scaleDenomInput.value = newScale;
+          if (validateInputs()) {
+            updateAllVisuals();
+          }
+        });
+
+        // 圖上距離數字輸入框雙向同步
+        els.mapDistInput.addEventListener("input", () => {
+          if (validateInputs()) {
+            els.mapDistSlider.value = Math.min(Math.max(state.mapDistCm, 0.5), 20);
+            updateAllVisuals();
+          }
+        });
+
+        // 圖上距離滑桿雙向同步
+        els.mapDistSlider.addEventListener("input", () => {
+          const newDist = Number(els.mapDistSlider.value);
+          els.mapDistInput.value = newDist;
+          if (validateInputs()) {
+            updateAllVisuals();
+          }
+        });
+
+        // 重設預設值按鈕
+        els.resetAllBtn.addEventListener("click", () => {
+          els.scaleDenomInput.value = DEFAULTS.scaleDenom;
+          els.scaleSlider.value = scaleToSlider(DEFAULTS.scaleDenom);
+          els.mapDistInput.value = DEFAULTS.mapDistCm;
+          els.mapDistSlider.value = DEFAULTS.mapDistCm;
+
+          validateInputs();
+          updateAllVisuals();
+
+          // 重設練習題至第 1 題並清除作答狀態
+          state.currentQuestionIndex = 0;
+          renderQuizQuestion();
+        });
+
+        // 練習題送出與換題
+        els.submitQuizBtn.addEventListener("click", handleQuizSubmit);
+        els.nextQuestionBtn.addEventListener("click", () => {
+          state.currentQuestionIndex = (state.currentQuestionIndex + 1) % QUIZ_BANK.length;
+          renderQuizQuestion();
+        });
+      }
+
+      /* ----------------------------------------------------------------------
+         9. 初始化啟動
+         ---------------------------------------------------------------------- */
+      function init() {
+        bindEvents();
+        els.scaleSlider.value = scaleToSlider(DEFAULTS.scaleDenom);
+        validateInputs();
+        updateAllVisuals();
+        renderQuizQuestion();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高中英文基本句構互動學習卡</title>
+    <!-- 引入 Tone.js 實現內建離線遊戲音效 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <style>
+        /* 基礎重設與變數定義 - 遊戲暗色主題風格 (Cyberpunk / Mystic Gaming Theme) */
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg-color: #0f172a; /* 深邃暗夜藍背景 */
+            --card-bg: #1e293b; /* 暗色面板背景 */
+            --card-inner-bg: #0f172a;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --s-color: #2563eb; /* 主詞藍 */
+            --v-color: #dc2626; /* 動詞紅 */
+            --o-color: #059669; /* 受詞綠 */
+            --c-color: #d97706; /* 補語黃/橘 */
+            --gold: #fbbf24;
+            --radius: 16px;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(236, 72, 153, 0.12) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        /* 遊戲玩家儀表板 Header */
+        header {
+            max-width: 1200px;
+            margin: 0 auto 20px auto;
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4338ca 100%);
+            color: white;
+            padding: 20px 24px;
+            border-radius: var(--radius);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+            border: 1px solid rgba(129, 140, 248, 0.3);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .header-title h1 {
+            font-size: 1.6rem;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .header-title p {
+            font-size: 0.9rem;
+            color: #c7d2fe;
+        }
+
+        /* 遊戲數據計分板 */
+        .game-stats {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: rgba(15, 23, 42, 0.6);
+            padding: 10px 18px;
+            border-radius: 12px;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stat-badge {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stat-value {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--gold);
+            text-shadow: 0 0 10px rgba(251, 191, 36, 0.4);
+        }
+
+        .stat-label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #94a3b8;
+        }
+
+        /* 經驗值進度條 */
+        .xp-bar-container {
+            width: 120px;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .xp-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc);
+            transition: width 0.4s ease;
+        }
+
+        /* 雙欄主架構 */
+        .main-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* 卡片區域通用樣式 */
+        .panel {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 22px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .panel-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: #f1f5f9;
+        }
+
+        /* 欄位內部元件配置 */
+        .control-group {
+            margin-bottom: 16px;
+        }
+
+        .control-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        select, button {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.2s ease;
+            background-color: var(--card-inner-bg);
+            color: var(--text-main);
+        }
+
+        select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-reset {
+            background-color: #334155;
+            color: #cbd5e1;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid #475569;
+        }
+
+        .btn-reset:hover {
+            background-color: #475569;
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .btn-action {
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(99, 102, 241, 0.6);
+        }
+
+        .btn-action:active {
+            transform: translateY(0);
+        }
+
+        /* 即時呈現區卡片 */
+        .sentence-builder {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            min-height: 80px;
+            padding: 16px;
+            background-color: var(--card-inner-bg);
+            border-radius: 12px;
+            align-items: center;
+            border: 1px dashed var(--border);
+        }
+
+        .word-card {
+            padding: 8px 14px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 700;
+            font-size: 1.05rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            user-select: none;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .word-card .tag {
+            font-size: 0.68rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            background: rgba(0,0,0,0.35);
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-top: 4px;
+        }
+
+        .tag-S { background-color: var(--s-color); }
+        .tag-V { background-color: var(--v-color); }
+        .tag-O, .tag-IO, .tag-DO { background-color: var(--o-color); }
+        .tag-C { background-color: var(--c-color); }
+
+        .card-S { background-color: var(--s-color); }
+        .card-V { background-color: var(--v-color); }
+        .card-O, .card-IO, .card-DO { background-color: var(--o-color); }
+        .card-C { background-color: var(--c-color); }
+
+        /* 語意解析卡 */
+        .translation-box {
+            background-color: rgba(30, 58, 138, 0.3);
+            border-left: 4px solid var(--primary);
+            padding: 12px 15px;
+            border-radius: 0 8px 8px 0;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .translation-box h4 {
+            font-size: 0.78rem;
+            color: #818cf8;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .translation-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #f1f5f9;
+        }
+
+        /* 句構解說標籤 */
+        .formula-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background-color: rgba(99, 102, 241, 0.25);
+            color: #a5b4fc;
+            border: 1px solid rgba(129, 140, 248, 0.4);
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+
+        /* 遊戲化挑戰區 (右側) */
+        .interactive-section {
+            background-color: var(--card-bg);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .target-prompt {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #f8fafc;
+            margin-bottom: 14px;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            padding: 12px 15px;
+            border-radius: 10px;
+            border-left: 5px solid #3b82f6;
+            border: 1px solid var(--border);
+        }
+
+        .pattern-ask-box {
+            margin-top: 14px;
+            padding: 12px;
+            background-color: var(--card-inner-bg);
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .pattern-ask-box label {
+            font-weight: 700;
+            color: var(--text-main);
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .pattern-radio-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .pattern-radio-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            background: #1e293b;
+            padding: 8px 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            color: #cbd5e1;
+            transition: all 0.15s ease;
+        }
+
+        .pattern-radio-item:hover {
+            border-color: var(--primary);
+            background: #334155;
+            color: #fff;
+        }
+
+        .drop-zone-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            min-height: 70px;
+            background-color: var(--card-inner-bg);
+            padding: 12px;
+            border-radius: 10px;
+            border: 2px dashed #6366f1;
+            margin-bottom: 12px;
+            align-items: center;
+        }
+
+        .bank-zone {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            min-height: 55px;
+            padding: 10px;
+            background-color: var(--card-inner-bg);
+            border: 1px dashed var(--border);
+            border-radius: 10px;
+            margin-bottom: 12px;
+        }
+
+        .interactive-card {
+            background: linear-gradient(135deg, #475569 0%, #334155 100%);
+            color: white;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.15);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            transition: transform 0.15s ease, filter 0.2s ease;
+        }
+
+        .interactive-card:hover {
+            transform: translateY(-3px) scale(1.02);
+            filter: brightness(1.2);
+            border-color: #818cf8;
+        }
+
+        .btn-group-inline {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-group-inline button {
+            width: auto;
+            flex: 1;
+            padding: 10px;
+            font-size: 0.9rem;
+        }
+
+        /* 下方區塊：觀念與測驗 */
+        .bottom-section {
+            max-width: 1200px;
+            margin: 20px auto 0 auto;
+        }
+
+        .explanation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .exp-item {
+            padding: 14px;
+            background: var(--card-inner-bg);
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .exp-item strong {
+            display: block;
+            margin-bottom: 4px;
+            color: #f1f5f9;
+        }
+
+        /* 隨堂練習區 */
+        .quiz-container {
+            background-color: var(--card-bg);
+        }
+
+        .options-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin: 15px 0;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            background: var(--card-inner-bg);
+            color: #cbd5e1;
+            transition: all 0.2s;
+        }
+
+        .option-label:hover {
+            background-color: #334155;
+            border-color: var(--primary);
+            color: #ffffff;
+        }
+
+        .option-label input {
+            margin-right: 12px;
+            width: auto;
+        }
+
+        .feedback {
+            margin-top: 12px;
+            padding: 16px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: none;
+            animation: popIn 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .feedback.correct {
+            background-color: rgba(6, 78, 59, 0.9);
+            color: #6ee7b7;
+            border: 2px solid #10b981;
+            display: block;
+        }
+
+        .feedback.incorrect {
+            background-color: rgba(127, 29, 29, 0.9);
+            color: #fca5a5;
+            border: 2px solid #ef4444;
+            display: block;
+        }
+
+        /* 觀念詳解獨立顯示高亮卡片 */
+        .explanation-card {
+            margin-top: 12px;
+            padding: 12px 14px;
+            background: rgba(15, 23, 42, 0.75);
+            border-radius: 8px;
+            border-left: 4px solid #f59e0b;
+            color: #f8fafc;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .explanation-card-header {
+            font-weight: 800;
+            color: #fbbf24;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* 浮動 XP 特效動力 */
+        .xp-float {
+            position: absolute;
+            font-weight: 900;
+            color: var(--gold);
+            font-size: 1.4rem;
+            pointer-events: none;
+            animation: floatUp 1s ease-out forwards;
+            text-shadow: 0 0 10px rgba(251, 191, 36, 0.8);
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-35px); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 遊戲玩家儀表板 Header -->
+    <header>
+        <div class="header-title">
+            <h1>🎮 高中英文基本句構冒險</h1>
+            <p>觀念解析 × 示範視覺化 × 隨堂測驗 × 實作闖關</p>
+        </div>
+
+        <!-- 遊戲數據計分板 -->
+        <div class="game-stats">
+            <div class="stat-badge">
+                <span class="stat-value" id="player-level">Lv.1</span>
+                <span class="stat-label" id="player-title">句構新手</span>
+            </div>
+            <div style="width: 1px; height: 30px; background: rgba(255,255,255,0.15);"></div>
+            <div class="stat-badge">
+                <span class="stat-value" id="player-xp">0 XP</span>
+                <div class="xp-bar-container">
+                    <div class="xp-bar-fill" id="xp-fill"></div>
+                </div>
+            </div>
+            <div style="width: 1px; height: 30px; background: rgba(255,255,255,0.15);"></div>
+            <div class="stat-badge">
+                <span class="stat-value" id="player-combo">🔥 0</span>
+                <span class="stat-label">COMBO</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 【最前段】：1. 原理解釋與核心觀念區 -->
+    <div style="max-width: 1200px; margin: 0 auto 20px auto;">
+        <div class="panel">
+            <div class="panel-title">
+                <span>💡 1. 觀念解析：如何判斷英文五大句型？</span>
+            </div>
+            <span class="formula-badge" id="current-formula-name">五大基本句構總覽</span>
+            <p id="pattern-description" style="color: var(--text-muted); margin-top: 8px;">
+                英文句子雖然變化多端，但都是由五大基本句型延伸而來。先理解各個句型元件的角色，再進行後續的觀察與練習！
+            </p>
+
+            <div class="explanation-grid">
+                <div class="exp-item" style="border-top: 3px solid var(--s-color);">
+                    <strong>S (Subject) 主詞</strong>
+                    <span style="font-size:0.85rem; color:#94a3b8;">句子的核心執行者（名詞或代名詞）。</span>
+                </div>
+                <div class="exp-item" style="border-top: 3px solid var(--v-color);">
+                    <strong>V (Verb) 動詞</strong>
+                    <span style="font-size:0.85rem; color:#94a3b8;">句子的靈魂，決定是否需要受詞或補語。</span>
+                </div>
+                <div class="exp-item" style="border-top: 3px solid var(--o-color);">
+                    <strong>O (Object) 受詞</strong>
+                    <span style="font-size:0.85rem; color:#94a3b8;">動作的接受者（名詞）。分為直接(DO)與間接(IO)受詞。</span>
+                </div>
+                <div class="exp-item" style="border-top: 3px solid var(--c-color);">
+                    <strong>C (Complement) 補語</strong>
+                    <span style="font-size:0.85rem; color:#94a3b8;">補充說明主詞或受詞的狀態（名詞或形容詞）。</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 【中段】：2. 雙欄：示範觀察區 vs 隨堂觀念總測驗 (5 題) -->
+    <div class="main-grid">
+
+        <!-- 左欄：教學示範與即時觀察區 -->
+        <div class="left-column">
+            <div class="panel">
+                <div class="panel-title">
+                    <span>📚 2. 示範觀察：五大句型拆解</span>
+                </div>
+                
+                <div class="control-group">
+                    <label for="pattern-select">切換觀摩句型 (Sentence Pattern)</label>
+                    <select id="pattern-select" onchange="updatePattern()">
+                        <option value="SV">S + V (完全不及物動詞)</option>
+                        <option value="SVC">S + V + C (不完全不及物動詞)</option>
+                        <option value="SVO" selected>S + V + O (完全及物動詞)</option>
+                        <option value="SVOO">S + V + IO + DO (雙賓動詞/授與動詞)</option>
+                        <option value="SVOC">S + V + O + C (不完全及物動詞)</option>
+                    </select>
+                </div>
+
+                <div class="control-group" style="margin-top: 15px;">
+                    <label>切換示範元件組合</label>
+                    <div id="controls-container"></div>
+                </div>
+
+                <button class="btn-reset" onclick="resetSelection()">↺ 重設示範句子</button>
+
+                <!-- 即時呈現卡片區 -->
+                <div style="margin-top: 20px;">
+                    <div class="panel-title" style="font-size: 1rem;">
+                        <span>即時句構視覺化</span>
+                        <span id="pattern-badge" class="formula-badge">S + V + O</span>
+                    </div>
+
+                    <div class="sentence-builder" id="sentence-builder">
+                        <!-- 卡片由 JS 動態渲染 -->
+                    </div>
+
+                    <div class="translation-box" style="margin-top: 12px;">
+                        <h4>中文翻譯與語意</h4>
+                        <div class="translation-text" id="translation-text">加載中...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右欄：隨堂觀念總測驗區 (5 題) -->
+        <div class="right-column">
+            <div class="panel quiz-container" style="height: 100%; display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <div class="panel-title">
+                        <span>📝 3. 隨堂觀念總測驗</span>
+                        <span id="quiz-progress-badge" style="font-size: 0.85rem; color: var(--gold);">題目 1 / 5</span>
+                    </div>
+                    
+                    <div id="quiz-category" style="font-size: 0.8rem; color: #818cf8; font-weight: bold; margin-bottom: 6px;">
+                        考點 1：S + V + O + C 受詞補語結構
+                    </div>
+                    <p style="font-size: 1.05rem; font-weight: bold; color: #f8fafc; margin: 8px 0;" id="quiz-question">
+                        "The doctor made the patient happy."
+                    </p>
+                    
+                    <div class="options-group" id="quiz-options-container">
+                        <!-- 動態生成選項 -->
+                    </div>
+                </div>
+
+                <div>
+                    <div class="btn-group-inline" style="margin-top: 14px;">
+                        <button class="btn-action" onclick="checkAnswer(event)">送出答案 (+30 XP)</button>
+                        <button class="btn-reset" onclick="prevQuizQuestion()" style="margin-top:0;">上一題</button>
+                        <button class="btn-reset" onclick="nextQuizQuestion()" style="margin-top:0; background-color:#334155; color:#cbd5e1;">下一題 ➔</button>
+                    </div>
+
+                    <div id="quiz-feedback" class="feedback"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 【最末段】：4. 實作組裝與闖關練習區 (放置於頁面最後) -->
+    <div style="max-width: 1200px; margin: 20px auto 0 auto;">
+        <div class="panel interactive-section">
+            <div>
+                <div class="panel-title">
+                    <span>🧩 4. 多樣化闖關練習（實作組裝與句構辨識）</span>
+                    <span id="practice-number" style="font-size: 0.85rem; color: #818cf8;">關卡 1 / 8</span>
+                </div>
+
+                <!-- 題型標籤 -->
+                <div id="task-type-badge" style="display:inline-block; font-size:0.75rem; padding:3px 8px; border-radius:12px; background:rgba(99, 102, 241, 0.25); color:#a5b4fc; font-weight:bold; margin-bottom:10px; border:1px solid rgba(129, 140, 248, 0.4);">
+                    題型 1：句子拼組與句構辨識
+                </div>
+
+                <div class="target-prompt" id="practice-prompt">
+                    🎯 任務目標載入中...
+                </div>
+
+                <!-- 區域 A：卡片重組型 UI -->
+                <div id="ui-type-assembly">
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px;">步驟 1：點擊下方單字卡放入拼組框：</p>
+                    <div class="drop-zone-container" id="drop-zone">
+                        <span id="drop-placeholder" style="color: #94a3b8; font-size: 0.9rem;">(點擊下方單字卡牌以組合句子...)</span>
+                    </div>
+                    <div class="bank-zone" id="bank-zone"></div>
+                </div>
+
+                <!-- 區域 B：劃線辨識/多選題型 UI (隱藏切換) -->
+                <div id="ui-type-choice" style="display: none; margin: 15px 0;">
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px;" id="choice-question-label">請選擇正確的文法元件角色：</p>
+                    <div class="pattern-radio-group" id="choice-options-container" style="flex-direction: column;">
+                        <!-- 動態生成選項 -->
+                    </div>
+                </div>
+
+                <!-- 句構選單辨識 (適用於題型 1) -->
+                <div class="pattern-ask-box" id="pattern-ask-box">
+                    <label id="step2-label">步驟 2：請問這個句子屬於哪一種句構？</label>
+                    <div class="pattern-radio-group" id="practice-pattern-options">
+                        <label class="pattern-radio-item"><input type="radio" name="practice-pattern" value="SV"> S + V</label>
+                        <label class="pattern-radio-item"><input type="radio" name="practice-pattern" value="SVC"> S + V + C</label>
+                        <label class="pattern-radio-item"><input type="radio" name="practice-pattern" value="SVO"> S + V + O</label>
+                        <label class="pattern-radio-item"><input type="radio" name="practice-pattern" value="SVOO"> S + V + IO + DO</label>
+                        <label class="pattern-radio-item"><input type="radio" name="practice-pattern" value="SVOC"> S + V + O + C</label>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="btn-group-inline" style="margin-top: 12px;">
+                    <button class="btn-action" onclick="checkPracticeAnswer(event)">送出驗證 (+50 XP)</button>
+                    <button class="btn-reset" onclick="resetPracticeTask()" style="margin-top:0;">重設</button>
+                    <button class="btn-reset" onclick="nextPracticeTask()" style="margin-top:0; background-color:#334155; color:#cbd5e1;">下一題 ➔</button>
+                </div>
+
+                <div id="practice-feedback" class="feedback"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 邏輯腳本 (JavaScript) -->
+    <script>
+        // 1. 句型資料庫 (固定基礎示範例句)
+        const sentenceData = {
+            SV: {
+                name: "S + V (完全不及物)",
+                desc: "動作由主詞發出即可表達完整意思，動詞後**不需要**接受動作的受詞，也**不需要**補充說明。",
+                slots: [
+                    { id: "S", label: "主詞 (S)", options: [
+                        { text: "The sun", trans: "太陽" },
+                        { text: "The baby", trans: "這個嬰兒" }
+                    ]},
+                    { id: "V", label: "動詞 (V)", options: [
+                        { text: "rises.", trans: "升起了。" },
+                        { text: "cried.", trans: "哭了。" }
+                    ]}
+                ]
+            },
+            SVC: {
+                name: "S + V + C (不完全不及物)",
+                desc: "動詞本身意思不完整，無法完全表達主詞狀態，因此需要**主詞補語 (C)** 來補充說明主詞的特徵或身分。",
+                slots: [
+                    { id: "S", label: "主詞 (S)", options: [
+                        { text: "The soup", trans: "這碗湯" },
+                        { text: "She", trans: "她" }
+                    ]},
+                    { id: "V", label: "動詞 (V)", options: [
+                        { text: "tastes", trans: "嘗起來" },
+                        { text: "is", trans: "是" }
+                    ]},
+                    { id: "C", label: "主詞補語 (C)", options: [
+                        { text: "delicious.", trans: "美味的。" },
+                        { text: "a doctor.", trans: "一位醫生。" }
+                    ]}
+                ]
+            },
+            SVO: {
+                name: "S + V + O (完全及物)",
+                desc: "動詞產生的動作會直接作用在另一個對象上，這個承受動作的對象就是**受詞 (O)**。",
+                slots: [
+                    { id: "S", label: "主詞 (S)", options: [
+                        { text: "The student", trans: "這個學生" },
+                        { text: "We", trans: "我們" }
+                    ]},
+                    { id: "V", label: "動詞 (V)", options: [
+                        { text: "bought", trans: "購買了" },
+                        { text: "play", trans: "遊寫" }
+                    ]},
+                    { id: "O", label: "受詞 (O)", options: [
+                        { text: "a laptop.", trans: "一台筆電。" },
+                        { text: "basketball.", trans: "籃球。" }
+                    ]}
+                ]
+            },
+            SVOO: {
+                name: "S + V + IO + DO (授與動詞/雙賓)",
+                desc: "動詞包含「給予」概念，同時需要**間接受詞 (IO，通常是人)** 與 **直接受詞 (DO，通常是物)**。",
+                slots: [
+                    { id: "S", label: "主詞 (S)", options: [
+                        { text: "The teacher", trans: "老師" },
+                        { text: "My father", trans: "我父親" }
+                    ]},
+                    { id: "V", label: "動詞 (V)", options: [
+                        { text: "gave", trans: "給予" },
+                        { text: "bought", trans: "買了" }
+                    ]},
+                    { id: "IO", label: "間接受詞 (IO - 人)", options: [
+                        { text: "me", trans: "我" },
+                        { text: "us", trans: "我們" }
+                    ]},
+                    { id: "DO", label: "直接受詞 (DO - 物)", options: [
+                        { text: "a book.", trans: "一本書。" },
+                        { text: "a gift.", trans: "一份禮物。" }
+                    ]}
+                ]
+            },
+            SVOC: {
+                name: "S + V + O + C (不完全及物)",
+                desc: "動詞雖然帶有受詞，但句子語意仍不完整，需要**受詞補語 (C)** 來補充說明**受詞**的狀態或結果。",
+                slots: [
+                    { id: "S", label: "主詞 (S)", options: [
+                        { text: "The news", trans: "這個消息" },
+                        { text: "They", trans: "他們" }
+                    ]},
+                    { id: "V", label: "動詞 (V)", options: [
+                        { text: "made", trans: "使得" },
+                        { text: "found", trans: "發現" }
+                    ]},
+                    { id: "O", label: "受詞 (O)", options: [
+                        { text: "him", trans: "他" },
+                        { text: "the dog", trans: "那隻狗" }
+                    ]},
+                    { id: "C", label: "受詞補語 (C)", options: [
+                        { text: "happy.", trans: "快樂的。" },
+                        { text: "smart.", trans: "聰明的。" }
+                    ]}
+                ]
+            }
+        };
+
+        // 2. 擴充至 8 題多樣化練習題庫
+        const practiceTasks = [
+            {
+                type: "assembly",
+                typeName: "題型 1：句子拼組與句構辨識",
+                pattern: "SVOO",
+                targetChinese: "老師 給了 我 一本書。",
+                correctOrder: ["The teacher", "gave", "me", "a book."],
+                typeTags: ["S", "V", "IO", "DO"],
+                explanation: "這是 **S + V + IO + DO (雙賓動詞/授與動詞)**。<br>S (The teacher) + V (gave) + IO (me) + DO (a book.)。動詞後接「人 (IO) + 物 (DO)」。"
+            },
+            {
+                type: "component_id",
+                typeName: "題型 2：重點劃線成分標籤辨識",
+                promptText: "在句子 \"The chef made us <u style='color:#f59e0b; font-weight:bold;'>a delicious meal</u>.\" 中，劃線部份扮演什麼角色？",
+                options: [
+                    { label: "(A) 主詞補語 (C)", val: "C" },
+                    { label: "(B) 直接受詞 (DO)", val: "DO" },
+                    { label: "(C) 受詞補語 (C)", val: "OC" },
+                    { label: "(D) 間接受詞 (IO)", val: "IO" }
+                ],
+                correctAnswer: "DO",
+                explanation: "正確答案是 **(B) 直接受詞 (DO)**！<br>句構為 S(The chef) + V(made) + IO(us) + DO(a delicious meal)。"
+            },
+            {
+                type: "assembly",
+                typeName: "題型 1：句子拼組與句構辨識",
+                pattern: "SVOC",
+                targetChinese: "這個消息 使得 他 很高興。",
+                correctOrder: ["The news", "made", "him", "happy."],
+                typeTags: ["S", "V", "O", "C"],
+                explanation: "這是 **S + V + O + C (不完全及物動詞)**。<br>happy 是受詞補語(C)，用來說明受詞 him 的狀態。"
+            },
+            {
+                type: "compare",
+                typeName: "題型 3：相似動詞句型辨析",
+                promptText: "比較：<br>1. My uncle made me <b>a toy car</b>.<br>2. My uncle made me <b>angry</b>.<br>請問第 2 句 (made me angry) 屬於哪一種句構？",
+                options: [
+                    { label: "(A) S + V + IO + DO (雙賓動詞)", val: "SVOO" },
+                    { label: "(B) S + V + O + C (不完全及物動詞)", val: "SVOC" },
+                    { label: "(C) S + V + C (連綴動詞)", val: "SVC" }
+                ],
+                correctAnswer: "SVOC",
+                explanation: "正確答案是 **(B) S + V + O + C**！<br>angry 是形容詞，補充說明「我(O)」變生氣的狀態(C)。"
+            },
+            {
+                type: "assembly",
+                typeName: "題型 1：句子拼組與句構辨識",
+                pattern: "SVC",
+                targetChinese: "這碗湯 嘗起來 很美味。",
+                correctOrder: ["The soup", "tastes", "delicious."],
+                typeTags: ["S", "V", "C"],
+                explanation: "這是 **S + V + C (不完全不及物動詞)**。<br>tastes 為連綴動詞，後接形容詞 delicious 作為**主詞補語 (C)**。"
+            },
+            {
+                type: "component_id",
+                typeName: "題型 2：重點劃線成分標籤辨識",
+                promptText: "在句子 \"The music sounds <u style='color:#f59e0b; font-weight:bold;'>wonderful</u>.\" 中，劃線字屬於什麼成分？",
+                options: [
+                    { label: "(A) 主詞補語 (C)", val: "C" },
+                    { label: "(B) 受詞 (O)", val: "O" },
+                    { label: "(C) 受詞補語 (C)", val: "OC" },
+                    { label: "(D) 動詞 (V)", val: "V" }
+                ],
+                correctAnswer: "C",
+                explanation: "正確答案是 **(A) 主詞補語 (C)**！<br>sounds 是連綴動詞 (V)，wonderful 修飾主詞 The music (S)。"
+            },
+            {
+                type: "assembly",
+                typeName: "題型 1：句子拼組與句構辨識",
+                pattern: "SV",
+                targetChinese: "太陽 升起了。",
+                correctOrder: ["The sun", "rises."],
+                typeTags: ["S", "V"],
+                explanation: "這是 **S + V (完全不及物動詞)**。<br>動詞 rises 自身語意完整。"
+            },
+            {
+                type: "assembly",
+                typeName: "題型 1：句子拼組與句構辨識",
+                pattern: "SVO",
+                targetChinese: "這個學生 買了 一台新筆電。",
+                correctOrder: ["The student", "bought", "a new laptop."],
+                typeTags: ["S", "V", "O"],
+                explanation: "這是 **S + V + O (完全及物動詞)**。<br>動詞 bought 的動作直接作用於受詞 a new laptop。"
+            }
+        ];
+
+        // 3. 隨堂測驗 5 大題庫
+        const quizBank = [
+            {
+                category: "考點 1：S + V + O + C 受詞補語結構",
+                question: "\"The doctor made the patient happy.\"",
+                options: [
+                    { label: "(A) S + V + C (連綴動詞)", val: "SVC" },
+                    { label: "(B) S + V + IO + DO (雙賓動詞/授與)", val: "SVOO" },
+                    { label: "(C) S + V + O + C (不完全及物動詞)", val: "SVOC" },
+                    { label: "(D) S + V + O (完全及物動詞)", val: "SVO" }
+                ],
+                answer: "SVOC",
+                explanation: "The doctor (S) + made (V) + the patient (O) + happy (C).<br>happy（快樂的）為形容詞，補充說明受詞 (the patient) 的狀態，故為 SVOC。"
+            },
+            {
+                category: "考點 2：S + V + C 主詞補語 (連綴動詞)",
+                question: "\"The pizza smells delicious.\"",
+                options: [
+                    { label: "(A) S + V (完全不及物)", val: "SV" },
+                    { label: "(B) S + V + C (不完全不及物)", val: "SVC" },
+                    { label: "(C) S + V + O (完全及物)", val: "SVO" },
+                    { label: "(D) S + V + O + C (不完全及物)", val: "SVOC" }
+                ],
+                answer: "SVC",
+                explanation: "The pizza (S) + smells (V) + delicious (C).<br>smells 為感官連綴動詞，delicious 為形容詞，用來補充說明主詞 (The pizza) 的香味特質。"
+            },
+            {
+                category: "考點 3：S + V + IO + DO 授與動詞雙受詞",
+                question: "\"My grandmother sent me a postcard.\"",
+                options: [
+                    { label: "(A) S + V + O + C", val: "SVOC" },
+                    { label: "(B) S + V + IO + DO", val: "SVOO" },
+                    { label: "(C) S + V + C", val: "SVC" },
+                    { label: "(D) S + V", val: "SV" }
+                ],
+                answer: "SVOO",
+                explanation: "My grandmother (S) + sent (V) + me (IO, 人) + a postcard (DO, 物).<br>sent 帶有授與/寄給的意思，接「人(IO)+物(DO)」。"
+            },
+            {
+                category: "考點 4：S + V 完全不及物動詞",
+                question: "\"The accident happened yesterday morning.\"",
+                options: [
+                    { label: "(A) S + V (完全不及物)", val: "SV" },
+                    { label: "(B) S + V + O (完全及物)", val: "SVO" },
+                    { label: "(C) S + V + C (不完全不及物)", val: "SVC" },
+                    { label: "(D) S + V + IO + DO", val: "SVOO" }
+                ],
+                answer: "SV",
+                explanation: "The accident (S) + happened (V).<br>happen 為不及物動詞，句義已完整，後方的 yesterday morning 為時間副詞修飾語，非受詞。"
+            },
+            {
+                category: "考點 5：S+V+O+C vs S+V+IO+DO 核心名詞角色辨析",
+                question: "\"They elected Tom President of the class.\"",
+                options: [
+                    { label: "(A) S + V + IO + DO (Tom 是人，President 是物)", val: "SVOO" },
+                    { label: "(B) S + V + O + C (President 是補充說明 Tom 的身分)", val: "SVOC" },
+                    { label: "(C) S + V + C", val: "SVC" },
+                    { label: "(D) S + V + O", val: "SVO" }
+                ],
+                answer: "SVOC",
+                explanation: "They (S) + elected (V) + Tom (O) + President (C).<br>President (班長) 是用來說明受詞 Tom 的職務身分 (C)，而非給 Tom 一個東西，故為 SVOC 句構！"
+            }
+        ];
+
+        // 🎮 遊戲狀態管理與級別設定
+        let playerXP = 0;
+        let playerLevel = 1;
+        let comboCount = 0;
+        let currentQuizIndex = 0;
+        let currentPracticeIndex = 0;
+        let selectedCards = [];
+
+        const levelTitles = [
+            "句構新手", "語法騎士", "句法領頭羊", "文法大將軍", "句構大師", "英文語法傳奇"
+        ];
+
+        // 🔊 音效合成器 (Tone.js)
+        function playSound(type) {
+            try {
+                if (window.Tone && Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const synth = new Tone.Synth().toDestination();
+                
+                if (type === 'cardClick') {
+                    synth.triggerAttackRelease("C5", "16n");
+                } else if (type === 'correct') {
+                    const poly = new Tone.PolySynth().toDestination();
+                    poly.triggerAttackRelease(["C5", "E5", "G5"], "8n");
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease("G2", "8n");
+                } else if (type === 'levelUp') {
+                    const poly = new Tone.PolySynth().toDestination();
+                    poly.triggerAttackRelease(["C5", "E5", "G5", "C6"], "4n");
+                }
+            } catch (e) {}
+        }
+
+        function addXP(amount, event) {
+            playerXP += amount;
+            comboCount++;
+
+            const newLevel = Math.floor(playerXP / 100) + 1;
+            if (newLevel > playerLevel) {
+                playerLevel = newLevel;
+                playSound('levelUp');
+            } else {
+                playSound('correct');
+            }
+
+            updateGameUI();
+            if (event) {
+                showFloatingXP(`+${amount} XP`, event.clientX, event.clientY);
+            }
+        }
+
+        function resetCombo() {
+            comboCount = 0;
+            playSound('wrong');
+            updateGameUI();
+        }
+
+        function updateGameUI() {
+            const xpEl = document.getElementById("player-xp");
+            const levelEl = document.getElementById("player-level");
+            const titleEl = document.getElementById("player-title");
+            const comboEl = document.getElementById("player-combo");
+            const xpFillEl = document.getElementById("xp-fill");
+
+            if (xpEl) xpEl.innerText = `${playerXP} XP`;
+            if (levelEl) levelEl.innerText = `Lv.${playerLevel}`;
+            
+            if (titleEl) {
+                const titleIdx = Math.min(playerLevel - 1, levelTitles.length - 1);
+                titleEl.innerText = levelTitles[titleIdx];
+            }
+            if (comboEl) comboEl.innerText = `🔥 ${comboCount}`;
+
+            if (xpFillEl) {
+                const currentLevelXP = (playerXP % 100);
+                xpFillEl.style.width = `${currentLevelXP}%`;
+            }
+        }
+
+        function showFloatingXP(text, x, y) {
+            const el = document.createElement("div");
+            el.className = "xp-float";
+            el.innerText = text;
+            el.style.left = `${x}px`;
+            el.style.top = `${y}px`;
+            document.body.appendChild(el);
+
+            setTimeout(() => {
+                el.remove();
+            }, 1000);
+        }
+
+        // 上方示範區 UI 更新邏輯 (固定例句)
+        function updatePattern() {
+            const patternKey = document.getElementById("pattern-select").value;
+            const data = sentenceData[patternKey];
+
+            document.getElementById("pattern-badge").innerText = data.name.split(" ")[0];
+            document.getElementById("current-formula-name").innerText = `${data.name} 句型觀念`;
+            document.getElementById("pattern-description").innerHTML = data.desc;
+
+            const controlsContainer = document.getElementById("controls-container");
+            controlsContainer.innerHTML = "";
+
+            data.slots.forEach(slot => {
+                const group = document.createElement("div");
+                group.className = "control-group";
+                
+                const label = document.createElement("label");
+                label.innerText = slot.label;
+                group.appendChild(label);
+
+                const select = document.createElement("select");
+                select.id = `select-${slot.id}`;
+                select.onchange = renderSentence;
+
+                slot.options.forEach((opt, idx) => {
+                    const optionEl = document.createElement("option");
+                    optionEl.value = idx;
+                    optionEl.innerText = `${opt.text} (${opt.trans})`;
+                    select.appendChild(optionEl);
+                });
+
+                group.appendChild(select);
+                controlsContainer.appendChild(group);
+            });
+
+            renderSentence();
+        }
+
+        function renderSentence() {
+            const patternKey = document.getElementById("pattern-select").value;
+            const data = sentenceData[patternKey];
+            const builder = document.getElementById("sentence-builder");
+            builder.innerHTML = "";
+
+            let fullTranslation = "";
+
+            data.slots.forEach(slot => {
+                const selectEl = document.getElementById(`select-${slot.id}`);
+                const selectedIdx = selectEl ? selectEl.value : 0;
+                const optionData = slot.options[selectedIdx];
+
+                const card = document.createElement("div");
+                card.className = `word-card card-${slot.id}`;
+                card.innerHTML = `<span>${optionData.text}</span><span class="tag tag-${slot.id}">${slot.id}</span>`;
+                builder.appendChild(card);
+
+                fullTranslation += optionData.trans + " ";
+            });
+
+            document.getElementById("translation-text").innerText = fullTranslation.trim();
+        }
+
+        function resetSelection() {
+            const patternKey = document.getElementById("pattern-select").value;
+            const data = sentenceData[patternKey];
+
+            data.slots.forEach(slot => {
+                const selectEl = document.getElementById(`select-${slot.id}`);
+                if (selectEl) selectEl.selectedIndex = 0;
+            });
+
+            renderSentence();
+        }
+
+        // 載入練習題 (支援卡片重組、標籤選擇與對比題型)
+        function loadPracticeTask(index) {
+            currentPracticeIndex = index;
+            const task = practiceTasks[index];
+            selectedCards = [];
+
+            document.getElementById("practice-number").innerText = `關卡 ${index + 1} / ${practiceTasks.length}`;
+            document.getElementById("task-type-badge").innerText = task.typeName;
+
+            const feedbackEl = document.getElementById("practice-feedback");
+            feedbackEl.className = "feedback";
+            feedbackEl.style.display = "none";
+
+            const uiAssembly = document.getElementById("ui-type-assembly");
+            const uiChoice = document.getElementById("ui-type-choice");
+            const patternAskBox = document.getElementById("pattern-ask-box");
+
+            if (task.type === "assembly") {
+                uiAssembly.style.display = "block";
+                uiChoice.style.display = "none";
+                patternAskBox.style.display = "block";
+                document.getElementById("step2-label").innerText = "步驟 2：請問這個句子屬於哪一種句型結構？";
+
+                document.getElementById("practice-prompt").innerHTML = `🎯 任務目標：請拼出代表中文「**${task.targetChinese}**」的句子`;
+
+                const radios = document.getElementsByName("practice-pattern");
+                radios.forEach(r => r.checked = false);
+
+                const shuffledWords = [...task.correctOrder].sort(() => Math.random() - 0.5);
+                const bankZone = document.getElementById("bank-zone");
+                bankZone.innerHTML = "";
+
+                shuffledWords.forEach(word => {
+                    const card = document.createElement("div");
+                    card.className = "interactive-card";
+                    card.innerText = word;
+                    card.onclick = () => {
+                        playSound('cardClick');
+                        selectPracticeCard(card, word);
+                    };
+                    bankZone.appendChild(card);
+                });
+
+                renderDropZone();
+            } else {
+                uiAssembly.style.display = "none";
+                uiChoice.style.display = "block";
+                patternAskBox.style.display = "none";
+
+                document.getElementById("practice-prompt").innerHTML = `🎯 任務目標：${task.promptText}`;
+                
+                const container = document.getElementById("choice-options-container");
+                container.innerHTML = "";
+
+                task.options.forEach((opt) => {
+                    const label = document.createElement("label");
+                    label.className = "pattern-radio-item";
+                    label.style.padding = "10px 14px";
+                    label.style.width = "100%";
+                    label.innerHTML = `<input type="radio" name="practice-choice" value="${opt.val}"> ${opt.label}`;
+                    container.appendChild(label);
+                });
+            }
+        }
+
+        function selectPracticeCard(cardEl, wordText) {
+            selectedCards.push(wordText);
+            cardEl.style.display = "none";
+            renderDropZone();
+        }
+
+        function deselectPracticeCard(wordText) {
+            playSound('cardClick');
+            const index = selectedCards.indexOf(wordText);
+            if (index > -1) {
+                selectedCards.splice(index, 1);
+            }
+
+            const bankZone = document.getElementById("bank-zone");
+            const cards = bankZone.getElementsByClassName("interactive-card");
+            for (let card of cards) {
+                if (card.innerText === wordText && card.style.display === "none") {
+                    card.style.display = "inline-block";
+                    break;
+                }
+            }
+            renderDropZone();
+        }
+
+        function renderDropZone() {
+            const dropZone = document.getElementById("drop-zone");
+            dropZone.innerHTML = "";
+
+            if (selectedCards.length === 0) {
+                dropZone.innerHTML = '<span id="drop-placeholder" style="color: #94a3b8; font-size: 0.9rem;">(點擊下方單字卡牌以組合句子...)</span>';
+                return;
+            }
+
+            const currentTask = practiceTasks[currentPracticeIndex];
+
+            selectedCards.forEach((word) => {
+                const card = document.createElement("div");
+                const correctIdx = currentTask.correctOrder.indexOf(word);
+                const tagType = correctIdx !== -1 ? currentTask.typeTags[correctIdx] : "S";
+
+                card.className = `word-card card-${tagType}`;
+                card.innerHTML = `<span>${word}</span><span class="tag tag-${tagType}">${tagType}</span>`;
+                card.onclick = () => deselectPracticeCard(word);
+                dropZone.appendChild(card);
+            });
+        }
+
+        function resetPracticeTask() {
+            playSound('cardClick');
+            loadPracticeTask(currentPracticeIndex);
+        }
+
+        function nextPracticeTask() {
+            playSound('cardClick');
+            const nextIdx = (currentPracticeIndex + 1) % practiceTasks.length;
+            loadPracticeTask(nextIdx);
+        }
+
+        function checkPracticeAnswer(event) {
+            const task = practiceTasks[currentPracticeIndex];
+            const feedbackEl = document.getElementById("practice-feedback");
+
+            // 格式化獨立詳解區塊 HTML
+            const explanationHTML = `
+                <div class="explanation-card">
+                    <div class="explanation-card-header">💡 正確觀念解析與句構拆解</div>
+                    <div>${task.explanation}</div>
+                </div>
+            `;
+
+            // 確保詳解區塊顯示
+            feedbackEl.style.display = "block";
+
+            if (task.type === "assembly") {
+                if (selectedCards.length !== task.correctOrder.length) {
+                    resetCombo();
+                    feedbackEl.className = "feedback incorrect";
+                    feedbackEl.innerHTML = `<div style="font-size: 1.25rem; font-weight: bold; margin-bottom: 6px;">❌ 答錯囉！</div><div>⚠️ 句子尚未組裝完成，請將下方所有的單字卡都點選放入！</div>${explanationHTML}`;
+                    return;
+                }
+
+                const isSentenceCorrect = selectedCards.every((val, idx) => val === task.correctOrder[idx]);
+                const selectedPatternRadio = document.querySelector('input[name="practice-pattern"]:checked');
+
+                if (!selectedPatternRadio) {
+                    resetCombo();
+                    feedbackEl.className = "feedback incorrect";
+                    feedbackEl.innerHTML = `<div style="font-size: 1.25rem; font-weight: bold; margin-bottom: 6px;">❌ 答錯囉！</div><div>⚠️ 句子已拼好，但請在「步驟 2」選出這個句子屬於哪一種句構！</div>${explanationHTML}`;
+                    return;
+                }
+
+                const selectedPattern = selectedPatternRadio.value;
+                const isPatternCorrect = (selectedPattern === task.pattern);
+
+                if (isSentenceCorrect && isPatternCorrect) {
+                    addXP(50, event);
+                    feedbackEl.className = "feedback correct";
+                    feedbackEl.innerHTML = `<div style="font-size: 1.25rem; font-weight: bold; margin-bottom: 6px;">⭕ 答對了！ (+50 XP)</div><div>恭喜完美完成卡片拼組與句構辨識！</div>${explanationHTML}`;
+                } else {
+                    resetCombo();
+                    feedbackEl.className = "feedback incorrect";
+                    let errorHint = "";
+                    if (!isSentenceCorrect && isPatternCorrect) {
+                        errorHint = `⚠️ 句構類型選對了 (${task.pattern})，但<b>英文單字卡順序</b>排列有誤，請再重新調整！`;
+                    } else if (isSentenceCorrect && !isPatternCorrect) {
+                        errorHint = `⚠️ 英文句子拼對了，但是<b>句型結構選錯</b>囉！請重新思考這個動詞後面接的是受詞還是補語。`;
+                    } else {
+                        errorHint = `❌ 句子順序與句構種類都有誤，請再試一次！`;
+                    }
+                    feedbackEl.innerHTML = `<div style="font-size: 1.25rem; font-weight: bold; margin-bottom: 6px;">❌ 答錯囉！</div><div>${errorHint}</div>${explanationHTML}`;
+                }
+            } else {
+                const selected = document.querySelector('input[name="practice-choice"]:checked');
+                if (!selected) {
+                    resetCombo();
+                    feedbackEl.className = "feedback incorrect";
+                    feedbackEl.innerHTML = `<div style="font-size: 1.25rem; font-weight: bold; margin-bottom: 6px;">❌ 答錯囉！</div><div>⚠️ 請選擇一個選項進行驗證！</div>${explanationHTML}`;
+                    return;
+                }
+
+                if (selected.value === task.correctAnswer) {
+                    addXP(50, event);
+                    feedbackEl.className = "feedback correct";
+                    feedbackEl.innerHTML = `<div style="font-size: 1.25rem; font-weight: bold; margin-bottom: 6px;">⭕ 答對了！ (+50 XP)</div><div>完全正確！掌握了這個語法元件！</div>${explanationHTML}`;
+                } else {
+                    resetCombo();
+                    feedbackEl.className = "feedback incorrect";
+                    feedbackEl.innerHTML = `<div style="font-size: 1.25rem; font-weight: bold; margin-bottom: 6px;">❌ 答錯囉！</div><div>選項不正確，請參考下方觀念剖析再試一次：</div>${explanationHTML}`;
+                }
+            }
+        }
+
+        // 載入隨堂測驗題目
+        function loadQuizQuestion(index) {
+            currentQuizIndex = index;
+            const quiz = quizBank[index];
+
+            document.getElementById("quiz-progress-badge").innerText = `題目 ${index + 1} / ${quizBank.length}`;
+            document.getElementById("quiz-category").innerText = quiz.category;
+            document.getElementById("quiz-question").innerText = quiz.question;
+
+            const feedbackEl = document.getElementById("quiz-feedback");
+            feedbackEl.className = "feedback";
+            feedbackEl.style.display = "none";
+
+            const container = document.getElementById("quiz-options-container");
+            container.innerHTML = "";
+
+            quiz.options.forEach((opt) => {
+                const label = document.createElement("label");
+                label.className = "option-label";
+                label.innerHTML = `<input type="radio" name="quiz" value="${opt.val}"> ${opt.label}`;
+                container.appendChild(label);
+            });
+        }
+
+        function prevQuizQuestion() {
+            playSound('cardClick');
+            const prevIdx = (currentQuizIndex - 1 + quizBank.length) % quizBank.length;
+            loadQuizQuestion(prevIdx);
+        }
+
+        function nextQuizQuestion() {
+            playSound('cardClick');
+            const nextIdx = (currentQuizIndex + 1) % quizBank.length;
+            loadQuizQuestion(nextIdx);
+        }
+
+        function checkAnswer(event) {
+            const selected = document.querySelector('input[name="quiz"]:checked');
+            const feedbackEl = document.getElementById("quiz-feedback");
+            const currentQuiz = quizBank[currentQuizIndex];
+
+            // 格式化獨立詳解區塊 HTML
+            const explanationHTML = `
+                <div class="explanation-card">
+                    <div class="explanation-card-header">💡 正確觀念解析與句構拆解</div>
+                    <div>${currentQuiz.explanation}</div>
+                </div>
+            `;
+
+            // 確保詳解區塊顯示
+            feedbackEl.style.display = "block";
+
+            if (!selected) {
+                resetCombo();
+                feedbackEl.className = "feedback incorrect";
+                feedbackEl.innerHTML = `<div style="font-size: 1.25rem; font-weight: bold; margin-bottom: 6px;">❌ 答錯囉！</div><div>⚠️ 請先選擇一個選項再進行驗證！</div>${explanationHTML}`;
+                return;
+            }
+
+            const answer = selected.value;
+
+            if (answer === currentQuiz.answer) {
+                addXP(30, event);
+                feedbackEl.className = "feedback correct";
+                feedbackEl.innerHTML = `<div style="font-size: 1.25rem; font-weight: bold; margin-bottom: 6px;">⭕ 答對了！ (+30 XP)</div><div>完全正確！成功掌握了這個文法考點！</div>${explanationHTML}`;
+            } else {
+                resetCombo();
+                feedbackEl.className = "feedback incorrect";
+                feedbackEl.innerHTML = `<div style="font-size: 1.25rem; font-weight: bold; margin-bottom: 6px;">❌ 答錯囉！</div><div>別擔心，透過以下解析釐清觀念：</div>${explanationHTML}`;
+            }
+        }
+
+        // 頁面初次載入自動初始化所有動態單字卡與題目
+        window.onload = function() {
+            updateGameUI();
+            updatePattern();
+            loadQuizQuestion(0);
+            loadPracticeTask(0);
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>守護超商 - 3D 防詐拆櫃取貨生存戰</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js for 3D graphics -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            user-select: none;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        .ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .interactive {
+            pointer-events: auto;
+        }
+
+        /* 擬真按鈕樣式 */
+        .btn-action {
+            background: linear-gradient(135deg, #ee4d2d 0%, #c026d3 100%);
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 15px rgba(238, 77, 45, 0.4);
+        }
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(238, 77, 45, 0.6);
+        }
+        .btn-action:active {
+            transform: translateY(1px);
+        }
+
+        /* 虛擬搖桿 / 方向按鈕 */
+        .touch-btn {
+            background: rgba(30, 41, 59, 0.8);
+            border: 2px solid #475569;
+            backdrop-filter: blur(4px);
+            color: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            font-weight: bold;
+            touch-action: manipulation;
+        }
+        .touch-btn:active {
+            background: rgba(238, 77, 45, 0.8);
+            border-color: #f97316;
+        }
+
+        /* 聊天氣泡動畫 */
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .chat-bubble-anim {
+            animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+    </style>
+</head>
+<body>
+
+<div id="canvas-container"></div>
+
+<!-- UI 介面層 -->
+<div class="ui-layer flex flex-col justify-between p-4">
+    
+    <!-- 頂部狀態資訊 -->
+    <div class="flex justify-between items-center w-full max-w-4xl mx-auto bg-slate-900/80 backdrop-blur border border-slate-700 rounded-2xl p-3 px-5 interactive">
+        <div class="flex items-center gap-3">
+            <span class="text-xl">🏪</span>
+            <div class="flex flex-col">
+                <span class="font-bold text-white text-xs md:text-sm">守護超商 3D 防詐生存戰</span>
+                <span class="text-emerald-400 font-bold text-xs">👤 角色: <span id="player-display-name">防詐勇者</span></span>
+            </div>
+        </div>
+        <div class="flex items-center gap-3 text-xs md:text-sm font-bold">
+            <button onclick="toggleCameraView()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded-full flex items-center gap-1 border border-indigo-400 transition cursor-pointer">
+                🎥 <span id="camera-view-label">上帝視角</span>
+            </button>
+            <div class="bg-slate-800 border border-slate-600 px-3 py-1 rounded-full text-red-400">
+                ❤️ HP: <span id="current-hp">100</span>
+            </div>
+            <div class="bg-slate-800 border border-slate-600 px-3 py-1 rounded-full text-amber-400">
+                🪙 防詐幣: <span id="current-coins">0</span>
+            </div>
+            <div class="bg-slate-800 border border-slate-600 px-3 py-1 rounded-full text-emerald-400">
+                📦 已答對: <span id="opened-count">0</span>/5
+            </div>
+        </div>
+    </div>
+
+    <!-- 提示與互動提示 -->
+    <div id="interaction-prompt" class="hidden mx-auto bg-amber-500/90 text-slate-950 font-black px-6 py-2.5 rounded-full shadow-lg text-sm md:text-base backdrop-blur animate-bounce interactive">
+        💬 按 [SPACE] 或點擊 [互動] 按鈕與對象對話
+    </div>
+    
+    <!-- 畫面操作提示 (滑鼠拖曳旋轉) -->
+    <div class="pointer-events-none absolute top-16 left-1/2 transform -translate-x-1/2 bg-slate-900/60 backdrop-blur border border-slate-700/50 text-slate-300 text-xs px-3 py-1 rounded-full">
+        🖱️ 按住滑鼠左鍵拖曳可 360 度旋轉視角，滾輪可縮放鏡頭
+    </div>
+
+    <!-- 貨架快速選擇選單 (靠近貨架時顯示) -->
+    <div id="shelf-quick-menu" class="hidden mx-auto bg-slate-900/90 border border-slate-700 p-3 rounded-2xl shadow-xl max-w-md w-full backdrop-blur interactive mb-2 space-y-2">
+        <div class="text-xs font-bold text-amber-400 text-center border-b border-slate-800 pb-1">🥔 貨架選購區 (按 [1] [2] [3] 或點擊購買)</div>
+        <div id="shelf-quick-options" class="grid grid-cols-3 gap-2 text-xs"></div>
+    </div>
+
+    <!-- 底部操作區域 (行動裝置相容) -->
+    <div class="flex justify-between items-end w-full max-w-4xl mx-auto mb-2">
+        <!-- 虛擬方向鍵 -->
+        <div class="grid grid-cols-3 gap-2 w-36 h-36 interactive">
+            <div></div>
+            <button class="touch-btn" id="btn-up">▲</button>
+            <div></div>
+            <button class="touch-btn" id="btn-left">◀</button>
+            <div></div>
+            <button class="touch-btn" id="btn-right">▶</button>
+            <div></div>
+            <button class="touch-btn" id="btn-down">▼</button>
+            <div></div>
+        </div>
+
+        <!-- 虛擬互動按鈕 (修復 missing interact-btn) -->
+        <div class="interactive">
+            <button id="interact-btn" class="btn-action text-white font-black px-6 py-4 rounded-2xl text-base flex items-center gap-2 shadow-2xl hover:scale-105 active:scale-95 transition">
+                💬 互動 <span class="text-xs font-normal opacity-80">[SPACE]</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- 全螢幕 彈窗模组 -->
+<div id="modal-container" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    
+    <!-- 1. 開始遊戲彈窗 (角色命名) -->
+    <div id="start-modal" class="bg-slate-900 border border-slate-700 rounded-3xl p-6 md:p-8 max-w-md w-full text-center space-y-5 chat-bubble-anim">
+        <div class="text-6xl">🏪🚶‍♂️</div>
+        <h2 class="text-2xl font-black text-white">守護超商 - 3D防詐取貨生存戰</h2>
+        
+        <!-- 角色命名輸入區 -->
+        <div class="bg-slate-800 border border-slate-700 p-4 rounded-2xl text-left space-y-2">
+            <label for="player-name-input" class="text-xs font-bold text-amber-400 block">✏️ 請為您的防詐角色命名：</label>
+            <input type="text" id="player-name-input" value="防詐勇者" maxlength="10" placeholder="輸入暱稱 (最多10字)" 
+                class="w-full bg-slate-900 border border-slate-600 rounded-xl px-3.5 py-2.5 text-white font-bold text-sm focus:outline-none focus:border-amber-400 transition" />
+        </div>
+
+        <p class="text-slate-300 text-xs md:text-sm leading-relaxed">
+            操作 3D 小人在守護超商門市內探索。<br>
+            走到<b>「櫃檯店員」</b>處可講話領取包裹並回答防詐考驗，答對可賺取<b>防詐幣 (🪙)</b>，答錯會扣除 <b>HP (❤️)</b>！
+        </p>
+        <button onclick="confirmPlayerNameAndStart()" class="btn-action w-full text-white font-bold py-3.5 rounded-xl text-base">
+            🚀 確定暱稱，開始探索門市
+        </button>
+    </div>
+
+    <!-- 2. 店員題目彈窗 -->
+    <div id="quiz-modal" class="bg-slate-900 border border-slate-700 rounded-3xl p-6 max-w-xl w-full hidden flex-col space-y-4 chat-bubble-anim">
+        <div class="flex items-center gap-3 border-b border-slate-800 pb-3">
+            <span class="text-3xl">🧑‍💼</span>
+            <div>
+                <h3 class="font-bold text-emerald-400 text-lg">守護超商店員：</h3>
+                <p class="text-xs text-slate-400" id="clerk-subtitle">「歡迎光臨！請問今天需要辦理什麼服務呢？」</p>
+            </div>
+        </div>
+
+        <!-- 店員選單模式 (結帳 / 賺防詐幣) -->
+        <div id="clerk-menu-view" class="space-y-4 py-2">
+            <p class="text-slate-300 text-sm">請問您要辦理哪一項服務？</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <button onclick="startQuizFlow()" class="btn-action p-4 rounded-2xl flex flex-col items-center justify-center gap-2 hover:scale-105 transition">
+                    <span class="text-3xl">🪙</span>
+                    <span class="font-bold text-white">賺防詐幣</span>
+                    <span class="text-xs text-slate-200">回答防詐考驗賺金幣</span>
+                </button>
+                <button onclick="openSnackShopFlow()" class="bg-indigo-600 hover:bg-indigo-500 p-4 rounded-2xl flex flex-col items-center justify-center gap-2 hover:scale-105 transition">
+                    <span class="text-3xl">🛍️</span>
+                    <span class="font-bold text-white">結帳 / 買洋芋片</span>
+                    <span class="text-xs text-indigo-200">用防詐幣購買貨架零食</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 答題介面 (預設隱藏) -->
+        <div id="clerk-quiz-view" class="hidden flex-col space-y-4">
+            <div id="quiz-scenario" class="bg-slate-800/80 p-4 rounded-xl text-sm leading-relaxed border border-slate-700 text-slate-200">
+                <!-- 題目動態載入 -->
+            </div>
+
+            <!-- 解答結果 -->
+            <div id="quiz-result" class="hidden p-4 rounded-xl text-sm space-y-2 border">
+                <div id="quiz-result-title" class="font-bold flex items-center gap-2"></div>
+                <div id="quiz-result-desc" class="text-slate-200"></div>
+                <div id="quiz-result-exp" class="bg-black/30 p-3 rounded-lg text-xs text-slate-300 border-l-4 border-slate-500"></div>
+            </div>
+
+            <!-- 選項列表 -->
+            <div id="quiz-options" class="space-y-2.5">
+                <!-- 選項按鈕動態載入 -->
+            </div>
+
+            <button id="quiz-next-btn" class="hidden btn-action w-full text-white font-bold py-3 rounded-xl text-sm" onclick="closeQuizModal()">
+                確定 / 繼續探索 ➔
+            </button>
+        </div>
+    </div>
+
+    <!-- 3. 路人隨機對話彈窗 -->
+    <div id="npc-modal" class="bg-slate-900 border border-slate-700 rounded-3xl p-6 max-w-md w-full hidden flex-col space-y-4 chat-bubble-anim">
+        <div class="flex items-center gap-3 border-b border-slate-800 pb-3">
+            <span id="npc-avatar" class="text-3xl">🚶</span>
+            <div>
+                <h3 id="npc-name" class="font-bold text-amber-400 text-lg">路人</h3>
+                <p class="text-xs text-slate-400">守護超商顧客</p>
+            </div>
+        </div>
+
+        <div id="npc-dialogue" class="bg-slate-800 p-4 rounded-xl text-sm leading-relaxed border border-slate-700 text-slate-200 min-h-[80px] flex items-center">
+            <!-- 對話內容 -->
+        </div>
+
+        <button class="bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 rounded-xl text-sm w-full transition" onclick="closeNPCModal()">
+            再見！
+        </button>
+    </div>
+
+    <!-- 4. 生存失敗彈窗 -->
+    <div id="game-over-modal" class="bg-slate-900 border border-slate-700 rounded-3xl p-6 max-w-md w-full text-center space-y-4 hidden chat-bubble-anim">
+        <div class="text-6xl" id="game-over-icon">💸💀</div>
+        <h2 class="text-2xl font-black text-red-500" id="game-over-title">生存失敗！遭遇詐騙破產</h2>
+        <p class="text-slate-300 text-sm" id="game-over-desc">
+            你的 HP 已歸零！在領取包裹時不幸踩中了詐騙陷阱。<br>
+            汲取防詐教訓，再試一次吧！
+        </p>
+        <button onclick="startGame()" class="btn-action w-full text-white font-bold py-3.5 rounded-xl text-base">
+            🔄 重新開啟 3D 防詐生存戰
+        </button>
+    </div>
+
+    <!-- 5. 商城獎勵彈窗 (洋芋片貨架專區) -->
+    <div id="shop-modal" class="bg-slate-900 border border-slate-700 rounded-3xl p-6 max-w-2xl w-full hidden flex-col space-y-4 chat-bubble-anim">
+        <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+            <div>
+                <h2 class="text-xl font-bold text-emerald-400">🥔 滿載洋芋片貨架專區</h2>
+                <p class="text-xs text-slate-400">用答對題目賺到的防詐幣挑選想吃的美味洋芋片吧！</p>
+            </div>
+            <div class="text-amber-400 font-bold bg-slate-800 px-3 py-1 rounded-full text-sm">
+                🪙 剩餘: <span id="shop-coins">0</span>
+            </div>
+        </div>
+
+        <div id="shop-items-grid" class="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-64 overflow-y-auto p-1">
+            <!-- 商城洋芋片道具 -->
+        </div>
+
+        <div class="bg-slate-800/80 p-3 rounded-xl border border-slate-700 text-xs">
+            <div class="text-slate-400 mb-1">🛍️ 我的購物袋洋芋片 (點擊可拿出吃掉恢復 HP)：</div>
+            <div id="inventory-tags" class="flex flex-wrap gap-1.5 text-slate-200">
+                <span class="text-slate-500">尚無商品...</span>
+            </div>
+        </div>
+
+        <button onclick="closeShopModal()" class="bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 rounded-xl text-sm w-full transition">
+            返回門市探索 ➔
+        </button>
+    </div>
+
+</div>
+
+<script>
+    // --- 題庫資料 (含 676767 特殊選項) ---
+    const quizPool = [
+        {
+            scenario: "【簡訊通知詐騙】手機收到簡訊：「守護超商店到店包裹因門號異常無法投遞，請點擊短連結驗證個資並填寫代碼 676767 補付 12 元運費。」該如何處理？",
+            options: [
+                { tag: "A", text: "點擊連結，輸入認證碼 676767 並刷卡支付 12 元。", isCorrect: false, hp: -50, coins: 0, outcome: "❌ 誤點釣魚網站！信用卡號被盜刷 30,000 元！", exp: "💡 <b>防詐須知：</b>包裹異常簡訊附加短網址 100% 為釣魚網站，請切勿點擊！" },
+                { tag: "B", text: "忽視簡訊連結，直接開啟超商官方 App 或賣場 APP 查看物流狀態。", isCorrect: true, hp: 0, coins: 800, outcome: "✅ 正確！官方系統顯示包裹配送正常，簡訊確實為釣魚連結！", exp: "💡 <b>防詐須知：</b>請務必透過官方 APP 查驗包裹狀態，勿相信簡訊未知網址。" },
+                { tag: "C", text: "直接把驗證碼 676767 當作簡訊回傳給原發訊號碼。", isCorrect: false, hp: -30, coins: 0, outcome: "❌ 透露 OTP 密碼！可能導致個人帳戶遭冒用。", exp: "💡 <b>防詐須知：</b>簡訊 OTP 驗證碼是個資安全防線，絕不可交付他人。" },
+                { tag: "D", text: "前往櫃檯要求店員以代碼 676767 手動退還運費。", isCorrect: false, hp: -20, coins: 0, outcome: "❌ 店員表示無此系統操作，這是詐騙話術！", exp: "💡 <b>防詐須知：</b>門市取貨手續皆依正規條碼掃描，無特殊代碼設定。" }
+            ]
+        },
+        {
+            scenario: "【幽靈包裹陷阱】店員拿出一包「貨到付款 $1,299」的包裹，但你非常確定最近完全沒有網購任何東西，這時該怎麼辦？",
+            options: [
+                { tag: "A", text: "直接拒絕領取與付款，並告知店員這是未訂購包裹。", isCorrect: true, hp: 0, coins: 800, outcome: "✅ 成功防護！確定沒買就不付錢，保住 $1,299 財產！", exp: "💡 <b>防詐須知：</b>詐騙集團常利用外洩個資寄送幽靈包裹，簡訊提醒取貨時「不買就拒領」。" },
+                { tag: "B", text: "先付錢取貨，並在包裝袋上備註 676767 送回總公司退款。", isCorrect: false, hp: -40, coins: 0, outcome: "❌ 幽靈包裹付錢後拆開裡面只有廉價塑膠飾品！退款極其困難！", exp: "💡 <b>防诈須知：</b>幽靈包裹一經付款便極難求償，事前的「拒領拒付」是最安全的手段。" },
+                { tag: "C", text: "想說是朋友送的驚喜，先付 $1,299 領回家拆拆看。", isCorrect: false, hp: -50, coins: 0, outcome: "❌ 拆開發現是價值 10 元的垃圾手扶圈！遭受幽靈包裹詐騙！", exp: "💡 <b>防詐須知：</b>如有疑慮應先向親友求證，而非盲目付款取貨。" },
+                { tag: "D", text: "要求店員在系統輸入優惠碼 676767 扣抵付費。", isCorrect: false, hp: -30, coins: 0, outcome: "❌ 超商貨到付款無法使用任何神秘代碼折抵。", exp: "💡 <b>防詐須知：</b>貨到付款金額由寄件端設定，超商僅代收款項。" }
+            ]
+        },
+        {
+            scenario: "【假賣家私下轉帳】賣家在網路私訊你：「超商店到店運費太貴，你直接加我 LINE 轉帳，優惠代碼輸入 676767 算你 8 折含運！」",
+            options: [
+                { tag: "A", text: "堅持留在原購物平台下單付款，絕不私下加 LINE 轉帳。", isCorrect: true, hp: 0, coins: 900, outcome: "✅ 警覺性極高！賣家隨後失聯，證實該帳號為詐騙偽造賣家！", exp: "💡 <b>防詐須知：</b>離場私下匯款會失去第三方支付託管，100% 拿不到貨也追不回錢。" },
+                { tag: "B", text: "覺得省錢很划算，依照指示加 LINE 輸入 676767 並私下匯款。", isCorrect: false, hp: -60, coins: 0, outcome: "❌ 匯款後賣家立刻封鎖 LINE，平台因無交易紀錄無法提供賠償！", exp: "💡 <b>防詐須知：</b>「私下交易省手續費」是詐騙集團最愛用的誘餌。" },
+                { tag: "C", text: "將自己的銀行餘額 676767 元截圖給賣家以示誠意。", isCorrect: false, hp: -40, coins: 0, outcome: "❌ 洩漏資產資訊！詐騙集團發現你有錢後便加倍設局誘騙！", exp: "💡 <b>防詐須知：</b>切勿隨意向陌生人透露個人帳戶餘額或金融資訊。" },
+                { tag: "D", text: "要求賣家先將商品寄到 676767 門市後再匯款。", isCorrect: false, hp: -30, coins: 0, outcome: "❌ 賣家寄送假包裹單號後仍會持續催促你私下匯款。", exp: "💡 <b>防詐須知：</b>核心問題在於「私匯無保障」，與門市編號無關。" }
+            ]
+        },
+        {
+            scenario: "【假客服 ATM 詐騙】取貨時電話響起，自稱超商客服說：「剛才取貨系統誤設定為 12 期重複扣款！請立刻到門市 ATM 輸入解除代碼 676767！」",
+            options: [
+                { tag: "A", text: "立刻依照電話指導前往 ATM 輸入解鎖代碼 676767。", isCorrect: false, hp: -70, coins: 0, outcome: "❌ 存款瞬間被轉走！所謂的解除代碼 676767 就是轉帳金額！", exp: "💡 <b>防詐須知：</b>ATM 只有「把錢轉出去」的功能，絕對無法解除設定或辦理退款！" },
+                { tag: "B", text: "果斷掛斷電話，並主動撥打 165 反詐騙專線通報。", isCorrect: true, hp: 0, coins: 1000, outcome: "✅ 完全正確！這是非常典型的「解除分期付款」詐騙手法！", exp: "💡 <b>防詐須知：</b>接獲來電提及「設定錯誤、重複扣款、操作 ATM」必為詐騙！" },
+                { tag: "C", text: "告知對方帳號密碼 676767 請客服直接後台取消。", isCorrect: false, hp: -50, coins: 0, outcome: "❌ 透露帳密個資，帳戶遭駭客盜用！", exp: "💡 <b>防詐須知：</b>銀行與官方客服絕不會在電話中索取密碼。" },
+                { tag: "D", text: "先轉帳 1 元至帳號 676767 測試電話真偽。", isCorrect: false, hp: -30, coins: 0, outcome: "❌ 驗證帳號有效後，後續遭到詐騙電話輪番騷擾逼迫！", exp: "💡 <b>防詐須知：</b>懷疑詐騙請直接掛斷，切勿嘗試轉帳進行測試。" }
+            ]
+        }
+    ];
+
+    // 零食商城道具 (全系列經典美味洋芋片與巧克力，含 hpRestore 恢復值)
+    const shopItems = [
+        { id: 'classic_chips', name: '波波咔原味經典洋芋片', price: 200, icon: '🥔', hpRestore: 20 },
+        { id: 'bbq_chips', name: '咔辣辣美式烤肉洋芋片', price: 250, icon: '🍖', hpRestore: 25 },
+        { id: 'dark_choco', name: '75% 濃郁黑巧克力', price: 280, icon: '🍫', hpRestore: 30 },
+        { id: 'sourcream_chips', name: '酸奶洋蔥巨霸洋芋片', price: 300, icon: '🧅', hpRestore: 30 },
+        { id: 'hazelnut_choco', name: '榛果牛奶脆粒巧克力', price: 320, icon: '🍫', hpRestore: 35 },
+        { id: 'seaweed_chips', name: '日式海苔酥脆洋芋片', price: 350, icon: '🍙', hpRestore: 35 },
+        { id: 'strawberry_choco', name: '草莓夾心粉紅巧克力', price: 380, icon: '🍓', hpRestore: 40 },
+        { id: 'truffle_chips', name: '黑松露奢華頂級洋芋片', price: 500, icon: '✨', hpRestore: 50 }
+    ];
+
+    // 路人隨機對話庫
+    const npcDialogues = [
+        { name: "隔壁大叔", avatar: "👨‍🦳", text: "「剛才接到電話說我兒子被綁架要匯款，還好超商店員幫我報警，不然差點就把積蓄匯出去了！」" },
+        { name: "購物學生", avatar: "👩‍🎓", text: "「網拍看到打1折的全新 iPhone，要求私下加 LINE 交易...這一定是詐騙吧！」" },
+        { name: "熱心阿姨", avatar: "👵", text: "「簡訊叫我點連結領包裹繳 12 元運費，我孫子說那是釣魚網站，千萬不要點！」" },
+        { name: "鄰居大哥", avatar: "👨", text: "「網路上認識的漂亮妹子叫我買遊戲點數給她...還好我有先問店員，差點被騙！」" }
+    ];
+
+    // 全域變數宣告
+    let scene, camera, renderer;
+    let playerMesh, clerkMesh;
+    let npcMeshes = [];
+    let movingCars = []; // 動態車輛陣列
+    let shelfObstacles = []; // 實體碰撞物體陣列
+    let activeInteractObject = null;
+    let hp = 100;
+    let coins = 0;
+    let openedCount = 0;
+    let inventory = [];
+    let currentQuizIndex = 0;
+    let isGodView = false; // 上帝視角切換開關
+    let playerName = "防詐勇者"; // 玩家自訂名稱
+
+    // 滑鼠與觸控 360 度視角控制變數
+    let isDragging = false;
+    let previousMousePosition = { x: 0, y: 0 };
+    let cameraAngleYaw = 0; // 水平角度
+    let cameraAnglePitch = 0.4; // 垂直俯角 (弧度)
+    let cameraDistance = 12; // 鏡頭與玩家距離
+
+    // 切換上帝視角 / 第三人稱追蹤視角
+    function toggleCameraView() {
+        isGodView = !isGodView;
+        const labelEl = document.getElementById('camera-view-label');
+        if (labelEl) {
+            labelEl.innerText = isGodView ? "追蹤視角" : "上帝視角";
+        }
+    }
+
+    const keys = {
+        ArrowUp: false,
+        ArrowDown: false,
+        ArrowLeft: false,
+        ArrowRight: false,
+        w: false,
+        s: false,
+        a: false,
+        d: false
+    };
+
+    // 初始化 3D 場景
+    function init3D() {
+        const container = document.getElementById('canvas-container');
+
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0f172a);
+        scene.fog = new THREE.FogExp2(0x0f172a, 0.025);
+
+        camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+
+        renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        container.appendChild(renderer.domElement);
+
+        // 燈光設定
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+        scene.add(ambientLight);
+
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.6);
+        dirLight.position.set(5, 12, 8);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 1024;
+        dirLight.shadow.mapSize.height = 1024;
+        scene.add(dirLight);
+
+        // 創建門市環境與貨架
+        createStore();
+
+        // 創建主角與 NPC
+        playerMesh = createCharacter(0x0284c7, "玩家");
+        playerMesh.position.set(0, 0.75, 5);
+        scene.add(playerMesh);
+
+        clerkMesh = createCharacter(0xee4d2d, "店員");
+        clerkMesh.position.set(-1.5, 0.75, -5.5);
+        scene.add(clerkMesh);
+
+        createRandomNPCs();
+        setupControls();
+        setupMouseCameraControls(); // 註冊 360 度滑鼠/觸控拖曳視角事件
+
+        window.addEventListener('resize', onWindowResize);
+        animate();
+    }
+
+    // 開啟店員對話選單
+    function openQuizModal() {
+        document.getElementById('clerk-subtitle').innerText = `「歡迎光臨，${playerName}！請問今天需要辦理什麼服務呢？」`;
+        document.getElementById('clerk-menu-view').classList.remove('hidden');
+        document.getElementById('clerk-quiz-view').classList.add('hidden');
+        document.getElementById('clerk-quiz-view').classList.remove('flex');
+
+        document.getElementById('modal-container').classList.remove('hidden');
+        document.getElementById('quiz-modal').classList.remove('hidden');
+        document.getElementById('quiz-modal').classList.add('flex');
+    }
+
+    // 選單點擊 1: 開始答題賺防詐幣
+    function startQuizFlow() {
+        if (openedCount >= 5) {
+            alert(`太厲害了 ${playerName}！你已經完成所有 5 道防詐題目囉！可以用防詐幣到洋芋片貨架購物了！`);
+            openSnackShopFlow();
+            return;
+        }
+
+        document.getElementById('clerk-subtitle').innerText = `「${playerName}，請回答這道防詐安全測試題，答對可獲得防詐幣獎勵！」`;
+        document.getElementById('clerk-menu-view').classList.add('hidden');
+        document.getElementById('clerk-quiz-view').classList.remove('hidden');
+        document.getElementById('clerk-quiz-view').classList.add('flex');
+
+        const quiz = quizPool[currentQuizIndex % quizPool.length];
+        
+        document.getElementById('quiz-scenario').innerText = quiz.scenario;
+        document.getElementById('quiz-result').classList.add('hidden');
+        document.getElementById('quiz-next-btn').classList.add('hidden');
+
+        const optionsContainer = document.getElementById('quiz-options');
+        optionsContainer.innerHTML = '';
+
+        quiz.options.forEach((opt) => {
+            const btn = document.createElement('button');
+            btn.className = "w-full text-left bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-xl p-3 text-xs md:text-sm text-slate-100 flex items-start gap-2.5 transition";
+            btn.innerHTML = `<span class="bg-slate-700 text-amber-400 font-bold px-2 py-0.5 rounded text-xs">${opt.tag}</span><span>${opt.text}</span>`;
+            btn.onclick = () => selectQuizOption(opt);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    // 選單點擊 2: 購物買零食
+    function openSnackShopFlow() {
+        document.getElementById('quiz-modal').classList.add('hidden');
+        document.getElementById('quiz-modal').classList.remove('flex');
+        renderShop();
+    }
+
+    function closeShopModal() {
+        document.getElementById('modal-container').classList.add('hidden');
+        document.getElementById('shop-modal').classList.add('hidden');
+        document.getElementById('shop-modal').classList.remove('flex');
+    }
+
+    // 建立像素風格 3D 人物 (含五官、手、腳)
+    function createCharacter(colorHex, roleName) {
+        const group = new THREE.Group();
+        const mat = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.3 });
+
+        // 身體 ( torso )
+        const bodyGeo = new THREE.BoxGeometry(0.5, 0.6, 0.3);
+        const bodyMat = mat(colorHex);
+        const body = new THREE.Mesh(bodyGeo, bodyMat);
+        body.position.y = 0.6;
+        body.castShadow = true;
+        group.add(body);
+
+        // 頭部 ( head )
+        const headGeo = new THREE.BoxGeometry(0.45, 0.45, 0.45);
+        const skinMat = mat(0xffdbac);
+        const head = new THREE.Mesh(headGeo, skinMat);
+        head.position.y = 1.15;
+        head.castShadow = true;
+        group.add(head);
+
+        // 眼睛 ( Eyes )
+        const eyeGeo = new THREE.BoxGeometry(0.08, 0.08, 0.02);
+        const eyeMat = mat(0x1e293b);
+        const leftEye = new THREE.Mesh(eyeGeo, eyeMat);
+        leftEye.position.set(0.12, 1.18, 0.23);
+        const rightEye = leftEye.clone();
+        rightEye.position.x = -0.12;
+        group.add(leftEye);
+        group.add(rightEye);
+
+        // 嘴巴 ( Mouth )
+        const mouthGeo = new THREE.BoxGeometry(0.12, 0.04, 0.02);
+        const mouthMat = mat(0x991b1b);
+        const mouth = new THREE.Mesh(mouthGeo, mouthMat);
+        mouth.position.set(0, 1.05, 0.23);
+        group.add(mouth);
+
+        // 手臂 ( Arms )
+        const armGeo = new THREE.BoxGeometry(0.15, 0.5, 0.15);
+        const leftArm = new THREE.Mesh(armGeo, skinMat);
+        leftArm.position.set(0.35, 0.65, 0);
+        leftArm.castShadow = true;
+
+        const rightArm = new THREE.Mesh(armGeo, skinMat);
+        rightArm.position.set(-0.35, 0.65, 0);
+        rightArm.castShadow = true;
+
+        group.add(leftArm);
+        group.add(rightArm);
+        group.leftArm = leftArm;
+        group.rightArm = rightArm;
+
+        // 雙腳 ( Legs )
+        const legGeo = new THREE.BoxGeometry(0.18, 0.5, 0.18);
+        const legMat = mat(0x1e293b);
+        const leftLeg = new THREE.Mesh(legGeo, legMat);
+        leftLeg.position.set(0.14, 0.25, 0);
+        leftLeg.castShadow = true;
+
+        const rightLeg = new THREE.Mesh(legGeo, legMat);
+        rightLeg.position.set(-0.14, 0.25, 0);
+        rightLeg.castShadow = true;
+
+        group.add(leftLeg);
+        group.add(rightLeg);
+        group.leftLeg = leftLeg;
+        group.rightLeg = rightLeg;
+
+        return group;
+    }
+
+    // 建立超商 3D 室內空間 (含洋芋片與巧克力三層鋼架貨架、茶葉蛋鍋與烤箱矮櫃)
+    function createStore() {
+        shelfObstacles = [];
+
+        // 地板
+        const floorGeo = new THREE.PlaneGeometry(24, 20);
+        const floorMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.2 });
+        const floor = new THREE.Mesh(floorGeo, floorMat);
+        floor.rotation.x = -Math.PI / 2;
+        floor.receiveShadow = true;
+        scene.add(floor);
+
+        // 牆壁
+        const wallMat = new THREE.MeshStandardMaterial({ color: 0x1e293b });
+        const backWall = new THREE.Mesh(new THREE.BoxGeometry(24, 6, 0.5), wallMat);
+        backWall.position.set(0, 3, -10);
+        scene.add(backWall);
+
+        // 側牆
+        const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.5, 6, 20), wallMat);
+        leftWall.position.set(-12, 3, 0);
+        scene.add(leftWall);
+
+        const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.5, 6, 20), wallMat);
+        rightWall.position.set(12, 3, 0);
+        scene.add(rightWall);
+
+        // 前牆（留出門口開口，採用可開關半透明材質防遮擋視角）
+        const frontWallMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, transparent: true, opacity: 1.0 });
+        const frontWallLeft = new THREE.Mesh(new THREE.BoxGeometry(9, 6, 0.5), frontWallMat);
+        frontWallLeft.position.set(-7.5, 3, 10);
+        scene.add(frontWallLeft);
+
+        const frontWallRight = new THREE.Mesh(new THREE.BoxGeometry(9, 6, 0.5), frontWallMat);
+        frontWallRight.position.set(7.5, 3, 10);
+        scene.add(frontWallRight);
+
+        // 門頂橫樑
+        const doorBeam = new THREE.Mesh(new THREE.BoxGeometry(6, 2, 0.5), frontWallMat);
+        doorBeam.position.set(0, 5, 10);
+        scene.add(doorBeam);
+
+        // 門口立體招牌與 Canvas 動態繪製文字（展示修正版：改為虛構店名與配色）
+        const mainSignGeo = new THREE.BoxGeometry(24, 1.4, 0.8);
+        const signCanvas = document.createElement('canvas');
+        signCanvas.width = 1024;
+        signCanvas.height = 128;
+        const signCtx = signCanvas.getContext('2d');
+        
+        // 招牌底色（展示修正版：深藍底）
+        signCtx.fillStyle = '#1e3a8a'; // 深藍底
+        signCtx.fillRect(0, 0, 1024, 128);
+        signCtx.fillStyle = '#f59e0b'; // 金黃色飾條
+        signCtx.fillRect(0, 100, 1024, 28);
+        signCtx.fillStyle = '#ffffff'; // 白色字體
+        signCtx.font = 'bold 64px "Microsoft JhengHei", sans-serif';
+        signCtx.textAlign = 'center';
+        signCtx.textBaseline = 'middle';
+        signCtx.fillText('守護超商 防詐門市', 512, 50);
+
+        const signTexture = new THREE.CanvasTexture(signCanvas);
+        const mainSignMat = new THREE.MeshStandardMaterial({ map: signTexture, roughness: 0.2, transparent: true, opacity: 1.0 });
+        const mainSign = new THREE.Mesh(mainSignGeo, mainSignMat);
+        mainSign.position.set(0, 5.4, 10.2);
+        scene.add(mainSign);
+
+        // 保存前牆物件引用以供動態視角透視切換
+        window.frontWallMeshes = [frontWallLeft, frontWallRight, doorBeam, mainSign];
+
+        // --- 透明玻璃自動門機制 ---
+        const glassDoorMat = new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.35, roughness: 0.1 });
+        const doorFrameMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.8 });
+
+        const createGlassDoorLeaf = () => {
+            const group = new THREE.Group();
+            const glass = new THREE.Mesh(new THREE.BoxGeometry(1.4, 3.8, 0.08), glassDoorMat);
+            glass.position.set(0, 1.9, 0);
+            group.add(glass);
+
+            // 金屬外框
+            const topFrame = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.1, 0.1), doorFrameMat);
+            topFrame.position.set(0, 3.75, 0);
+            group.add(topFrame);
+            const botFrame = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.1, 0.1), doorFrameMat);
+            botFrame.position.set(0, 0.05, 0);
+            group.add(botFrame);
+            return group;
+        };
+
+        window.leftGlassDoor = createGlassDoorLeaf();
+        window.leftGlassDoor.position.set(-0.75, 0, 10);
+        scene.add(window.leftGlassDoor);
+
+        window.rightGlassDoor = createGlassDoorLeaf();
+        window.rightGlassDoor.position.set(0.75, 0, 10);
+        scene.add(window.rightGlassDoor);
+
+        // --- 戶外街道與人行道 ---
+        // 人行道
+        const sidewalkGeo = new THREE.PlaneGeometry(36, 6);
+        const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.6 });
+        const sidewalk = new THREE.Mesh(sidewalkGeo, sidewalkMat);
+        sidewalk.rotation.x = -Math.PI / 2;
+        sidewalk.position.set(0, -0.01, 13);
+        sidewalk.receiveShadow = true;
+        scene.add(sidewalk);
+
+        // 柏油馬路
+        const roadGeo = new THREE.PlaneGeometry(36, 16);
+        const roadMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9 });
+        const road = new THREE.Mesh(roadGeo, roadMat);
+        road.rotation.x = -Math.PI / 2;
+        road.position.set(0, -0.02, 24);
+        road.receiveShadow = true;
+        scene.add(road);
+
+        // 斑馬線
+        for (let stripeX = -12; stripeX <= 12; stripeX += 2.5) {
+            const zebraGeo = new THREE.PlaneGeometry(1.2, 5);
+            const zebraMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc });
+            const zebra = new THREE.Mesh(zebraGeo, zebraMat);
+            zebra.rotation.x = -Math.PI / 2;
+            zebra.position.set(stripeX, 0.01, 18);
+            zebra.receiveShadow = true;
+            scene.add(zebra);
+        }
+
+        // --- 行道樹 (Street Trees) ---
+        const treeTrunkGeo = new THREE.CylinderGeometry(0.2, 0.3, 2.5, 8);
+        const treeTrunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.8 });
+        const treeFoliageMat1 = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.5 });
+        const treeFoliageMat2 = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.5 });
+
+        const createTree = (x, z) => {
+            const treeGroup = new THREE.Group();
+            const trunk = new THREE.Mesh(treeTrunkGeo, treeTrunkMat);
+            trunk.position.y = 1.25;
+            trunk.castShadow = true;
+            treeGroup.add(trunk);
+
+            // 雙層樹冠
+            const f1 = new THREE.Mesh(new THREE.ConeGeometry(1.4, 2.2, 8), treeFoliageMat1);
+            f1.position.y = 2.8;
+            f1.castShadow = true;
+            treeGroup.add(f1);
+
+            const f2 = new THREE.Mesh(new THREE.ConeGeometry(1.0, 1.8, 8), treeFoliageMat2);
+            f2.position.y = 3.8;
+            f2.castShadow = true;
+            treeGroup.add(f2);
+
+            treeGroup.position.set(x, 0, z);
+            scene.add(treeGroup);
+
+            // 樹幹碰撞箱
+            shelfObstacles.push({ minX: x - 0.4, maxX: x + 0.4, minZ: z - 0.4, maxZ: z + 0.4, type: 'tree' });
+        };
+
+        // 人行道兩側樹木
+        createTree(-14, 12);
+        createTree(-8, 12);
+        createTree(8, 12);
+        createTree(14, 12);
+
+        // --- 紅綠燈 (Traffic Lights) ---
+        const createTrafficLight = (x, z, rotY) => {
+            const group = new THREE.Group();
+            const poleMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.8 });
+            
+            // 燈桿
+            const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 4.5), poleMat);
+            pole.position.y = 2.25;
+            group.add(pole);
+
+            // 橫向伸展臂
+            const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.8), poleMat);
+            arm.rotation.z = Math.PI / 2;
+            arm.position.set(0.6, 4.0, 0);
+            group.add(arm);
+
+            // 紅綠燈箱
+            const box = new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.1, 0.3), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+            box.position.set(1.2, 3.9, 0);
+            group.add(box);
+
+            // 紅黃綠燈號
+            const redLight = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 8), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+            redLight.position.set(1.2, 4.2, 0.16);
+            const yellowLight = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 8), new THREE.MeshBasicMaterial({ color: 0xeab308 }));
+            yellowLight.position.set(1.2, 3.9, 0.16);
+            const greenLight = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 8), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
+            greenLight.position.set(1.2, 3.6, 0.16);
+
+            group.add(redLight, yellowLight, greenLight);
+            group.position.set(x, 0, z);
+            group.rotation.y = rotY;
+            scene.add(group);
+        };
+
+        createTrafficLight(-10, 15, Math.PI / 2);
+        createTrafficLight(10, 15, -Math.PI / 2);
+
+        // --- 動態車輛 (Moving Cars) ---
+        movingCars = [];
+        const carColors = [0xef4444, 0x3b82f6, 0x10b981, 0xf59e0b, 0x6366f1, 0xec4899];
+
+        const createCar = (speed, zPos, dir) => {
+            const carGroup = new THREE.Group();
+            const color = carColors[Math.floor(Math.random() * carColors.length)];
+            const carBodyMat = new THREE.MeshStandardMaterial({ color: color, roughness: 0.2, metalness: 0.5 });
+            const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.5 });
+            const wheelMat = new THREE.MeshStandardMaterial({ color: 0x0f172a });
+
+            // 車身底座
+            const body = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.7, 1.4), carBodyMat);
+            body.position.y = 0.5;
+            body.castShadow = true;
+            carGroup.add(body);
+
+            // 車頂艙
+            const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.6, 1.2), glassMat);
+            cabin.position.set(-0.1, 1.05, 0);
+            carGroup.add(cabin);
+
+            // 四個車輪
+            const wheelGeo = new THREE.CylinderGeometry(0.28, 0.28, 0.2, 12);
+            wheelGeo.rotateX(Math.PI / 2);
+
+            [[-0.8, -0.65], [0.8, -0.65], [-0.8, 0.65], [0.8, 0.65]].forEach(([wx, wz]) => {
+                const wheel = new THREE.Mesh(wheelGeo, wheelMat);
+                wheel.position.set(wx, 0.28, wz);
+                carGroup.add(wheel);
+            });
+
+            carGroup.position.set(dir > 0 ? -30 : 30, 0, zPos);
+            if (dir < 0) carGroup.rotation.y = Math.PI;
+
+            scene.add(carGroup);
+
+            movingCars.push({
+                mesh: carGroup,
+                speed: speed * dir,
+                dir: dir,
+                zPos: zPos
+            });
+        };
+
+        // 車道 1 (往右) 與 車道 2 (往左) 車輛
+        createCar(0.18, 21, 1);
+        createCar(0.24, 21, 1);
+        createCar(0.20, 27, -1);
+        createCar(0.26, 27, -1);
+
+        // --- 四個邊角雙聯發光飲料冰箱 (角落各 2 台) ---
+        const fridgeGlassMat = new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.35, roughness: 0.1 });
+        const fridgeBodyMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5 });
+        const drinkColors = [0xef4444, 0x3b82f6, 0x10b981, 0xf59e0b, 0x8b5cf6, 0xec4899];
+
+        const createCornerFridges = (x, z, rotY) => {
+            const fridgeGroup = new THREE.Group();
+            
+            // 2 台邊角雙聯冰箱主體
+            for (let i = 0; i < 2; i++) {
+                const offsetX = (i - 0.5) * 1.5;
+                const body = new THREE.Mesh(new THREE.BoxGeometry(1.4, 3.2, 1.2), fridgeBodyMat);
+                body.position.set(offsetX, 1.6, 0);
+                body.castShadow = true;
+                fridgeGroup.add(body);
+
+                // 玻璃門與外框
+                const glass = new THREE.Mesh(new THREE.BoxGeometry(1.3, 2.8, 0.1), fridgeGlassMat);
+                glass.position.set(offsetX, 1.6, 0.55);
+                fridgeGroup.add(glass);
+
+                // 內部燈光層板與罐裝飲料
+                [0.7, 1.4, 2.1, 2.7].forEach(y => {
+                    const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.04, 0.9), new THREE.MeshStandardMaterial({ color: 0x94a3b8 }));
+                    shelf.position.set(offsetX, y, 0);
+                    fridgeGroup.add(shelf);
+
+                    // 擺放罐裝飲料
+                    const canGeo = new THREE.CylinderGeometry(0.08, 0.08, 0.22, 8);
+                    for (let cx = -0.4; cx <= 0.4; cx += 0.2) {
+                        const drinkMat = new THREE.MeshStandardMaterial({ color: drinkColors[Math.floor(Math.random() * drinkColors.length)] });
+                        const can = new THREE.Mesh(canGeo, drinkMat);
+                        can.position.set(offsetX + cx, y + 0.13, 0.1);
+                        fridgeGroup.add(can);
+                    }
+                });
+            }
+
+            fridgeGroup.position.set(x, 0, z);
+            fridgeGroup.rotation.y = rotY;
+            scene.add(fridgeGroup);
+
+            // 註冊冰箱邊界碰撞
+            shelfObstacles.push({
+                minX: x - 1.8, maxX: x + 1.8,
+                minZ: z - 1.2, maxZ: z + 1.2,
+                type: 'fridge'
+            });
+        };
+
+        // 四角落放置 (左後、右後、左前、右前)
+        createCornerFridges(-7.5, -8.2, 0);
+        createCornerFridges(7.5, -8.2, 0);
+        createCornerFridges(-7.5, 8.2, Math.PI);
+        createCornerFridges(7.5, 8.2, Math.PI);
+
+        // 店內飾條板（展示修正版：改為金黃色）
+        const stripeGeo = new THREE.BoxGeometry(24, 0.8, 0.6);
+        const stripeMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b });
+        const stripe = new THREE.Mesh(stripeGeo, stripeMat);
+        stripe.position.set(0, 4.5, -9.7);
+        scene.add(stripe);
+
+        // 結帳櫃檯 (加強碰撞箱)
+        const counterGeo = new THREE.BoxGeometry(7, 1.1, 2);
+        const counterMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4 });
+        const counter = new THREE.Mesh(counterGeo, counterMat);
+        counter.position.set(-1.5, 0.55, -4.5);
+        counter.castShadow = true;
+        counter.receiveShadow = true;
+        scene.add(counter);
+
+        // 註冊櫃檯碰撞
+        shelfObstacles.push({
+            minX: -5.2, maxX: 2.2,
+            minZ: -5.7, maxZ: -3.3,
+            type: 'counter'
+        });
+
+        // 收銀機
+        const posGeo = new THREE.BoxGeometry(0.8, 0.6, 0.8);
+        const posMat = new THREE.MeshStandardMaterial({ color: 0x0f172a });
+        const posMachine = new THREE.Mesh(posGeo, posMat);
+        posMachine.position.set(0, 1.4, -4.5);
+        scene.add(posMachine);
+
+        // --- 熟食區矮櫃 (茶葉蛋 & 地瓜馬鈴薯烤箱) ---
+        const foodCounterGeo = new THREE.BoxGeometry(3.5, 0.9, 2);
+        const foodCounterMat = new THREE.MeshStandardMaterial({ color: 0x475569 });
+        const foodCounter = new THREE.Mesh(foodCounterGeo, foodCounterMat);
+        foodCounter.position.set(4.5, 0.45, -4.5);
+        foodCounter.castShadow = true;
+        scene.add(foodCounter);
+
+        // 註冊熟食櫃檯碰撞
+        shelfObstacles.push({
+            minX: 2.5, maxX: 6.5,
+            minZ: -5.7, maxZ: -3.3,
+            type: 'foodCounter'
+        });
+
+        // 1. 茶葉蛋鍋
+        const potGeo = new THREE.CylinderGeometry(0.55, 0.5, 0.4, 16);
+        const potMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.8 });
+        const pot = new THREE.Mesh(potGeo, potMat);
+        pot.position.set(3.6, 1.1, -4.5);
+        scene.add(pot);
+
+        const soupGeo = new THREE.CylinderGeometry(0.5, 0.5, 0.05, 16);
+        const soupMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.9 });
+        const soup = new THREE.Mesh(soupGeo, soupMat);
+        soup.position.set(3.6, 1.28, -4.5);
+        scene.add(soup);
+
+        const eggGeo = new THREE.SphereGeometry(0.09, 8, 8);
+        const eggMat = new THREE.MeshStandardMaterial({ color: 0x78350f });
+        for (let i = 0; i < 6; i++) {
+            const egg = new THREE.Mesh(eggGeo, eggMat);
+            const angle = (i / 6) * Math.PI * 2;
+            egg.position.set(3.6 + Math.cos(angle) * 0.22, 1.3, -4.5 + Math.sin(angle) * 0.22);
+            scene.add(egg);
+        }
+
+        // 2. 地瓜與馬鈴薯雙層烘烤箱
+        const ovenFrameGeo = new THREE.BoxGeometry(1.2, 1.0, 1.1);
+        const ovenGlassMat = new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.4, roughness: 0.1 });
+        const oven = new THREE.Mesh(ovenFrameGeo, ovenGlassMat);
+        oven.position.set(5.3, 1.4, -4.5);
+        scene.add(oven);
+
+        const sweetPotatoGeo = new THREE.CylinderGeometry(0.08, 0.09, 0.35, 8);
+        const sweetPotatoMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.8 });
+        
+        const potatoGeo = new THREE.SphereGeometry(0.11, 8, 8);
+        const potatoMat = new THREE.MeshStandardMaterial({ color: 0xa16207, roughness: 0.9 });
+
+        for (let x = -0.3; x <= 0.3; x += 0.3) {
+            const sp = new THREE.Mesh(sweetPotatoGeo, sweetPotatoMat);
+            sp.rotation.z = Math.PI / 2;
+            sp.position.set(5.3 + x, 1.55, -4.5);
+            scene.add(sp);
+        }
+
+        for (let x = -0.3; x <= 0.3; x += 0.3) {
+            const potItem = new THREE.Mesh(potatoGeo, potatoMat);
+            potItem.position.set(5.3 + x, 1.15, -4.5);
+            scene.add(potItem);
+        }
+
+        // --- 三層鋼架貨架 (洋芋片與巧克力) ---
+        const steelFrameMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.6, roughness: 0.3 }); // 鋼架金屬質感
+        const steelShelfMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8, roughness: 0.2 }); // 鋼質隔板
+        
+        // 洋芋片顏色與巧克力顏色
+        const chipColors = [0xf59e0b, 0xef4444, 0x10b981, 0xf97316];
+        const chocoColors = [0x3b0764, 0x451a03, 0x701a75, 0xbe123c]; // 深紫黑、深棕、玫紅、濃紅巧克力包裝
+
+        const createSteelSnackShelf = (x, z) => {
+            // 1. 鋼架主要支柱 (四角金屬柱與中間立板)
+            const centerBoard = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.5, 4.6), steelFrameMat);
+            centerBoard.position.set(x, 1.25, z);
+            centerBoard.castShadow = true;
+            scene.add(centerBoard);
+
+            // 四角鋼柱
+            const p1 = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.5, 0.1), steelFrameMat);
+            p1.position.set(x, 1.25, z - 2.3);
+            scene.add(p1);
+
+            const p2 = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.5, 0.1), steelFrameMat);
+            p2.position.set(x, 1.25, z + 2.3);
+            scene.add(p2);
+
+            // 2. 三層金屬鋼質層板 (Y 軸三層高度: 0.5, 1.2, 1.9)
+            const shelfLayers = [0.5, 1.2, 1.9];
+            shelfLayers.forEach(layerY => {
+                const layerMesh = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.06, 4.6), steelShelfMat);
+                layerMesh.position.set(x, layerY, z);
+                layerMesh.receiveShadow = true;
+                layerMesh.castShadow = true;
+                scene.add(layerMesh);
+            });
+
+            // 註冊貨架實體碰撞邊界
+            shelfObstacles.push({
+                x: x,
+                z: z,
+                minX: x - 1.1,
+                maxX: x + 1.1,
+                minZ: z - 2.6,
+                maxZ: z + 2.6,
+                type: 'shelf'
+            });
+
+            // 3. 擺放商品：下兩層放蓬蓬洋芋片、頂層放盒裝巧克力
+            const chipGeo = new THREE.BoxGeometry(0.32, 0.42, 0.22);
+            const chocoGeo = new THREE.BoxGeometry(0.25, 0.35, 0.12);
+
+            // 下兩層 (0.5, 1.2) - 滿載洋芋片
+            [0.5, 1.2].forEach(layerY => {
+                for (let snackZ = z - 2.0; snackZ <= z + 2.0; snackZ += 0.45) {
+                    const chipMat = new THREE.MeshStandardMaterial({
+                        color: chipColors[Math.floor(Math.random() * chipColors.length)],
+                        roughness: 0.3
+                    });
+                    
+                    const leftChip = new THREE.Mesh(chipGeo, chipMat);
+                    leftChip.position.set(x - 0.45, layerY + 0.22, snackZ);
+                    leftChip.rotation.y = (Math.random() - 0.5) * 0.2;
+                    scene.add(leftChip);
+
+                    const rightChip = new THREE.Mesh(chipGeo, chipMat);
+                    rightChip.position.set(x + 0.45, layerY + 0.22, snackZ);
+                    rightChip.rotation.y = (Math.random() - 0.5) * 0.2;
+                    scene.add(rightChip);
+                }
+            });
+
+            // 頂層 (1.9) - 擺放精美巧克力盒
+            for (let snackZ = z - 2.0; snackZ <= z + 2.0; snackZ += 0.35) {
+                const chocoMat = new THREE.MeshStandardMaterial({
+                    color: chocoColors[Math.floor(Math.random() * chocoColors.length)],
+                    roughness: 0.2,
+                    metalness: 0.3
+                });
+
+                const leftChoco = new THREE.Mesh(chocoGeo, chocoMat);
+                leftChoco.position.set(x - 0.42, 1.9 + 0.18, snackZ);
+                leftChoco.rotation.y = (Math.random() - 0.5) * 0.15;
+                scene.add(leftChoco);
+
+                const rightChoco = new THREE.Mesh(chocoGeo, chocoMat);
+                rightChoco.position.set(x + 0.42, 1.9 + 0.18, snackZ);
+                rightChoco.rotation.y = (Math.random() - 0.5) * 0.15;
+                scene.add(rightChoco);
+            }
+        };
+
+        // 在店內擺放兩大排三層鋼架貨架
+        for (let z = -1; z <= 4; z += 3) {
+            createSteelSnackShelf(-6, z);
+            createSteelSnackShelf(6, z);
+        }
+    }
+
+    // 隨機生成路人 NPC
+    function createRandomNPCs() {
+        const colors = [0xf59e0b, 0x8b5cf6, 0xec4899, 0x06b6d4, 0x84cc16];
+        const positions = [
+            { x: -3.5, z: 0 },
+            { x: 3.5, z: 2 },
+            { x: -4, z: 5 },
+            { x: 4, z: -2 }
+        ];
+
+        positions.forEach((pos, idx) => {
+            const color = colors[idx % colors.length];
+            const npcData = npcDialogues[idx % npcDialogues.length];
+            const npc = createCharacter(color, "路人");
+            npc.position.set(pos.x, 0.75, pos.z);
+            npc.userData = npcData;
+            scene.add(npc);
+            npcMeshes.push(npc);
+        });
+    }
+
+    // 控制與鍵盤回應
+    function setupControls() {
+        window.addEventListener('keydown', (e) => {
+            if (keys.hasOwnProperty(e.key)) keys[e.key] = true;
+            if (e.key === ' ' || e.key === 'Enter') handleInteraction();
+            
+            // 靠近貨架時按 1, 2, 3 數字鍵直接選購
+            if (['1', '2', '3'].includes(e.key) && activeInteractObject?.type === 'shelf') {
+                const idx = parseInt(e.key) - 1;
+                if (shopItems[idx]) buyShopItem(shopItems[idx].id);
+            }
+        });
+        window.addEventListener('keyup', (e) => {
+            if (keys.hasOwnProperty(e.key)) keys[e.key] = false;
+        });
+
+        // 觸控按鈕綁定
+        const bindTouch = (btnId, keyName) => {
+            const btn = document.getElementById(btnId);
+            btn.addEventListener('pointerdown', () => keys[keyName] = true);
+            btn.addEventListener('pointerup', () => keys[keyName] = false);
+            btn.addEventListener('pointerleave', () => keys[keyName] = false);
+        };
+
+        bindTouch('btn-up', 'ArrowUp');
+        bindTouch('btn-down', 'ArrowDown');
+        bindTouch('btn-left', 'ArrowLeft');
+        bindTouch('btn-right', 'ArrowRight');
+
+        document.getElementById('interact-btn').onclick = handleInteraction;
+    }
+
+    // 註冊滑鼠拖曳與滾輪 360 度視角旋轉事件
+    function setupMouseCameraControls() {
+        const dom = renderer.domElement;
+
+        const onPointerDown = (e) => {
+            // 只在未點擊 UI 時觸發拖曳旋轉
+            if (e.target === dom || e.target.id === 'canvas-container') {
+                isDragging = true;
+                previousMousePosition = { x: e.clientX, y: e.clientY };
+            }
+        };
+
+        const onPointerMove = (e) => {
+            if (!isDragging || isGodView) return;
+
+            const deltaX = e.clientX - previousMousePosition.x;
+            const deltaY = e.clientY - previousMousePosition.y;
+
+            // 調整水平與俯仰視角
+            cameraAngleYaw -= deltaX * 0.005;
+            cameraAnglePitch += deltaY * 0.003;
+
+            // 限制俯仰角度防翻轉 (0.1 弧度 ~ 1.4 弧度)
+            cameraAnglePitch = Math.max(0.1, Math.min(1.4, cameraAnglePitch));
+
+            previousMousePosition = { x: e.clientX, y: e.clientY };
+        };
+
+        const onPointerUp = () => {
+            isDragging = false;
+        };
+
+        // 滾輪縮放視角距離
+        const onWheel = (e) => {
+            if (isGodView) return;
+            cameraDistance += e.deltaY * 0.008;
+            cameraDistance = Math.max(4, Math.min(22, cameraDistance));
+        };
+
+        dom.addEventListener('pointerdown', onPointerDown);
+        window.addEventListener('pointermove', onPointerMove);
+        window.addEventListener('pointerup', onPointerUp);
+        dom.addEventListener('wheel', onWheel);
+    }
+
+    // 實體碰撞檢測 (不可穿越牆壁、貨架、櫃檯與所有 NPC)
+    function checkCollision(targetX, targetZ) {
+        // 1. 店內牆壁邊界 (留出 Z=10 的門口通往街道)
+        if (targetZ < 9.5) {
+            if (targetX < -11.2 || targetX > 11.2 || targetZ < -9.5) return true;
+        } else if (targetZ >= 9.5 && targetZ <= 10.5) {
+            // 門口門框邊界（只能從中間 X = -2.5 ~ 2.5 穿過自動門）
+            if (targetX < -2.6 || targetX > 2.6) return true;
+        } else {
+            // 街道邊界阻擋
+            if (targetX < -17 || targetX > 17 || targetZ > 30) return true;
+        }
+
+        // 2. 貨架與櫃檯障礙物碰撞
+        for (let obs of shelfObstacles) {
+            if (targetX >= obs.minX && targetX <= obs.maxX &&
+                targetZ >= obs.minZ && targetZ <= obs.maxZ) {
+                return true;
+            }
+        }
+
+        // 3. 店員 NPC 實體碰撞 (半徑 0.7)
+        if (clerkMesh) {
+            const dx = targetX - clerkMesh.position.x;
+            const dz = targetZ - clerkMesh.position.z;
+            if (Math.sqrt(dx * dx + dz * dz) < 0.8) return true;
+        }
+
+        // 4. 路人 NPC 實體碰撞 (半徑 0.7)
+        for (let npc of npcMeshes) {
+            const dx = targetX - npc.position.x;
+            const dz = targetZ - npc.position.z;
+            if (Math.sqrt(dx * dx + dz * dz) < 0.8) return true;
+        }
+
+        return false;
+    }
+
+    // 車輛碰撞檢測 (被車撞到直接致命)
+    function checkCarCollision() {
+        if (!playerMesh || hp <= 0) return;
+
+        const px = playerMesh.position.x;
+        const pz = playerMesh.position.z;
+
+        // 玩家如果在柏油馬路上才進行車輛檢測
+        if (pz >= 16.5) {
+            for (let car of movingCars) {
+                const cx = car.mesh.position.x;
+                const cz = car.mesh.position.z;
+
+                // 車輛長寬包覆盒碰撞
+                if (Math.abs(px - cx) < 1.8 && Math.abs(pz - cz) < 1.1) {
+                    hp = 0;
+                    updateStats();
+                    showCarAccidentGameOver();
+                    break;
+                }
+            }
+        }
+    }
+
+    // 車禍死亡彈窗顯示
+    function showCarAccidentGameOver() {
+        document.getElementById('game-over-icon').innerText = '🚗💥💀';
+        document.getElementById('game-over-title').innerText = '慘遭車禍！過馬路未注意車輛';
+        document.getElementById('game-over-desc').innerHTML = `走出超商門市後過馬路未看清路況，不幸被來往車輛撞擊！<br><b>生命值瞬間歸零！</b>`;
+        
+        document.getElementById('modal-container').classList.remove('hidden');
+        document.getElementById('game-over-modal').classList.remove('hidden');
+    }
+
+    // 3D 渲染與移動更新循環
+    function animate() {
+        requestAnimationFrame(animate);
+
+        // 移動車輛位置更新
+        movingCars.forEach(car => {
+            car.mesh.position.x += car.speed;
+            if (car.dir > 0 && car.mesh.position.x > 32) {
+                car.mesh.position.x = -32;
+            } else if (car.dir < 0 && car.mesh.position.x < -32) {
+                car.mesh.position.x = 32;
+            }
+        });
+
+        // 即時檢查玩家是否在馬路上被車撞到
+        checkCarCollision();
+
+        // 玩家輸入與相對相機視角的移動邏輯
+        const speed = 0.12;
+        let inputX = 0;
+        let inputZ = 0;
+
+        if (keys.ArrowUp || keys.w) inputZ -= 1;
+        if (keys.ArrowDown || keys.s) inputZ += 1;
+        if (keys.ArrowLeft || keys.a) inputX -= 1;
+        if (keys.ArrowRight || keys.d) inputX += 1;
+
+        let moveX = 0;
+        let moveZ = 0;
+
+        if (inputX !== 0 || inputZ !== 0) {
+            // 正規化輸入向量
+            const len = Math.sqrt(inputX * inputX + inputZ * inputZ);
+            const normX = inputX / len;
+            const normZ = inputZ / len;
+
+            // 相對當前 360 度鏡頭視角的移動方向計算
+            const sinYaw = Math.sin(cameraAngleYaw);
+            const cosYaw = Math.cos(cameraAngleYaw);
+
+            moveX = (normX * cosYaw + normZ * sinYaw) * speed;
+            moveZ = (-normX * sinYaw + normZ * cosYaw) * speed;
+
+            const nextX = playerMesh.position.x + moveX;
+            const nextZ = playerMesh.position.z + moveZ;
+
+            // X 軸與 Z 軸獨立物理碰撞，確保順暢沿牆滑動
+            if (!checkCollision(nextX, playerMesh.position.z)) {
+                playerMesh.position.x = nextX;
+            }
+            if (!checkCollision(playerMesh.position.x, nextZ)) {
+                playerMesh.position.z = nextZ;
+            }
+
+            // 人物轉向面朝移動方向
+            const moveAngle = Math.atan2(moveX, moveZ);
+            playerMesh.rotation.y = moveAngle;
+
+            // 像素人物邁步與擺臂腳步動畫
+        const walkTime = Date.now() * 0.015;
+        playerMesh.position.y = 0.6 + Math.abs(Math.sin(walkTime)) * 0.08;
+
+        // 感應自動門滑動動畫 (當玩家靠近 Z = 10 門口時自動開門)
+        const distToDoor = Math.abs(playerMesh.position.z - 10) + Math.abs(playerMesh.position.x);
+        const doorTargetOffset = (distToDoor < 3.5 && Math.abs(playerMesh.position.x) < 3.0) ? 1.3 : 0;
+        if (window.leftGlassDoor && window.rightGlassDoor) {
+            window.leftGlassDoor.position.x += (-0.75 - doorTargetOffset - window.leftGlassDoor.position.x) * 0.1;
+            window.rightGlassDoor.position.x += (0.75 + doorTargetOffset - window.rightGlassDoor.position.x) * 0.1;
+        }
+
+        if (playerMesh.leftArm && playerMesh.rightArm) {
+                playerMesh.leftArm.rotation.x = Math.sin(walkTime) * 0.6;
+                playerMesh.rightArm.rotation.x = -Math.sin(walkTime) * 0.6;
+            }
+            if (playerMesh.leftLeg && playerMesh.rightLeg) {
+                playerMesh.leftLeg.rotation.x = -Math.sin(walkTime) * 0.6;
+                playerMesh.rightLeg.rotation.x = Math.sin(walkTime) * 0.6;
+            }
+        } else {
+            playerMesh.position.y = 0.6;
+            if (playerMesh.leftArm) playerMesh.leftArm.rotation.x = 0;
+            if (playerMesh.rightArm) playerMesh.rightArm.rotation.x = 0;
+            if (playerMesh.leftLeg) playerMesh.leftLeg.rotation.x = 0;
+            if (playerMesh.rightLeg) playerMesh.rightLeg.rotation.x = 0;
+        }
+
+        // 攝影機位置控制 (360 度自由追蹤視角 vs 上帝視角)
+        if (isGodView) {
+            // 上帝視角：高空俯瞰整間門市
+            camera.position.x = 0;
+            camera.position.y = 18;
+            camera.position.z = 1;
+            camera.lookAt(0, 0, -1);
+
+            // 上帝視角下自動隱藏前牆與招牌
+            if (window.frontWallMeshes) {
+                window.frontWallMeshes.forEach(mesh => mesh.material.opacity = 0.1);
+            }
+        } else {
+            // 360 度球坐標系旋轉鏡頭位置計算
+            const targetX = playerMesh.position.x;
+            const targetY = 1.0;
+            const targetZ = playerMesh.position.z;
+
+            const camX = targetX + cameraDistance * Math.sin(cameraAngleYaw) * Math.cos(cameraAnglePitch);
+            const camY = targetY + cameraDistance * Math.sin(cameraAnglePitch);
+            const camZ = targetZ + cameraDistance * Math.cos(cameraAngleYaw) * Math.cos(cameraAnglePitch);
+
+            camera.position.set(camX, camY, camZ);
+            camera.lookAt(targetX, targetY, targetZ);
+
+            // 動態防遮擋透視檢測：當玩家或相機處於室內（Z < 10）時，將前牆與招牌設為半透明 (0.15)
+            const isInsideOrCamInside = playerMesh.position.z < 9.8 || camZ < 10.5;
+            if (window.frontWallMeshes) {
+                const targetOpacity = isInsideOrCamInside ? 0.15 : 1.0;
+                window.frontWallMeshes.forEach(mesh => {
+                    mesh.material.opacity += (targetOpacity - mesh.material.opacity) * 0.15;
+                });
+            }
+        }
+
+        // 檢測周圍互動對象 (店員 / 貨架 / 路人)
+        checkProximity();
+
+        renderer.render(scene, camera);
+    }
+
+    // 碰撞與靠近檢測 (店員 / 滿載洋芋片貨架 / 路人)
+    function checkProximity() {
+        const promptEl = document.getElementById('interaction-prompt');
+        const quickMenuEl = document.getElementById('shelf-quick-menu');
+        const quickOptionsEl = document.getElementById('shelf-quick-options');
+        activeInteractObject = null;
+
+        // 1. 檢查與店員距離
+        const distToClerk = playerMesh.position.distanceTo(clerkMesh.position);
+        if (distToClerk < 3.0) {
+            activeInteractObject = { type: 'clerk' };
+            promptEl.innerText = "💬 按 [SPACE] 或點擊互動與店員對話取貨";
+            promptEl.classList.remove('hidden');
+            quickMenuEl.classList.add('hidden');
+            return;
+        }
+
+        // 2. 檢查與洋芋片貨架距離 (靠近可直接選取/購買)
+        for (let obs of shelfObstacles) {
+            if (obs.type === 'shelf') {
+                const dx = playerMesh.position.x - obs.x;
+                const dz = playerMesh.position.z - obs.z;
+                const distToShelf = Math.sqrt(dx * dx + dz * dz);
+                if (distToShelf < 2.5) {
+                    activeInteractObject = { type: 'shelf' };
+                    promptEl.innerText = "🥔 按 [SPACE] 查看全品項 或使用下方選單快選";
+                    promptEl.classList.remove('hidden');
+
+                    // 渲染快捷購買按鈕前 3 項商品
+                    quickOptionsEl.innerHTML = '';
+                    shopItems.slice(0, 3).forEach((item, idx) => {
+                        const canAfford = coins >= item.price;
+                        const isBought = inventory.some(i => i.id === item.id);
+                        const btn = document.createElement('button');
+                        btn.className = `p-1.5 rounded-lg border font-bold text-center flex flex-col items-center justify-between transition ${isBought ? 'bg-slate-800 border-slate-700 text-slate-500' : (canAfford ? 'bg-amber-600 hover:bg-amber-500 border-amber-400 text-white' : 'bg-slate-800 border-slate-700 text-slate-400')}`;
+                        btn.innerHTML = `<div>[${idx + 1}] ${item.icon}</div><div class="text-[10px] truncate w-full">${item.name}</div><div class="text-[10px] font-black">🪙${item.price}</div>`;
+                        btn.onclick = () => buyShopItem(item.id);
+                        quickOptionsEl.appendChild(btn);
+                    });
+
+                    quickMenuEl.classList.remove('hidden');
+                    return;
+                }
+            }
+        }
+
+        // 3. 檢查與路人距離
+        for (let npc of npcMeshes) {
+            const dist = playerMesh.position.distanceTo(npc.position);
+            if (dist < 2.0) {
+                activeInteractObject = { type: 'npc', data: npc.userData };
+                promptEl.innerText = `💬 按 [SPACE] 與 ${npc.userData.name} 對話`;
+                promptEl.classList.remove('hidden');
+                quickMenuEl.classList.add('hidden');
+                return;
+            }
+        }
+
+        promptEl.classList.add('hidden');
+        quickMenuEl.classList.add('hidden');
+    }
+
+    // 觸發互動
+    function handleInteraction() {
+        if (!activeInteractObject) return;
+
+        if (activeInteractObject.type === 'clerk') {
+            openQuizModal();
+        } else if (activeInteractObject.type === 'shelf') {
+            renderShop();
+        } else if (activeInteractObject.type === 'npc') {
+            openNPCModal(activeInteractObject.data);
+        }
+    }
+
+    // 視窗調整
+    function onWindowResize() {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    // --- 遊戲邏輯與 UI 彈窗控制 ---
+
+    function startGame() {
+        hp = 100;
+        coins = 0;
+        openedCount = 0;
+        inventory = [];
+        currentQuizIndex = 0;
+
+        // 打亂題庫
+        quizPool.sort(() => Math.random() - 0.5);
+
+        updateStats();
+
+        // 隱藏所有 Modal
+        document.getElementById('modal-container').classList.add('hidden');
+        document.getElementById('start-modal').classList.add('hidden');
+        document.getElementById('game-over-modal').classList.add('hidden');
+        document.getElementById('shop-modal').classList.add('hidden');
+        document.getElementById('quiz-modal').classList.add('hidden');
+        document.getElementById('npc-modal').classList.add('hidden');
+
+        // 重置玩家位置
+        if (playerMesh) {
+            playerMesh.position.set(0, 0.75, 5);
+        }
+    }
+
+    function updateStats() {
+        document.getElementById('current-hp').innerText = Math.max(0, hp);
+        document.getElementById('current-coins').innerText = coins;
+        document.getElementById('opened-count').innerText = openedCount;
+    }
+
+    // 選擇答案
+    function selectQuizOption(option) {
+        const optionsContainer = document.getElementById('quiz-options');
+        const buttons = optionsContainer.querySelectorAll('button');
+        buttons.forEach(btn => btn.disabled = true);
+
+        hp += option.hp;
+        coins += option.coins;
+
+        const resultBox = document.getElementById('quiz-result');
+        const resultTitle = document.getElementById('quiz-result-title');
+        const resultDesc = document.getElementById('quiz-result-desc');
+        const resultExp = document.getElementById('quiz-result-exp');
+
+        resultBox.classList.remove('hidden');
+
+        if (option.isCorrect) {
+            resultBox.className = "p-4 rounded-xl text-sm space-y-2 border border-emerald-500 bg-emerald-950/60";
+            resultTitle.className = "font-bold flex items-center gap-2 text-emerald-400";
+            resultTitle.innerHTML = "🛡️ 正確答對！順利取貨";
+            openedCount++;
+            currentQuizIndex++;
+        } else {
+            resultBox.className = "p-4 rounded-xl text-sm space-y-2 border border-red-500 bg-red-950/60";
+            resultTitle.className = "font-bold flex items-center gap-2 text-red-400";
+            resultTitle.innerHTML = "💔 陷阱打擊！遭詐扣血";
+        }
+
+        resultDesc.innerHTML = option.outcome;
+        resultExp.innerHTML = option.exp;
+
+        updateStats();
+
+        const nextBtn = document.getElementById('quiz-next-btn');
+        nextBtn.classList.remove('hidden');
+
+        if (hp <= 0) {
+            nextBtn.innerText = "生存失敗...觀看結算 ➔";
+            nextBtn.onclick = showGameOver;
+        } else if (openedCount >= 5) {
+            nextBtn.innerText = "🎉 成功取完 5 個包裹！進入洋芋片貨架商城 ➔";
+            nextBtn.onclick = renderShop;
+        } else {
+            nextBtn.innerText = "繼續探索門市 ➔";
+            nextBtn.onclick = closeQuizModal;
+        }
+    }
+
+    function closeQuizModal() {
+        document.getElementById('modal-container').classList.add('hidden');
+        document.getElementById('quiz-modal').classList.add('hidden');
+        document.getElementById('quiz-modal').classList.remove('flex');
+    }
+
+    // 開啟路人對話
+    function openNPCModal(npcData) {
+        document.getElementById('npc-avatar').innerText = npcData.avatar;
+        document.getElementById('npc-name').innerText = npcData.name;
+        document.getElementById('npc-dialogue').innerText = `${npcData.text} (嗨，${playerName}！防詐要小心啊！)`;
+
+        document.getElementById('modal-container').classList.remove('hidden');
+        document.getElementById('npc-modal').classList.remove('hidden');
+        document.getElementById('npc-modal').classList.add('flex');
+    }
+
+    function closeNPCModal() {
+        document.getElementById('modal-container').classList.add('hidden');
+        document.getElementById('npc-modal').classList.add('hidden');
+        document.getElementById('npc-modal').classList.remove('flex');
+    }
+
+    function showGameOver() {
+        document.getElementById('game-over-icon').innerText = '💸💀';
+        document.getElementById('game-over-title').innerText = '生存失敗！遭遇詐騙破產';
+        document.getElementById('game-over-desc').innerHTML = `你的 HP 已歸零！在領取包裹時不幸踩中了詐騙陷阱。<br>汲取防詐教訓，再試一次吧！`;
+        document.getElementById('quiz-modal').classList.add('hidden');
+        document.getElementById('game-over-modal').classList.remove('hidden');
+    }
+
+    // 開啟角色命名並開始遊戲
+    function confirmPlayerNameAndStart() {
+        const inputEl = document.getElementById('player-name-input');
+        if (inputEl && inputEl.value.trim() !== '') {
+            playerName = inputEl.value.trim();
+        } else {
+            playerName = "防詐勇者";
+        }
+        document.getElementById('player-display-name').innerText = playerName;
+        startGame();
+    }
+
+    function startGame() {
+        hp = 100;
+        coins = 0;
+        openedCount = 0;
+        inventory = [];
+        currentQuizIndex = 0;
+
+        // 打亂題庫
+        quizPool.sort(() => Math.random() - 0.5);
+
+        updateStats();
+
+        // 隱藏所有 Modal
+        document.getElementById('modal-container').classList.add('hidden');
+        document.getElementById('start-modal').classList.add('hidden');
+        document.getElementById('game-over-modal').classList.add('hidden');
+        document.getElementById('shop-modal').classList.add('hidden');
+        document.getElementById('quiz-modal').classList.add('hidden');
+        document.getElementById('npc-modal').classList.add('hidden');
+
+        // 重置玩家位置
+        if (playerMesh) {
+            playerMesh.position.set(0, 0.75, 5);
+        }
+    }
+
+    // 渲染獎勵商城 (洋芋片貨架)
+    function renderShop() {
+        document.getElementById('quiz-modal').classList.add('hidden');
+        document.getElementById('shop-coins').innerText = coins;
+
+        const grid = document.getElementById('shop-items-grid');
+        grid.innerHTML = '';
+
+        shopItems.forEach(item => {
+            const canAfford = coins >= item.price;
+            const card = document.createElement('div');
+            card.className = `p-3 rounded-2xl border flex flex-col justify-between items-center text-center space-y-2 transition ${canAfford ? 'bg-slate-800 border-slate-700 hover:border-amber-400' : 'bg-slate-900/60 border-slate-800 opacity-60'}`;
+            card.innerHTML = `
+                <div class="text-4xl my-1">${item.icon}</div>
+                <div class="font-bold text-white text-xs">${item.name}</div>
+                <div class="text-emerald-400 text-xs font-bold">+${item.hpRestore} HP</div>
+                <div class="text-amber-400 font-black text-sm">🪙 ${item.price}</div>
+                <button onclick="buyShopItem('${item.id}')" ${!canAfford ? 'disabled' : ''} class="w-full py-1.5 text-xs font-bold rounded-xl transition ${canAfford ? 'btn-action text-white' : 'bg-slate-700 text-slate-500 cursor-not-allowed'}">
+                    ${canAfford ? '購買' : '金額不足'}
+                </button>
+            `;
+            grid.appendChild(card);
+        });
+
+        renderInventoryTags();
+
+        document.getElementById('modal-container').classList.remove('hidden');
+        document.getElementById('shop-modal').classList.remove('hidden');
+        document.getElementById('shop-modal').classList.add('flex');
+    }
+
+    function buyShopItem(itemId) {
+        const item = shopItems.find(i => i.id === itemId);
+        if (!item) return;
+
+        if (coins >= item.price) {
+            coins -= item.price;
+            inventory.push({
+                ...item,
+                instanceId: Date.now() + Math.random()
+            });
+            updateStats();
+            renderShop();
+        }
+    }
+
+    // 食用食物並恢復 HP
+    function eatFoodItem(instanceId) {
+        const itemIndex = inventory.findIndex(i => i.instanceId === instanceId);
+        if (itemIndex !== -1) {
+            const item = inventory[itemIndex];
+            inventory.splice(itemIndex, 1);
+            
+            const oldHp = hp;
+            hp = Math.min(100, hp + item.hpRestore);
+            const restored = hp - oldHp;
+            
+            updateStats();
+            renderShop();
+
+            const promptEl = document.getElementById('interaction-prompt');
+            promptEl.innerText = `😋 嚼嚼嚼... 吃了 ${item.icon} ${item.name}！恢復了 ${restored} HP！`;
+            promptEl.classList.remove('hidden');
+            setTimeout(() => {
+                checkProximity();
+            }, 2500);
+        }
+    }
+
+    function renderInventoryTags() {
+        const container = document.getElementById('inventory-tags');
+        if (inventory.length === 0) {
+            container.innerHTML = `<span class="text-slate-500">尚無商品... 快去購買吧！</span>`;
+        } else {
+            container.innerHTML = inventory.map(i => `
+                <div class="bg-slate-700 hover:bg-slate-600 border border-slate-500 text-white font-bold px-2.5 py-1 rounded-lg text-xs flex items-center gap-1.5 transition shadow">
+                    <span>${i.icon} ${i.name}</span>
+                    <button onclick="eatFoodItem(${i.instanceId})" class="bg-emerald-600 hover:bg-emerald-500 text-white px-1.5 py-0.5 rounded text-[10px] font-black cursor-pointer">
+                        😋 吃掉 (+${i.hpRestore}❤️)
+                    </button>
+                </div>
+            `).join('');
+        }
+    }
+
+    // 當 window 載入完成時初始化 Three.js
+    window.onload = () => {
+        init3D();
+        document.getElementById('modal-container').classList.remove('hidden');
+        document.getElementById('start-modal').classList.remove('hidden');
+    };
+</script>
+</body>
+</html>

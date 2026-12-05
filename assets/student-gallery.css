@@ -1,0 +1,116 @@
+/* AIW-009E 學生互動教材 Gallery（候選版）
+   沿用 assets/site.css 的變數：米白 --paper、北一綠 --green / --green-deep、--mint、--orange
+   所有選擇器都以 .aiw- 開頭，避免與正式網站樣式衝突 */
+
+
+/* ---------- 入口卡片：互動學習網頁 vs AI 小遊戲 ---------- */
+.aiw-entry-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.aiw-entry{position:relative;display:flex;flex-direction:column;gap:6px;padding:20px 20px 18px;border:1.5px solid #566158;border-radius:18px;background:var(--white);box-shadow:3px 4px 0 #e1e1d8;color:inherit;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.aiw-entry:hover{transform:translate(-1px,-2px);box-shadow:5px 6px 0 #d7dccf}
+.aiw-entry .aiw-kicker{color:var(--green);font:500 .66rem 'IBM Plex Mono',monospace;letter-spacing:.12em}
+.aiw-entry h3{margin:0;font-size:1.08rem}
+.aiw-entry p{margin:0;color:var(--ink-soft);font-size:.86rem;line-height:1.6}
+.aiw-entry .aiw-go{margin-top:auto;padding-top:8px;color:var(--green-deep);font-weight:700;font-size:.88rem}
+.aiw-entry--here{border-color:var(--green);background:#f1f7f0}
+.aiw-entry--games{background:#fffaf2}
+.aiw-entry--games .aiw-kicker{color:#b46a37}
+
+/* ---------- 區塊標題 ---------- */
+.aiw-section{margin-top:46px;scroll-margin-top:90px}
+.aiw-section-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 20px;margin-bottom:16px}
+.aiw-section-head h2{display:flex;align-items:center;gap:10px;margin:0;font-size:1.55rem;font-weight:500}
+.aiw-section-head p{margin:0;color:var(--ink-soft);font-size:.88rem}
+.aiw-eyebrow{display:flex;align-items:center;gap:10px;margin:0 0 8px;color:var(--green);font:500 .7rem 'IBM Plex Mono',monospace;letter-spacing:.14em}
+.aiw-eyebrow::before{content:"";width:28px;height:2px;background:var(--orange)}
+.aiw-count{display:inline-flex;align-items:center;justify-content:center;min-width:2.2em;padding:1px 9px;border-radius:999px;background:var(--mint);color:var(--green-deep);font-size:.8rem;font-weight:700}
+
+/* ---------- 精選五件 ---------- */
+.aiw-featured-grid{display:grid;grid-template-columns:1.35fr 1fr 1fr;grid-template-rows:auto auto;gap:16px}
+.aiw-featured-grid .aiw-card:first-child{grid-row:span 2}
+.aiw-featured-grid .aiw-card:first-child .aiw-card-title{font-size:1.25rem}
+.aiw-featured-grid .aiw-card:first-child .aiw-card-summary{font-size:.95rem;-webkit-line-clamp:4}
+.aiw-featured-compact{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.aiw-featured-compact .aiw-card-summary{-webkit-line-clamp:2}
+
+/* ---------- 控制列 ---------- */
+.aiw-controls{display:grid;gap:12px;margin:0 0 6px;padding:4px 0 8px}
+.aiw-controls-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.aiw-search{position:relative;flex:1 1 260px;max-width:440px}
+.aiw-search input{width:100%;padding:11px 40px 11px 42px;border:1.5px solid #566158;border-radius:999px;background:var(--white);color:var(--ink);font-size:.92rem}
+.aiw-search svg{position:absolute;top:50%;left:15px;width:18px;height:18px;transform:translateY(-50%);color:var(--muted)}
+.aiw-search-clear{position:absolute;top:50%;right:8px;display:none;width:28px;height:28px;border:0;border-radius:50%;background:var(--paper-deep);color:var(--ink-soft);cursor:pointer;transform:translateY(-50%)}
+.aiw-search.has-value .aiw-search-clear{display:block}
+.aiw-segment{display:inline-flex;padding:4px;border:1.5px solid #566158;border-radius:999px;background:var(--white)}
+.aiw-segment button{padding:7px 15px;border:0;border-radius:999px;background:transparent;color:var(--ink-soft);font-size:.88rem;cursor:pointer;white-space:nowrap}
+.aiw-segment button[aria-pressed="true"]{background:var(--green-deep);color:#fff;font-weight:700}
+.aiw-chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.aiw-chips-label{flex:none;color:var(--muted);font-size:.8rem;margin-right:2px;white-space:nowrap}
+.aiw-chip{flex:none;padding:5px 13px;white-space:nowrap;line-height:1.4;border:1.5px solid #9aa79c;border-radius:999px;background:var(--white);color:var(--ink);font-size:.82rem;cursor:pointer}
+.aiw-chip span{color:var(--muted);font-size:.74rem;margin-left:3px}
+.aiw-chip[aria-pressed="true"]{border-color:var(--green-deep);background:var(--mint-strong);color:var(--green-deep);font-weight:700}
+.aiw-tool{margin-left:auto;display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border:1.5px solid #566158;border-radius:999px;background:var(--white);color:var(--ink);font-size:.84rem;cursor:pointer}
+.aiw-tool[aria-pressed="true"]{background:#303a34;color:#fff}
+.aiw-status{margin:0;color:var(--ink-soft);font-size:.84rem}
+
+/* ---------- 作品卡片 ---------- */
+.aiw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(262px,1fr));gap:18px}
+.aiw-card{position:relative;display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1.5px solid #566158;border-radius:18px;background:var(--white);box-shadow:3px 4px 0 #e1e1d8;transition:transform .15s,box-shadow .15s}
+.aiw-gallery .aiw-card[hidden]{display:none}
+.aiw-card:hover{transform:translate(-1px,-2px);box-shadow:5px 7px 0 #d5dccf}
+.aiw-thumb{position:relative;display:block;aspect-ratio:16/10;overflow:hidden;border-bottom:1.5px solid #566158;background:repeating-linear-gradient(135deg,#eef2ea 0 12px,#e7ece2 12px 24px)}
+.aiw-thumb img{display:block;width:100%;height:100%;object-fit:cover;object-position:top center;transition:transform .35s}
+.aiw-card:hover .aiw-thumb img{transform:scale(1.03)}
+.aiw-rank{position:absolute;top:10px;left:10px;padding:4px 10px;border-radius:999px;background:var(--green-deep);color:#fff;font-size:.74rem;font-weight:700;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.aiw-card-body{display:flex;flex:1;flex-direction:column;gap:8px;padding:14px 16px 16px}
+.aiw-tags{display:flex;flex-wrap:wrap;gap:6px}
+.aiw-tag{padding:2px 9px;border-radius:999px;background:var(--mint);color:var(--green-deep);font-size:.74rem;font-weight:700}
+.aiw-tag--topic{background:var(--paper-deep);color:var(--ink-soft);font-weight:500}
+.aiw-tag--net{background:transparent;border:1px solid #c4cbc3;color:var(--muted);font-weight:500}
+.aiw-tag--review{background:#fbe9e4;color:#9b4a35;font-weight:500}
+.aiw-card-title{margin:0;font-size:1.02rem;line-height:1.45}
+.aiw-card-summary{display:-webkit-box;margin:0;overflow:hidden;color:var(--ink-soft);font-size:.86rem;line-height:1.62;-webkit-box-orient:vertical;-webkit-line-clamp:3}
+.aiw-card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:6px}
+.aiw-play{display:inline-flex;align-items:center;gap:6px;padding:8px 15px;border:1.5px solid var(--green-deep);border-radius:999px;background:var(--green-deep);color:#fff;font-size:.86rem;font-weight:700;text-decoration:none;white-space:nowrap}
+.aiw-play:hover{background:var(--green)}
+.aiw-newtab{color:var(--muted);font-size:.72rem}
+
+/* AI 協作修正標章（星芒） */
+.aiw-ai-badge{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border:1px solid #e3b48c;border-radius:12px;background:#fff5ea}
+.aiw-ai-badge svg{flex:none;width:18px;height:18px;margin-top:1px;color:var(--orange)}
+.aiw-ai-badge b{display:block;color:#8a4b1f;font-size:.74rem;line-height:1.35;letter-spacing:.01em}
+.aiw-ai-badge small{display:block;color:#a0673b;font-size:.7rem}
+.aiw-thumb .aiw-ai-spark{position:absolute;top:10px;right:10px;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#fff5ea;border:1px solid #e3b48c;color:var(--orange)}
+.aiw-thumb .aiw-ai-spark svg{width:18px;height:18px}
+
+.aiw-empty{padding:34px;border:1.5px dashed #b9c2b8;border-radius:18px;color:var(--ink-soft);text-align:center}
+.aiw-empty button{margin-top:10px;padding:7px 16px;border:1.5px solid #566158;border-radius:999px;background:var(--white);cursor:pointer}
+.aiw-note{margin-top:30px;padding:16px 18px;border-left:5px solid var(--green-bright);border-radius:0 14px 14px 0;background:#edf4e9;color:#4f5e54;font-size:.86rem;line-height:1.7}
+.aiw-note p{margin:0}
+.aiw-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- 投影模式：放大字級、加大卡片、提高對比 ---------- */
+.aiw-projector .page-wrap{width:min(1600px,100%)}
+.aiw-projector .aiw-grid{grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:24px}
+.aiw-projector .aiw-card-title{font-size:1.28rem}
+.aiw-projector .aiw-card-summary{font-size:1.02rem;color:#3c4840}
+.aiw-projector .aiw-tag{font-size:.86rem}
+.aiw-projector .aiw-play{padding:11px 20px;font-size:1rem}
+.aiw-projector .aiw-card,.aiw-projector .aiw-thumb,.aiw-projector .aiw-entry{border-width:2px;border-color:#303a34}
+.aiw-projector .aiw-section-head h2{font-size:2rem}
+.aiw-projector .aiw-featured-grid .aiw-card:first-child .aiw-card-title{font-size:1.55rem}
+
+/* ---------- 響應式 ---------- */
+@media (max-width:1180px){.aiw-featured-grid{grid-template-columns:1fr 1fr}.aiw-featured-grid .aiw-card:first-child{grid-column:span 2;grid-row:auto}.aiw-featured-compact{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:820px){.aiw-entry-grid{grid-template-columns:1fr}.aiw-tool{margin-left:0}}
+@media (max-width:620px){
+  .aiw-featured-grid,.aiw-featured-compact{grid-template-columns:1fr}
+  .aiw-featured-grid .aiw-card:first-child{grid-column:auto}
+  .aiw-grid{grid-template-columns:1fr}
+  .aiw-search{max-width:none;flex-basis:100%}
+  .aiw-segment{width:100%}.aiw-segment button{flex:1;padding:8px 6px}
+  .aiw-chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+  .aiw-chip{flex:none}
+  .aiw-section-head h2{font-size:1.3rem}
+}
+@media (prefers-reduced-motion:reduce){.aiw-card,.aiw-entry,.aiw-thumb img{transition:none}.aiw-card:hover,.aiw-entry:hover{transform:none}.aiw-card:hover .aiw-thumb img{transform:none}}
+@media print{.aiw-controls{display:none}}

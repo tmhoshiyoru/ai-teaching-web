@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>網路查證｜引用與圖片授權互動學習單</title>
+    <style>
+        /* === 基礎與變數設定 === */
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-main: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #16a34a;
+            --warning: #d97706;
+            --danger: #dc2626;
+            --radius: 12px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 16px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            color: white;
+            padding: 24px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+
+        /* === 操作說明區塊 === */
+        .instruction-box {
+            background-color: #eff6ff;
+            border-left: 4px solid var(--primary);
+            padding: 16px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+
+        .instruction-box h2 {
+            font-size: 1.1rem;
+            color: var(--primary);
+            margin-bottom: 6px;
+        }
+
+        /* === 主要工作區：桌面左操作右呈現、手機上下排列 === */
+        .workspace {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 850px) {
+            .workspace {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .panel-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* 表單控制 */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        input[type="text"], select {
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background-color: #e2e8f0;
+            color: var(--text-main);
+        }
+
+        .btn-secondary:hover {
+            background-color: #cbd5e1;
+        }
+
+        /* 即時預覽卡片區塊 */
+        .preview-card {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            background: #ffffff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .preview-image-placeholder {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #e0f2fe, #bae6fd);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #0369a1;
+            padding: 16px;
+            text-align: center;
+            position: relative;
+        }
+
+        .preview-image-placeholder svg {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 8px;
+        }
+
+        .preview-meta {
+            padding: 16px;
+            background: #f8fafc;
+            border-top: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+
+        .preview-citation {
+            font-family: monospace;
+            background: #0f172a;
+            color: #38bdf8;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            word-break: break-all;
+            margin-top: 8px;
+        }
+
+        /* 授權標籤解析 */
+        .license-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .tag {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .tag-cc { background: #e0e7ff; color: #3730a3; }
+        .tag-by { background: #dcfce7; color: #166534; }
+        .tag-nc { background: #fef3c7; color: #92400e; }
+        .tag-nd { background: #ffe4e6; color: #9f1239; }
+        .tag-sa { background: #f3e8ff; color: #6b21a8; }
+        .tag-copyright { background: #fee2e2; color: #991b1b; }
+
+        /* 原理解釋與測驗區 */
+        .section-box {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 24px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .section-box h2 {
+            font-size: 1.3rem;
+            margin-bottom: 12px;
+            color: var(--primary);
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 6px;
+        }
+
+        .concept-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+            margin-top: 12px;
+        }
+
+        .concept-item {
+            background: #f1f5f9;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .concept-item h3 {
+            font-size: 1rem;
+            margin-bottom: 4px;
+            color: #0f172a;
+        }
+
+        /* 測驗區塊 styling */
+        .quiz-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .quiz-option:hover {
+            background-color: #f8fafc;
+        }
+
+        .quiz-option input[type="radio"] {
+            margin-top: 4px;
+        }
+
+        .feedback-box {
+            margin-top: 16px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            display: none;
+        }
+
+        .feedback-box.correct {
+            display: block;
+            background-color: #dcfce7;
+            border: 1px solid #86efac;
+            color: #14532d;
+        }
+
+        .feedback-box.incorrect {
+            display: block;
+            background-color: #fee2e2;
+            border: 1px solid #fca5a5;
+            color: #7f1d1d;
+        }
+
+        .error-msg {
+            color: var(--danger);
+            font-size: 0.8rem;
+            display: none;
+            margin-top: 2px;
+        }
+
+        .error-active input {
+            border-color: var(--danger);
+        }
+
+        .error-active .error-msg {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- 標題區 -->
+    <header>
+        <h1>網路查證｜引用與圖片授權學習單</h1>
+        <p>理解「網路找到 ≠ 免費任意使用」，學會正確標示來源與判讀創用 CC 授權條件。</p>
+    </header>
+
+    <!-- 操作說明 -->
+    <div class="instruction-box">
+        <h2>💡 操作說明</h2>
+        <p>1. 在左側輸入網路圖片/資料的相關資訊，並切換不同的「授權條款」。</p>
+        <p>2. 觀察右側即時產生的「圖卡預覽」與「標準引用格式（TASL原則：Title, Author, Source, License）」。</p>
+        <p>3. 閱讀下方的核心概念說明，並完成實戰測驗，驗證您的著作權觀念！</p>
+    </div>
+
+    <!-- 主要操作區 -->
+    <div class="workspace">
+        <!-- 左側：設定面板 -->
+        <div class="panel">
+            <div class="panel-title">
+                <span>1. 來源與授權設定</span>
+            </div>
+
+            <div class="form-group" id="group-title">
+                <label for="input-title">作品名稱 / 標題 <span style="color:red">*</span></label>
+                <input type="text" id="input-title" value="玉山日出景觀" placeholder="請輸入作品名稱">
+                <span class="error-msg">請輸入作品名稱</span>
+            </div>
+
+            <div class="form-group" id="group-author">
+                <label for="input-author">創作者 / 作者 <span style="color:red">*</span></label>
+                <input type="text" id="input-author" value="張小明" placeholder="請輸入作者或攝影者">
+                <span class="error-msg">請輸入作者名稱</span>
+            </div>
+
+            <div class="form-group" id="group-url">
+                <label for="input-url">來源網址 (URL) <span style="color:red">*</span></label>
+                <input type="text" id="input-url" value="https://example.com/photo123" placeholder="https://...">
+                <span class="error-msg">請輸入有效網址 (需包含 http:// 或 https://)</span>
+            </div>
+
+            <div class="form-group">
+                <label for="select-license">創用 CC / 授權條款</label>
+                <select id="select-license">
+                    <option value="CC-BY">CC BY (姓名標示)</option>
+                    <option value="CC-BY-NC">CC BY-NC (姓名標示-非商業性)</option>
+                    <option value="CC-BY-NC-ND">CC BY-NC-ND (姓名標示-非商業性-禁止改作)</option>
+                    <option value="CC-BY-SA">CC BY-SA (姓名標示-相同方式分享)</option>
+                    <option value="CC0">CC0 (公有領域 / 放棄著作權)</option>
+                    <option value="COPYRIGHT">保留所有權利 (All Rights Reserved / 需取得授權)</option>
+                </select>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn-primary" id="btn-generate">產生引用格式</button>
+                <button class="btn-secondary" id="btn-reset">重設欄位</button>
+            </div>
+        </div>
+
+        <!-- 右側：即時預覽區 -->
+        <div class="panel">
+            <div class="panel-title">
+                <span>2. 即時圖卡與引用格式</span>
+            </div>
+
+            <div class="preview-card">
+                <div class="preview-image-placeholder">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                        <circle cx="8.5" cy="8.5" r="1.5"/>
+                        <polyline points="21 15 16 10 5 21"/>
+                    </svg>
+                    <div id="preview-img-title" style="font-weight:bold; font-size:1.1rem;">玉山日出景觀</div>
+                    <div style="font-size: 0.8rem; opacity: 0.8;">(模擬引用圖片)</div>
+                </div>
+                <div class="preview-meta">
+                    <div><strong>作者：</strong><span id="preview-author">張小明</span></div>
+                    <div><strong>來源：</strong><span id="preview-source" style="word-break: break-all;">https://example.com/photo123</span></div>
+                    <div style="margin-top: 6px;">
+                        <strong>授權狀態：</strong>
+                        <div class="license-tags" id="preview-tags">
+                            <!-- 授權標籤將動態渲染 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <label style="margin-bottom: 4px; display:block;">文字引用標準格式 (TASL 原則)：</label>
+                <div class="preview-citation" id="preview-text-citation">
+                    "玉山日出景觀" by 張小明 is licensed under CC BY 4.0 / Source: https://example.com/photo123
+                </div>
+            </div>
+
+            <div style="background: #fffbe0; border-left: 3px solid #d97706; padding: 10px; font-size: 0.85rem; border-radius: 4px;">
+                <strong>💡 使用權利提醒：</strong>
+                <span id="license-explanation">您可以自由分享與改作，但必須標示原作者姓名。</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 原理解釋區塊 -->
+    <div class="section-box">
+        <h2>📖 著作權與創用 CC 核心概念</h2>
+        <p>在網路上找到圖片、文章或影片，並不代表可以任意下載並用於報告或公開發表。了解以下四個基本元素：</p>
+        
+        <div class="concept-grid">
+            <div class="concept-item">
+                <h3>👤 BY (姓名標示)</h3>
+                <p>使用時必須標示原作者姓名或名稱。</p>
+            </div>
+            <div class="concept-item">
+                <h3>💰 NC (非商業性)</h3>
+                <p>不能用於商業盈利目的（如銷售、廣告宣傳）。</p>
+            </div>
+            <div class="concept-item">
+                <h3>✂️ ND (禁止改作)</h3>
+                <p>必須原樣使用，不能剪輯、濾鏡改色或重繪。</p>
+            </div>
+            <div class="concept-item">
+                <h3>🔄 SA (相同方式分享)</h3>
+                <p>若改作此作品，衍生作品必須採用相同的授權條款釋出。</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 隨堂練習一題 -->
+    <div class="section-box">
+        <h2>✏️ 觀念挑戰測驗</h2>
+        <p style="margin-bottom: 12px;"><strong>情境題：</strong>小華正在製作一份學校報告，他在網路上找到一張標示為 <strong>「CC BY-NC-ND」</strong> 的風景照片，以下哪一種使用方式是<strong>完全合規</strong>的？</p>
+
+        <form id="quiz-form">
+            <label class="quiz-option">
+                <input type="radio" name="quiz" value="A">
+                <div>A. 將照片裁切並加上濾鏡，當作自己的宣傳海報背景（不標示作者）。</div>
+            </label>
+            <label class="quiz-option">
+                <input type="radio" name="quiz" value="B">
+                <div>B. 將照片原封不動放進學校非營利的報告簡報中，並清楚標示作者與來源。</div>
+            </label>
+            <label class="quiz-option">
+                <input type="radio" name="quiz" value="C">
+                <div>C. 把照片印成明信片在校慶園遊會販售補貼班費，並註明作者。</div>
+            </label>
+            <label class="quiz-option">
+                <input type="radio" name="quiz" value="D">
+                <div>D. 只要是網路上搜尋到的圖片，無須標示任何資訊即可自由使用。</div>
+            </label>
+
+            <button type="button" class="btn-primary" id="btn-submit-quiz" style="margin-top: 8px;">對答案</button>
+        </form>
+
+        <div id="quiz-feedback" class="feedback-box"></div>
+    </div>
+</div>
+
+<script>
+    // === 邏輯控制與資料定義 ===
+
+    // 授權條款詳細解析資料
+    const LICENSE_DATA = {
+        'CC-BY': {
+            name: 'CC BY 4.0',
+            tags: [
+                { text: 'CC', class: 'tag-cc' },
+                { text: 'BY 姓名標示', class: 'tag-by' }
+            ],
+            explanation: '【可商業用途、可改作】您可以在任何媒體重製、分享及改作，但必須給予原作者適當的表彰（標示姓名/來源）。'
+        },
+        'CC-BY-NC': {
+            name: 'CC BY-NC 4.0',
+            tags: [
+                { text: 'CC', class: 'tag-cc' },
+                { text: 'BY 姓名標示', class: 'tag-by' },
+                { text: 'NC 非商業性', class: 'tag-nc' }
+            ],
+            explanation: '【不可商業用途、可改作】您可以重製及改作此作品，但不能用於商業營利目的，且必須標示原作者。'
+        },
+        'CC-BY-NC-ND': {
+            name: 'CC BY-NC-ND 4.0',
+            tags: [
+                { text: 'CC', class: 'tag-cc' },
+                { text: 'BY 姓名標示', class: 'tag-by' },
+                { text: 'NC 非商業性', class: 'tag-nc' },
+                { text: 'ND 禁止改作', class: 'tag-nd' }
+            ],
+            explanation: '【限制最嚴格】您可以下載並分享作品，但不可進行任何修改（改作），也不可用於商業用途，且必須標示原作者。'
+        },
+        'CC-BY-SA': {
+            name: 'CC BY-SA 4.0',
+            tags: [
+                { text: 'CC', class: 'tag-cc' },
+                { text: 'BY 姓名標示', class: 'tag-by' },
+                { text: 'SA 相同方式分享', class: 'tag-sa' }
+            ],
+            explanation: '【可商業用途、維護開源環境】您可以改作此作品，但修改後的衍生作品必須採用相同的 CC BY-SA 條款公開釋出。'
+        },
+        'CC0': {
+            name: 'CC0 (Public Domain)',
+            tags: [
+                { text: 'CC0 公有領域', class: 'tag-cc' }
+            ],
+            explanation: '【完全自由使用】創作者已放棄著作權，您可以自由使用、修改、商業化，無須強制標示出處（但標示仍是良好的學術習慣）。'
+        },
+        'COPYRIGHT': {
+            name: '保留所有權利 (All Rights Reserved)',
+            tags: [
+                { text: '© 版權所有', class: 'tag-copyright' }
+            ],
+            explanation: '【未獲授權不可使用】未經創作者書面授權同意，不可隨意公開下載、修改或刊登，除非符合合理使用範疇。'
+        }
+    };
+
+    // DOM 元素擷取
+    const inputTitle = document.getElementById('input-title');
+    const inputAuthor = document.getElementById('input-author');
+    const inputUrl = document.getElementById('input-url');
+    const selectLicense = document.getElementById('select-license');
+    
+    const previewImgTitle = document.getElementById('preview-img-title');
+    const previewAuthor = document.getElementById('preview-author');
+    const previewSource = document.getElementById('preview-source');
+    const previewTags = document.getElementById('preview-tags');
+    const previewTextCitation = document.getElementById('preview-text-citation');
+    const licenseExplanation = document.getElementById('license-explanation');
+
+    const btnGenerate = document.getElementById('btn-generate');
+    const btnReset = document.getElementById('btn-reset');
+    const btnSubmitQuiz = document.getElementById('btn-submit-quiz');
+    const quizFeedback = document.getElementById('quiz-feedback');
+
+    // === 驗證函式 ===
+    function validateInputs() {
+        let isValid = true;
+
+        // 標題檢查
+        if (!inputTitle.value.trim()) {
+            document.getElementById('group-title').classList.add('error-active');
+            isValid = false;
+        } else {
+            document.getElementById('group-title').classList.remove('error-active');
+        }
+
+        // 作者檢查
+        if (!inputAuthor.value.trim()) {
+            document.getElementById('group-author').classList.add('error-active');
+            isValid = false;
+        } else {
+            document.getElementById('group-author').classList.remove('error-active');
+        }
+
+        // 網址檢查 (簡單 URL 格式檢查)
+        const urlValue = inputUrl.value.trim();
+        const urlPattern = /^(https?:\/\/)/i;
+        if (!urlValue || !urlPattern.test(urlValue)) {
+            document.getElementById('group-url').classList.add('error-active');
+            isValid = false;
+        } else {
+            document.getElementById('group-url').classList.remove('error-active');
+        }
+
+        return isValid;
+    }
+
+    // === 更新預覽函式 ===
+    function updatePreview() {
+        if (!validateInputs()) return;
+
+        const title = inputTitle.value.trim();
+        const author = inputAuthor.value.trim();
+        const url = inputUrl.value.trim();
+        const licenseKey = selectLicense.value;
+        const licenseInfo = LICENSE_DATA[licenseKey];
+
+        // 1. 更新卡片資訊
+        previewImgTitle.textContent = title;
+        previewAuthor.textContent = author;
+        previewSource.textContent = url;
+
+        // 2. 更新標籤
+        previewTags.innerHTML = '';
+        licenseInfo.tags.forEach(t => {
+            const span = document.createElement('span');
+            span.className = `tag ${t.class}`;
+            span.textContent = t.text;
+            previewTags.appendChild(span);
+        });
+
+        // 3. 更新文字引用格式 (TASL 格式)
+        if (licenseKey === 'COPYRIGHT') {
+            previewTextCitation.textContent = `"${title}" by ${author}. Source: ${url}. (Used with permission / 版權所有，引用需獲得授權)`;
+        } else if (licenseKey === 'CC0') {
+            previewTextCitation.textContent = `"${title}" by ${author} is in the Public Domain (CC0). Source: ${url}`;
+        } else {
+            previewTextCitation.textContent = `"${title}" by ${author} is licensed under ${licenseInfo.name} / Source: ${url}`;
+        }
+
+        // 4. 更新解說文字
+        licenseExplanation.textContent = licenseInfo.explanation;
+    }
+
+    // === 重設函式 ===
+    function resetForm() {
+        inputTitle.value = '玉山日出景觀';
+        inputAuthor.value = '張小明';
+        inputUrl.value = 'https://example.com/photo123';
+        selectLicense.value = 'CC-BY';
+
+        document.getElementById('group-title').classList.remove('error-active');
+        document.getElementById('group-author').classList.remove('error-active');
+        document.getElementById('group-url').classList.remove('error-active');
+
+        updatePreview();
+    }
+
+    // === 測驗判斷函式 ===
+    function checkQuiz() {
+        const selected = document.querySelector('input[name="quiz"]:checked');
+        
+        if (!selected) {
+            quizFeedback.className = 'feedback-box incorrect';
+            quizFeedback.innerHTML = '<strong>提示：</strong> 請先選擇一個選項再進行對答案喔！';
+            return;
+        }
+
+        if (selected.value === 'B') {
+            quizFeedback.className = 'feedback-box correct';
+            quizFeedback.innerHTML = '<strong>🎉 完全正確！</strong><br>' +
+                '解析：CC BY-NC-ND 允許在「非商業性 (NC)」且「不改作 (ND)」的情況下自由使用，學校作業屬於非商業用途，且原圖呈現並標示作者來源，完全符合該授權條款！';
+        } else {
+            quizFeedback.className = 'feedback-box incorrect';
+            let reason = '';
+            if (selected.value === 'A') reason = '選項 A 違反了「ND (禁止改作)」與「BY (姓名標示)」的要求。';
+            if (selected.value === 'C') reason = '選項 C 販售明信片屬於商業行為，違反了「NC (非商業性)」的要求。';
+            if (selected.value === 'D') reason = '選項 D 觀念錯誤！網路上的作品原則上受著作權保護，未獲授權或未遵守條款不可隨意使用。';
+            
+            quizFeedback.innerHTML = `<strong>❌ 再想想看！</strong><br>${reason}`;
+        }
+    }
+
+    // === 事件監聽 ===
+    btnGenerate.addEventListener('click', updatePreview);
+    btnReset.addEventListener('click', resetForm);
+    btnSubmitQuiz.addEventListener('click', checkQuiz);
+
+    // 監聽輸入框變更，提供即時互動回應
+    inputTitle.addEventListener('input', () => { if(validateInputs()) updatePreview(); });
+    inputAuthor.addEventListener('input', () => { if(validateInputs()) updatePreview(); });
+    inputUrl.addEventListener('input', () => { if(validateInputs()) updatePreview(); });
+    selectLicense.addEventListener('change', updatePreview);
+
+    // 初始化頁面預覽
+    window.onload = function() {
+        updatePreview();
+    };
+</script>
+
+</body>
+</html>

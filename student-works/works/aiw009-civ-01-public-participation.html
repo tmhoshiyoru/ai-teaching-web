@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高中公民與社會：民主社會的公共參與</title>
+    <style>
+        /* CSS Reset & Variable Definitions */
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: #eff6ff;
+            --secondary: #0d9488;
+            --bg-main: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --border: #cbd5e1;
+            --success: #16a34a;
+            --warning: #d97706;
+            --danger: #dc2626;
+            --radius: 10px;
+            --shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -2px rgba(0,0,0,0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 1rem;
+        }
+
+        header {
+            max-width: 1200px;
+            margin: 0 auto 1.5rem auto;
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            color: white;
+            padding: 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        header h1 {
+            font-size: 1.6rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        header p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        /* Instructions Banner */
+        .instruction-box {
+            background-color: #f0f9ff;
+            border-left: 4px solid var(--primary);
+            padding: 0.85rem 1rem;
+            margin-bottom: 1.5rem;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            color: #1e40af;
+        }
+
+        .instruction-box strong {
+            color: #1e3a8a;
+        }
+
+        /* Main Container Layout */
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 850px) {
+            .interactive-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 1.5rem;
+                align-items: start;
+            }
+        }
+
+        /* Card Styles */
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.25rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
+        }
+
+        .card h2 {
+            font-size: 1.25rem;
+            color: var(--primary-dark);
+            border-bottom: 2px solid var(--primary-light);
+            padding-bottom: 0.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .form-group label .required {
+            color: var(--danger);
+            margin-left: 2px;
+        }
+
+        .form-group select, 
+        .form-group input[type="text"], 
+        .form-group textarea {
+            width: 100%;
+            padding: 0.6rem 0.8rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-group select:focus, 
+        .form-group input[type="text"]:focus, 
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        .error-msg {
+            color: var(--danger);
+            font-size: 0.8rem;
+            margin-top: 0.3rem;
+            display: none;
+        }
+
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            padding: 0.6rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .radio-option:hover {
+            background-color: var(--primary-light);
+        }
+
+        .radio-option input[type="radio"] {
+            margin-top: 0.2rem;
+        }
+
+        .radio-info {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            display: block;
+        }
+
+        /* Buttons */
+        .btn-group {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .btn {
+            padding: 0.65rem 1.25rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            flex: 2;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-reset {
+            background-color: #e2e8f0;
+            color: var(--text-main);
+            flex: 1;
+        }
+
+        .btn-reset:hover {
+            background-color: #cbd5e1;
+        }
+
+        /* Dashboard Results */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .metric-card {
+            background-color: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.75rem;
+            text-align: center;
+        }
+
+        .metric-title {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+            font-weight: 600;
+        }
+
+        .metric-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .progress-bar-bg {
+            height: 8px;
+            background-color: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 0.4rem;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background-color: var(--primary);
+            transition: width 0.5s ease;
+        }
+
+        .log-container {
+            background-color: #0f172a;
+            color: #f1f5f9;
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            height: 220px;
+            overflow-y: auto;
+            border: 1px solid #334155;
+        }
+
+        .log-entry {
+            margin-bottom: 0.6rem;
+            border-bottom: 1px solid #1e293b;
+            padding-bottom: 0.4rem;
+        }
+
+        .log-entry strong {
+            color: #38bdf8;
+        }
+
+        .log-entry.warning {
+            color: #fbbf24;
+        }
+
+        .log-entry.success {
+            color: #4ade80;
+        }
+
+        .log-entry.danger {
+            color: #f87171;
+        }
+
+        /* Theory Section */
+        .theory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .theory-item {
+            background-color: #f8fafc;
+            border-left: 3px solid var(--secondary);
+            padding: 0.85rem;
+            border-radius: 0 6px 6px 0;
+        }
+
+        .theory-item h3 {
+            font-size: 1rem;
+            color: var(--secondary);
+            margin-bottom: 0.3rem;
+        }
+
+        .theory-item p {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+        }
+
+        /* Quiz Section */
+        .quiz-option {
+            background-color: #f8fafc;
+            border: 1px solid var(--border);
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .quiz-option:hover {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+        }
+
+        .quiz-option.selected {
+            border-color: var(--primary);
+            background-color: var(--primary-light);
+            font-weight: 600;
+        }
+
+        .quiz-feedback {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .quiz-feedback.correct {
+            background-color: #dcfce7;
+            border: 1px solid #86efac;
+            color: #14532d;
+        }
+
+        .quiz-feedback.incorrect {
+            background-color: #fee2e2;
+            border: 1px solid #fca5a5;
+            color: #7f1d1d;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🏛️ 公民與社會：民主社會的公共參與</h1>
+        <p>單元學習：透過「校園公共議題模擬」探索公民參與管道、意見表達方式對公共決策與共識形成的影響。</p>
+    </header>
+
+    <div class="main-container">
+        <!-- 說明橫幅 -->
+        <div class="instruction-box">
+            <strong>📌 操作指引：</strong> 請在左側設定校園議題提案、選擇參與溝通管道與表達風格，並輸入具體的建議主張。點擊「發起公共參與模擬」後，觀察右側控制台的指標變化與決策分析。
+        </div>
+
+        <!-- 互動區域：左側設定 + 右側結果 -->
+        <div class="interactive-grid">
+            
+            <!-- 左側：操作設定面板 -->
+            <div class="card">
+                <h2><span>⚙️ 議題參與設定</span></h2>
+                <form id="participationForm" onsubmit="return false;">
+                    
+                    <!-- 1. 選擇議題提案 -->
+                    <div class="form-group">
+                        <label for="topicSelect">1. 選擇校園公共議題 <span class="required">*</span></label>
+                        <select id="topicSelect" onchange="validateField('topicSelect')">
+                            <option value="">-- 請選擇議題 --</option>
+                            <option value="trash">議題 A：落實校園垃圾分類與循環環保杯政策</option>
+                            <option value="library">議題 B：段考前延長圖書館夜間開放時間</option>
+                            <option value="lunch">議題 C：開放校外外送與午餐菜色民主化改選</option>
+                        </select>
+                        <div class="error-msg" id="topicSelectErr">請選擇一個校園議題</div>
+                    </div>
+
+                    <!-- 2. 選擇參與管道 -->
+                    <div class="form-group">
+                        <label>2. 選擇公共參與管道 <span class="required">*</span></label>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="channel" value="hearing" onclick="validateField('channel')">
+                                <div>
+                                    <strong>學生會公聽會 / 審議座談</strong>
+                                    <span class="radio-info">包含學生代表、教師與校方，開放現場質詢與雙向對話。</span>
+                                </div>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="channel" value="petition" onclick="validateField('channel')">
+                                <div>
+                                    <strong>校園網路平台開放連署</strong>
+                                    <span class="radio-info">於校園論壇發起公開提案連署，門檻達成後提交行政會議。</span>
+                                </div>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="channel" value="private_group" onclick="validateField('channel')">
+                                <div>
+                                    <strong>同儕私下群組討論 / 班級同溫層聚會</strong>
+                                    <span class="radio-info">僅在私下同質性高的社群討論，未與相反意見者交流。</span>
+                                </div>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="channel" value="protest" onclick="validateField('channel')">
+                                <div>
+                                    <strong>突襲式包圍校長室 / 激進抗議行動</strong>
+                                    <span class="radio-info">跳過既有對話體制，採取對立性高的抗爭訴求。</span>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="error-msg" id="channelErr">請選擇一個參與管道</div>
+                    </div>
+
+                    <!-- 3. 選擇表達風格 -->
+                    <div class="form-group">
+                        <label for="styleSelect">3. 選擇意見表達風格 <span class="required">*</span></label>
+                        <select id="styleSelect" onchange="validateField('styleSelect')">
+                            <option value="">-- 請選擇表達風格 --</option>
+                            <option value="reasoned">理性論述：引述數據、提出可行替換方案與成本分析</option>
+                            <option value="emotional">訴諸情感：強烈表達個人不滿與權益受損感受</option>
+                            <option value="aggressive">對立攻擊：指責他方立場，使用人身攻擊或貼標籤語言</option>
+                        </select>
+                        <div class="error-msg" id="styleSelectErr">請選擇意見表達風格</div>
+                    </div>
+
+                    <!-- 4. 提案建議內容 -->
+                    <div class="form-group">
+                        <label for="proposalText">4. 填寫論述摘要 / 具體訴求 <span class="required">*</span></label>
+                        <textarea id="proposalText" rows="3" placeholder="例如：建議採用分階段試辦，並由學生會與學務處成立共同管理小組..." oninput="validateField('proposalText')"></textarea>
+                        <div class="error-msg" id="proposalTextErr">請輸入具體訴求（至少 5 個字）</div>
+                    </div>
+
+                    <!-- 按鈕組 -->
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-primary" onclick="runSimulation()">🚀 發起公共參與模擬</button>
+                        <button type="button" class="btn btn-reset" onclick="resetForm()">🔄 重設</button>
+                    </div>
+
+                </form>
+            </div>
+
+            <!-- 右側：即時模擬結果與指標 -->
+            <div class="card">
+                <h2><span>📊 參與效果即時儀表板</span></h2>
+                
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-title">包容與廣泛度</div>
+                        <div class="metric-value" id="valInclusiveness">0%</div>
+                        <div class="progress-bar-bg"><div class="progress-bar-fill" id="barInclusiveness"></div></div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-title">審議理性度</div>
+                        <div class="metric-value" id="valRationality">0%</div>
+                        <div class="progress-bar-bg"><div class="progress-bar-fill" id="barRationality"></div></div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-title">公共共識度</div>
+                        <div class="metric-value" id="valConsensus">0%</div>
+                        <div class="progress-bar-bg"><div class="progress-bar-fill" id="barConsensus"></div></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>📝 民主參與過程與決策評估日誌：</label>
+                    <div class="log-container" id="logBox">
+                        <div class="log-entry">[系統提示] 尚未執行模擬。請完成左側設定並點擊「發起公共參與模擬」。</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 下方：課本核心觀念與理論解釋 -->
+        <div class="card">
+            <h2><span>📚 課本知識解析：民主社會的公共參與</span></h2>
+            <div class="theory-grid">
+                <div class="theory-item">
+                    <h3>1. 審議民主 (Deliberative Democracy)</h3>
+                    <p>強調公民參與不應僅止於「投票表決」，更重視在決策前進行知情的討論、理性對話與相互傾聽，使政策能顧及多元利害關係人的正當權益。</p>
+                </div>
+                <div class="theory-item">
+                    <h3>2. 公共參與的包容性與廣泛性</h3>
+                    <p>多元社會中，公共決策必須盡可能吸納不同立場（如學生、校方、教職員）的聲音。若缺乏包容性，容易形成少數決策或同溫層效應。</p>
+                </div>
+                <div class="theory-item">
+                    <h3>3. 理性溝通與公共利益</h3>
+                    <p>表達訴求時，採用基於事實、數據與可行性的「理性論述」，比單純的情感訴諸或對立攻擊，更能促進對話並提升議題的共識形成機率。</p>
+                </div>
+                <div class="theory-item">
+                    <h3>4. 參與管道的合法性與效益</h3>
+                    <p>體制內的公聽會與線上連署能建立公開對話機制；激進抗爭雖可快速引人注目，若缺乏實質論述，往往難以轉化為具體的制度政策。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 下方：課本知識檢測題 -->
+        <div class="card">
+            <h2><span>✏️ 觀念自我檢測</span></h2>
+            <p style="margin-bottom: 0.8rem; font-weight: 600;">題目：關於民主社會中的「公共參與」與「審議討論」，下列敘述何者最符合現代民主政治的精神？</p>
+            
+            <div class="quiz-option" onclick="selectQuizOption(0, this)">
+                <input type="radio" name="quiz" id="q0">
+                <label for="q0">A. 公共參與的目的在於發動人數優勢，完全壓制與自己不同的少數意見。</label>
+            </div>
+            <div class="quiz-option" onclick="selectQuizOption(1, this)">
+                <input type="radio" name="quiz" id="q1">
+                <label for="q1">B. 審議民主強調在決策前進行充分的資訊公開、理性對話與相互理解，以形成高品質的共識。</label>
+            </div>
+            <div class="quiz-option" onclick="selectQuizOption(2, this)">
+                <input type="radio" name="quiz" id="q2">
+                <label for="q2">C. 在網路社群同溫層內達到 100% 同意，即可代表全體公民的公共意志，無需與反對者溝通。</label>
+            </div>
+            <div class="quiz-option" onclick="selectQuizOption(3, this)">
+                <input type="radio" name="quiz" id="q3">
+                <label for="q3">D. 為了達到快速決策的目標，政策討論過程應盡量排除利害關係人的參與。</label>
+            </div>
+
+            <div class="btn-group" style="margin-top: 1rem;">
+                <button type="button" class="btn btn-primary" style="flex: none; width: auto;" onclick="checkQuiz()">送出作答</button>
+            </div>
+
+            <div class="quiz-feedback" id="quizFeedback"></div>
+        </div>
+
+    </div>
+
+    <script>
+        // JS State and Logic
+
+        let selectedQuizIndex = null;
+
+        // 欄位即時驗證
+        function validateField(fieldId) {
+            if (fieldId === 'topicSelect') {
+                const val = document.getElementById('topicSelect').value;
+                document.getElementById('topicSelectErr').style.display = val ? 'none' : 'block';
+            } else if (fieldId === 'channel') {
+                const channel = document.querySelector('input[name="channel"]:checked');
+                document.getElementById('channelErr').style.display = channel ? 'none' : 'block';
+            } else if (fieldId === 'styleSelect') {
+                const val = document.getElementById('styleSelect').value;
+                document.getElementById('styleSelectErr').style.display = val ? 'none' : 'block';
+            } else if (fieldId === 'proposalText') {
+                const val = document.getElementById('proposalText').value.trim();
+                document.getElementById('proposalTextErr').style.display = (val.length >= 5) ? 'none' : 'block';
+            }
+        }
+
+        // 完整輸入檢查
+        function checkFormValidity() {
+            let isValid = true;
+
+            const topic = document.getElementById('topicSelect').value;
+            if (!topic) {
+                document.getElementById('topicSelectErr').style.display = 'block';
+                isValid = false;
+            }
+
+            const channel = document.querySelector('input[name="channel"]:checked');
+            if (!channel) {
+                document.getElementById('channelErr').style.display = 'block';
+                isValid = false;
+            }
+
+            const style = document.getElementById('styleSelect').value;
+            if (!style) {
+                document.getElementById('styleSelectErr').style.display = 'block';
+                isValid = false;
+            }
+
+            const text = document.getElementById('proposalText').value.trim();
+            if (text.length < 5) {
+                document.getElementById('proposalTextErr').style.display = 'block';
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+        // 執行模擬計算
+        function runSimulation() {
+            if (!checkFormValidity()) {
+                return;
+            }
+
+            const topicVal = document.getElementById('topicSelect').value;
+            const topicText = document.getElementById('topicSelect').options[document.getElementById('topicSelect').selectedIndex].text;
+            const channelVal = document.querySelector('input[name="channel"]:checked').value;
+            const styleVal = document.getElementById('styleSelect').value;
+            const proposalText = document.getElementById('proposalText').value.trim();
+
+            // 算分邏輯 (滿分 100)
+            let inclusiveness = 0; // 包容廣泛度
+            let rationality = 0;   // 審議理性度
+            let consensus = 0;     // 公共共識度
+
+            // 管道配分
+            if (channelVal === 'hearing') {
+                inclusiveness += 85;
+                rationality += 70;
+            } else if (channelVal === 'petition') {
+                inclusiveness += 90;
+                rationality += 60;
+            } else if (channelVal === 'private_group') {
+                inclusiveness += 20; // 同溫層，包容度極低
+                rationality += 40;
+            } else if (channelVal === 'protest') {
+                inclusiveness += 45;
+                rationality += 30;
+            }
+
+            // 風格配分
+            if (styleVal === 'reasoned') {
+                rationality += 30;
+                inclusiveness += 10;
+            } else if (styleVal === 'emotional') {
+                rationality += 10;
+                inclusiveness += 5;
+            } else if (styleVal === 'aggressive') {
+                rationality -= 20;
+                inclusiveness -= 15;
+            }
+
+            // 邊界限制 0-100
+            inclusiveness = Math.min(100, Math.max(10, inclusiveness));
+            rationality = Math.min(100, Math.max(10, rationality));
+
+            // 共識度為包容度與理性度的綜合演算
+            consensus = Math.round((inclusiveness * 0.4) + (rationality * 0.6));
+            if (styleVal === 'aggressive') {
+                consensus = Math.max(10, consensus - 30); // 攻擊性風格大幅削弱共識
+            }
+
+            // 更新 UI 指標
+            updateDashboard(inclusiveness, rationality, consensus);
+
+            // 生成動態分析日誌
+            generateLog(topicText, channelVal, styleVal, proposalText, inclusiveness, rationality, consensus);
+        }
+
+        // UI 更新數字與進度條
+        function updateDashboard(inc, rat, con) {
+            document.getElementById('valInclusiveness').innerText = inc + '%';
+            document.getElementById('barInclusiveness').style.width = inc + '%';
+
+            document.getElementById('valRationality').innerText = rat + '%';
+            document.getElementById('barRationality').style.width = rat + '%';
+
+            document.getElementById('valConsensus').innerText = con + '%';
+            document.getElementById('barConsensus').style.width = con + '%';
+        }
+
+        // 日誌紀錄產生器
+        function generateLog(topic, channel, style, text, inc, rat, con) {
+            const logBox = document.getElementById('logBox');
+            let logHTML = '';
+
+            const timestamp = new Date().toLocaleTimeString();
+
+            logHTML += `<div class="log-entry"><strong>[${timestamp}] 開始模擬：</strong> ${topic}</div>`;
+            logHTML += `<div class="log-entry"><strong>[訴求內容]：</strong> "${escapeHtml(text)}"</div>`;
+
+            // 管道評價
+            if (channel === 'hearing') {
+                logHTML += `<div class="log-entry success">✔ [參與管道分析] 選擇「公聽會/審議座談」：有效納入多元關係人對話，奠定良好的包容性基礎。</div>`;
+            } else if (channel === 'petition') {
+                logHTML += `<div class="log-entry success">✔ [參與管道分析] 選擇「公開連署」：快速擴大公眾關注與參與門檻，議題擴散度高。</div>`;
+            } else if (channel === 'private_group') {
+                logHTML += `<div class="log-entry warning">⚠️ [參與管道分析] 選擇「私下同溫層討論」：封閉團體缺乏對立觀點溝通，易產生極化現象，包容度僅 ${inc}%。</div>`;
+            } else if (channel === 'protest') {
+                logHTML += `<div class="log-entry danger">⚡ [參與管道分析] 選擇「突襲抗議」：議題張力高但防禦心理強，難以直接進入實質政策條款討論。</div>`;
+            }
+
+            // 風格評價
+            if (style === 'reasoned') {
+                logHTML += `<div class="log-entry success">💡 [表達風格分析] 採用「理性論述」：提供具體可行方案，大幅提升審議理性度至 ${rat}%。</div>`;
+            } else if (style === 'emotional') {
+                logHTML += `<div class="log-entry warning">⚠️ [表達風格分析] 採用「訴諸情感」：成功引起共鳴，但因缺乏實質論據，對共識形成的推進有限。</div>`;
+            } else if (style === 'aggressive') {
+                logHTML += `<div class="log-entry danger">❌ [表達風格分析] 採用「對立攻擊」：引發情緒性反彈，嚴重破壞對話信任，導致共識度大幅下降至 ${con}%。</div>`;
+            }
+
+            // 總結結論
+            logHTML += `<div class="log-entry"><strong>[最終公民參與結果評估]：</strong><br>`;
+            if (con >= 75) {
+                logHTML += `<span style="color:#4ade80;">🌟 成功達成優質公共政策共識！提案具備高可行性與實質代表性，適合進入制度化修法/執行階段。</span>`;
+            } else if (con >= 50) {
+                logHTML += `<span style="color:#fbbf24;">⚖️ 形成初步共識，但仍有部分團體存有疑慮。建議持續進行二次審議或修正提案條文。</span>`;
+            } else {
+                logHTML += `<span style="color:#f87171;">💔 溝通無效或議題陷入僵局與極化對立。需重構參與機制並轉變表達方式。</span>`;
+            }
+            logHTML += `</div>`;
+
+            logBox.innerHTML = logHTML;
+            logBox.scrollTop = 0;
+        }
+
+        // HTML 轉義防護
+        function escapeHtml(str) {
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+
+        // 重設表單
+        function resetForm() {
+            document.getElementById('participationForm').reset();
+            
+            // 隱藏所有錯誤訊息
+            const errors = document.querySelectorAll('.error-msg');
+            errors.forEach(err => err.style.display = 'none');
+
+            // 歸零指標
+            updateDashboard(0, 0, 0);
+
+            // 重設日誌
+            document.getElementById('logBox').innerHTML = `<div class="log-entry">[系統提示] 已重設狀態。請重新填寫設定並點擊「發起公共參與模擬」。</div>`;
+        }
+
+        // 測驗題選項點擊
+        function selectQuizOption(index, el) {
+            selectedQuizIndex = index;
+            const options = document.querySelectorAll('.quiz-option');
+            options.forEach(opt => opt.classList.remove('selected'));
+            el.classList.add('selected');
+            const radio = el.querySelector('input[type="radio"]');
+            if (radio) radio.checked = true;
+        }
+
+        // 檢查測驗答案
+        function checkQuiz() {
+            const feedbackEl = document.getElementById('quizFeedback');
+            if (selectedQuizIndex === null) {
+                feedbackEl.className = 'quiz-feedback incorrect';
+                feedbackEl.style.display = 'block';
+                feedbackEl.innerHTML = '<strong>請先選擇一個選項再送出作答！</strong>';
+                return;
+            }
+
+            if (selectedQuizIndex === 1) { // 答案為 B
+                feedbackEl.className = 'quiz-feedback correct';
+                feedbackEl.style.display = 'block';
+                feedbackEl.innerHTML = `
+                    <strong>🎉 完全正確！</strong><br>
+                    <strong>解析：</strong> 審議民主的核心在於「知情討論」與「理性溝通」，強調公民在充分資訊下透過對話理解彼此立場，進而凝聚高品質的公共共識（選項 B）。<br>
+                    • 選項 A 誤將民主簡化為多數暴力；<br>
+                    • 選項 C 屬於封閉同溫層，缺乏廣泛性；<br>
+                    • 選項 D 違背了利害關係人參與的公民參與原則。
+                `;
+            } else {
+                feedbackEl.className = 'quiz-feedback incorrect';
+                feedbackEl.style.display = 'block';
+                feedbackEl.innerHTML = `
+                    <strong>❌ 答案不正確喔！再試一次。</strong><br>
+                    <strong>提示：</strong> 思考「審議民主」與傳統「多數決」或「同溫層對話」有何不同？民主參與的核心是追求理性對話與共識形成。
+                `;
+            }
+        }
+    </script>
+</body>
+</html>

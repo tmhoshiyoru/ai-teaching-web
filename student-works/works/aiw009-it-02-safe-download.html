@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>安全下載偵探｜資安闖關遊戲</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --panel-bg: #1e293b;
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #38bdf8;
+            --primary-hover: #0ea5e9;
+            --danger: #f43f5e;
+            --success: #10b981;
+            --border: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .game-wrapper {
+            width: 100%;
+            max-width: 900px;
+            background: var(--panel-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .game-header {
+            background: #090d16;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .game-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stats-group {
+            display: flex;
+            gap: 20px;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .stat-item span {
+            color: var(--primary);
+        }
+
+        /* 開始畫面設定 */
+        .start-screen {
+            padding: 40px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .start-screen h2 {
+            font-size: 1.8rem;
+            color: var(--primary);
+        }
+
+        .start-screen p {
+            color: var(--text-muted);
+            max-width: 600px;
+            line-height: 1.6;
+        }
+
+        .question-select-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .q-btn {
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: bold;
+            background: #0f172a;
+            color: var(--text-color);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .q-btn:hover {
+            border-color: var(--primary);
+            background: #1e293b;
+        }
+
+        /* 遊戲主畫面：桌面左右，手機上下 */
+        .game-body {
+            display: none;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 20px;
+            padding: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .game-body {
+                grid-template-columns: 1fr;
+                padding: 16px;
+            }
+        }
+
+        .case-panel {
+            background: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .email-header-box {
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+        }
+
+        .badge-stage {
+            display: inline-block;
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--primary);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .email-subj {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .email-meta-info {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .email-content {
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            line-height: 1.5;
+            background: #1e293b;
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 3px solid var(--primary);
+        }
+
+        .attachment-box {
+            background: #1e293b;
+            border: 1px dashed var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .file-icon {
+            font-size: 1.5rem;
+        }
+
+        .file-name {
+            font-family: monospace;
+            font-size: 0.95rem;
+            font-weight: bold;
+            color: #e2e8f0;
+        }
+
+        .action-panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .decision-box h3 {
+            font-size: 1rem;
+            margin-bottom: 12px;
+            color: #e2e8f0;
+        }
+
+        .btn-choices {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .choice-btn {
+            padding: 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #0f172a;
+            color: var(--text-color);
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .choice-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: #1e293b;
+        }
+
+        .choice-btn.safe-opt:hover:not(:disabled) { border-color: var(--success); }
+        .choice-btn.danger-opt:hover:not(:disabled) { border-color: var(--danger); }
+
+        .feedback-box {
+            background: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .feedback-box.show {
+            display: block;
+        }
+
+        .feedback-title {
+            font-weight: bold;
+            font-size: 1rem;
+            margin-bottom: 6px;
+        }
+
+        .feedback-title.correct { color: var(--success); }
+        .feedback-title.wrong { color: var(--danger); }
+
+        .feedback-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .next-btn {
+            width: 100%;
+            padding: 10px;
+            background: var(--primary);
+            color: #0f172a;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .next-btn:hover {
+            background: var(--primary-hover);
+        }
+
+        .game-over-screen {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .game-over-screen h2 {
+            font-size: 1.8rem;
+            margin-bottom: 12px;
+            color: var(--primary);
+        }
+
+        .game-over-screen p {
+            color: var(--text-muted);
+            margin-bottom: 24px;
+        }
+
+        .restart-btn {
+            padding: 12px 24px;
+            background: var(--primary);
+            color: #0f172a;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-wrapper">
+        <div class="game-header">
+            <div class="game-title">
+                🛡️ 安全下載偵探 <span style="font-size: 0.8rem; background: rgba(56,189,248,0.2); padding: 2px 6px; border-radius: 4px;">實戰闖關</span>
+            </div>
+            <div class="stats-group">
+                <div class="stat-item">關卡：<span id="currentLevelText">1</span> / <span id="totalLevelText">10</span></div>
+                <div class="stat-item">得分：<span id="scoreText">0</span> 分</div>
+            </div>
+        </div>
+
+        <!-- 開始畫面：選擇題數 -->
+        <div id="startScreen" class="start-screen">
+            <h2>🎯 歡迎來到安全下載偵探特訓</h2>
+            <p>請選擇本次挑戰的題數（系統將從題庫中隨機不重複出題）：</p>
+            <div class="question-select-group">
+                <button class="q-btn" onclick="startGame(5)">5 題快速測驗</button>
+                <button class="q-btn" onclick="startGame(10)">10 題挑戰</button>
+                <button class="q-btn" onclick="startGame(15)">15 題特訓</button>
+            </div>
+        </div>
+
+        <!-- 遊戲主畫面 -->
+        <div id="gameMainBody" class="game-body">
+            <div class="case-panel">
+                <div class="email-header-box">
+                    <span id="stageBadge" class="badge-stage">關卡 1</span>
+                    <div id="emailSubject" class="email-subj">載入中...</div>
+                    <div id="emailSender" class="email-meta-info">寄件者：...</div>
+                </div>
+                <div id="emailBody" class="email-content">
+                    載入郵件內容中...
+                </div>
+                <div class="attachment-box">
+                    <div class="file-info">
+                        <span class="file-icon" id="fileIcon">📎</span>
+                        <span class="file-name" id="fileName">file.ext</span>
+                    </div>
+                    <span style="font-size: 0.75rem; color: var(--text-muted);">畫面示意</span>
+                </div>
+            </div>
+
+            <div class="action-panel">
+                <div id="decisionBox" class="decision-box">
+                    <h3>🔍 請做出偵探判定：這個附件安全嗎？</h3>
+                    <div class="btn-choices">
+                        <button class="choice-btn safe-opt" onclick="makeChoice('safe')">
+                            🟢 <strong>安全檔案</strong>（副檔名與情境正常，可安心下載）
+                        </button>
+                        <button class="choice-btn danger-opt" onclick="makeChoice('danger')">
+                            🔴 <strong>可疑 / 陷阱</strong>（有雙重副檔名、社交工程或可疑執行檔特徵）
+                        </button>
+                    </div>
+                </div>
+
+                <div id="feedbackBox" class="feedback-box">
+                    <div id="feedbackTitle" class="feedback-title">正確！</div>
+                    <div id="feedbackDesc" class="feedback-desc">原理解說載入中...</div>
+                    <button id="nextStepBtn" class="next-btn" onclick="nextStage()">進入下一關 ➔</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 遊戲結束畫面 -->
+        <div id="gameOverScreen" class="game-over-screen">
+            <h2>🏆 挑戰圓滿達成！</h2>
+            <p id="finalScoreDesc">你已成功通關！</p>
+            <button class="restart-btn" onclick="backToHome()">返回首頁重新選擇</button>
+        </div>
+    </div>
+
+    <script>
+        // 豐富題庫（保證不重複隨機抽題）
+        const masterPool = [
+            {
+                badge: "雙重副檔名陷阱",
+                subject: "【重要】教務處公告：期末成績單補發",
+                sender: "registrar@school-edu-system.com",
+                body: "同學您好，附件為本學期最新修正之期末成績單，請儘速下載核對分數。",
+                filename: "final_grades.pdf.exe",
+                icon: "📄",
+                isDanger: true,
+                explanation: "這是典型的「雙重副檔名」攻擊！檔名偽裝成 .pdf 結尾，但最後真正的副檔名是 .exe（可執行檔）。作業系統預設隱藏已知副檔名，容易使人誤判。"
+            },
+            {
+                badge: "社交工程與急迫心理",
+                subject: "【緊急通知】您的帳號將於 2 小時內停權，請立即更新",
+                sender: "support@account-secure-verify.net",
+                body: "系統偵測到異常登入。若未在 2 小時內透過附件更新認證，帳號將遭到永久凍結！",
+                filename: "account_update_v2.zip",
+                icon: "📦",
+                isDanger: true,
+                explanation: "這是利用「急迫性」與「恐嚇」心理的社交工程攻擊！透過壓縮檔封裝惡意檔案以繞過郵件閘道偵測。"
+            },
+            {
+                badge: "正常安全檔案",
+                subject: "上週社團活動花絮照片分享",
+                sender: "photoclub@student-union.edu",
+                body: "大家好！這是上週攝影社外拍活動的精選照片，大家可以下載留作紀念喔～",
+                filename: "club_activity_photo_2026.jpg",
+                icon: "🖼️",
+                isDanger: false,
+                explanation: "這是安全的標準圖檔（.jpg）。寄件來源合理、主旨相符且無雙重副檔名偽裝，可安心開啟。"
+            },
+            {
+                badge: "可執行檔偽裝陷阱",
+                subject: "寒假電腦繪圖大賽參賽作品集",
+                sender: "contest-admin@creative-art-hub.co",
+                body: "請參賽同學下載附件查看作品集壓縮檔與評選細則。",
+                filename: "artwork_portfolio.scr",
+                icon: "🖥️",
+                isDanger: true,
+                explanation: ".scr 是 Windows 的「螢幕保護程式」格式，本質上就是可執行檔（.exe）。攻擊者常利用它來藏匿木馬程式。"
+            },
+            {
+                badge: "正常作業文件",
+                subject: "資訊科技概論專題報告初稿",
+                sender: "partner@student.school.edu.tw",
+                body: "組長好，這是我們資科專題報告的 Word 初稿，請幫忙看看內容有沒有需要修改的地方。",
+                filename: "IT_Project_Draft_v1.docx",
+                icon: "📝",
+                isDanger: false,
+                explanation: "這是標準的 Word 文件副檔名（.docx），寄件者也是校內同學信箱，屬於安全合理的協作檔案。"
+            },
+            {
+                badge: "腳本攻擊陷阱",
+                subject: "系統自動對帳通知與明細收據",
+                sender: "billing-auto-system@secure-bank-verify.com",
+                body: "您的線上消費已完成扣款，詳細交易明細請參閱附件批次執行檔。",
+                filename: "invoice_statement.bat",
+                icon: "⚙️",
+                isDanger: true,
+                explanation: ".bat 是批次檔（Batch File），點擊後會自動執行多行命令，常被駭客用來下載並安裝惡意軟體。"
+            },
+            {
+                badge: "偽裝成試算表的巨集病毒",
+                subject: "115學年度第一學期班級幹部名冊與經費補助",
+                sender: "finance-dept@edu-gov-taiwan.net",
+                body: "請各班級代表下載附件填寫補助金匯款帳號與幹部名冊。",
+                filename: "subsidy_form_2026.xls",
+                icon: "📊",
+                isDanger: true,
+                explanation: "雖然 .xls 是傳統 Excel 格式，但在未明確驗證寄件者網域（gov-taiwan.net 為假冒）且誘騙填寫敏感資料時，極可能夾帶惡意巨集（Macro）病毒。"
+            },
+            {
+                badge: "正常PDF參考文件",
+                subject: "Python 程式語言基礎教學講義",
+                sender: "teacher.wang@school.edu.tw",
+                body: "各位同學好，這是下週上課要用的 Python 基礎語法講義，請先預習第 1 到 3 章。",
+                filename: "Python_Basics_Lecture_Notes.pdf",
+                icon: "📖",
+                isDanger: false,
+                explanation: "寄件者為學校老師網域，附檔為單純的 .pdf 文件格式，內容與主旨相符，為安全檔案。"
+            },
+            {
+                badge: "隱藏式雙重副檔名",
+                subject: "【中獎通知】您獲得校慶週年慶特獎現金禮券",
+                sender: "lucky-draw-event@store-reward-center.org",
+                body: "恭喜您中獎！請立即下載領獎確認表格並回傳個人身分證件。",
+                filename: "prize_claim_form.docx.exe",
+                icon: "📄",
+                isDanger: true,
+                explanation: "又是一起明顯的雙重副檔名陷阱！表面上是 .docx 文件，實際上最後一個副檔名是 .exe，點擊即會執行惡意程式。"
+            },
+            {
+                badge: "正常壓縮包檔案",
+                subject: "社團迎新晚會場地佈置素材包",
+                sender: "lead.club@student.school.edu.tw",
+                body: "學弟妹們好，這是迎新晚會要用的海報圖檔與背景音樂壓縮檔，請下載使用。",
+                filename: "welcome_party_assets.zip",
+                icon: "📦",
+                isDanger: false,
+                explanation: "壓縮檔（.zip）本身為常用封裝格式，且由校內幹部學長姐寄出、情境明確，屬於合法的正常檔案。"
+            }
+        ];
+
+        let activeLevels = [];
+        let currentLevelIndex = 0;
+        let score = 0;
+        let totalQuestions = 10;
+
+        // 陣列洗牌與不重複抽題演算法
+        function shuffle(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex != 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        function startGame(count) {
+            totalQuestions = Math.min(count, masterPool.length);
+            currentLevelIndex = 0;
+            score = 0;
+
+            // 複製題庫並隨機洗牌，保證不重複
+            let shuffledPool = shuffle([...masterPool]);
+            activeLevels = shuffledPool.slice(0, totalQuestions).map((item, index) => ({
+                ...item,
+                id: index + 1
+            }));
+
+            // 切換畫面
+            document.getElementById("startScreen").style.display = "none";
+            document.getElementById("gameOverScreen").style.display = "none";
+            document.getElementById("gameMainBody").style.display = "grid";
+            document.getElementById("totalLevelText").innerText = totalQuestions;
+
+            loadLevel();
+        }
+
+        function loadLevel() {
+            const level = activeLevels[currentLevelIndex];
+            document.getElementById("currentLevelText").innerText = level.id;
+            document.getElementById("scoreText").innerText = score;
+            document.getElementById("stageBadge").innerText = `第 ${level.id} 關：${level.badge}`;
+            document.getElementById("emailSubject").innerText = level.subject;
+            document.getElementById("emailSender").innerText = "寄件者：" + level.sender;
+            document.getElementById("emailBody").innerText = level.body;
+            document.getElementById("fileName").innerText = level.filename;
+            document.getElementById("fileIcon").innerText = level.icon;
+
+            document.getElementById("feedbackBox").classList.remove("show");
+            document.getElementById("decisionBox").style.display = "block";
+        }
+
+        function makeChoice(choice) {
+            const level = activeLevels[currentLevelIndex];
+            const isUserSafe = (choice === 'safe');
+            const isActuallyDanger = level.isDanger;
+
+            const isCorrect = (isUserSafe === !isActuallyDanger);
+            const pointsPerQuestion = Math.round(100 / totalQuestions);
+
+            if (isCorrect) {
+                score += pointsPerQuestion;
+                document.getElementById("feedbackTitle").innerText = "🎉 答對了！精明的偵探！";
+                document.getElementById("feedbackTitle").className = "feedback-title correct";
+            } else {
+                document.getElementById("feedbackTitle").innerText = "⚠️ 判斷失誤！落入陷阱！";
+                document.getElementById("feedbackTitle").className = "feedback-title wrong";
+            }
+
+            document.getElementById("feedbackDesc").innerText = level.explanation;
+
+            document.getElementById("decisionBox").style.display = "none";
+            document.getElementById("feedbackBox").classList.add("show");
+            document.getElementById("scoreText").innerText = Math.min(score, 100);
+
+            const btn = document.getElementById("nextStepBtn");
+            if (currentLevelIndex === activeLevels.length - 1) {
+                btn.innerText = "查看通關結算 🏆";
+            } else {
+                btn.innerText = "進入下一關 ➔";
+            }
+        }
+
+        function nextStage() {
+            currentLevelIndex++;
+            if (currentLevelIndex < activeLevels.length) {
+                loadLevel();
+            } else {
+                showGameOver();
+            }
+        }
+
+        function showGameOver() {
+            document.getElementById("gameMainBody").style.display = "none";
+            document.getElementById("gameOverScreen").style.display = "block";
+            document.getElementById("finalScoreDesc").innerText = `你成功完成了 ${totalQuestions} 題不重複特訓！最終得分為：${Math.min(score, 100)} 分！`;
+        }
+
+        function backToHome() {
+            document.getElementById("gameOverScreen").style.display = "none";
+            document.getElementById("startScreen").style.display = "flex";
+        }
+    </script>
+</body>
+</html>

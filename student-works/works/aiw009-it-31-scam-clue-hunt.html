@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>防詐解密特攻隊 - 高中生防詐互動實境教材</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --secondary: #06b6d4;
+            --danger: #ef4444;
+            --warning: #d97706;
+            --success: #059669;
+            --dark: #0f172a;
+            --light: #f8fafc;
+            --card-bg: #ffffff;
+            --border: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Microsoft JhengHei", sans-serif;
+        }
+
+        body {
+            background-color: #0f172a;
+            color: #1e293b;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            font-size: 16px;
+            overflow: hidden; /* 鎖定全螢幕，防止網頁滾動 */
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 900px;
+            height: 100%;
+            max-height: 96vh; /* 確保高度限制在一個螢幕內 */
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header Bar */
+        .header {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            color: #ffffff;
+            padding: 10px 18px; /* 壓縮頂欄高度 */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid var(--primary);
+            flex-shrink: 0;
+        }
+
+        .header h1 {
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #38bdf8;
+            font-weight: 700;
+        }
+
+        .stats-badge {
+            display: flex;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .badge-item {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 4px 12px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .badge-item span {
+            color: #fbbf24;
+            font-size: 1.05rem;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            height: 6px;
+            background-color: #e2e8f0;
+            flex-shrink: 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #38bdf8, var(--primary));
+            transition: width 0.3s ease;
+        }
+
+        /* Screen Views */
+        .screen {
+            padding: 16px;
+            display: none;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Start Screen */
+        .welcome-card {
+            text-align: center;
+            padding: 10px;
+            margin: auto 0;
+        }
+
+        .welcome-card h2 {
+            font-size: 1.7rem;
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+
+        .welcome-card p {
+            color: #475569;
+            font-size: 1.05rem;
+            line-height: 1.5;
+            max-width: 720px;
+            margin: 0 auto 20px;
+        }
+
+        .rules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+            text-align: left;
+        }
+
+        .rule-item {
+            background: #f8fafc;
+            padding: 14px;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary);
+            border-top: 1px solid #e2e8f0;
+            border-right: 1px solid #e2e8f0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .rule-item h3 {
+            font-size: 1.05rem;
+            color: var(--dark);
+            margin-bottom: 4px;
+        }
+
+        .rule-item p {
+            font-size: 0.95rem;
+            margin: 0;
+            color: #334155;
+            line-height: 1.4;
+        }
+
+        /* Main Game Screen */
+        .game-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            height: 100%;
+            flex: 1;
+        }
+
+        @media (min-width: 680px) {
+            .game-grid {
+                grid-template-columns: 1.2fr 0.8fr;
+            }
+        }
+
+        /* Message Mockup Window */
+        .mockup-window {
+            background: #f8fafc;
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .mockup-header {
+            background: #e2e8f0;
+            padding: 8px 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            color: #1e293b;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .mockup-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .dot-red { background: #ef4444; }
+        .dot-yellow { background: #f59e0b; }
+        .dot-green { background: #10b981; }
+
+        .mockup-body {
+            padding: 16px;
+            background: #ffffff;
+            flex: 1;
+            overflow-y: auto;
+            font-size: 1.15rem; /* 字級依然清晰 */
+            line-height: 1.9;
+            color: #0f172a;
+            user-select: none;
+        }
+
+        /* Clickable word tokens */
+        .clue-token {
+            display: inline-block;
+            padding: 2px 6px;
+            margin: 2px 1px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background-color: #f1f5f9;
+            border: 1.5px solid #cbd5e1;
+            font-weight: 500;
+        }
+
+        .clue-token:hover {
+            background-color: #fef08a;
+            border-color: #ca8a04;
+        }
+
+        .clue-token.selected {
+            background-color: #fde047;
+            border: 2px solid #b45309;
+            font-weight: 700;
+        }
+
+        .clue-token.found-correct {
+            background-color: #bbf7d0 !important;
+            border: 2px solid #15803d !important;
+            color: #14532d;
+            font-weight: bold;
+        }
+
+        .clue-token.found-false {
+            background-color: #fecaca !important;
+            border: 2px solid #b91c1c !important;
+            color: #7f1d1d;
+            font-weight: bold;
+        }
+
+        /* Clue Panel */
+        .side-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            height: 100%;
+        }
+
+        .instruction-box {
+            background: #eff6ff;
+            border: 1.5px solid #93c5fd;
+            border-radius: 10px;
+            padding: 10px 14px;
+            color: #1e3a8a;
+            flex-shrink: 0;
+        }
+
+        .instruction-box h3 {
+            font-size: 1rem;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .instruction-box p {
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .found-list-card {
+            background: #f8fafc;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 14px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .found-list-card h4 {
+            font-size: 0.9rem;
+            color: #334155;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            flex-shrink: 0;
+        }
+
+        .clue-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            overflow-y: auto;
+            flex: 1;
+            align-content: flex-start;
+        }
+
+        .tag {
+            background: #e0e7ff;
+            color: #3730a3;
+            padding: 4px 10px;
+            border-radius: 16px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            border: 1px solid #c7d2fe;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 20px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            gap: 8px;
+            width: 100%;
+            flex-shrink: 0;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 6px rgba(79, 70, 229, 0.25);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-primary:disabled {
+            background-color: #94a3b8;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* Modal / BottomSheet Result Explanation Card (改為覆蓋彈窗，不影響主畫面長度) */
+        .explanation-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.75);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 900;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25 ease;
+            padding: 15px;
+        }
+
+        .explanation-modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .explanation-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 20px;
+            max-width: 650px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .exp-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.2rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .exp-header.success { color: var(--success); }
+        .exp-header.warning { color: var(--warning); }
+
+        .reason-list {
+            margin: 8px 0 14px 20px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .reason-list li {
+            margin-bottom: 6px;
+        }
+
+        .verification-box {
+            background: #f0fdf4;
+            border: 1.5px solid #86efac;
+            border-radius: 8px;
+            padding: 12px 14px;
+            color: #14532d;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .verification-box strong {
+            display: block;
+            margin-bottom: 4px;
+            color: #052e16;
+            font-size: 1rem;
+        }
+
+        /* Educational Tip Section */
+        .edu-note {
+            margin-top: 12px;
+            background: #fefce8;
+            border: 1.5px solid #fde047;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: #713f12;
+            line-height: 1.4;
+        }
+
+        /* Summary Screen */
+        .summary-card {
+            text-align: center;
+            padding: 10px;
+            margin: auto 0;
+        }
+
+        .summary-card h2 {
+            font-size: 1.6rem;
+        }
+
+        .score-circle {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 16px;
+            box-shadow: 0 8px 16px rgba(79, 70, 229, 0.3);
+        }
+
+        .score-circle .number {
+            font-size: 2.4rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .score-circle .label {
+            font-size: 0.8rem;
+            opacity: 0.95;
+        }
+
+        .checklist-result {
+            text-align: left;
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 14px;
+            margin: 16px 0;
+            border: 1.5px solid var(--border);
+            max-height: 35vh;
+            overflow-y: auto;
+        }
+
+        .checklist-result h3 {
+            margin-bottom: 10px;
+            color: var(--dark);
+            font-size: 1.1rem;
+        }
+
+        .checklist-result ul {
+            list-style: none;
+        }
+
+        .checklist-result li {
+            padding: 8px 0;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        .checklist-result li:last-child {
+            border-bottom: none;
+        }
+
+        .icon-check {
+            color: var(--success);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        /* Dialog / Alert Custom Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.75);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-card {
+            background: white;
+            padding: 20px;
+            border-radius: 14px;
+            max-width: 380px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-card h3 {
+            margin-bottom: 8px;
+            color: var(--dark);
+            font-size: 1.2rem;
+        }
+
+        .modal-card p {
+            color: #475569;
+            margin-bottom: 18px;
+            font-size: 1rem;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <!-- Header Section -->
+        <header class="header">
+            <h1>🔍 防詐解密特攻隊</h1>
+            <div class="stats-badge">
+                <div class="badge-item">關卡: <span id="current-stage-text">1/5</span></div>
+                <div class="badge-item">得分: <span id="current-score-text">0</span></div>
+            </div>
+        </header>
+
+        <!-- Global Progress Bar -->
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+
+        <!-- 1. START SCREEN -->
+        <section id="screen-start" class="screen active">
+            <div class="welcome-card">
+                <h2>歡迎來到「防詐解密特攻隊」！</h2>
+                <p>網路詐騙手段層出不窮，你能夠一眼看穿訊息中的陷阱嗎？作為防詐特攻隊員，你的任務是從虛構訊息中<b>圈出可疑線索</b>，並學習如何正確查證！</p>
+                
+                <div class="rules-grid">
+                    <div class="rule-item">
+                        <h3>🚩 尋找異常線索</h3>
+                        <p>點擊訊息中包含「製造恐慌/限時」、「索取敏感資料」、「可疑連結」的詞彙。</p>
+                    </div>
+                    <div class="rule-item">
+                        <h3>🧠 多重交叉比對</h3>
+                        <p>學習<b>不要只憑單一線索就輕易下結論</b>，綜合分析訊息來源與邏輯矛盾。</p>
+                    </div>
+                    <div class="rule-item">
+                        <h3>🛠️ 掌握求證管道</h3>
+                        <p>每一關卡將解鎖對應的官方查證方式與防詐小技巧，幫助你在生活中化解危機。</p>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="startGame()" style="max-width: 280px; margin: 0 auto;">開始解密挑戰 🚀</button>
+            </div>
+        </section>
+
+        <!-- 2. GAMEPLAY SCREEN -->
+        <section id="screen-game" class="screen">
+            <div class="game-grid">
+                <!-- Left: Interactive Message Display -->
+                <div>
+                    <div class="mockup-window">
+                        <div class="mockup-header">
+                            <div class="mockup-dots">
+                                <span class="dot dot-red"></span>
+                                <span class="dot dot-yellow"></span>
+                                <span class="dot dot-green"></span>
+                            </div>
+                            <span id="mockup-sender-title">簡訊訊息 / 社交軟體通知</span>
+                        </div>
+                        <div class="mockup-body" id="interactive-text-container">
+                            <!-- Dynamic text tokens injected by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Control Panel & Found Items -->
+                <div class="side-panel">
+                    <div class="instruction-box">
+                        <h3>💡 任務說明</h3>
+                        <p>請仔細閱讀左側訊息，<b>點擊文字</b>標示出你認為可疑的關鍵字。（本關共有 <b id="total-clues-count" style="color: #ef4444; font-size: 1.1rem;">0</b> 個可疑線索）</p>
+                    </div>
+
+                    <div class="found-list-card">
+                        <h4>目前圈出的線索 (<span id="selected-count">0</span> / <span id="target-clues-count">0</span>)</h4>
+                        <div class="clue-tags" id="selected-tags-container">
+                            <span style="color: #94a3b8; font-size: 0.85rem;">尚未點選任何文字...</span>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary" id="submit-btn" onclick="submitAnalysis()">提交評估線索 🔎</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. SUMMARY SCREEN -->
+        <section id="screen-summary" class="screen">
+            <div class="summary-card">
+                <h2>🎉 挑戰完成！防詐特攻成果報告</h2>
+                <p style="color: #64748b; margin-top: 2px;">你已完成所有情境模擬測試，以下是你的防詐洞察力分析：</p>
+                
+                <div style="margin-top: 15px;">
+                    <div class="score-circle">
+                        <span class="number" id="final-score">0</span>
+                        <span class="label">總得分 (滿分100)</span>
+                    </div>
+                </div>
+
+                <div class="checklist-result">
+                    <h3>🛡️ 高中生必備 5 大防詐心法複習</h3>
+                    <ul>
+                        <li><span class="icon-check">✓</span> <b>認明官方網域：</b> 台灣政府機關多為 `.gov.tw`，學校為 `.edu.tw`。避開短網址與拼音怪異網址。</li>
+                        <li><span class="icon-check">✓</span> <b>切勿私下轉帳/提供驗證碼：</b> 任何標榜「解鎖帳號」、「繳交關稅」、「預付打工保證金」皆為高風險。</li>
+                        <li><span class="icon-check">✓</span> <b>冷靜化解情緒催促：</b> 詐騙最愛用「24小時內凍結」、「逾期起訴」製造恐慌，讓你失去思考時間。</li>
+                        <li><span class="icon-check">✓</span> <b>主動零信任求證：</b> 不點擊訊息內的連結，自己搜尋官方電話或開啟官方 APP 確認。</li>
+                        <li><span class="icon-check">✓</span> <b>活用防詐資源：</b> 遇到疑慮，立即撥打 <b>165 反詐騙諮詢專線</b>，或使用「美玉姨」、「防詐達人」等 LINE 查證工具。</li>
+                    </ul>
+                </div>
+
+                <button class="btn btn-primary" onclick="restartGame()" style="max-width: 220px; margin: 0 auto;">再次挑戰 🔄</button>
+            </div>
+        </section>
+    </div>
+
+    <!-- Modal Overlay for Explanation Results -->
+    <div class="explanation-modal-overlay" id="explanation-modal">
+        <div class="explanation-card">
+            <div class="exp-header" id="exp-header-title">
+                <!-- Title dynamically updated -->
+            </div>
+            <p id="exp-summary-text" style="font-weight: 600; color: #334155; margin-bottom: 6px;"></p>
+            
+            <div style="font-weight: bold; color: #1e293b; margin-top: 6px; font-size: 0.95rem;">🔍 該訊息包含的關鍵詐騙特徵：</div>
+            <ul class="reason-list" id="reason-list">
+                <!-- List items dynamically injected -->
+            </ul>
+
+            <div class="verification-box" id="verification-box">
+                <!-- Verification step dynamically injected -->
+            </div>
+
+            <div class="edu-note">
+                <b>🛡️ 核心防詐觀念：</b>單一特徵不一定 100% 代表詐騙，但如果<b>同時出現「營造緊急氣氛」+「索取個資/帳號」+「非官方網址」</b>，詐騙機率極高！請務必透過獨立管道查證。
+            </div>
+
+            <div style="margin-top: 16px;">
+                <button class="btn btn-primary" id="next-btn" onclick="nextStage()">下一關 ➔</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Modal for Notifications -->
+    <div class="modal-overlay" id="custom-modal">
+        <div class="modal-card">
+            <h3 id="modal-title">提示</h3>
+            <p id="modal-msg">請先點擊訊息中的關鍵字。</p>
+            <button class="btn btn-primary" onclick="closeModal()">確定</button>
+        </div>
+    </div>
+
+    <script>
+        // --- 遊戲資料集 (Scenario Dataset) ---
+        const scenarios = [
+            {
+                id: 1,
+                sender: "簡訊情境：包裹異常通知",
+                // Raw array of tokens. Objects can specify if they are suspicious target clues.
+                tokens: [
+                    { text: "【快捷物流】", isClue: false },
+                    { text: "您有一件包裹", isClue: false },
+                    { text: "配送失敗", isClue: false },
+                    { text: "，因地址填寫不全，", isClue: false },
+                    { text: "請於24小時內", isClue: true, clueType: "營造時效緊迫感" },
+                    { text: "點擊連結", isClue: false },
+                    { text: "http://tw-post-express.top/update", isClue: true, clueType: "非官方可疑短網址" },
+                    { text: "更新地址並", isClue: false },
+                    { text: "補繳50元超時保管費", isClue: true, clueType: "索取小額信用卡卡號/費用" },
+                    { text: "，逾期包裹將直接銷毀。", isClue: true, clueType: "威脅與恐慌訴求" }
+                ],
+                reasons: [
+                    "<b>非官方網址：</b> 中華郵政或常見物流公司不會使用 `.top`、`.xyz` 或拼音組合的網址連結。",
+                    "<b>製造時間壓力：</b> 運用「24小時內」、「逾期銷毀」讓你產生焦慮，失去冷靜查證的時間。",
+                    "<b>索取卡號資料：</b> 點進去後的頁面通常會要求輸入信用卡號，藉此盜刷大筆金額。"
+                ],
+                verification: "<b>💡 正確查證法：</b> 切勿直接點擊簡訊連結！請拿出包裹追蹤碼，自行搜尋「中華郵政」或對應物流公司官網輸入查詢，或致電官方客服。"
+            },
+            {
+                id: 2,
+                sender: "社群軟體私訊：恭喜獲得抽獎大獎",
+                tokens: [
+                    { text: "🎉恭喜您！", isClue: false },
+                    { text: "幸運抽中演唱會VIP門票與最新款iPhone！", isClue: true, clueType: "不合常理的高額獎勵" },
+                    { text: "請於今日內", isClue: true, clueType: "催促限時領取" },
+                    { text: "前往領獎頁面：", isClue: false },
+                    { text: "http://event-claim-gift.cc/login", isClue: true, clueType: "可疑第三方網址" },
+                    { text: "，並輸入您的", isClue: false },
+                    { text: "IG帳號密碼及簡訊驗證碼", isClue: true, clueType: "索取敏感帳密與驗證碼" },
+                    { text: "以核對身分領獎。", isClue: false }
+                ],
+                reasons: [
+                    "<b>索取驗證碼與密碼：</b> 任何正規抽獎活動都<b>絕對不會</b>要求你提供「簡訊OTP驗證碼」或「帳號密碼」。",
+                    "<b>誘人的不實獎勵：</b> 天下沒有白吃的午餐，沒參加過的抽獎卻通知中獎，99.9% 是詐騙陷阱。",
+                    "<b>釣魚網站：</b> 輸入帳密後，你的社群帳號就會立刻被盜用，並發送詐騙訊息給好友。"
+                ],
+                verification: "<b>💡 正確查證法：</b> 回想自己是否參加過該官方活動。直接至品牌官方驗證藍勾勾粉專確認，且絕對不將 OTP 驗證碼給予任何人！"
+            },
+            {
+                id: 3,
+                sender: "Email電子郵件：社群平台安全警告",
+                tokens: [
+                    { text: "【系統警告】", isClue: false },
+                    { text: "您的帳號涉嫌違反社群守則，", isClue: false },
+                    { text: "將在12小時內永久停權", isClue: true, clueType: "威脅立即停權/製造恐慌" },
+                    { text: "！若有疑義，請立即登入申訴系統：", isClue: false },
+                    { text: "http://meta-verify-help.net/appeal", isClue: true, clueType: "偽裝官方的釣魚網址" },
+                    { text: "，驗證時請", isClue: false },
+                    { text: "上傳身分證正反面影本", isClue: true, clueType: "索取個人重要身分證件" },
+                    { text: "與信用卡資訊。", isClue: true, clueType: "索取敏感金融資訊" }
+                ],
+                reasons: [
+                    "<b>索取過度個資：</b> 帳號申訴一般不需要提供完整的「信用卡資訊」與「身分證正反面影本」。",
+                    "<b>偽裝官方域名：</b> 寄件者與連結網址並非 `facebook.com` 或 `instagram.com` 等官方網域。",
+                    "<b>倒數計時恐慌法：</b> 故意給予極短時間（12小時），讓使用者慌亂而照著指示操作。"
+                ],
+                verification: "<b>💡 正確查證法：</b> 不要點開信件連結！開啟手機上的官方 APP，進入「設定」➔「帳號安全與狀態」查看是否有真正的官方警告。"
+            },
+            {
+                id: 4,
+                sender: "簡訊情境：高薪學生兼職打工",
+                tokens: [
+                    { text: "【學生兼職首選】", isClue: false },
+                    { text: "在家打工日賺3000元！", isClue: true, clueType: "不合常理的高薪誘惑" },
+                    { text: "無經驗可，只需幫忙打字或處理轉帳。免費報名，", isClue: false },
+                    { text: "名額僅剩最後3名", isClue: true, clueType: "製造飢餓行銷與時效壓迫" },
+                    { text: "！請先加入專員LINE：", isClue: false },
+                    { text: "line.me/ti/p/@fakejob99", isClue: true, clueType: "要求私下加LINE聯繫" },
+                    { text: "，並準備", isClue: false },
+                    { text: "提供個人銀行存摺與提款卡", isClue: true, clueType: "索取金融帳戶/存摺/提款卡" },
+                    { text: "進行薪資開戶預審。", isClue: false }
+                ],
+                reasons: [
+                    "<b>索取存摺與提款卡：</b> 這是在騙取你的帳戶做為「詐騙洗錢人頭帳戶」，寄出提款卡你就會變成警方列管的刑案被告！",
+                    "<b>高薪低門檻話術：</b> 「日賺3000」、「輕鬆在家打字」極度不合勞動市場常理。",
+                    "<b>要求私下加LINE：</b> 規避正規求職平台的審核機制與保障。"
+                ],
+                verification: "<b>💡 正確查證法：</b> 尋找求職打工應透過學校學務處介紹、或正規人力銀行。凡是要求「寄出提款卡、存摺、先繳保證金」的皆為詐騙！"
+            },
+            {
+                id: 5,
+                sender: "學校簡訊通知：發放學生獎助學金",
+                tokens: [
+                    { text: "【教務處通知】", isClue: false },
+                    { text: "同學您好，您有一筆本學期教育部補助款尚未領取，", isClue: false },
+                    { text: "請於今日17:00前", isClue: true, clueType: "設定今日截止時間" },
+                    { text: "完成線上登記：", isClue: false },
+                    { text: "http://edu-subsidy-tw.com/login", isClue: true, clueType: "非.edu.tw官方網域" },
+                    { text: "，登記時需輸入", isClue: false },
+                    { text: "家長信用卡號與OTP驗證碼", isClue: true, clueType: "索取家長信用卡及驗證碼" },
+                    { text: "以利撥款匯入。", isClue: true, clueType: "邏輯矛盾(匯款卻要信用卡)" }
+                ],
+                reasons: [
+                    "<b>邏輯矛盾（匯款給你要信用卡？）：</b> 政府或學校發放補助款是「匯入你的銀行帳戶」，絕對不可能要求你提供「信用卡號與驗證碼」（這是扣款/刷卡行為）。",
+                    "<b>非學術官方網域：</b> 台灣學校與教育部官方網站必定為 `.edu.tw`，不會是 `.com`。",
+                    "<b>假冒機構名稱：</b> 利用學校教務處或教育部名義，降低學生的防備心。"
+                ],
+                verification: "<b>💡 正確查證法：</b> 直接至學校教務處/學務處辦公室詢問，或開啟學校官方網站公告確認，切勿相信簡訊不明連結。"
+            }
+        ];
+
+        // --- Game State Management ---
+        let currentStageIndex = 0;
+        let userScore = 0;
+        let selectedTokenIndices = new Set();
+        let isSubmitted = false;
+
+        // Element references
+        const screenStart = document.getElementById("screen-start");
+        const screenGame = document.getElementById("screen-game");
+        const screenSummary = document.getElementById("screen-summary");
+
+        const textContainer = document.getElementById("interactive-text-container");
+        const senderTitle = document.getElementById("mockup-sender-title");
+        const selectedTagsContainer = document.getElementById("selected-tags-container");
+        const selectedCountEl = document.getElementById("selected-count");
+        const submitBtn = document.getElementById("submit-btn");
+        const explanationModal = document.getElementById("explanation-modal");
+        const progressBar = document.getElementById("progress-bar");
+
+        const currentStageText = document.getElementById("current-stage-text");
+        const currentScoreText = document.getElementById("current-score-text");
+
+        // Modal elements
+        const customModal = document.getElementById("custom-modal");
+        const modalTitle = document.getElementById("modal-title");
+        const modalMsg = document.getElementById("modal-msg");
+
+        function showModal(title, message) {
+            modalTitle.innerText = title;
+            modalMsg.innerText = message;
+            customModal.classList.add("active");
+        }
+
+        function closeModal() {
+            customModal.classList.remove("active");
+        }
+
+        // Initialize Game
+        function startGame() {
+            currentStageIndex = 0;
+            userScore = 0;
+            screenStart.classList.remove("active");
+            screenSummary.classList.remove("active");
+            screenGame.classList.add("active");
+            loadStage(currentStageIndex);
+        }
+
+        // Load specific stage
+        function loadStage(index) {
+            isSubmitted = false;
+            selectedTokenIndices.clear();
+            
+            const scenario = scenarios[index];
+            const totalClues = scenario.tokens.filter(t => t.isClue).length;
+
+            // Update HUD & Clue Target Count
+            currentStageText.innerText = `${index + 1}/${scenarios.length}`;
+            currentScoreText.innerText = userScore;
+            progressBar.style.width = `${((index) / scenarios.length) * 100}%`;
+            
+            document.getElementById("total-clues-count").innerText = totalClues;
+            document.getElementById("target-clues-count").innerText = totalClues;
+
+            // Reset UI components
+            explanationModal.classList.remove("active");
+            submitBtn.disabled = false;
+
+            senderTitle.innerText = scenario.sender;
+
+            // Render interactive tokens
+            textContainer.innerHTML = "";
+            scenario.tokens.forEach((tokenObj, idx) => {
+                const span = document.createElement("span");
+                span.className = "clue-token";
+                span.innerText = tokenObj.text;
+                span.dataset.index = idx;
+                span.onclick = () => toggleTokenSelection(idx, span);
+                textContainer.appendChild(span);
+            });
+
+            updateSelectedTagsUI();
+        }
+
+        // User clicks a text token
+        function toggleTokenSelection(index, element) {
+            if (isSubmitted) return; // Freeze interaction after submission
+
+            if (selectedTokenIndices.has(index)) {
+                selectedTokenIndices.delete(index);
+                element.classList.remove("selected");
+            } else {
+                selectedTokenIndices.add(index);
+                element.classList.add("selected");
+            }
+
+            updateSelectedTagsUI();
+        }
+
+        // Update tag list on the right panel
+        function updateSelectedTagsUI() {
+            selectedCountEl.innerText = selectedTokenIndices.size;
+            selectedTagsContainer.innerHTML = "";
+
+            if (selectedTokenIndices.size === 0) {
+                selectedTagsContainer.innerHTML = `<span style="color: #94a3b8; font-size: 0.85rem;">尚未點選任何文字...</span>`;
+                return;
+            }
+
+            const scenario = scenarios[currentStageIndex];
+            selectedTokenIndices.forEach(idx => {
+                const token = scenario.tokens[idx];
+                const tag = document.createElement("div");
+                tag.className = "tag";
+                tag.innerText = `📌 ${token.text.substring(0, 10)}${token.text.length > 10 ? '...' : ''}`;
+                selectedTagsContainer.appendChild(tag);
+            });
+        }
+
+        // Submit user choices for evaluation
+        function submitAnalysis() {
+            if (selectedTokenIndices.size === 0) {
+                showModal("提示", "請先在左側訊息中點選你認為「可疑」的文字或詞彙！");
+                return;
+            }
+
+            isSubmitted = true;
+            submitBtn.disabled = true;
+
+            const scenario = scenarios[currentStageIndex];
+            let totalCluesInStage = scenario.tokens.filter(t => t.isClue).length;
+            let correctlyFound = 0;
+            let falsePositives = 0;
+
+            // Evaluate elements visually
+            const tokenElements = textContainer.querySelectorAll(".clue-token");
+            tokenElements.forEach((el) => {
+                const idx = parseInt(el.dataset.index);
+                const tokenObj = scenario.tokens[idx];
+                const isSelected = selectedTokenIndices.has(idx);
+
+                el.classList.remove("selected");
+
+                if (tokenObj.isClue) {
+                    if (isSelected) {
+                        correctlyFound++;
+                        el.classList.add("found-correct");
+                    } else {
+                        // Missed clue - highlight in yellow/warning subtle style
+                        el.style.border = "2px dashed #f59e0b";
+                    }
+                } else {
+                    if (isSelected) {
+                        falsePositives++;
+                        el.classList.add("found-false");
+                    }
+                }
+            });
+
+            // Calculate Stage Score (Max 20 pts per stage)
+            let stageScore = Math.round((correctlyFound / totalCluesInStage) * 20);
+            if (falsePositives > 0) stageScore = Math.max(0, stageScore - (falsePositives * 3));
+
+            userScore += stageScore;
+            currentScoreText.innerText = userScore;
+
+            // Render Result Explanation Card (in Overlay Modal)
+            renderExplanation(stageScore, correctlyFound, totalCluesInStage);
+        }
+
+        // Render explanation details
+        function renderExplanation(stageScore, foundCount, totalCount) {
+            const scenario = scenarios[currentStageIndex];
+            const expHeaderTitle = document.getElementById("exp-header-title");
+            const expSummaryText = document.getElementById("exp-summary-text");
+            const reasonList = document.getElementById("reason-list");
+            const verificationBox = document.getElementById("verification-box");
+
+            if (foundCount === totalCount) {
+                expHeaderTitle.className = "exp-header success";
+                expHeaderTitle.innerHTML = `🎯 太棒了！完美找出所有 ${totalCount} 個詐騙線索 (+${stageScore}分)`;
+            } else if (foundCount > 0) {
+                expHeaderTitle.className = "exp-header warning";
+                expHeaderTitle.innerHTML = `🔍 抓出 ${foundCount}/${totalCount} 個可疑線索 (+${stageScore}分)`;
+            } else {
+                expHeaderTitle.className = "exp-header warning";
+                expHeaderTitle.innerHTML = `⚠️ 漏掉了關鍵詐騙線索！ (+${stageScore}分)`;
+            }
+
+            expSummaryText.innerText = `這是一封典型的「${scenario.sender.split("：")[1]}」詐騙訊息。`;
+
+            // Reasons list
+            reasonList.innerHTML = "";
+            scenario.reasons.forEach(r => {
+                const li = document.createElement("li");
+                li.innerHTML = r;
+                reasonList.appendChild(li);
+            });
+
+            // Verification guide
+            verificationBox.innerHTML = scenario.verification;
+
+            // Show explanation modal overlay
+            explanationModal.classList.add("active");
+        }
+
+        // Next Stage or Finish
+        function nextStage() {
+            explanationModal.classList.remove("active");
+            currentStageIndex++;
+            if (currentStageIndex < scenarios.length) {
+                loadStage(currentStageIndex);
+            } else {
+                showSummary();
+            }
+        }
+
+        // Show Final Summary
+        function showSummary() {
+            progressBar.style.width = "100%";
+            screenGame.classList.remove("active");
+            screenSummary.classList.add("active");
+            
+            document.getElementById("final-score").innerText = userScore;
+        }
+
+        // Restart Game
+        function restartGame() {
+            startGame();
+        }
+    </script>
+</body>
+</html>

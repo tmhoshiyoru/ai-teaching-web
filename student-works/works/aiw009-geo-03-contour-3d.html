@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>讓觀念看得見：等高線地形圖與 3D 剖面互動實驗室</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Three.js for 3D Terrain Visualization -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <!-- Chart.js for Topographic Profile Plotting -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap');
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        canvas {
+            touch-action: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header Navigation -->
+    <header class="glass-panel sticky top-0 z-50 px-6 py-4 flex flex-wrap justify-between items-center border-b border-slate-700/50 shadow-lg">
+        <div class="flex items-center gap-3">
+            <div class="bg-gradient-to-tr from-emerald-500 to-teal-600 p-2.5 rounded-xl shadow-lg shadow-emerald-500/20">
+                <i class="fa-solid fa-mountain-sun text-white text-xl"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 to-teal-300">
+                    讓觀念看得見：地形圖與 3D 剖面模擬器
+                </h1>
+                <p class="text-xs text-slate-400">國中/高中地理科 · 等高線判讀、地形剖面與通視分析</p>
+            </div>
+        </div>
+
+        <!-- Mode Switcher Tabs -->
+        <div class="flex bg-slate-900/80 p-1 rounded-xl border border-slate-700/60 mt-3 sm:mt-0">
+            <button id="tab-3d" onclick="switchTab('3d')" class="px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-all flex items-center gap-1.5 bg-emerald-600 text-white shadow-md">
+                <i class="fa-solid fa-cube"></i> <span class="hidden sm:inline">3D 地形與</span>等高線
+            </button>
+            <button id="tab-profile" onclick="switchTab('profile')" class="px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-all flex items-center gap-1.5 text-slate-400 hover:text-white">
+                <i class="fa-solid fa-book-open"></i> 地理觀念導覽
+            </button>
+            <button id="tab-quiz" onclick="switchTab('quiz')" class="px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-all flex items-center gap-1.5 text-slate-400 hover:text-white">
+                <i class="fa-solid fa-graduation-cap"></i> 觀念測驗
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Layout -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-3 md:p-6 max-w-[1920px] mx-auto w-full">
+        
+        <!-- Left Simulation Display Area (8 Cols) -->
+        <div class="lg:col-span-8 flex flex-col gap-4">
+            
+            <!-- Top Dual Visual Display Panel -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 flex-1 min-h-[380px] md:min-h-[440px]">
+                
+                <!-- 3D Terrain Viewport -->
+                <div class="glass-panel rounded-2xl p-3 flex flex-col relative overflow-hidden shadow-2xl border border-slate-700/60">
+                    <div class="flex justify-between items-center mb-2 px-1 z-10">
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                            <i class="fa-solid fa-cube mr-1.5"></i> 3D 立體視角 (可滑鼠/觸控旋轉)
+                        </span>
+                        <button onclick="reset3DCamera()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg border border-slate-700 transition flex items-center gap-1">
+                            <i class="fa-solid fa-arrows-to-eye"></i> 重置視角
+                        </button>
+                    </div>
+                    <div id="canvas3d-container" class="relative flex-1 w-full h-full min-h-[260px] sm:min-h-[300px] bg-slate-950/80 rounded-xl overflow-hidden border border-slate-800">
+                        <!-- Three.js Canvas injected here -->
+                    </div>
+                </div>
+
+                <!-- 2D Contour Map Viewport -->
+                <div class="glass-panel rounded-2xl p-3 flex flex-col relative overflow-hidden shadow-2xl border border-slate-700/60">
+                    <div class="flex justify-between items-center mb-2 px-1 z-10">
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-500/10 text-teal-400 border border-teal-500/20">
+                            <i class="fa-solid fa-map mr-1.5"></i> 2D 平面等高線圖 (可拖曳 A/B 點)
+                        </span>
+                        <span id="contour-interval-tag" class="text-[11px] bg-slate-800 px-2 py-0.5 rounded text-slate-300 border border-slate-700">
+                            首曲線: 10m / 計曲線: 20m
+                        </span>
+                    </div>
+                    <div class="relative flex-1 w-full h-full min-h-[260px] sm:min-h-[300px] bg-slate-950/80 rounded-xl overflow-hidden border border-slate-800 flex items-center justify-center">
+                        <canvas id="contourCanvas" class="w-full h-full cursor-crosshair"></canvas>
+                        
+                        <div class="absolute bottom-2 left-2 bg-slate-900/90 backdrop-blur px-2.5 py-1 rounded-lg text-[11px] text-slate-300 border border-slate-800 pointer-events-none flex items-center gap-1.5 shadow-lg">
+                            <i class="fa-solid fa-hand-pointer text-emerald-400 animate-pulse"></i> 拖曳紅點 (A) 與藍點 (B) 改變剖面線
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Dynamic Elevation Profile Chart & Live Analysis -->
+            <div id="profile-container" class="glass-panel rounded-2xl p-4 flex flex-col gap-3">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                    <h4 class="text-xs font-bold text-slate-200 flex items-center gap-2">
+                        <i class="fa-solid fa-chart-area text-emerald-400"></i> 地形剖面圖與通視分析結果
+                    </h4>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                        <span class="bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-800">點 A 高度: <strong id="profile-a-h" class="text-red-400">0 m</strong></span>
+                        <span class="bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-800">點 B 高度: <strong id="profile-b-h" class="text-blue-400">0 m</strong></span>
+                        <span class="bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-800">最高點: <strong id="profile-max-h" class="text-emerald-400">0 m</strong></span>
+                    </div>
+                </div>
+
+                <!-- Profile Canvas Chart -->
+                <div class="w-full h-[160px] sm:h-[190px] bg-slate-950/60 rounded-xl p-2 border border-slate-800 relative">
+                    <canvas id="profileChart"></canvas>
+                </div>
+
+                <!-- Live Result Explanation Card -->
+                <div id="analysis-card" class="bg-slate-900/90 rounded-xl p-3 border border-slate-800 text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <div id="vis-icon-box" class="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                            <i class="fa-solid fa-eye text-base"></i>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block text-[11px]">通視分析結論 (Line-of-Sight Diagnosis)</span>
+                            <strong id="vis-status-text" class="text-emerald-300">A 點與 B 點之間無地形遮擋，兩地可互相看見 (通視)。</strong>
+                        </div>
+                    </div>
+                    <div id="slope-trend-tag" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700 whitespace-nowrap">
+                        坡度變化: A至B 先升後降
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Control Panel & Geography Academy (4 Cols) -->
+        <div class="lg:col-span-4 flex flex-col gap-4">
+            
+            <!-- PANEL 1: Terrain Controls -->
+            <div id="panel-controls" class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col gap-4 sm:gap-5">
+                <h3 class="text-base font-bold text-slate-100 flex items-center gap-2 border-b border-slate-700/60 pb-3">
+                    <i class="fa-solid fa-sliders text-emerald-400"></i> 地形模型與模擬控制
+                </h3>
+
+                <!-- Preset Terrain Selector -->
+                <div class="space-y-2">
+                    <label class="text-xs font-semibold text-slate-400 uppercase tracking-wider">選擇經典地理地形</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="selectTerrain('ridge_valley')" id="btn-ridge_valley" class="py-2.5 px-3 rounded-xl border text-xs font-medium text-left transition flex items-center gap-2 bg-emerald-600/20 border-emerald-500 text-emerald-300">
+                            <i class="fa-solid fa-water"></i> 山脊與山谷
+                        </button>
+                        <button onclick="selectTerrain('twin_peaks')" id="btn-twin_peaks" class="py-2.5 px-3 rounded-xl border text-xs font-medium text-left transition bg-slate-800 border-slate-700 text-slate-400 hover:text-white">
+                            <i class="fa-solid fa-mountain"></i> 雙峰與鞍部
+                        </button>
+                        <button onclick="selectTerrain('steep_gentle')" id="btn-steep_gentle" class="py-2.5 px-3 rounded-xl border text-xs font-medium text-left transition bg-slate-800 border-slate-700 text-slate-400 hover:text-white">
+                            <i class="fa-solid fa-chart-area"></i> 陡坡與緩坡
+                        </button>
+                        <button onclick="selectTerrain('basin')" id="btn-basin" class="py-2.5 px-3 rounded-xl border text-xs font-medium text-left transition bg-slate-800 border-slate-700 text-slate-400 hover:text-white">
+                            <i class="fa-solid fa-circle-notch"></i> 盆地地形
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Simulation Controls: Water Level & Contour Interval -->
+                <div class="space-y-4">
+                    <!-- Water Level / Sea Level Slider -->
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <span class="text-slate-300 font-medium"><i class="fa-solid fa-water text-cyan-400 mr-1"></i> 切面海平面高度</span>
+                            <span id="slider-water-val" class="text-cyan-400 font-mono font-bold">0 m</span>
+                        </div>
+                        <input type="range" id="slider-water" min="0" max="80" value="0" step="1" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-400" oninput="updateWaterLevel(this.value)">
+                        <span class="text-[10px] text-slate-500 mt-1 block">拖曳水面控制桿，直觀觀察水浸沒處與閉合等高線的關係</span>
+                    </div>
+
+                    <!-- Terrain Vertical Exaggeration Slider -->
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <span class="text-slate-300 font-medium"><i class="fa-solid fa-up-down text-amber-400 mr-1"></i> 垂直放大倍率 (Exaggeration)</span>
+                            <span id="slider-exag-val" class="text-amber-400 font-mono font-bold">1.5x</span>
+                        </div>
+                        <input type="range" id="slider-exag" min="0.5" max="3.0" value="1.5" step="0.1" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-400" oninput="updateExaggeration(this.value)">
+                    </div>
+                </div>
+
+                <!-- Dynamic Real-time Feature Explanation Box -->
+                <div class="bg-slate-900/90 rounded-xl p-4 border border-slate-800 space-y-2">
+                    <h4 class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                        <i class="fa-solid fa-compass text-emerald-400"></i> 地形特徵判讀口訣與解析
+                    </h4>
+                    <p id="terrain-desc" class="text-xs text-slate-300 leading-relaxed">
+                        <strong class="text-emerald-400">山谷（Valley）：</strong>等高線向高處（山頂）凸出，河水沿此流下。<br>
+                        <strong class="text-teal-300">山脊（Ridge）：</strong>等高線向低處凸出，為分水嶺所在。
+                    </p>
+                </div>
+            </div>
+
+            <!-- PANEL 2: Concept Guide View (Hidden by default) -->
+            <div id="panel-profile" class="glass-panel rounded-2xl p-5 flex-col gap-4 hidden">
+                <h3 class="text-base font-bold text-slate-100 flex items-center gap-2 border-b border-slate-700/60 pb-3">
+                    <i class="fa-solid fa-book-open text-emerald-400"></i> 等高線與剖面圖完整觀念教學
+                </h3>
+
+                <div class="space-y-3 custom-scrollbar overflow-y-auto max-h-[480px] pr-1">
+                    <div class="bg-slate-900/80 p-3.5 rounded-xl border border-slate-800 space-y-1.5">
+                        <h4 class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+                            <i class="fa-solid fa-layer-group"></i> 1. 等高線的原理
+                        </h4>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            將地表海拔高度相同的各點相連所構成的閉合曲線。相鄰兩條等高線之間的垂直距離稱為<strong class="text-slate-100">「等高距 (Contour Interval)」</strong>。
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-900/80 p-3.5 rounded-xl border border-slate-800 space-y-1.5">
+                        <h4 class="text-xs font-bold text-teal-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-chart-line"></i> 2. 地形剖面圖繪製步驟
+                        </h4>
+                        <ol class="text-xs text-slate-300 leading-relaxed list-decimal pl-4 space-y-1">
+                            <li>在等高線圖上劃定剖面基準線 (如 A - B 兩點)。</li>
+                            <li>標出剖面線與各等高線相交的交點及其對應海拔高度。</li>
+                            <li>在下方高度縱軸上，將各點高度依序繪出並用平滑曲線相連。</li>
+                        </ol>
+                    </div>
+
+                    <div class="bg-slate-900/80 p-3.5 rounded-xl border border-slate-800 space-y-1.5">
+                        <h4 class="text-xs font-bold text-amber-400 flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye"></i> 3. 通視問題 (Line of Sight)
+                        </h4>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            從 A 點觀察 B 點時，若 A、B 連線上存在海拔高於視線的地線或山峰，則視線會被遮擋（無法通視）。剖面圖是解答通視問題最精準的工具。
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANEL 3: Quiz & Challenge Panel (Hidden by default) -->
+            <div id="panel-quiz" class="glass-panel rounded-2xl p-5 flex-col gap-4 hidden">
+                <div class="flex justify-between items-center border-b border-slate-700/60 pb-3">
+                    <h3 class="text-base font-bold text-slate-100 flex items-center gap-2">
+                        <i class="fa-solid fa-brain text-emerald-400"></i> 地理觀念實作測驗
+                    </h3>
+                    <span id="quiz-score" class="text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">
+                        得分: 0 / 3
+                    </span>
+                </div>
+
+                <div id="quiz-card" class="space-y-4">
+                    <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800 space-y-2">
+                        <span id="quiz-num" class="text-[10px] font-bold text-emerald-400 uppercase tracking-wider">題目 1 / 3</span>
+                        <h4 id="quiz-question" class="text-xs font-medium text-slate-200 leading-relaxed"></h4>
+                    </div>
+
+                    <div id="quiz-options" class="space-y-2">
+                        <!-- Options generated dynamically -->
+                    </div>
+
+                    <button id="btn-quiz-next" onclick="nextQuestion()" class="w-full py-2.5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white text-xs font-bold rounded-xl shadow-lg shadow-emerald-500/20 transition hidden">
+                        下一題 <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+
+                <div id="quiz-feedback" class="hidden p-3 rounded-xl text-xs font-medium border leading-relaxed">
+                    <!-- Detailed Feedback -->
+                </div>
+            </div>
+
+            <!-- Key Principles Rules Card -->
+            <div class="glass-panel rounded-2xl p-4 border border-slate-700/50 space-y-2">
+                <h4 class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                    <i class="fa-solid fa-lightbulb text-amber-400"></i> 等高線秒記口訣
+                </h4>
+                <ul class="text-[11px] text-slate-400 space-y-1.5 list-disc pl-4 leading-relaxed">
+                    <li><strong class="text-slate-200">高谷低脊</strong>：等高線凸向高處為山谷；凸向低處為山脊。</li>
+                    <li><strong class="text-slate-200">密陡疏緩</strong>：等高線密集代表斜坡陡峭；稀疏代表平緩。</li>
+                    <li><strong class="text-slate-200">水往低處</strong>：山谷發源河流，水流方向與等高線凸出方向相反。</li>
+                </ul>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-3 text-center text-xs text-slate-500 border-t border-slate-800/60 mt-auto">
+        讓觀念看得見 · 地理科等高線與 3D 地形互動教學實驗室
+    </footer>
+
+    <!-- Scripts: 3D Engine, Contour Rendering & Profile Logic -->
+    <script>
+        // --- State Management ---
+        const state = {
+            currentTerrain: 'ridge_valley',
+            waterLevel: 0,
+            verticalExag: 1.5,
+            gridSize: 64,
+            
+            // Cutline Profile coordinates (0 to 1 normalized)
+            lineA: { x: 0.15, y: 0.5 },
+            lineB: { x: 0.85, y: 0.5 },
+            
+            // Dragging state in 2D map
+            draggingNode: null,
+
+            // Active Tab
+            activeTab: '3d',
+
+            // Quiz State
+            currentQuestionIndex: 0,
+            score: 0
+        };
+
+        // --- Height Function Generators ---
+        function getTerrainHeight(x, y, type) {
+            let h = 0;
+            switch (type) {
+                case 'ridge_valley':
+                    // [展示修正版] 主稜線起伏只作用在稜線上（原版作用於全圖，兩側平地出現假水窪），
+                    // 西側坡面切出一條山谷（等高線凸向高處），東側保留原有支稜（山脊，等高線凸向低處）
+                    const ridgeBase = Math.exp(-Math.pow(x * 2.5, 2));
+                    const ridge = ridgeBase * (70 + Math.sin(y * Math.PI * 2) * 12);
+                    const valleyCut = 0.55 * Math.exp(-Math.pow((y + 0.25) / 0.13, 2)) / (1 + Math.exp(30 * (x + 0.05)));
+                    const spur = Math.exp(-Math.pow((x - 0.4) * 3, 2) - Math.pow((y - 0.3) * 3, 2)) * 40;
+                    h = ridge * (1 - valleyCut) + spur;
+                    break;
+
+                case 'twin_peaks':
+                    const peak1 = Math.exp(-Math.pow(x - 0.35, 2) * 9 - Math.pow(y - 0.2, 2) * 9) * 82;
+                    const peak2 = Math.exp(-Math.pow(x + 0.35, 2) * 9 - Math.pow(y + 0.2, 2) * 9) * 72;
+                    const saddle = Math.exp(-Math.pow(x, 2) * 5 - Math.pow(y, 2) * 5) * 35;
+                    h = peak1 + peak2 + saddle;
+                    break;
+
+                case 'steep_gentle':
+                    // [展示修正版] 原版左右兩半使用不同公式，在 x = 0 中線形成垂直斷崖。
+                    // 改為同一個山形，只把西側水平距離壓縮 2.4 倍：中線兩側高度連續，西側等高線密集（陡）、東側稀疏（緩）
+                    const sx = x < 0 ? 2.4 : 1.0;
+                    const dist = Math.sqrt(Math.pow(x * sx, 2) + y * y);
+                    h = Math.max(0, 85 * (1 - Math.pow(dist / 1.15, 1.8)));
+                    break;
+
+                case 'basin':
+                    const edge = (x * x + y * y);
+                    h = Math.min(80, Math.pow(edge, 1.2) * 90);
+                    break;
+            }
+            return Math.max(0, h);
+        }
+
+        // --- Three.js 3D Setup ---
+        let scene, camera, renderer, terrainMesh, waterMesh, controls;
+
+        function init3D() {
+            const container = document.getElementById('canvas3d-container');
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x090d16);
+
+            camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+            camera.position.set(0, 75, 90);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+
+            // Lights
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+            scene.add(ambientLight);
+
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
+            dirLight.position.set(50, 100, 50);
+            scene.add(dirLight);
+
+            build3DTerrain();
+
+            // Water Plane
+            const waterGeo = new THREE.PlaneGeometry(80, 80);
+            const waterMat = new THREE.MeshPhongMaterial({
+                color: 0x06b6d4,
+                transparent: true,
+                opacity: 0.55,
+                side: THREE.DoubleSide
+            });
+            waterMesh = new THREE.Mesh(waterGeo, waterMat);
+            waterMesh.rotation.x = -Math.PI / 2;
+            waterMesh.position.y = 0;
+            scene.add(waterMesh);
+
+            animate3D();
+        }
+
+        function build3DTerrain() {
+            if (terrainMesh) scene.remove(terrainMesh);
+
+            const size = 80;
+            const res = state.gridSize;
+            const geometry = new THREE.PlaneGeometry(size, size, res - 1, res - 1);
+            geometry.rotateX(-Math.PI / 2);
+
+            const posAttr = geometry.attributes.position;
+            for (let i = 0; i < posAttr.count; i++) {
+                const vx = posAttr.getX(i);
+                const vz = posAttr.getZ(i);
+
+                const nx = vx / (size / 2);
+                const ny = vz / (size / 2);
+
+                const h = getTerrainHeight(nx, ny, state.currentTerrain) * (state.verticalExag * 0.3);
+                posAttr.setY(i, h);
+            }
+
+            geometry.computeVertexNormals();
+
+            const material = new THREE.MeshStandardMaterial({
+                roughness: 0.8,
+                metalness: 0.1,
+                vertexColors: true
+            });
+
+            const colors = [];
+            for (let i = 0; i < posAttr.count; i++) {
+                const y = posAttr.getY(i) / (state.verticalExag * 0.3);
+                let c = new THREE.Color();
+                if (y < 15) c.setHex(0x10b981);      // Lowland Green
+                else if (y < 40) c.setHex(0x84cc16); // Hill Light Green
+                else if (y < 65) c.setHex(0xeab308); // Mountain Yellow
+                else c.setHex(0xf97316);             // High Peak Orange
+                colors.push(c.r, c.g, c.b);
+            }
+
+            geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+            terrainMesh = new THREE.Mesh(geometry, material);
+            scene.add(terrainMesh);
+        }
+
+        function animate3D() {
+            requestAnimationFrame(animate3D);
+            if (controls) controls.update();
+            if (renderer && scene && camera) renderer.render(scene, camera);
+        }
+
+        function reset3DCamera() {
+            camera.position.set(0, 95, 0.1);
+            controls.target.set(0, 0, 0);
+            controls.update();
+        }
+
+        // --- 2D Contour Map Engine ---
+        const contourCanvas = document.getElementById('contourCanvas');
+        const cCtx = contourCanvas.getContext('2d');
+
+        function resizeContourCanvas() {
+            const container = contourCanvas.parentElement;
+            contourCanvas.width = container.clientWidth;
+            contourCanvas.height = container.clientHeight;
+            draw2DContourMap();
+        }
+
+        function draw2DContourMap() {
+            if (!cCtx) return;
+
+            const w = contourCanvas.width;
+            const h = contourCanvas.height;
+
+            cCtx.clearRect(0, 0, w, h);
+
+            // Fill Background
+            cCtx.fillStyle = '#090d16';
+            cCtx.fillRect(0, 0, w, h);
+
+            // 1. Elevation Heatmap Background
+            const step = 4;
+            for (let px = 0; px < w; px += step) {
+                for (let py = 0; py < h; py += step) {
+                    const nx = (px / w) * 2 - 1;
+                    const ny = (py / h) * 2 - 1;
+                    const elev = getTerrainHeight(nx, ny, state.currentTerrain);
+
+                    if (elev <= state.waterLevel) {
+                        cCtx.fillStyle = '#0891b2';
+                    } else {
+                        const norm = Math.min(1, elev / 85);
+                        const r = Math.floor(16 + norm * 200);
+                        const g = Math.floor(185 - norm * 85);
+                        const b = Math.floor(129 - norm * 105);
+                        cCtx.fillStyle = `rgb(${r},${g},${b})`;
+                    }
+                    cCtx.fillRect(px, py, step, step);
+                }
+            }
+
+            // 2. Draw Contour Lines
+            // [展示修正版] 改用完整的 marching squares：檢查格子四邊、線性內插交點、處理鞍點情況，
+            // 讓等高線成為連續的線；解析度 36 → 72，等高線上限 80 → 100 m（涵蓋雙峰頂部）
+            const contourInterval = 10;
+            const res = 72;
+            const grid = [];
+            for (let i = 0; i <= res; i++) {
+                grid[i] = [];
+                for (let j = 0; j <= res; j++) {
+                    const nx = (i / res) * 2 - 1;
+                    const ny = (j / res) * 2 - 1;
+                    grid[i][j] = getTerrainHeight(nx, ny, state.currentTerrain);
+                }
+            }
+
+            for (let level = 10; level <= 100; level += contourInterval) {
+                cCtx.beginPath();
+                if (level % 20 === 0) {
+                    cCtx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+                    cCtx.lineWidth = 1.8;
+                } else {
+                    cCtx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+                    cCtx.lineWidth = 0.9;
+                }
+
+                for (let i = 0; i < res; i++) {
+                    for (let j = 0; j < res; j++) {
+                        const x0 = (i / res) * w;
+                        const y0 = (j / res) * h;
+                        const cellW = w / res;
+                        const cellH = h / res;
+
+                        const vTL = grid[i][j];
+                        const vTR = grid[i + 1][j];
+                        const vBR = grid[i + 1][j + 1];
+                        const vBL = grid[i][j + 1];
+
+                        const sTL = vTL >= level, sTR = vTR >= level, sBR = vBR >= level, sBL = vBL >= level;
+                        if (sTL === sTR && sTR === sBR && sBR === sBL) continue;
+                        const lerp = (v1, v2) => (level - v1) / (v2 - v1);
+                        const pTop = sTL !== sTR ? [x0 + cellW * lerp(vTL, vTR), y0] : null;
+                        const pRight = sTR !== sBR ? [x0 + cellW, y0 + cellH * lerp(vTR, vBR)] : null;
+                        const pBottom = sBL !== sBR ? [x0 + cellW * lerp(vBL, vBR), y0 + cellH] : null;
+                        const pLeft = sTL !== sBL ? [x0, y0 + cellH * lerp(vTL, vBL)] : null;
+                        const seg = (p, q) => { cCtx.moveTo(p[0], p[1]); cCtx.lineTo(q[0], q[1]); };
+                        const pts = [pTop, pRight, pBottom, pLeft].filter(Boolean);
+                        if (pts.length === 2) {
+                            seg(pts[0], pts[1]);
+                        } else {
+                            // 鞍點：與格子中心高度狀態不同的角落各自被一段線圍起
+                            const sC = (vTL + vTR + vBR + vBL) / 4 >= level;
+                            if (sTL !== sC) seg(pLeft, pTop);
+                            if (sTR !== sC) seg(pTop, pRight);
+                            if (sBR !== sC) seg(pRight, pBottom);
+                            if (sBL !== sC) seg(pBottom, pLeft);
+                        }
+                    }
+                }
+                cCtx.stroke();
+            }
+
+            // [展示修正版] 山谷／山脊地形加註位置，方便對照「高谷低脊」
+            if (state.currentTerrain === 'ridge_valley') {
+                cCtx.font = 'bold 12px sans-serif';
+                cCtx.textAlign = 'center';
+                cCtx.textBaseline = 'middle';
+                [['山谷', -0.62, -0.25], ['山脊', 0.66, 0.3]].forEach(([text, nx, ny]) => {
+                    const lx = (nx + 1) / 2 * w, ly = (ny + 1) / 2 * h;
+                    cCtx.fillStyle = 'rgba(9, 13, 22, 0.75)';
+                    cCtx.fillRect(lx - 20, ly - 10, 40, 20);
+                    cCtx.fillStyle = '#fde68a';
+                    cCtx.fillText(text, lx, ly);
+                });
+            }
+
+            // 3. Draw Cutline A -> B
+            const ax = state.lineA.x * w;
+            const ay = state.lineA.y * h;
+            const bx = state.lineB.x * w;
+            const by = state.lineB.y * h;
+
+            cCtx.strokeStyle = '#f59e0b';
+            cCtx.lineWidth = 2.5;
+            cCtx.setLineDash([6, 4]);
+            cCtx.beginPath();
+            cCtx.moveTo(ax, ay);
+            cCtx.lineTo(bx, by);
+            cCtx.stroke();
+            cCtx.setLineDash([]);
+
+            // Endpoint A Handle
+            cCtx.fillStyle = '#ef4444';
+            cCtx.beginPath();
+            cCtx.arc(ax, ay, 11, 0, Math.PI * 2);
+            cCtx.fill();
+            cCtx.fillStyle = '#ffffff';
+            cCtx.font = 'bold 12px sans-serif';
+            cCtx.textAlign = 'center';
+            cCtx.textBaseline = 'middle';
+            cCtx.fillText('A', ax, ay);
+
+            // Endpoint B Handle
+            cCtx.fillStyle = '#3b82f6';
+            cCtx.beginPath();
+            cCtx.arc(bx, by, 11, 0, Math.PI * 2);
+            cCtx.fill();
+            cCtx.fillStyle = '#ffffff';
+            cCtx.fillText('B', bx, by);
+
+            updateProfileChart();
+        }
+
+        // --- Profile Chart Logic with Chart.js ---
+        let profileChart;
+
+        function initProfileChart() {
+            const ctx = document.getElementById('profileChart').getContext('2d');
+            profileChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: '海拔高度 (m)',
+                        data: [],
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.25)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 0
+                    }, {
+                        label: '視線 (LOS)',
+                        data: [],
+                        borderColor: '#f59e0b',
+                        borderWidth: 1.8,
+                        borderDash: [5, 4],
+                        fill: false,
+                        pointRadius: 0
+                    }, {
+                        label: '水面 (m)',
+                        data: [],
+                        borderColor: '#06b6d4',
+                        borderWidth: 1.2,
+                        borderDash: [3, 3],
+                        fill: false,
+                        pointRadius: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: '#1e293b' },
+                            ticks: { color: '#94a3b8', font: { size: 10 } }
+                        },
+                        y: {
+                            min: 0,
+                            max: 95,
+                            grid: { color: '#1e293b' },
+                            ticks: { color: '#94a3b8', font: { size: 10 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateProfileChart() {
+            if (!profileChart) return;
+
+            const samples = 50;
+            const labels = [];
+            const profileData = [];
+            const waterData = [];
+            const losData = [];
+
+            let maxH = 0;
+            let minH = 999;
+
+            const startNormX = state.lineA.x * 2 - 1;
+            const startNormY = state.lineA.y * 2 - 1;
+            const endNormX = state.lineB.x * 2 - 1;
+            const endNormY = state.lineB.y * 2 - 1;
+
+            const heightA = getTerrainHeight(startNormX, startNormY, state.currentTerrain);
+            const heightB = getTerrainHeight(endNormX, endNormY, state.currentTerrain);
+
+            let isBlocked = false;
+
+            for (let i = 0; i <= samples; i++) {
+                const t = i / samples;
+                const normX = startNormX + (endNormX - startNormX) * t;
+                const normY = startNormY + (endNormY - startNormY) * t;
+
+                const h = getTerrainHeight(normX, normY, state.currentTerrain);
+                profileData.push(h.toFixed(1));
+                waterData.push(state.waterLevel);
+
+                // Line of Sight straight height at t
+                const losH = heightA + (heightB - heightA) * t;
+                losData.push(losH.toFixed(1));
+
+                if (h > losH + 0.5 && i > 2 && i < samples - 2) {
+                    isBlocked = true;
+                }
+
+                labels.push(i === 0 ? 'A' : (i === samples ? 'B' : ''));
+
+                if (h > maxH) maxH = h;
+                if (h < minH) minH = h;
+            }
+
+            profileChart.data.labels = labels;
+            profileChart.data.datasets[0].data = profileData;
+            profileChart.data.datasets[1].data = losData;
+            profileChart.data.datasets[2].data = waterData;
+            profileChart.update('none');
+
+            document.getElementById('profile-a-h').innerText = `${heightA.toFixed(1)} m`;
+            document.getElementById('profile-b-h').innerText = `${heightB.toFixed(1)} m`;
+            document.getElementById('profile-max-h').innerText = `${maxH.toFixed(1)} m`;
+
+            // Dynamic Line-of-Sight Diagnosis Text Update
+            const visText = document.getElementById('vis-status-text');
+            const visIcon = document.getElementById('vis-icon-box');
+            if (isBlocked) {
+                visText.innerHTML = `<span class="text-red-400 font-bold">視線遭中間高地遮擋！A 點與 B 點無法通視。</span>`;
+                visIcon.className = "p-2 rounded-lg bg-red-500/10 text-red-400 border border-red-500/20";
+                visIcon.innerHTML = `<i class="fa-solid fa-eye-slash text-base"></i>`;
+            } else {
+                visText.innerHTML = `<span class="text-emerald-300 font-bold">視線清晰！A 點與 B 點之間無遮擋，兩地可互相看見 (通視)。</span>`;
+                visIcon.className = "p-2 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+                visIcon.innerHTML = `<i class="fa-solid fa-eye text-base"></i>`;
+            }
+        }
+
+        // --- Interaction Handlers ---
+        function selectTerrain(type) {
+            state.currentTerrain = type;
+            
+            const terrains = ['ridge_valley', 'twin_peaks', 'steep_gentle', 'basin'];
+            terrains.forEach(t => {
+                const btn = document.getElementById(`btn-${t}`);
+                if (t === type) {
+                    btn.className = "py-2.5 px-3 rounded-xl border text-xs font-medium text-left transition flex items-center gap-2 bg-emerald-600/20 border-emerald-500 text-emerald-300";
+                } else {
+                    btn.className = "py-2.5 px-3 rounded-xl border text-xs font-medium text-left transition bg-slate-800 border-slate-700 text-slate-400 hover:text-white";
+                }
+            });
+
+            const desc = document.getElementById('terrain-desc');
+            switch (type) {
+                case 'ridge_valley':
+                    desc.innerHTML = `<strong class="text-emerald-400">山谷（Valley）：</strong>等高線向高處（山頂）凸出，常為集水區與河谷；<br><strong class="text-teal-300">山脊（Ridge）：</strong>等高線凸向低處，為高聳稜線。`;
+                    break;
+                case 'twin_peaks':
+                    desc.innerHTML = `<strong class="text-emerald-400">鞍部（Saddle）：</strong>位於雙峰之間的相對低凹處，形似馬鞍，常為古時越嶺古道通行隘口。`;
+                    break;
+                case 'steep_gentle':
+                    desc.innerHTML = `<strong class="text-emerald-400">密陡疏緩：</strong>左側等高線極為密集，代表陡峭懸崖或急坡；右側稀疏，代表平緩坡地。`;
+                    break;
+                case 'basin':
+                    desc.innerHTML = `<strong class="text-emerald-400">盆地（Basin）：</strong>四周高山環繞（等高線數值高），中央平坦低窪（等高線數值低）。`;
+                    break;
+            }
+
+            build3DTerrain();
+            draw2DContourMap();
+        }
+
+        function updateWaterLevel(val) {
+            state.waterLevel = parseFloat(val);
+            document.getElementById('slider-water-val').innerText = `${state.waterLevel} m`;
+            
+            if (waterMesh) {
+                waterMesh.position.y = state.waterLevel * (state.verticalExag * 0.3);
+            }
+            draw2DContourMap();
+        }
+
+        function updateExaggeration(val) {
+            state.verticalExag = parseFloat(val);
+            document.getElementById('slider-exag-val').innerText = `${state.verticalExag.toFixed(1)}x`;
+            
+            build3DTerrain();
+            if (waterMesh) {
+                waterMesh.position.y = state.waterLevel * (state.verticalExag * 0.3);
+            }
+        }
+
+        // --- Dragging Cutline Handles in 2D Canvas ---
+        function handlePointerDown(e) {
+            const rect = contourCanvas.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left;
+            const mouseY = e.clientY - rect.top;
+
+            const w = contourCanvas.width;
+            const h = contourCanvas.height;
+
+            const ax = state.lineA.x * w;
+            const ay = state.lineA.y * h;
+            const bx = state.lineB.x * w;
+            const by = state.lineB.y * h;
+
+            if (Math.hypot(mouseX - ax, mouseY - ay) < 25) {
+                state.draggingNode = 'A';
+            } else if (Math.hypot(mouseX - bx, mouseY - by) < 25) {
+                state.draggingNode = 'B';
+            }
+        }
+
+        function handlePointerMove(e) {
+            if (!state.draggingNode) return;
+
+            const rect = contourCanvas.getBoundingClientRect();
+            const nx = Math.max(0.05, Math.min(0.95, (e.clientX - rect.left) / contourCanvas.width));
+            const ny = Math.max(0.05, Math.min(0.95, (e.clientY - rect.top) / contourCanvas.height));
+
+            if (state.draggingNode === 'A') {
+                state.lineA.x = nx;
+                state.lineA.y = ny;
+            } else if (state.draggingNode === 'B') {
+                state.lineB.x = nx;
+                state.lineB.y = ny;
+            }
+
+            draw2DContourMap();
+        }
+
+        function handlePointerUp() {
+            state.draggingNode = null;
+        }
+
+        contourCanvas.addEventListener('mousedown', handlePointerDown);
+        contourCanvas.addEventListener('mousemove', handlePointerMove);
+        window.addEventListener('mouseup', handlePointerUp);
+
+        contourCanvas.addEventListener('touchstart', (e) => handlePointerDown(e.touches[0]));
+        contourCanvas.addEventListener('touchmove', (e) => handlePointerMove(e.touches[0]));
+        window.addEventListener('touchend', handlePointerUp);
+
+        // --- Navigation Tab Switcher ---
+        function switchTab(tab) {
+            state.activeTab = tab;
+            const tabs = ['3d', 'profile', 'quiz'];
+
+            tabs.forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                if (t === tab) {
+                    btn.className = "px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-all flex items-center gap-1.5 bg-emerald-600 text-white shadow-md";
+                } else {
+                    btn.className = "px-3 py-1.5 sm:px-4 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-all flex items-center gap-1.5 text-slate-400 hover:text-white";
+                }
+            });
+
+            const ctrlPanel = document.getElementById('panel-controls');
+            const guidePanel = document.getElementById('panel-profile');
+            const quizPanel = document.getElementById('panel-quiz');
+
+            ctrlPanel.classList.add('hidden');
+            guidePanel.classList.add('hidden');
+            quizPanel.classList.add('hidden');
+            quizPanel.classList.remove('flex');
+
+            if (tab === '3d') {
+                ctrlPanel.classList.remove('hidden');
+            } else if (tab === 'profile') {
+                guidePanel.classList.remove('hidden');
+            } else if (tab === 'quiz') {
+                quizPanel.classList.remove('hidden');
+                quizPanel.classList.add('flex');
+                loadQuizQuestion();
+            }
+        }
+
+        // --- Quiz System ---
+        const quizQuestions = [
+            {
+                question: "【問題一】觀察地圖，當「等高線向高處（山頂方向）凸出」時，代表該處屬於何種地形？",
+                options: [
+                    { text: "山谷（常有集水河流）", correct: true, exp: "答對了！「高谷低脊」是地理黃金口訣。等高線凸向數值高處代表中央地勢較低，為溪流發源的山谷。" },
+                    { text: "山脊（分水嶺）", correct: false, exp: "答錯囉！等高線「凸向低處」才是山脊（稜線）。" },
+                    { text: "鞍部（雙峰低凹）", correct: false, exp: "答錯囉！鞍部是位於兩個山峰之間的相對低窪區。" },
+                    { text: "懸崖（陡峭峭壁）", correct: false, exp: "答錯囉！懸崖在等高線圖上表現為多條等高線重合。" }
+                ],
+                setup: () => { selectTerrain('ridge_valley'); }
+            },
+            {
+                question: "【問題二】在同一張等高線圖中，「等高線越密集」的區域代表何種地形特徵？",
+                options: [
+                    { text: "坡度越平緩", correct: false, exp: "答錯囉！等高線稀疏才代表坡度平緩。" },
+                    { text: "坡度越陡峭", correct: true, exp: "答對了！「密陡疏緩」。等高線越密集，代表每前進相同水平距離，垂直高度變化越大，坡度越陡。" },
+                    { text: "海拔高度越低", correct: false, exp: "答錯囉！密集的等高線僅代表斜坡坡度大，與海拔絕對高低無直接關係。" },
+                    { text: "氣溫越高", correct: false, exp: "答錯囉！海拔越高氣溫通常越低。" }
+                ],
+                setup: () => { selectTerrain('steep_gentle'); }
+            },
+            {
+                question: "【問題三】觀察「雙峰地形」，位於兩個獨立山峰之間相對低凹、形狀如馬鞍的部位稱為？",
+                options: [
+                    { text: "盆地", correct: false, exp: "答錯囉！盆地是四周高山環繞、中央大面積平坦低窪的地形。" },
+                    { text: "台地", correct: false, exp: "答錯囉！台地是頂部平坦、邊緣陡峭的高地。" },
+                    { text: "鞍部 (Saddle)", correct: true, exp: "答對了！鞍部是雙峰間的最低點，也是古人開闢越嶺路徑（隘口）的最優選擇。" },
+                    { text: "三角洲", correct: false, exp: "答錯囉！三角洲是河流入海口處的堆積地形。" }
+                ],
+                setup: () => { selectTerrain('twin_peaks'); }
+            }
+        ];
+
+        function loadQuizQuestion() {
+            const q = quizQuestions[state.currentQuestionIndex];
+            q.setup();
+
+            document.getElementById('quiz-num').innerText = `題目 ${state.currentQuestionIndex + 1} / ${quizQuestions.length}`;
+            document.getElementById('quiz-question').innerText = q.question;
+
+            const optsContainer = document.getElementById('quiz-options');
+            optsContainer.innerHTML = '';
+
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('btn-quiz-next').classList.add('hidden');
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 transition flex items-center justify-between";
+                btn.innerHTML = `<span>${String.fromCharCode(65 + idx)}. ${opt.text}</span> <i class="fa-regular fa-circle text-slate-500"></i>`;
+                btn.onclick = () => checkQuizAnswer(opt, btn);
+                optsContainer.appendChild(btn);
+            });
+        }
+
+        function checkQuizAnswer(option, btnEl) {
+            const feedback = document.getElementById('quiz-feedback');
+            const allBtns = document.getElementById('quiz-options').querySelectorAll('button');
+            allBtns.forEach(b => b.disabled = true);
+
+            if (option.correct) {
+                state.score++;
+                btnEl.className = "w-full text-left p-3 rounded-xl bg-emerald-500/20 border border-emerald-500 text-xs text-emerald-300 font-bold flex items-center justify-between";
+                btnEl.querySelector('i').className = "fa-solid fa-circle-check text-emerald-400";
+
+                feedback.className = "p-3 rounded-xl text-xs font-medium border bg-emerald-500/10 border-emerald-500/30 text-emerald-300 block";
+                feedback.innerText = `🎉 ${option.exp}`;
+            } else {
+                btnEl.className = "w-full text-left p-3 rounded-xl bg-red-500/20 border border-red-500 text-xs text-red-300 flex items-center justify-between";
+                btnEl.querySelector('i').className = "fa-solid fa-circle-xmark text-red-400";
+
+                feedback.className = "p-3 rounded-xl text-xs font-medium border bg-red-500/10 border-red-500/30 text-red-300 block";
+                feedback.innerText = `❌ ${option.exp}`;
+            }
+
+            document.getElementById('quiz-score').innerText = `得分: ${state.score} / ${quizQuestions.length}`;
+            document.getElementById('btn-quiz-next').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            state.currentQuestionIndex++;
+            if (state.currentQuestionIndex < quizQuestions.length) {
+                loadQuizQuestion();
+            } else {
+                document.getElementById('quiz-card').innerHTML = `
+                    <div class="text-center py-6 space-y-3">
+                        <div class="w-16 h-16 bg-emerald-500/20 rounded-full flex items-center justify-center mx-auto text-emerald-400 text-2xl border border-emerald-500/30">
+                            <i class="fa-solid fa-trophy"></i>
+                        </div>
+                        <h4 class="text-base font-bold text-slate-100">測驗完成！</h4>
+                        <p class="text-xs text-slate-400">您的最終得分為 <span class="text-emerald-400 font-bold text-sm">${state.score} / ${quizQuestions.length}</span></p>
+                        <button onclick="restartQuiz()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 font-bold rounded-xl border border-slate-700 transition">
+                            重新挑戰測驗
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        function restartQuiz() {
+            state.currentQuestionIndex = 0;
+            state.score = 0;
+            document.getElementById('quiz-score').innerText = `得分: 0 / ${quizQuestions.length}`;
+            
+            document.getElementById('quiz-card').innerHTML = `
+                <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800 space-y-2">
+                    <span id="quiz-num" class="text-[10px] font-bold text-emerald-400 uppercase tracking-wider">題目 1 / 3</span>
+                    <h4 id="quiz-question" class="text-xs font-medium text-slate-200 leading-relaxed"></h4>
+                </div>
+                <div id="quiz-options" class="space-y-2"></div>
+                <button id="btn-quiz-next" onclick="nextQuestion()" class="w-full py-2.5 bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-xs font-bold rounded-xl shadow-lg transition hidden">
+                    下一題 <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+            `;
+            loadQuizQuestion();
+        }
+
+        // --- Window Resize Listener ---
+        window.addEventListener('resize', () => {
+            if (renderer && camera) {
+                const container = document.getElementById('canvas3d-container');
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            }
+            resizeContourCanvas();
+        });
+
+        // --- Initialization ---
+        window.onload = function() {
+            init3D();
+            initProfileChart();
+            resizeContourCanvas();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高中資訊科技：帳號安全與兩步驟驗證 (2FA)</title>
+    <style>
+        /* 基礎變數與重置 */
+        :root {
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+            --text-main: #2d3748;
+            --text-sub: #718096;
+            --primary: #3182ce;
+            --primary-hover: #2b6cb0;
+            --success: #38a169;
+            --danger: #e53e3e;
+            --warning: #dd6b20;
+            --border: #e2e8f0;
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 10px 0;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            color: #1a202c;
+            margin-bottom: 6px;
+        }
+
+        header p {
+            color: var(--text-sub);
+            font-size: 0.95rem;
+        }
+
+        /* 主網格版面：桌面雙欄，手機上下 */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 900px) {
+            .main-layout {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid #edf2f7;
+            padding-bottom: 10px;
+        }
+
+        /* 表單與控制元件 */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 6px;
+        }
+
+        .input-control {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .input-control:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            user-select: none;
+            background: #edf2f7;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+        }
+
+        .btn {
+            display: inline-block;
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            text-align: center;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-reset {
+            background-color: #718096;
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            width: auto;
+        }
+
+        .btn-reset:hover {
+            background-color: #4a5568;
+        }
+
+        /* 情境模擬盒 */
+        .scenario-box {
+            background-color: #fffaf0;
+            border: 1px solid #feebc8;
+            border-left: 4px solid var(--warning);
+            padding: 12px 16px;
+            border-radius: 4px;
+            margin-bottom: 16px;
+            font-size: 0.9rem;
+        }
+
+        .scenario-box strong {
+            color: #c05621;
+        }
+
+        /* 右側狀態顯示 */
+        .status-display {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            min-height: 220px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1rem;
+            margin-bottom: 12px;
+        }
+
+        .status-locked { background: #e2e8f0; color: #4a5568; }
+        .status-success { background: #c6f6d5; color: #22543d; }
+        .status-danger { background: #fed7d7; color: #742a2a; }
+        .status-warning { background: #feebc8; color: #7b341e; }
+
+        .otp-display {
+            font-family: monospace;
+            font-size: 1.8rem;
+            letter-spacing: 4px;
+            background: #2d3748;
+            color: #63b3ed;
+            padding: 8px 16px;
+            border-radius: 6px;
+            margin: 10px 0;
+        }
+
+        /* 底部原理與測驗 */
+        .footer-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .theory-content {
+            font-size: 0.95rem;
+        }
+
+        .theory-content h3 {
+            margin: 12px 0 6px 0;
+            color: #2b6cb0;
+        }
+
+        .quiz-option {
+            display: block;
+            background: #f7fafc;
+            border: 1px solid var(--border);
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quiz-option:hover {
+            background: #edf2f7;
+        }
+
+        .quiz-option input {
+            margin-right: 10px;
+        }
+
+        .feedback {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 6px;
+            display: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .feedback.correct {
+            background: #c6f6d5;
+            color: #22543d;
+            border: 1px solid #9ae6b4;
+            display: block;
+        }
+
+        .feedback.incorrect {
+            background: #fed7d7;
+            color: #742a2a;
+            border: 1px solid #feb2b2;
+            display: block;
+        }
+
+        .error-msg {
+            color: var(--danger);
+            font-size: 0.85rem;
+            margin-top: 4px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>網路安全互動教室：兩步驟驗證 (2FA)</h1>
+        <p>理解「你知道的資訊」與「你擁有的實體」之防護差異</p>
+    </header>
+
+    <!-- 主互動區域 -->
+    <main class="main-layout">
+        <!-- 左欄：操作與模擬區 -->
+        <section class="card">
+            <div class="card-title">
+                <span>步驟 1：登入模擬器</span>
+                <button class="btn btn-reset" onclick="resetAll()">重設流程</button>
+            </div>
+
+            <!-- 情境選擇 -->
+            <div class="form-group">
+                <label for="scenarioSelect">選擇模擬情境：</label>
+                <select id="scenarioSelect" class="input-control" onchange="handleScenarioChange()">
+                    <option value="normal">情境 A：正常使用者親自登入</option>
+                    <option value="phishing">情境 B：遇到詐騙釣魚網站（要求提供驗證碼）</option>
+                </select>
+            </div>
+
+            <div id="scenarioDescription" class="scenario-box">
+                <strong>當前情境：</strong> 你正在官方網站輸入自己的帳號與密碼。
+            </div>
+
+            <!-- 2FA 開關設定 -->
+            <label class="checkbox-group">
+                <input type="checkbox" id="enable2FA" checked onchange="toggle2FASetting()">
+                <span>開啟兩步驟驗證 (2FA) 防護</span>
+            </label>
+
+            <!-- 帳密輸入區 -->
+            <div class="form-group">
+                <label for="username">帳號 (User)</label>
+                <input type="text" id="username" class="input-control" value="student@school.edu">
+            </div>
+
+            <div class="form-group">
+                <label for="password">密碼 (Password)</label>
+                <input type="password" id="password" class="input-control" placeholder="請輸入密碼 (預設: 123456)">
+                <div id="pwdError" class="error-msg">請輸入密碼！(正確預設值為 123456)</div>
+            </div>
+
+            <button class="btn" onclick="submitLogin()">送出帳號密碼</button>
+
+            <!-- 2FA 驗證碼輸入區 (動態出現) -->
+            <div id="otpInputArea" style="margin-top: 20px; display: none; border-top: 2px dashed #e2e8f0; padding-top: 16px;">
+                <div class="form-group">
+                    <label for="otpInput" style="color: var(--primary);">輸入手機 SMS / 驗證器產生的 6 位數驗證碼：</label>
+                    <input type="text" id="otpInput" class="input-control" maxlength="6" placeholder="例如: 889012">
+                    <div id="otpError" class="error-msg">驗證碼格式不正確或輸入錯誤！</div>
+                </div>
+                <button class="btn" style="background-color: var(--success);" onclick="submitOTP()">驗證並完成登入</button>
+            </div>
+        </section>
+
+        <!-- 右欄：即時狀態與裝置模擬 -->
+        <section class="card">
+            <div class="card-title">
+                <span>步驟 2：系統狀態與安全驗證裝置</span>
+            </div>
+
+            <!-- 虛擬手機通知與 OTP 產生器 -->
+            <div style="background: #edf2f7; padding: 12px; border-radius: 8px; margin-bottom: 16px;">
+                <div style="font-size: 0.85rem; color: var(--text-sub); font-weight: bold; margin-bottom: 4px;">📱 你的個人手機（安全裝置）</div>
+                <div style="font-size: 0.9rem;">系統自動產生的一次性動態密碼 (OTP)：</div>
+                <div class="otp-display" id="generatedOTP">------</div>
+                <div style="font-size: 0.8rem; color: #718096;">* 僅有持有實體手機的你才能看到此驗證碼。</div>
+            </div>
+
+            <!-- 系統登入結果 -->
+            <div class="status-display">
+                <div style="font-size: 0.9rem; color: var(--text-sub); margin-bottom: 8px;">系統服務存取權限</div>
+                <div id="statusBadge" class="status-badge status-locked">尚未登入</div>
+                <div id="statusDetail" style="font-size: 0.95rem; color: #4a5568;">
+                    請在左側輸入帳號密碼進行登入測試。
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 底部：原理解釋與觀念測驗 -->
+    <footer class="footer-section">
+        <!-- 原理說明 -->
+        <article class="card">
+            <div class="card-title">💡 資訊科技觀念解說：什麼是兩步驟驗證 (2FA)？</div>
+            <div class="theory-content">
+                <p>在身分驗證 (Authentication) 中，常見的驗證要素可以分為三大類：</p>
+                <h3>1. 你所知道的 (Something you know)</h3>
+                <p>例如：帳號密碼、PIN碼、預設問題。優點是方便記憶，缺點是容易被側錄、撞庫拆解或經由釣魚網站騙取。</p>
+
+                <h3>2. 你所擁有的 (Something you have)</h3>
+                <p>例如：綁定的手機（接收 SMS 簡訊驗證碼）、雙認證 App (TOTP)、實體安全金鑰 (FIDO)。攻擊者即使知道你的密碼，若沒有搶走你的手機，依然無法登入。</p>
+
+                <h3>3. 你所具備的生物特徵 (Something you are)</h3>
+                <p>例如：指紋、面部識別 (Face ID)、虹膜。</p>
+
+                <p style="margin-top: 10px; font-weight: bold; color: #2d3748;">
+                    ★ 兩步驟驗證 (2FA) 就是結合兩種「不同類別」的要素。即使攻擊者取得你的密碼（類別 1），若沒有取得你的實體裝置（類別 2），帳號依然安全。
+                </p>
+            </div>
+        </article>
+
+        <!-- 自我檢測 -->
+        <article class="card">
+            <div class="card-title">✍️ 觀念自我檢測</div>
+            <p style="font-size: 0.95rem; margin-bottom: 12px;"><strong>題目：</strong> 假設收到一封來自「學校系統客服」的緊急簡訊，稱「帳號異常，請立即點擊連結登入，並將剛發送到手機的 6 位數驗證碼提供給線上客服」，請問以下處置何者最正確？</p>
+
+            <form id="quizForm">
+                <label class="quiz-option">
+                    <input type="radio" name="quiz" value="A">
+                    A. 既然是學校客服簡訊，為了保護帳號安全，應該立刻把驗證碼給客服處理。
+                </label>
+                <label class="quiz-option">
+                    <input type="radio" name="quiz" value="B">
+                    B. 只要帳號與密碼沒有輸錯，把驗證碼給客服是安全的。
+                </label>
+                <label class="quiz-option">
+                    <input type="radio" name="quiz" value="C">
+                    C. 絕對不能提供！驗證碼是防守的第二道防線，客服絕不會向使用者索取動態驗證碼，這很可能是詐騙（釣魚攻擊）。
+                </label>
+                <label class="quiz-option">
+                    <input type="radio" name="quiz" value="D">
+                    D. 兩步驟驗證開啟後就絕對不會被駭，隨便點擊連結都沒有關係。
+                </label>
+            </form>
+
+            <button class="btn" style="margin-top: 12px; background-color: #4a5568;" onclick="checkQuiz()">檢查答案</button>
+
+            <div id="quizFeedback" class="feedback"></div>
+        </article>
+    </footer>
+</div>
+
+<script>
+    // 全域狀態變數
+    const CORRECT_PASSWORD = "123456";
+    let currentOTP = "";
+    let isPasswordCorrect = false;
+
+    // 產生隨機 6 位數 OTP
+    function generateOTP() {
+        return Math.floor(100000 + Math.random() * 900000).toString();
+    }
+
+    // 初始化與重設
+    function resetAll() {
+        document.getElementById('password').value = '';
+        document.getElementById('otpInput').value = '';
+        document.getElementById('scenarioSelect').value = 'normal';
+        document.getElementById('enable2FA').checked = true;
+        document.getElementById('pwdError').style.display = 'none';
+        document.getElementById('otpError').style.display = 'none';
+        document.getElementById('otpInputArea').style.display = 'none';
+        
+        currentOTP = generateOTP();
+        document.getElementById('generatedOTP').textContent = currentOTP;
+
+        updateStatus('locked', '尚未登入', '請在左側輸入帳號密碼進行登入測試。');
+        handleScenarioChange();
+    }
+
+    // 處理情境切換
+    function handleScenarioChange() {
+        const scenario = document.getElementById('scenarioSelect').value;
+        const desc = document.getElementById('scenarioDescription');
+        if (scenario === 'normal') {
+            desc.innerHTML = '<strong>當前情境：正常登入。</strong> 你在學校官方登入頁面，輸入密碼後，系統會將驗證碼傳送到你的個人手機。';
+        } else {
+            desc.innerHTML = '<strong>當前情境：詐騙 / 釣魚警告！</strong> 假網站騙取你的密碼後，誘騙你輸入手機收到的驗證碼。若你此時填入驗證碼，駭客就能成功完成 2FA 登入並奪取你的帳號！';
+        }
+    }
+
+    // 處理 2FA 設定切換
+    function toggle2FASetting() {
+        const is2FA = document.getElementById('enable2FA').checked;
+        if (!is2FA) {
+            document.getElementById('otpInputArea').style.display = 'none';
+        }
+    }
+
+    // 更新右側狀態顯示
+    function updateStatus(type, badgeText, detailText) {
+        const badge = document.getElementById('statusBadge');
+        const detail = document.getElementById('statusDetail');
+
+        badge.className = 'status-badge';
+        if (type === 'locked') badge.classList.add('status-locked');
+        if (type === 'success') badge.classList.add('status-success');
+        if (type === 'danger') badge.classList.add('status-danger');
+        if (type === 'warning') badge.classList.add('status-warning');
+
+        badge.textContent = badgeText;
+        detail.textContent = detailText;
+    }
+
+    // 步驟 1: 送出帳號密碼
+    function submitLogin() {
+        const pwd = document.getElementById('password').value;
+        const pwdError = document.getElementById('pwdError');
+        const is2FA = document.getElementById('enable2FA').checked;
+        const scenario = document.getElementById('scenarioSelect').value;
+
+        // 輸入檢查
+        if (!pwd) {
+            pwdError.textContent = "請輸入密碼！";
+            pwdError.style.display = 'block';
+            return;
+        }
+
+        if (pwd !== CORRECT_PASSWORD) {
+            pwdError.textContent = "密碼錯誤！(預設密碼為 123456)";
+            pwdError.style.display = 'block';
+            updateStatus('danger', '登入失敗', '密碼不正確。在未取得正確密碼前，系統拒絕存取。');
+            return;
+        }
+
+        pwdError.style.display = 'none';
+        isPasswordCorrect = true;
+
+        if (is2FA) {
+            // 開啟 2FA 的情況
+            document.getElementById('otpInputArea').style.display = 'block';
+            if (scenario === 'normal') {
+                updateStatus('warning', '等待第二步驟驗證', '第一階段密碼正確！系統已發送 OTP 驗證碼至您的手機，請輸入驗證碼以完成登入。');
+            } else {
+                updateStatus('danger', '警告：陷入釣魚風險', '駭客已取得您的密碼！但因為有 2FA 防護，駭客卡在第二步驟。請切勿在假網站輸入手機收到的驗證碼！');
+            }
+        } else {
+            // 未開啟 2FA 的情況
+            document.getElementById('otpInputArea').style.display = 'none';
+            if (scenario === 'normal') {
+                updateStatus('success', '登入成功 (低安全性)', '您已成功登入。但由於未開啟 2FA，若密碼外洩，帳號將極易遭入侵！');
+            } else {
+                updateStatus('danger', '帳號已被入侵！', '【災難】由於您未開啟 2FA，駭客在釣魚網站取得密碼後，直接成功登入並掌控了您的帳號！');
+            }
+        }
+    }
+
+    // 步驟 2: 送出 OTP 驗證碼
+    function submitOTP() {
+        const userOTP = document.getElementById('otpInput').value.trim();
+        const otpError = document.getElementById('otpError');
+        const scenario = document.getElementById('scenarioSelect').value;
+
+        if (!userOTP || userOTP.length !== 6 || isNaN(userOTP)) {
+            otpError.textContent = "請輸入有效的 6 位數字驗證碼！";
+            otpError.style.display = 'block';
+            return;
+        }
+
+        if (userOTP !== currentOTP) {
+            otpError.textContent = "驗證碼錯誤！請確認您手機上的數字。";
+            otpError.style.display = 'block';
+            updateStatus('danger', '驗證失敗', '兩步驟驗證碼不匹配，存取被拒絕。');
+            return;
+        }
+
+        otpError.style.display = 'none';
+
+        if (scenario === 'normal') {
+            updateStatus('success', '安全登入成功！', '【完整防護】成功通過「密碼 (你知道的)」與「OTP驗證碼 (你擁有的)」雙重身分驗證！');
+        } else {
+            updateStatus('danger', '帳號已被入侵！', '【警告】你將驗證碼填入了釣魚網站！駭客利用你提供的驗證碼完成了 2FA，成功奪取你的帳號存取權！');
+        }
+    }
+
+    // 測驗檢查
+    function checkQuiz() {
+        const options = document.getElementsByName('quiz');
+        let selectedValue = null;
+        for (const opt of options) {
+            if (opt.checked) {
+                selectedValue = opt.value;
+                break;
+            }
+        }
+
+        const feedback = document.getElementById('quizFeedback');
+
+        if (!selectedValue) {
+            feedback.className = 'feedback incorrect';
+            feedback.textContent = '請先選擇一個答案！';
+            return;
+        }
+
+        if (selectedValue === 'C') {
+            feedback.className = 'feedback correct';
+            feedback.innerHTML = '🎯 答對了！<br>驗證碼（如 SMS 簡訊或 App 動態碼）是保護帳號的最後防線。任何正規機構或客服都「絕對不會」向使用者索取動態驗證碼。切勿將驗證碼提供給他人或填寫於非官方網站！';
+        } else {
+            feedback.className = 'feedback incorrect';
+            feedback.innerHTML = '❌ 答案不正確喔！<br>提示：兩步驟驗證碼是證明「手機在你自己手上」的憑證。若把驗證碼交給別人，就等於直接把鑰匙送給對方。再試一次看看！';
+        }
+    }
+
+    // 頁面載入時初始化
+    window.onload = function() {
+        resetAll();
+    };
+</script>
+</body>
+</html>

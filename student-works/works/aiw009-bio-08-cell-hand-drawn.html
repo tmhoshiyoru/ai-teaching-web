@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高一必修生物：細胞構造與功能手繪互動教材</title>
+    <style>
+        :root {
+            --bg-color: #f7f9fc;
+            --card-bg: #ffffff;
+            --text-main: #2d3748;
+            --text-sub: #4a5568;
+            --primary: #2b6cb0;
+            --primary-light: #ebf8ff;
+            --secondary: #319795;
+            --accent: #dd6b20;
+            --success: #38a169;
+            --danger: #e53e3e;
+            --border: #e2e8f0;
+            --sketch-line: #4a5568;
+            --radius: 14px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 16px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* 頁首標題 */
+        header {
+            text-align: center;
+            background: linear-gradient(135deg, #2b6cb0 0%, #319795 100%);
+            color: white;
+            padding: 20px;
+            border-radius: var(--radius);
+            box-shadow: 0 4px 15px rgba(43, 108, 176, 0.2);
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        header p {
+            opacity: 0.95;
+            font-size: 0.95rem;
+        }
+
+        /* 控制面板 */
+        .controls-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-bg);
+            padding: 12px 20px;
+            border-radius: var(--radius);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .toggle-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-tab {
+            padding: 8px 18px;
+            border: 2px solid var(--primary);
+            background: transparent;
+            color: var(--primary);
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-reset {
+            background: #718096;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .btn-reset:hover {
+            background: #4a5568;
+        }
+
+        .score-box {
+            font-size: 1rem;
+            font-weight: bold;
+            color: var(--primary);
+            background: var(--primary-light);
+            padding: 6px 14px;
+            border-radius: 20px;
+        }
+
+        /* 雙欄響應式版面 */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        @media (min-width: 992px) {
+            .main-layout {
+                grid-template-columns: 420px 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 14px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #edf2f7;
+            color: var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* 題目列表 */
+        .quiz-scroll {
+            max-height: 620px;
+            overflow-y: auto;
+            padding-right: 6px;
+        }
+
+        .quiz-item {
+            background: #f8fafc;
+            border: 1.5px solid var(--border);
+            border-left: 5px solid var(--secondary);
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .quiz-item.highlighted {
+            border-left-color: var(--accent);
+            background: #fffaf0;
+            box-shadow: 0 2px 8px rgba(221, 107, 32, 0.15);
+        }
+
+        .quiz-item label {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: var(--text-main);
+            font-size: 0.95rem;
+        }
+
+        .quiz-item p {
+            font-size: 0.88rem;
+            color: var(--text-sub);
+            margin-bottom: 8px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .blank-input {
+            padding: 6px 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            width: 140px;
+            transition: all 0.2s;
+        }
+
+        .blank-input.correct {
+            border-color: var(--success);
+            background-color: #f0fff4;
+            color: #22543d;
+            font-weight: bold;
+        }
+
+        .blank-input.incorrect {
+            border-color: var(--danger);
+            background-color: #fff5f5;
+            color: #742a2a;
+        }
+
+        .btn-hint {
+            font-size: 0.78rem;
+            padding: 4px 8px;
+            border-radius: 6px;
+            background: #edf2f7;
+            color: var(--text-sub);
+            cursor: pointer;
+            border: 1px solid var(--border);
+            transition: background 0.2s;
+        }
+
+        .btn-hint:hover {
+            background: #e2e8f0;
+        }
+
+        .feedback-text {
+            font-size: 0.8rem;
+            margin-top: 4px;
+            font-weight: 600;
+        }
+
+        /* 右側 SVG 細胞畫布容器 */
+        .sketch-canvas-container {
+            width: 100%;
+            height: 600px;
+            background: #fafaf9;
+            background-image: radial-gradient(#e5e7eb 1px, transparent 1px);
+            background-size: 16px 16px;
+            border-radius: var(--radius);
+            border: 2px dashed #cbd5e0;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .sketch-canvas-container svg {
+            width: 100%;
+            height: 100%;
+            user-select: none;
+        }
+
+        /* 手繪風 SVG 元素 hover 與選取 */
+        .organelle-group {
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .organelle-group:hover path,
+        .organelle-group:hover circle,
+        .organelle-group:hover ellipse,
+        .organelle-group:hover polygon {
+            filter: drop-shadow(0 0 6px rgba(43, 108, 176, 0.5));
+            opacity: 0.9;
+        }
+
+        .organelle-group.active path,
+        .organelle-group.active circle,
+        .organelle-group.active ellipse,
+        .organelle-group.active stroke,
+        .organelle-group.active polygon {
+            stroke: #dd6b20 !important;
+            stroke-width: 3.5px !important;
+            filter: drop-shadow(0 0 10px rgba(237, 137, 54, 0.7));
+        }
+
+        /* 確保細胞膜不會擋住內部的胞器點擊事件 */
+        .membrane-path {
+            pointer-events: visibleStroke;
+            cursor: pointer;
+        }
+
+        .sketch-text {
+            font-family: "Comic Sans MS", "Chalkboard SE", "YuGothic", sans-serif;
+            font-size: 11px;
+            fill: #4a5568;
+            font-weight: 600;
+            pointer-events: none;
+        }
+
+        /* 側邊 / 彈出式詳情視窗 (Detail Drawer / Modal) */
+        .detail-drawer {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 320px;
+            max-width: calc(100% - 32px);
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(8px);
+            border-radius: 12px;
+            border: 2px solid var(--primary);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            padding: 18px;
+            z-index: 20;
+            transform: translateX(120%);
+            transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .detail-drawer.open {
+            transform: translateX(0);
+        }
+
+        .drawer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1.5px solid var(--border);
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+        }
+
+        .drawer-title {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .drawer-close {
+            background: transparent;
+            border: none;
+            font-size: 1.3rem;
+            cursor: pointer;
+            color: #a0aec0;
+            line-height: 1;
+        }
+
+        .drawer-close:hover {
+            color: var(--danger);
+        }
+
+        .drawer-body {
+            font-size: 0.88rem;
+            color: var(--text-main);
+        }
+
+        .drawer-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            background: #ebf8ff;
+            color: var(--primary);
+            font-size: 0.78rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .feature-list {
+            margin-top: 8px;
+            padding-left: 18px;
+        }
+
+        .feature-list li {
+            margin-bottom: 4px;
+        }
+
+        /* 觀念整合表格 */
+        .theory-section {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+            border: 1px solid var(--border);
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 0.88rem;
+        }
+
+        .comparison-table th, .comparison-table td {
+            border: 1px solid var(--border);
+            padding: 8px 12px;
+            text-align: center;
+        }
+
+        .comparison-table th {
+            background-color: #ebf8ff;
+            color: var(--primary);
+        }
+
+        /* 訊息對話框（替換 alert） */
+        .toast-msg {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #2d3748;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            font-size: 0.9rem;
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast-msg.show {
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- 標頭資訊 -->
+    <header>
+        <h1>✏️ 高一必修生物：細胞構造與功能 (手繪互動版)</h1>
+        <p>探索手繪細胞藍圖 —— 點擊胞器解鎖構造解剖與詳細功能，同步完成測驗題</p>
+    </header>
+
+    <!-- 工具欄 -->
+    <div class="controls-bar">
+        <div class="toggle-group">
+            <button id="btnAnimal" class="btn-tab active" onclick="switchCellType('animal')">
+                <span>🔬</span> 動物細胞剖面
+            </button>
+            <button id="btnNucleus" class="btn-tab" onclick="switchCellType('nucleus')">
+                <span>🧬</span> 細胞核微觀放大
+            </button>
+            <button id="btnPlant" class="btn-tab" onclick="switchCellType('plant')">
+                <span>🌿</span> 植物細胞剖面
+            </button>
+        </div>
+        
+        <div class="score-box">答對題數：<span id="scoreDisplay">0</span> / <span id="totalDisplay">0</span></div>
+        <button class="btn-reset" onclick="resetAll()">🔄 重設填空</button>
+    </div>
+
+    <!-- 主內容區 -->
+    <main class="main-layout">
+        <!-- 左欄：填空練習題 -->
+        <section class="card">
+            <div class="card-title">
+                <span>📝 構造與功能填空題</span>
+                <span style="font-size: 0.78rem; font-weight: normal; color: var(--text-sub);">輸入名稱或點擊圖示</span>
+            </div>
+
+            <div class="quiz-scroll" id="quizContainer">
+                <!-- 題目動態產生 -->
+            </div>
+
+            <button class="btn-tab active" style="width: 100%; margin-top: 12px; justify-content: center;" onclick="checkAllAnswers()">
+                檢查所有填空答案
+            </button>
+        </section>
+
+        <!-- 右欄：手繪風 SVG 細胞圖畫布 -->
+        <section class="card" style="padding: 12px;">
+            <div class="card-title" style="padding: 0 8px 8px 8px;">
+                <span id="cellTitleDisplay">🎨 手繪動物細胞構造圖</span>
+                <span style="font-size: 0.8rem; font-weight: normal; color: var(--text-sub);">💡 點選圖中構造開啟詳細解析視窗</span>
+            </div>
+
+            <div class="sketch-canvas-container" id="canvasContainer">
+                <!-- SVG 手繪畫布 -->
+                <svg id="mainSvg" viewBox="0 0 600 500" xmlns="http://www.w3.org/2000/svg">
+                    <!-- SVG 由 JS 動態生成 -->
+                </svg>
+
+                <!-- 點擊延伸出來的浮動小視窗 / 側邊抽屜 -->
+                <div class="detail-drawer" id="detailDrawer">
+                    <div class="drawer-header">
+                        <div class="drawer-title">
+                            <span id="drawerIcon">🔍</span>
+                            <span id="drawerTitle">構造名稱</span>
+                        </div>
+                        <button class="drawer-close" onclick="closeDrawer()">&times;</button>
+                    </div>
+                    <div class="drawer-body">
+                        <span class="drawer-tag" id="drawerTag">膜結構分類</span>
+                        <p id="drawerDesc" style="margin-bottom: 8px;">詳細功能說明與構造解析內容...</p>
+                        <strong style="color: var(--primary); font-size: 0.85rem;">📌 考試重點筆記：</strong>
+                        <ul class="feature-list" id="drawerFeatures">
+                            <!-- 特徵點 -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 底部：必修生物細胞構造觀念總整理 -->
+    <footer class="theory-section">
+        <h3 style="color: var(--primary); margin-bottom: 10px; font-size: 1.1rem;">📚 高一必修生物：細胞構造核心考點速記</h3>
+        <table class="comparison-table">
+            <thead>
+                <tr>
+                    <th>構造名稱</th>
+                    <th>膜的層數</th>
+                    <th>主要成分 / 特徵</th>
+                    <th>主要生理功能</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>細胞核 (Nucleus)</strong></td>
+                    <td>雙層膜 (核膜)</td>
+                    <td>含染色質 (DNA+蛋白質)、核仁、核孔</td>
+                    <td>生命活動控制中心、遺傳物質儲存與複製</td>
+                </tr>
+                <tr>
+                    <td><strong>粒線體 (Mitochondria)</strong></td>
+                    <td>雙層膜</td>
+                    <td>內膜折疊成皺褶、含半自主性 DNA</td>
+                    <td>行有氧呼吸產生 ATP（細胞能量工廠）</td>
+                </tr>
+                <tr>
+                    <td><strong>葉綠體 (Chloroplast)</strong></td>
+                    <td>雙層膜</td>
+                    <td>內含類囊體 (基粒)、基質、半自主性 DNA</td>
+                    <td>吸收光能進行光合作用製造有機物</td>
+                </tr>
+                <tr>
+                    <td><strong>內質網 (ER)</strong></td>
+                    <td>單層膜</td>
+                    <td>分為粗糙型 (附著核糖體) 與平滑型</td>
+                    <td>粗糙型修飾與運輸蛋白質；平滑型合成脂質/解毒</td>
+                </tr>
+                <tr>
+                    <td><strong>高基氏體 (Golgi)</strong></td>
+                    <td>單層膜</td>
+                    <td>數個扁平囊泡疊加而成</td>
+                    <td>物質修飾、包裝、分揀與分泌（細胞物流中心）</td>
+                </tr>
+                <tr>
+                    <td><strong>核糖體 (Ribosome)</strong></td>
+                    <td>無膜構造</td>
+                    <td>由 rRNA 與蛋白質組成</td>
+                    <td>蛋白質合成的場所（轉譯）</td>
+                </tr>
+            </tbody>
+        </table>
+    </footer>
+</div>
+
+<!-- 提示 Toast -->
+<div class="toast-msg" id="toastMsg">提示訊息</div>
+
+<script>
+    // 構造與題庫資料集（手繪風格坐標與圖案定義）
+    const dataset = {
+        // --- 1. 動物細胞模式 ---
+        animal: {
+            title: "🎨 手繪動物細胞構造圖",
+            items: [
+                {
+                    id: "nucleus",
+                    name: "細胞核",
+                    alias: ["細胞核"],
+                    question: "控制細胞生命活動與遺傳特性的核心構造為？",
+                    tag: "雙層膜構造",
+                    desc: "細胞的指揮中心，外有雙層核膜，內含染色質與核仁。可透過『核孔』與細胞質進行大分子物質傳輸。",
+                    features: ["包含 DNA 與染色質", "核仁負責合成核糖體次單元", "核孔控制 RNA 與蛋白質進出"],
+                    render: (svg) => `
+                        <g class="organelle-group" id="group-nucleus" onclick="selectOrganelle('nucleus')">
+                            <!-- 核外輪廓手繪感雙層 -->
+                            <circle cx="300" cy="240" r="65" fill="#e9d8fd" stroke="#4a5568" stroke-width="2.5" stroke-dasharray="80 3 40 3"/>
+                            <circle cx="300" cy="240" r="58" fill="#d6bcfa" stroke="#4a5568" stroke-dasharray="5 3"/>
+                            <!-- 核仁 -->
+                            <circle cx="285" cy="225" r="20" fill="#805ad5" stroke="#4a5568" stroke-width="2"/>
+                            <!-- 染色質手繪線條 -->
+                            <path d="M270 260 Q 290 250 310 265 T 330 240" fill="none" stroke="#6b46c1" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M 310 210 Q 330 220 340 205" fill="none" stroke="#6b46c1" stroke-width="2" stroke-linecap="round"/>
+                            <text x="300" y="325" class="sketch-text" text-anchor="middle">細胞核</text>
+                            <!-- 引線 -->
+                            <line x1="300" y1="305" x2="300" y2="315" stroke="#718096" stroke-width="1.5"/>
+                        </g>`
+                },
+                {
+                    id: "rough_er",
+                    name: "粗糙內質網",
+                    alias: ["粗糙內質網", "粗糙型內質網"],
+                    question: "表面附著有『核糖體』，主要負責修飾與運輸蛋白質的囊狀膜系統為？",
+                    tag: "單層膜構造",
+                    desc: "與核膜外膜相連的扁囊狀網狀結構，表面包覆著無數密集的核糖體顆粒，專司蛋白質的初步修飾與折疊。",
+                    features: ["附著許多核糖體顆粒", "與核膜相連通", "負責修飾與分泌蛋白質"],
+                    render: (svg) => `
+                        <g class="organelle-group" id="group-rough_er" onclick="selectOrganelle('rough_er')">
+                            <path d="M 230 200 Q 200 180 210 150 Q 240 160 250 190 Z" fill="#feebc8" stroke="#4a5568" stroke-width="2"/>
+                            <path d="M 205 150 Q 180 130 190 100 Q 220 120 225 145 Z" fill="#feebc8" stroke="#4a5568" stroke-width="2"/>
+                            <!-- 表面點點核糖體 -->
+                            <circle cx="210" cy="180" r="2.5" fill="#dd6b20"/>
+                            <circle cx="225" cy="165" r="2.5" fill="#dd6b20"/>
+                            <circle cx="195" cy="140" r="2.5" fill="#dd6b20"/>
+                            <circle cx="205" cy="115" r="2.5" fill="#dd6b20"/>
+                            <text x="150" y="120" class="sketch-text">粗糙內質網</text>
+                            <line x1="185" y1="120" x2="195" y2="130" stroke="#718096" stroke-width="1.5"/>
+                        </g>`
+                },
+                {
+                    id: "smooth_er",
+                    name: "平滑內質網",
+                    alias: ["平滑內質網", "平滑型內質網"],
+                    question: "表面『無』核糖體附著，負責脂質合成與解毒作用的構造為？",
+                    tag: "單層膜構造",
+                    desc: "呈網管狀構造，表面平滑無核糖體。在肝臟細胞中特別發達，負責合成脂質（如類固醇激素）及藥物解毒。",
+                    features: ["無核糖體附著", "合成脂質與磷脂質", "參與解毒與鈣離子儲存"],
+                    render: (svg) => `
+                        <g class="organelle-group" id="group-smooth_er" onclick="selectOrganelle('smooth_er')">
+                            <path d="M 370 210 Q 400 190 420 220 T 440 200" fill="none" stroke="#ed8936" stroke-width="10" stroke-linecap="round"/>
+                            <path d="M 370 210 Q 400 190 420 220 T 440 200" fill="none" stroke="#4a5568" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M 365 240 Q 410 230 430 250" fill="none" stroke="#ed8936" stroke-width="9" stroke-linecap="round"/>
+                            <path d="M 365 240 Q 410 230 430 250" fill="none" stroke="#4a5568" stroke-width="2" stroke-linecap="round"/>
+                            <text x="445" y="225" class="sketch-text">平滑內質網</text>
+                        </g>`
+                },
+                {
+                    id: "mitochondria",
+                    name: "粒線體",
+                    alias: ["粒線體"],
+                    question: "細胞的『能量工廠』，行有氧呼吸產生大量 ATP 的雙層膜胞器為？",
+                    tag: "雙層膜 / 半自主胞器",
+                    desc: "具有雙層膜，內膜向內折疊形成『皺褶』以增加反應面積。內含獨立 DNA 與核糖體，能自行合成部分蛋白質。",
+                    features: ["行有氧呼吸產生 ATP", "內膜折疊成皺褶 (cristae)", "擁有獨立 DNA 與核糖體"],
+                    render: (svg) => `
+                        <g class="organelle-group" id="group-mitochondria" onclick="selectOrganelle('mitochondria')">
+                            <!-- 外膜手繪膠囊形 -->
+                            <rect x="120" y="280" width="80" height="45" rx="22" fill="#fed7d7" stroke="#4a5568" stroke-width="2.5" transform="rotate(-15 160 300)"/>
+                            <!-- 內膜皺褶 -->
+                            <path d="M 130 295 Q 140 285 145 305 T 160 290 T 175 310 T 185 295" fill="none" stroke="#e53e3e" stroke-width="2.5" stroke-linecap="round" transform="rotate(-15 160 300)"/>
+                            <text x="100" y="345" class="sketch-text">粒線體</text>
+                            <line x1="130" y1="335" x2="140" y2="320" stroke="#718096" stroke-width="1.5"/>
+                        </g>`
+                },
+                {
+                    id: "golgi",
+                    name: "高基氏體",
+                    alias: ["高基氏體"],
+                    question: "由數個扁平囊泡疊合而成，負責物質包裝、修飾與分泌的胞器為？",
+                    tag: "單層膜構造",
+                    desc: "細胞內的『物流中心』。接收來自內質網的蛋白質進行化學修飾（如糖基化），並包裹進分泌小泡運送到細胞外或指定位置。",
+                    features: ["扁平囊泡疊加結構", "物質分揀、修飾與包裝", "產生分泌小泡與溶體"],
+                    render: (svg) => `
+                        <g class="organelle-group" id="group-golgi" onclick="selectOrganelle('golgi')">
+                            <path d="M 320 120 C 350 110, 390 110, 420 120" fill="none" stroke="#4299e1" stroke-width="8" stroke-linecap="round"/>
+                            <path d="M 320 120 C 350 110, 390 110, 420 120" fill="none" stroke="#4a5568" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M 315 135 C 350 125, 390 125, 425 135" fill="none" stroke="#63b3ed" stroke-width="7" stroke-linecap="round"/>
+                            <path d="M 315 135 C 350 125, 390 125, 425 135" fill="none" stroke="#4a5568" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M 325 150 C 350 142, 385 142, 415 150" fill="none" stroke="#90cdf4" stroke-width="6" stroke-linecap="round"/>
+                            <path d="M 325 150 C 350 142, 385 142, 415 150" fill="none" stroke="#4a5568" stroke-width="2" stroke-linecap="round"/>
+                            <!-- 周圍分泌小泡 -->
+                            <circle cx="435" cy="122" r="5" fill="#3182ce" stroke="#4a5568" stroke-width="1.5"/>
+                            <circle cx="305" cy="136" r="6" fill="#3182ce" stroke="#4a5568" stroke-width="1.5"/>
+                            <text x="365" y="95" class="sketch-text" text-anchor="middle">高基氏體</text>
+                            <line x1="365" y1="100" x2="365" y2="110" stroke="#718096" stroke-width="1.5"/>
+                        </g>`
+                },
+                {
+                    id: "ribosome",
+                    name: "核糖體",
+                    alias: ["核糖體"],
+                    question: "無膜構造，由 rRNA 與蛋白質組成，為『蛋白質合成』場所的是？",
+                    tag: "無膜構造",
+                    desc: "細胞中最微小的構造之一，無膜包覆。由大、小兩個次單元組成，依據 mRNA 上的指令轉譯合成蛋白質。",
+                    features: ["無膜構造", "由 rRNA 與蛋白質構成", "蛋白質轉譯合成場所"],
+                    render: (svg) => `
+                        <g class="organelle-group" id="group-ribosome" onclick="selectOrganelle('ribosome')">
+                            <!-- 游離核糖體群 -->
+                            <circle cx="210" cy="320" r="4" fill="#2b6cb0" stroke="#4a5568" stroke-width="1"/>
+                            <circle cx="222" cy="315" r="4.5" fill="#2b6cb0" stroke="#4a5568" stroke-width="1"/>
+                            <circle cx="218" cy="330" r="4" fill="#2b6cb0" stroke="#4a5568" stroke-width="1"/>
+                            <text x="215" y="355" class="sketch-text" text-anchor="middle">游離核糖體</text>
+                            <line x1="215" y1="335" x2="215" y2="343" stroke="#718096" stroke-width="1"/>
+                        </g>`
+                },
+                {
+                    id: "membrane",
+                    name: "細胞膜",
+                    alias: ["細胞膜"],
+                    question: "由磷脂質雙層與蛋白質組成，具『選擇透過性』以維持內環境恆定的界膜為？",
+                    tag: "磷脂雙分子層",
+                    desc: "包覆在細胞最外圍的半透性薄膜，符合流體鑲嵌模型。控制離子與養分進出，並含有受體蛋白負責接收訊息。",
+                    features: ["流體鑲嵌模型 (Fluid Mosaic)", "控制物質進出（選擇透過性）", "具細胞識別與訊息傳遞功能"],
+                    render: (svg) => `
+                        <g class="organelle-group" id="group-membrane" onclick="selectOrganelle('membrane')">
+                            <!-- 設定 pointer-events: visibleStroke 讓點擊能穿透內部，只在點擊邊框線時觸發細胞膜 -->
+                            <path class="membrane-path" d="M 120 100 C 250 40, 420 50, 500 130 C 560 220, 520 380, 440 430 C 320 480, 140 450, 80 340 C 30 230, 50 130, 120 100 Z" fill="#fffaf0" stroke="#4a5568" stroke-width="4" stroke-dasharray="180 2 120 2"/>
+                            <text x="80" y="80" class="sketch-text">細胞膜 (點擊邊框選取)</text>
+                            <line x1="110" y1="85" x2="130" y2="95" stroke="#718096" stroke-width="1.5"/>
+                        </g>`
+                }
+            ]
+        },
+
+        // --- 2. 細胞核微觀剖析放大模式 ---
+        nucleus: {
+            title: "🧬 細胞核內部微觀構造放大圖",
+            items: [
+                {
+                    id: "nuclear_envelope",
+                    name: "核膜",
+                    alias: ["核膜"],
+                    question: "將細胞核內部與細胞質分隔開來，由『雙層膜』構成的構造為？",
+                    tag: "雙層膜結構",
+                    desc: "由內膜與外膜組成的雙層膜構造。外膜常與粗糙內質網相連，膜上有許多小孔穴（核孔）。",
+                    features: ["雙層磷脂質膜", "外膜連通粗糙內質網", "隔絕遺傳物質與細胞質"],
+                    render: (svg) => `
+                        <g class="organelle-group" id="group-nuclear_envelope" onclick="selectOrganelle('nuclear_envelope')">
+                            <!-- 外核膜 -->
+                            <circle cx="300" cy="240" r="170" fill="#f3e8ff" stroke="#4a5568" stroke-width="3" stroke-dasharray="60 12 40 12"/>
+                            <!-- 內核膜 -->
+                            <circle cx="300" cy="240" r="158" fill="#e9d8fd" stroke="#4a5568" stroke-width="2" stroke-dasharray="60 12 40 12"/>
+                            <text x="475" y="120" class="sketch-text">核膜 (內膜+外膜)</text>
+                            <line x1="470" y1="125" x2="435" y2="150" stroke="#718096" stroke-width="1.5"/>
+                        </g>`
+                },
+                {
+                    id: "nuclear_pore",
+                    name: "核孔",
+                    alias: ["核孔"],
+                    question: "貫穿雙層核膜，控制 RNA 與蛋白質等大分子進出細胞核的通道為？",
+                    tag: "大分子蛋白通道",
+                    desc: "由多種核孔複合體蛋白質構成的環狀孔洞，具高度選擇性，負責將 mRNA 送出核外，並將核蛋白運入核內。",
+                    features: ["貫穿內外兩層核膜", "控制 mRNA、tRNA 出核", "允許核蛋白與酶進入核內"],
+                    render: (svg) => `
+                        <g class="organelle-group" id="group-nuclear_pore" onclick="selectOrganelle('nuclear_pore')">
+                            <!-- 核孔指示區域 -->
+                            <circle cx="300" cy="71" r="9" fill="#ed8936" stroke="#4a5568" stroke-width="2"/>
+                            <circle cx="458" cy="240" r="9" fill="#ed8936" stroke="#4a5568" stroke-width="2"/>
+                            <circle cx="142" cy="240" r="9" fill="#ed8936" stroke="#4a5568" stroke-width="2"/>
+                            <text x="510" y="245" class="sketch-text">核孔 (Nuclear Pore)</text>
+                            <line x1="500" y1="242" x2="470" y2="240" stroke="#718096" stroke-width="1.5"/>
+                        </g>`
+                },
+                {
+                    id: "nucleolus",
+                    name: "核仁",
+                    alias: ["核仁"],
+                    question: "細胞核內呈濃色球狀、無膜包覆，負責合成『核糖體 RNA (rRNA)』的場所為？",
+                    tag: "無膜球狀構造",
+                    desc: "在顯微鏡下呈較深色的球形區域，無膜包圍。聚集了大量 RNA 與蛋白質，為合成 rRNA 及裝配核糖體次單元的核心。",
+                    features: ["無膜包覆結構", "富含 RNA 與蛋白質", "轉錄 rRNA 與組裝核糖體"],
+                    render: (svg) => `
+                        <g class="organelle-group" id="group-nucleolus" onclick="selectOrganelle('nucleolus')">
+                            <circle cx="260" cy="210" r="55" fill="#6b46c1" stroke="#4a5568" stroke-width="2.5"/>
+                            <circle cx="245" cy="195" r="45" fill="#553c9a" opacity="0.6"/>
+                            <text x="260" y="215" fill="#ffffff" font-size="14" font-weight="bold" text-anchor="middle">核仁</text>
+                        </g>`
+                },
+                {
+                    id: "chromatin",
+                    name: "染色質",
+                    alias: ["染色質", "染色體"],
+                    question: "由 DNA 纏繞在絲蛋白上形成，細絲狀散佈於核液中的遺傳物質形態為？",
+                    tag: "DNA + 蛋白質複合體",
+                    desc: "細胞未分裂（間期）時，DNA 與組蛋白呈鬆散絲狀分佈形態稱為『染色質』；細胞分裂時則緊密會聚成『染色體』。",
+                    features: ["主要成分為 DNA 與組蛋白", "細胞間期呈鬆散絲狀", "細胞分裂期緊密凝縮為染色體"],
+                    render: (svg) => `
+                        <g class="organelle-group" id="group-chromatin" onclick="selectOrganelle('chromatin')">
+                            <!-- 手繪線條染色質絲 -->
+                            <path d="M 330 180 C 370 200, 380 280, 320 310 C 270 330, 210 290, 200 320" fill="none" stroke="#9f7aea" stroke-width="3" stroke-linecap="round"/>
+                            <path d="M 230 140 C 180 180, 220 260, 180 280" fill="none" stroke="#9f7aea" stroke-width="2.5" stroke-linecap="round"/>
+                            <path d="M 320 230 Q 360 250 400 210" fill="none" stroke="#b794f4" stroke-width="2" stroke-linecap="round"/>
+                            <text x="360" y="345" class="sketch-text">染色質 (Chromatin)</text>
+                            <line x1="355" y1="335" x2="330" y2="305" stroke="#718096" stroke-width="1.5"/>
+                        </g>`
+                }
+            ]
+        },
+
+        // --- 3. 植物細胞模式 ---
+        plant: {
+            title: "🌿 手繪植物細胞構造圖",
+            items: [
+                {
+                    id: "cellwall",
+                    name: "細胞壁",
+                    alias: ["細胞壁"],
+                    question: "位於植物細胞最外層，主要成分為『纖維素』，具保護與維持形狀功能的是？",
+                    tag: "全透性保護層",
+                    desc: "植物細胞特有的厚實外壁，主要成分為纖維素。全透性（水與小分子可自由通過），能抵抗膨壓防止細胞吸水脹破。",
+                    features: ["主要成分為纖維素 (Cellulose)", "具保護與維持固定細胞形狀功能", "全透性結構"],
+                    render: (svg) => `
+                        <g class="organelle-group" id="group-cellwall" onclick="selectOrganelle('cellwall')">
+                            <!-- 粗手繪多邊形外壁 -->
+                            <polygon points="100,60 480,50 540,400 60,420" fill="#c6f6d5" stroke="#22543d" stroke-width="6" stroke-linejoin="round"/>
+                            <text x="50" y="45" class="sketch-text">細胞壁 (最外層)</text>
+                        </g>`
+                },
+                {
+                    id: "chloroplast",
+                    name: "葉綠體",
+                    alias: ["葉綠體"],
+                    question: "植物進行光合作用、將光能轉化為化學能 (葡萄糖) 的雙層膜綠色胞器為？",
+                    tag: "雙層膜 / 半自主胞器",
+                    desc: "含葉綠素的雙層膜胞器。內部有許多圓盤狀囊泡疊加成的『基粒(類囊體)』與液態『基質』。同樣擁有獨立 DNA。",
+                    features: ["行光合作用製造葡萄糖", "內含類囊體 (基粒) 與基質", "含有獨立 DNA 與葉綠素"],
+                    render: (svg) => `
+                        <g class="organelle-group" id="group-chloroplast" onclick="selectOrganelle('chloroplast')">
+                            <!-- 葉綠體橢圓手繪外框 -->
+                            <ellipse cx="160" cy="140" rx="45" ry="25" fill="#9ae6b4" stroke="#4a5568" stroke-width="2.5" transform="rotate(15 160 140)"/>
+                            <!-- 類囊體基粒堆疊 -->
+                            <line x1="140" y1="135" x2="140" y2="148" stroke="#276749" stroke-width="6" stroke-linecap="round"/>
+                            <line x1="160" y1="130" x2="160" y2="145" stroke="#276749" stroke-width="6" stroke-linecap="round"/>
+                            <line x1="180" y1="135" x2="180" y2="148" stroke="#276749" stroke-width="6" stroke-linecap="round"/>
+                            <text x="100" y="180" class="sketch-text">葉綠體</text>
+                        </g>`
+                },
+                {
+                    id: "vacuole",
+                    name: "大型中央液胞",
+                    alias: ["大型中央液胞", "液胞", "中央液胞"],
+                    question: "成熟植物細胞中佔據極大體積，儲存水分、色素並維繫細胞『膨壓』的胞器為？",
+                    tag: "單層膜水囊",
+                    desc: "成熟植物細胞中最顯著的胞器，表面有液胞膜。充水時產生膨壓支持植物立直；亦儲存花青素、代謝廢物與有機酸。",
+                    features: ["維持細胞膨壓與挺立", "儲存水、花青素與代謝物", "占據成熟植物細胞大部分體積"],
+                    render: (svg) => `
+                        <g class="organelle-group" id="group-vacuole" onclick="selectOrganelle('vacuole')">
+                            <!-- 大面積手繪囊泡 -->
+                            <path d="M 280 200 C 380 180, 480 220, 460 330 C 440 400, 300 390, 250 340 C 220 290, 230 220, 280 200 Z" fill="#bee3f8" opacity="0.7" stroke="#3182ce" stroke-width="2.5" stroke-dasharray="8 4"/>
+                            <text x="350" y="290" fill="#2b6cb0" font-weight="bold" font-size="14" text-anchor="middle">大型中央液胞</text>
+                        </g>`
+                },
+                {
+                    id: "nucleus",
+                    name: "細胞核",
+                    alias: ["細胞核"],
+                    question: "植物細胞的生命控管中心，常被擠壓推至細胞一側的遺傳構造為？",
+                    tag: "雙層膜結構",
+                    desc: "因為中央液胞體積龐大，植物細胞核常被擠壓偏移至邊緣。功能與動物細胞核相同，控制細胞生理代謝。",
+                    features: ["受中央液胞擠壓常偏向一側", "含遺傳物質 DNA", "控制細胞生理與分裂"],
+                    render: (svg) => `
+                        <g class="organelle-group" id="group-nucleus" onclick="selectOrganelle('nucleus')">
+                            <circle cx="170" cy="310" r="45" fill="#d6bcfa" stroke="#4a5568" stroke-width="2.5"/>
+                            <circle cx="160" cy="300" r="14" fill="#6b46c1"/>
+                            <text x="120" y="375" class="sketch-text">細胞核 (被推至邊緣)</text>
+                        </g>`
+                }
+            ]
+        }
+    };
+
+    let currentMode = 'animal';
+    let userAnswers = {};
+
+    // 初始化頁面
+    function init() {
+        switchCellType('animal');
+    }
+
+    // 切換模式 (動物/細胞核/植物)
+    function switchCellType(mode) {
+        currentMode = mode;
+        
+        // 更新按鈕樣式
+        document.getElementById('btnAnimal').className = `btn-tab ${mode === 'animal' ? 'active' : ''}`;
+        document.getElementById('btnNucleus').className = `btn-tab ${mode === 'nucleus' ? 'active' : ''}`;
+        document.getElementById('btnPlant').className = `btn-tab ${mode === 'plant' ? 'active' : ''}`;
+
+        document.getElementById('cellTitleDisplay').textContent = dataset[mode].title;
+
+        userAnswers = {};
+        closeDrawer();
+        renderQuiz();
+        renderSVG();
+        updateScore();
+    }
+
+    // 渲染左側填空題
+    function renderQuiz() {
+        const container = document.getElementById('quizContainer');
+        container.innerHTML = '';
+        const items = dataset[currentMode].items;
+
+        items.forEach((item, idx) => {
+            const div = document.createElement('div');
+            div.className = 'quiz-item';
+            div.id = `quiz-item-${item.id}`;
+            div.onclick = () => selectOrganelle(item.id);
+
+            div.innerHTML = `
+                <label>第 ${idx + 1} 題：</label>
+                <p>${item.question}</p>
+                <div class="input-group">
+                    <input type="text" class="blank-input" id="input-${item.id}" placeholder="請輸入構造名稱" oninput="checkSingleAnswer('${item.id}')" onclick="event.stopPropagation()">
+                    <button class="btn-hint" onclick="event.stopPropagation(); showHint('${item.name}')">💡 提示</button>
+                </div>
+                <div class="feedback-text" id="feedback-${item.id}"></div>
+            `;
+            container.appendChild(div);
+        });
+
+        document.getElementById('totalDisplay').textContent = items.length;
+    }
+
+    // 渲染右側 SVG 手繪畫布
+    function renderSVG() {
+        const svgEl = document.getElementById('mainSvg');
+        const items = dataset[currentMode].items;
+
+        let html = '';
+        // 先渲染細胞膜 (底層)，避免遮擋內部其他胞器的點擊
+        const membraneItem = items.find(x => x.id === 'membrane');
+        if (membraneItem) {
+            html += membraneItem.render(svgEl);
+        }
+
+        // 渲染其他胞器 (頂層)
+        items.forEach(item => {
+            if (item.id !== 'membrane') {
+                html += item.render(svgEl);
+            }
+        });
+
+        svgEl.innerHTML = html;
+    }
+
+    // 選擇構造：同步點亮圖形、高亮左側題目、展開彈出小視窗
+    function selectOrganelle(id) {
+        // 清除舊狀態
+        document.querySelectorAll('.organelle-group').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.quiz-item').forEach(el => el.classList.remove('highlighted'));
+
+        // 新加高亮
+        const targetSvgGroup = document.getElementById(`group-${id}`);
+        if (targetSvgGroup) targetSvgGroup.classList.add('active');
+
+        const targetQuizItem = document.getElementById(`quiz-item-${id}`);
+        if (targetQuizItem) {
+            targetQuizItem.classList.add('highlighted');
+            targetQuizItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // 開啟右側彈出視窗
+        const itemData = dataset[currentMode].items.find(x => x.id === id);
+        if (itemData) {
+            openDrawer(itemData);
+        }
+    }
+
+    // 開啟右側延伸說明視窗 (Drawer)
+    function openDrawer(data) {
+        document.getElementById('drawerTitle').textContent = data.name;
+        document.getElementById('drawerTag').textContent = data.tag;
+        document.getElementById('drawerDesc').textContent = data.desc;
+
+        const featureList = document.getElementById('drawerFeatures');
+        featureList.innerHTML = '';
+        data.features.forEach(ft => {
+            const li = document.createElement('li');
+            li.textContent = ft;
+            featureList.appendChild(li);
+        });
+
+        document.getElementById('detailDrawer').classList.add('open');
+    }
+
+    // 關閉延伸說明視窗
+    function closeDrawer() {
+        document.getElementById('detailDrawer').classList.remove('open');
+        document.querySelectorAll('.organelle-group').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.quiz-item').forEach(el => el.classList.remove('highlighted'));
+    }
+
+    // 單一填空對錯實時檢查
+    function checkSingleAnswer(id) {
+        const input = document.getElementById(`input-${id}`);
+        const feedback = document.getElementById(`feedback-${id}`);
+        const val = input.value.trim();
+        const item = dataset[currentMode].items.find(x => x.id === id);
+
+        if (!val) {
+            input.className = 'blank-input';
+            feedback.textContent = '';
+            userAnswers[id] = false;
+        } else if (item.alias.some(alias => alias === val)) {
+            input.className = 'blank-input correct';
+            feedback.textContent = '✓ 答對了！構造定位正確';
+            feedback.style.color = 'var(--success)';
+            userAnswers[id] = true;
+        } else {
+            input.className = 'blank-input incorrect';
+            feedback.textContent = '❌ 請再想想看...';
+            feedback.style.color = 'var(--danger)';
+            userAnswers[id] = false;
+        }
+
+        updateScore();
+    }
+
+    // 檢查全數答案
+    function checkAllAnswers() {
+        const items = dataset[currentMode].items;
+        items.forEach(item => checkSingleAnswer(item.id));
+        const correctCount = Object.values(userAnswers).filter(Boolean).length;
+        showToast(`檢查完成！目前共答對 ${correctCount} / ${items.length} 題`);
+    }
+
+    // 更新得分分數
+    function updateScore() {
+        const correctCount = Object.values(userAnswers).filter(Boolean).length;
+        document.getElementById('scoreDisplay').textContent = correctCount;
+    }
+
+    // 提示視窗
+    function showHint(name) {
+        showToast(`💡 答案提示：${name.length} 個字，首字為「${name[0]}」`);
+    }
+
+    // Toast 訊息提示替代 alert
+    function showToast(msg) {
+        const toast = document.getElementById('toastMsg');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 2500);
+    }
+
+    // 全面重設
+    function resetAll() {
+        renderQuiz();
+        renderSVG();
+        closeDrawer();
+        userAnswers = {};
+        updateScore();
+        showToast("已重設所有填空題目");
+    }
+
+    window.onload = init;
+</script>
+</body>
+</html>

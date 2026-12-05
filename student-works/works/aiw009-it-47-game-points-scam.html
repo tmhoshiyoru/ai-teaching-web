@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>網路防詐｜遊戲點數與免費獎勵陷阱</title>
+  <style>
+    /* CSS Variables & Modern Dark Cyber Theme */
+    :root {
+      --bg-color: #0b0f19;
+      --card-bg: #151d30;
+      --card-border: #23314f;
+      --accent-cyan: #00f2fe;
+      --accent-green: #00e676;
+      --accent-red: #ff3d71;
+      --accent-yellow: #ffaa00;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-family);
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid var(--card-border);
+      border-left: 5px solid var(--accent-cyan);
+      border-radius: 12px;
+      padding: 20px 24px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    header h1 span {
+      background: linear-gradient(45deg, var(--accent-cyan), #4facfe);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-top: 6px;
+    }
+
+    /* Responsive Main Layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 850px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Cards Component Style */
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+
+    .card-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 10px;
+    }
+
+    /* Scenario Simulation Box */
+    .scenario-nav {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .scenario-btn {
+      background: #1e293b;
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .scenario-btn:hover {
+      border-color: var(--accent-cyan);
+      color: var(--text-main);
+    }
+
+    .scenario-btn.active {
+      background: var(--accent-cyan);
+      color: #000;
+      border-color: var(--accent-cyan);
+    }
+
+    .scenario-btn.completed {
+      position: relative;
+    }
+
+    .scenario-btn.completed::after {
+      content: " ✓";
+    }
+
+    /* Simulated Phone / Chat Display */
+    .mock-screen {
+      background: #0d1322;
+      border: 2px solid #2a3b5c;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .mock-header {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      border-bottom: 1px dashed #2a3b5c;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .mock-content {
+      font-size: 0.95rem;
+      color: #f1f5f9;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 12px;
+      border-radius: 8px;
+      border-left: 3px solid var(--accent-yellow);
+      word-break: break-all;
+    }
+
+    .mock-tag {
+      display: inline-block;
+      background: rgba(255, 170, 0, 0.2);
+      color: var(--accent-yellow);
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+
+    /* Options / Action Buttons */
+    .options-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .btn-option {
+      background: #1e293b;
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 12px 16px;
+      border-radius: 8px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-option:hover {
+      background: #28374d;
+      border-color: var(--accent-cyan);
+    }
+
+    .btn-option.selected-correct {
+      background: rgba(0, 230, 118, 0.15) !important;
+      border-color: var(--accent-green) !important;
+      color: #86efac;
+    }
+
+    .btn-option.selected-wrong {
+      background: rgba(255, 61, 113, 0.15) !important;
+      border-color: var(--accent-red) !important;
+      color: #fca5a5;
+    }
+
+    /* Scoreboard & Status */
+    .dashboard {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .score-box {
+      text-align: center;
+      background: rgba(0, 242, 254, 0.05);
+      border: 1px solid rgba(0, 242, 254, 0.2);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .score-val {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--accent-cyan);
+    }
+
+    .feedback-box {
+      background: #0f172a;
+      border-radius: 8px;
+      padding: 16px;
+      border-left: 4px solid var(--text-muted);
+      min-height: 120px;
+    }
+
+    .feedback-box.correct {
+      border-left-color: var(--accent-green);
+    }
+
+    .feedback-box.wrong {
+      border-left-color: var(--accent-red);
+    }
+
+    .feedback-title {
+      font-weight: bold;
+      font-size: 1.05rem;
+      margin-bottom: 6px;
+    }
+
+    .feedback-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* Primary Control Buttons */
+    .action-btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn-main {
+      flex: 1;
+      background: linear-gradient(135deg, #00c6ff, #0072ff);
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      text-align: center;
+      transition: opacity 0.2s;
+    }
+
+    .btn-main:hover {
+      opacity: 0.9;
+    }
+
+    .btn-reset {
+      background: transparent;
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      padding: 10px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .btn-reset:hover {
+      color: var(--text-main);
+      border-color: var(--text-muted);
+    }
+
+    /* Theory & Practice Section */
+    .theory-section {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .rule-item {
+      background: #0f172a;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .rule-item h4 {
+      color: var(--accent-cyan);
+      margin-bottom: 4px;
+      font-size: 0.95rem;
+    }
+
+    .rule-item p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Practice Quiz */
+    .quiz-box {
+      background: #0d1322;
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 10px;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .quiz-opt-btn {
+      background: #1e293b;
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 10px;
+      border-radius: 6px;
+      text-align: left;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .quiz-opt-btn:hover {
+      border-color: var(--accent-cyan);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: bold;
+    }
+    .badge-danger { background: rgba(255, 61, 113, 0.2); color: var(--accent-red); }
+    .badge-safe { background: rgba(0, 230, 118, 0.2); color: var(--accent-green); }
+
+    /* Modal for summary */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.8);
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      padding: 20px;
+    }
+    .modal-content {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      max-width: 500px;
+      width: 100%;
+      padding: 24px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header Header -->
+  <header>
+    <h1>🎮 網路防詐實戰 <span>｜ 遊戲點數與免費獎勵陷阱</span></h1>
+    <p>💡 學習目標：學會辨識遊戲社群中常見的詐騙手法（要求先付費用、提供帳密、轉交驗證碼或購買點數卡翻拍），保護個人資產與帳號安全。</p>
+  </header>
+
+  <!-- Main Game & Dashboard Grid -->
+  <div class="main-grid">
+    
+    <!-- Left Area: Interactive Game Scenarios -->
+    <div class="card">
+      <div class="card-title">
+        <span>🚩 闖關小遊戲：免費獎勵是真是假？</span>
+        <span style="font-size:0.85rem; color:var(--text-muted);" id="progress-text">進度：1 / 5</span>
+      </div>
+
+      <!-- Navigation Tabs for Scenarios -->
+      <div class="scenario-nav" id="scenario-nav">
+        <!-- Buttons generated dynamically -->
+      </div>
+
+      <!-- Simulated Screen Display -->
+      <div class="mock-screen">
+        <div class="mock-header">
+          <span id="mock-source">📱 虛構社群訊息</span>
+          <span id="mock-id">ID: @FreeGems_2026</span>
+        </div>
+        <span class="mock-tag" id="mock-tag">好康回饋</span>
+        <div class="mock-content" id="mock-content">
+          <!-- Scenario text injected here -->
+        </div>
+      </div>
+
+      <!-- Action Choice -->
+      <p style="font-size:0.9rem; font-weight:bold; margin-bottom:8px;">👉 請判斷此情境的危險程度與最佳應對方針：</p>
+      <div class="options-group" id="options-group">
+        <!-- Option buttons injected here -->
+      </div>
+    </div>
+
+    <!-- Right Area: Real-time Analysis & Scoreboard -->
+    <div class="dashboard">
+      <div class="card">
+        <div class="card-title">📊 即時防詐測試結算</div>
+        
+        <div class="score-box">
+          <div style="font-size:0.85rem; color:var(--text-muted);">目前防詐安全積分</div>
+          <div class="score-val" id="score-val">0</div>
+          <div style="font-size:0.8rem; color:var(--text-muted);" id="answered-count">已完成 0 / 5 關</div>
+          <!-- 防詐等級標籤 -->
+          <div id="level-badge" style="margin-top: 10px; display: inline-block; padding: 4px 12px; border-radius: 20px; font-weight: bold; font-size: 0.85rem; background: rgba(255,255,255,0.05); color: var(--text-muted);">
+            防詐等級：測驗進行中...
+          </div>
+        </div>
+
+        <div style="margin-top: 15px;">
+          <div class="feedback-box" id="feedback-box">
+            <div class="feedback-title" id="feedback-title">👈 請選擇左側選項作答</div>
+            <div class="feedback-desc" id="feedback-desc">選擇後此處將立即顯示點評理由與風險解析。</div>
+          </div>
+        </div>
+
+        <!-- 錯題針對性小提醒面板 -->
+        <div id="wrong-tips-panel" style="margin-top: 15px; display: none; background: rgba(255, 61, 113, 0.08); border: 1px solid rgba(255, 61, 113, 0.3); border-radius: 8px; padding: 14px;">
+          <div style="font-weight: bold; color: #fca5a5; margin-bottom: 8px; font-size: 0.95rem; display: flex; align-items: center; gap: 6px;">
+            <span>💡 專屬防詐注意要點提醒</span>
+          </div>
+          <ul id="wrong-tips-list" style="padding-left: 18px; font-size: 0.85rem; color: var(--text-main); display: flex; flex-direction: column; gap: 8px;">
+            <!-- 動態插入錯題提醒 -->
+          </ul>
+        </div>
+
+        <div class="action-btn-row">
+          <button class="btn-main" id="btn-next" onclick="nextScenario()">下一關 ➔</button>
+          <button class="btn-reset" onclick="resetGame()">🔄 重新挑戰</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Area: Theory & Practical Verification Exercise -->
+  <div class="card theory-section">
+    <div class="card-title">📚 防詐核心原理與心法 Summary</div>
+    <p style="font-size:0.9rem; color:var(--text-muted);">遇到「免費贈送、高額獎勵、私下交易」時，請緊記以下「四不原則」：</p>
+
+    <div class="rules-grid">
+      <div class="rule-item">
+        <h4>1. 不繳交預付費用</h4>
+        <p>正當抽獎或宣傳活動，絕對不會要求中獎者先支付「儲值手續費」、「解鎖保證金」或「物流運費」。</p>
+      </div>
+      <div class="rule-item">
+        <h4>2. 不透露帳號密碼</h4>
+        <p>官方客服與工作人員具備後台權限，絕不需要向玩家詢問密碼來「代刷、儲值或發放道具」。</p>
+      </div>
+      <div class="rule-item">
+        <h4>3. 不轉交簡訊驗證碼 (OTP)</h4>
+        <p>OTP 是個人身份認證最後防線，給出驗證碼等同於授權他人扣款或盜走你的帳號。</p>
+      </div>
+      <div class="rule-item">
+        <h4>4. 不翻拍遊戲點數卡</h4>
+        <p>實體點數卡（如 Gash、MyCard）的密碼一旦翻拍傳送給他人，便無法追回，且此交易方式無法追蹤受款人。</p>
+      </div>
+    </div>
+
+    <!-- Practice Quiz Container -->
+    <div style="margin-top: 10px;">
+      <div class="card-title" style="font-size:1.05rem;">✏️ 實作課後隨堂考</div>
+      <div class="quiz-box">
+        <p style="font-weight:bold; font-size:0.95rem;">[情境題] 你的同學在 Discord 收到私訊：「只要幫我們試玩最新遊戲 10 分鐘，就可以獲得 1,000 元實體超商禮券，但需要你先登入個人 Steam 帳號進行身份授權驗證。」你應該給他什麼建議？</p>
+        <div class="quiz-options">
+          <button class="quiz-opt-btn" onclick="checkQuiz(this, false)">A. 機會難得，試玩 10 分鐘很快，叫他趕快輸入帳密驗證。</button>
+          <button class="quiz-opt-btn" onclick="checkQuiz(this, false)">B. 先問對方能不能改用 FB 帳號登入，確保 Steam 安全。</button>
+          <button class="quiz-opt-btn" onclick="checkQuiz(this, true)">C. 這是釣魚網站詐騙！官方試玩絕不需輸入個人帳密進行所謂的授權，應立即檢舉並封鎖。</button>
+        </div>
+        <div id="quiz-result" style="margin-top:10px; font-weight:bold; display:none;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal for Final Game Summary -->
+<div class="modal" id="summary-modal">
+  <div class="modal-content">
+    <h2 style="color:var(--accent-cyan); margin-bottom:6px;">🎉 闖關測試完成！</h2>
+    <div id="modal-badge-box" style="margin: 10px 0;">
+      <!-- 防詐等級證書動態插入 -->
+    </div>
+    <p id="modal-score" style="font-size:1.1rem; font-weight:bold; margin-bottom:10px;"></p>
+    <p id="modal-eval" style="color:var(--text-muted); font-size:0.9rem; margin-bottom:15px;"></p>
+    
+    <!-- Modal 錯題提醒快覽 -->
+    <div id="modal-tips-container" style="text-align: left; background: #0d1322; border-radius: 8px; padding: 12px; margin-bottom: 15px; font-size: 0.85rem; max-height: 180px; overflow-y: auto; display: none;">
+      <div style="font-weight: bold; color: var(--accent-yellow); margin-bottom: 6px;">⚠️ 需加強警覺的陷阱：</div>
+      <ul id="modal-tips-list" style="padding-left: 18px; color: var(--text-muted); display: flex; flex-direction: column; gap: 6px;"></ul>
+    </div>
+
+    <button class="btn-main" onclick="closeModal()">確認並檢視完整報告</button>
+  </div>
+</div>
+
+<script>
+  // Scenario Data
+  const scenarios = [
+    {
+      id: 1,
+      name: "關卡 1",
+      source: "📱 Discord 虛構交流群組",
+      sender: "系統機器人 @Free_Skin_Bot",
+      tag: "免費造型領取",
+      content: "【慶祝週年慶】點擊連結即可免費領取《傳奇對決》限量發光翅膀造型！<br>⚠️系統提示：領取時需輸入遊戲帳號與密碼，並關閉雙重驗證以利系統自動發放商品。",
+      tip: "【關卡 1 提醒】絕不輸入個人帳密或關閉 2FA 雙重驗證！官方發放獎勵只需要 UID，索取密碼者 100% 為盜號詐騙。",
+      options: [
+        { text: "🚨 這是詐騙！正當官方發放禮包絕不需要密碼，更不能關閉雙重驗證。", correct: true, points: 20, reason: "正確！官方活動只需要玩家填寫 UID (玩家 ID) 或在官方登入，絕對不會索取密碼或要求關閉驗證機制。交出帳密會導致帳號被盜！" },
+        { text: "✅ 應該是真的，機器人很方便，輸入帳密讓它自動發放比較快。", correct: false, points: 0, reason: "危險！詐騙集團常用偽造的機器人或網站誘騙玩家輸入帳密，一旦關閉雙重驗證，帳號將秒被盜取並轉賣。" }
+      ]
+    },
+    {
+      id: 2,
+      name: "關卡 2",
+      source: "📩 虛構手機簡訊 (SMS)",
+      sender: "寄件者：0900-XXX-XXX",
+      tag: "抽獎中獎通知",
+      content: "恭喜您獲得【夢幻手遊】特等獎：價值 NT$5,000 遊戲點數！請於 24 小時內前往虛構網址 (http://free-gems-gift.top) 領取。領取需先支付 100 元系統劃撥手續費。",
+      tip: "【關卡 2 提醒】正當中獎活動絕不要求先匯款支付「保證金、運費或手續費」！要你先掏錢才能領獎的就是預付型詐騙。",
+      options: [
+        { text: "✅ 先付 100 元手續費就可以換 5000 元點數，非常划算立刻匯款。", correct: false, points: 0, reason: "錯誤！這是典型「預付費用詐騙」。詐騙者收到 100 元後會失去聯絡，或者繼續要求支付高額解鎖金，根本沒有 5000 元點數。" },
+        { text: "🚨 詐騙陷阱！正當中獎活動不會要求先匯款支付手續費，且網址非官方域名。", correct: true, points: 20, reason: "正確！要求先付「運費、保證金、手續費」才能領獎的都是詐騙！此外，非官方域名 (如 .top) 亦為常見偽造網站。" }
+      ]
+    },
+    {
+      id: 3,
+      name: "關卡 3",
+      source: "💬 虛構遊戲私訊",
+      sender: "玩家：@DarkKnight_99",
+      tag: "簡訊驗證碼要求",
+      content: "「嗨！我剛好在做活動幫忙拉人，需要一個好友驗證。我剛才用你手機號碼發了一封驗證碼簡訊過去，可以幫我把簡訊裡的 6 位數 OTP 驗證碼傳給我嗎？拜託了！」",
+      tip: "【關卡 3 提醒】簡訊 OTP 驗證碼等同於授權扣款或轉帳！任何人向你索取驗證碼，必定是在進行盜號或小額付費詐騙。",
+      options: [
+        { text: "🚨 絕對不能給！簡訊 OTP 驗證碼是個人安全防線，給出可能會被小額扣款或盜號。", correct: true, points: 20, reason: "正確！對方正試圖利用你的手機號碼進行小額付費扣款、註冊詐騙帳號或綁定轉帳，驗證碼就是授權密碼，絕不可外洩。" },
+        { text: "✅ 只是幫朋友一個忙傳 6 位數數字而已，沒關係吧。", correct: false, points: 0, reason: "危險！許多詐騙會盜用你朋友的帳號來聯絡你。轉交 OTP 驗證碼將會導致你的電信帳款出現莫名高額小額付費扣款！" }
+      ]
+    },
+    {
+      id: 4,
+      name: "關卡 4",
+      source: "🏪 虛構社群社團 (FB/IG)",
+      sender: "賣家：@GamePoint_Store",
+      tag: "超低價點數卡",
+      content: "【限時出清】原價 1000 元點數卡只賣 300 元！不方便轉帳者，可至四大超商購買同等金額實體點數卡，翻拍儲值密碼傳給客服即可完成兌換。",
+      tip: "【關卡 4 提醒】要求「去超商買實體點數卡並翻拍密碼傳送」是極高風險詐騙！點數卡無記名，密碼傳出即被秒刷且無法追回。",
+      options: [
+        { text: "✅ 買超商點數卡翻拍很方便，也不會暴露我的銀行帳號，很安全。", correct: false, points: 0, reason: "錯誤！要求「去超商買點數卡並翻拍密碼傳送」是經典詐騙手段。一旦照片傳出，點數立刻被儲值走，且詐騙者隨即失聯。" },
+        { text: "🚨 這是詐騙！要求購買實體點數卡並翻拍傳送是極高風險的非正規交易。", correct: true, points: 20, reason: "正確！實體點數卡無記名且密碼一可見即可被消費，無法退款或追蹤。請務必在官方或授權通路購買。" }
+      ]
+    },
+    {
+      id: 5,
+      name: "關卡 5",
+      source: "🌐 虛構實況主粉絲專頁",
+      sender: "粉專：知名實況主 (粉專僅 5 人按讚)",
+      tag: "粉絲回饋抽獎",
+      content: "感謝大家支持！點擊底下連結登記，即可免費領取 5000 遊戲幣！<br>網址：http://official-event-streamer-real.com",
+      tip: "【關卡 5 提醒】警惕山寨名人粉專與山寨網址！點擊連結前請仔細核對粉專按讚數、藍勾勾以及網址是否為官方正版域名。",
+      options: [
+        { text: "🚨 假冒粉專釣魚！該粉專按讚數異常且網址並非實況主官方公佈的正規管道。", correct: true, points: 20, reason: "正確！眼睛真尖！詐騙集團常創立假冒名人的粉專（看按讚數與勾勾可辨識），誘騙玩家點擊釣魚連結輸入個人資料。" },
+        { text: "✅ 既然打著實況主的名號應該是真的，點進去登入領取。", correct: false, points: 0, reason: "危險！詐騙者極常複製名人的頭像與名字建立假粉專。點擊未經確認的外部連結極易進入釣魚側錄網站。" }
+      ]
+    }
+  ];
+
+  // Game State
+  let currentScenarioIndex = 0;
+  let userAnswers = new Array(scenarios.length).fill(null);
+  let totalScore = 0;
+
+  // DOM elements
+  const scenarioNavEl = document.getElementById('scenario-nav');
+  const mockSourceEl = document.getElementById('mock-source');
+  const mockIdEl = document.getElementById('mock-id');
+  const mockTagEl = document.getElementById('mock-tag');
+  const mockContentEl = document.getElementById('mock-content');
+  const optionsGroupEl = document.getElementById('options-group');
+  const progressTextEl = document.getElementById('progress-text');
+  const scoreValEl = document.getElementById('score-val');
+  const answeredCountEl = document.getElementById('answered-count');
+  const feedbackBoxEl = document.getElementById('feedback-box');
+  const feedbackTitleEl = document.getElementById('feedback-title');
+  const feedbackDescEl = document.getElementById('feedback-desc');
+  const levelBadgeEl = document.getElementById('level-badge');
+  const wrongTipsPanelEl = document.getElementById('wrong-tips-panel');
+  const wrongTipsListEl = document.getElementById('wrong-tips-list');
+
+  // Initialize
+  function initGame() {
+    renderNav();
+    loadScenario(0);
+  }
+
+  function renderNav() {
+    scenarioNavEl.innerHTML = '';
+    scenarios.forEach((sc, idx) => {
+      const btn = document.createElement('button');
+      btn.className = `scenario-btn ${idx === currentScenarioIndex ? 'active' : ''} ${userAnswers[idx] !== null ? 'completed' : ''}`;
+      btn.innerText = sc.name;
+      btn.onclick = () => loadScenario(idx);
+      scenarioNavEl.appendChild(btn);
+    });
+  }
+
+  function loadScenario(index) {
+    currentScenarioIndex = index;
+    const data = scenarios[index];
+
+    // Update Header & Progress
+    progressTextEl.innerText = `進度：${index + 1} / ${scenarios.length}`;
+    mockSourceEl.innerText = data.source;
+    mockIdEl.innerText = data.sender;
+    mockTagEl.innerText = data.tag;
+    mockContentEl.innerHTML = data.content;
+
+    // Render Options
+    optionsGroupEl.innerHTML = '';
+    data.options.forEach((opt, optIdx) => {
+      const btn = document.createElement('button');
+      btn.className = 'btn-option';
+      btn.innerHTML = `<span>${String.fromCharCode(65 + optIdx)}.</span> <span>${opt.text}</span>`;
+      
+      // If already answered, show status
+      if (userAnswers[index] !== null) {
+        if (userAnswers[index] === optIdx) {
+          btn.classList.add(opt.correct ? 'selected-correct' : 'selected-wrong');
+        }
+        btn.disabled = true;
+      } else {
+        btn.onclick = () => handleSelectOption(optIdx);
+      }
+      optionsGroupEl.appendChild(btn);
+    });
+
+    // Update feedback section if answered
+    if (userAnswers[index] !== null) {
+      const selectedOpt = data.options[userAnswers[index]];
+      showFeedback(selectedOpt.correct, selectedOpt.reason);
+    } else {
+      showFeedback(null, "請點擊上方選項進行風險辨識。");
+    }
+
+    renderNav();
+  }
+
+  function handleSelectOption(optionIndex) {
+    const data = scenarios[currentScenarioIndex];
+    userAnswers[currentScenarioIndex] = optionIndex;
+
+    const selectedOpt = data.options[optionIndex];
+    if (selectedOpt.correct) {
+      totalScore += selectedOpt.points;
+    }
+
+    updateScoreDisplay();
+    loadScenario(currentScenarioIndex);
+
+    // Check if all answered
+    const completedCount = userAnswers.filter(a => a !== null).length;
+    if (completedCount === scenarios.length) {
+      evaluateDefenseLevel();
+      setTimeout(showFinalSummary, 600);
+    }
+  }
+
+  // 計算防詐等級與整理錯題
+  function getDefenseLevelData(score) {
+    if (score === 100) {
+      return {
+        title: "🏆 防詐大師",
+        subtitle: "（資安神盾玩家）",
+        color: "#00f2fe",
+        bg: "rgba(0, 242, 254, 0.15)",
+        desc: "完美！你能精準辨識所有誘餌、詐騙網址與話術，帳號資產非常安全！"
+      };
+    } else if (score >= 80) {
+      return {
+        title: "🛡️ 防詐高層",
+        subtitle: "（具備良好警覺心）",
+        color: "#00e676",
+        bg: "rgba(0, 230, 118, 0.15)",
+        desc: "優秀！具備很高的防詐意識，只需注意極少數設計細緻的假網址或話術陷阱。"
+      };
+    } else if (score >= 60) {
+      return {
+        title: "⚠️ 防詐新手",
+        subtitle: "（需提防常見誘餌）",
+        color: "#ffaa00",
+        bg: "rgba(255, 170, 0, 0.15)",
+        desc: "注意！雖然有一些基本常識，但在遇到「簡訊驗證碼」或「翻拍點數卡」時容易動搖。"
+      };
+    } else {
+      return {
+        title: "🚨 易受騙高風險族群",
+        subtitle: "（急需補強安全觀念）",
+        color: "#ff3d71",
+        bg: "rgba(255, 61, 113, 0.15)",
+        desc: "危險！你的帳號與錢包正處於極高風險中，請仔細研讀下方注意要點與防詐四不原則！"
+      };
+    }
+  }
+
+  function evaluateDefenseLevel() {
+    const levelData = getDefenseLevelData(totalScore);
+    
+    // 更新右側面板等級標籤
+    levelBadgeEl.style.background = levelData.bg;
+    levelBadgeEl.style.color = levelData.color;
+    levelBadgeEl.innerText = `防詐等級：${levelData.title}`;
+
+    // 收集錯題
+    const wrongScenarios = [];
+    userAnswers.forEach((ansIdx, scIdx) => {
+      if (ansIdx !== null && !scenarios[scIdx].options[ansIdx].correct) {
+        wrongScenarios.push(scenarios[scIdx]);
+      }
+    });
+
+    // 更新右側錯題提醒區塊
+    if (wrongScenarios.length > 0) {
+      wrongTipsPanelEl.style.display = 'block';
+      wrongTipsListEl.innerHTML = '';
+      wrongScenarios.forEach(sc => {
+        const li = document.createElement('li');
+        li.innerText = sc.tip;
+        wrongTipsListEl.appendChild(li);
+      });
+    } else {
+      wrongTipsPanelEl.style.display = 'block';
+      wrongTipsPanelEl.style.borderColor = 'rgba(0, 230, 118, 0.3)';
+      wrongTipsPanelEl.style.background = 'rgba(0, 230, 118, 0.08)';
+      wrongTipsListEl.innerHTML = `<li style="color:#86efac;">🎉 恭喜！你順利通關所有測試，未踩中任何詐騙陷阱，請繼續保持警覺！</li>`;
+    }
+
+    return { levelData, wrongScenarios };
+  }
+
+  function showFeedback(isCorrect, text) {
+    feedbackBoxEl.className = 'feedback-box';
+    if (isCorrect === true) {
+      feedbackBoxEl.classList.add('correct');
+      feedbackTitleEl.innerText = "🎯 辨識正確！";
+      feedbackTitleEl.style.color = "var(--accent-green)";
+    } else if (isCorrect === false) {
+      feedbackBoxEl.classList.add('wrong');
+      feedbackTitleEl.innerText = "⚠️ 警示：踏入詐騙陷阱！";
+      feedbackTitleEl.style.color = "var(--accent-red)";
+    } else {
+      feedbackTitleEl.innerText = "👈 請選擇左側選項作答";
+      feedbackTitleEl.style.color = "var(--text-main)";
+    }
+    feedbackDescEl.innerText = text;
+  }
+
+  function updateScoreDisplay() {
+    scoreValEl.innerText = totalScore;
+    const completedCount = userAnswers.filter(a => a !== null).length;
+    answeredCountEl.innerText = `已完成 ${completedCount} / ${scenarios.length} 關`;
+  }
+
+  function nextScenario() {
+    if (currentScenarioIndex < scenarios.length - 1) {
+      loadScenario(currentScenarioIndex + 1);
+    } else {
+      loadScenario(0);
+    }
+  }
+
+  function resetGame() {
+    userAnswers = new Array(scenarios.length).fill(null);
+    totalScore = 0;
+    updateScoreDisplay();
+    
+    // 重置等級與提醒區
+    levelBadgeEl.style.background = "rgba(255,255,255,0.05)";
+    levelBadgeEl.style.color = "var(--text-muted)";
+    levelBadgeEl.innerText = "防詐等級：測驗進行中...";
+    wrongTipsPanelEl.style.display = 'none';
+
+    loadScenario(0);
+  }
+
+  function showFinalSummary() {
+    const modal = document.getElementById('summary-modal');
+    const modalScore = document.getElementById('modal-score');
+    const modalEval = document.getElementById('modal-eval');
+    const modalBadgeBox = document.getElementById('modal-badge-box');
+    const modalTipsContainer = document.getElementById('modal-tips-container');
+    const modalTipsList = document.getElementById('modal-tips-list');
+
+    const { levelData, wrongScenarios } = evaluateDefenseLevel();
+
+    modalBadgeBox.innerHTML = `
+      <div style="font-size: 1.6rem; font-weight: bold; color: ${levelData.color};">
+        ${levelData.title}
+      </div>
+      <div style="font-size: 0.85rem; color: var(--text-muted);">${levelData.subtitle}</div>
+    `;
+
+    modalScore.innerText = `測試得分：${totalScore} / 100 分`;
+    modalEval.innerText = levelData.desc;
+
+    // 快覽錯題提醒
+    if (wrongScenarios.length > 0) {
+      modalTipsContainer.style.display = 'block';
+      modalTipsList.innerHTML = '';
+      wrongScenarios.forEach(sc => {
+        const li = document.createElement('li');
+        li.innerText = sc.tip;
+        modalTipsList.appendChild(li);
+      });
+    } else {
+      modalTipsContainer.style.display = 'none';
+    }
+
+    modal.style.display = 'flex';
+  }
+
+  function closeModal() {
+    document.getElementById('summary-modal').style.display = 'none';
+  }
+
+  // Quiz logic
+  function checkQuiz(btnElement, isCorrect) {
+    const resEl = document.getElementById('quiz-result');
+    const allQuizBtns = document.querySelectorAll('.quiz-opt-btn');
+    
+    allQuizBtns.forEach(btn => btn.style.borderColor = "var(--card-border)");
+
+    resEl.style.display = "block";
+    if (isCorrect) {
+      btnElement.style.borderColor = "var(--accent-green)";
+      resEl.style.color = "var(--accent-green)";
+      resEl.innerText = "🎉 回答正確！任何要求輸入個人帳號密碼進行「第三方驗證」的外部試玩，多半是釣魚竊取帳號的陷阱。";
+    } else {
+      btnElement.style.borderColor = "var(--accent-red)";
+      resEl.style.color = "var(--accent-red)";
+      resEl.innerText = "❌ 答錯囉！請記住：絕不隨意在非官方第三方頁面輸入個人遊戲帳密。";
+    }
+  }
+
+  // Run on load
+  window.onload = function() {
+    initGame();
+  };
+</script>
+</body>
+</html>

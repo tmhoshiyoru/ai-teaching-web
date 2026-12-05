@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>網路查證｜消息的來源與日期 - 高中資訊科技互動教材</title>
+  <style>
+    /* ==========================================================================
+       全域變數與基礎樣式 (支援淺色/深色模式自動適應，無外部字體或套件依賴)
+       ========================================================================== */
+    :root {
+      --bg-body: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-code: #1e293b;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-code: #e2e8f0;
+      --border-color: #cbd5e1;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-light: #eff6ff;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --highlight-author: #fde047;
+      --highlight-source: #93c5fd;
+      --highlight-date: #86efac;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      --radius: 12px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-body: #0f172a;
+        --bg-card: #1e293b;
+        --bg-subtle: #334155;
+        --bg-code: #020617;
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+        --text-code: #f1f5f9;
+        --border-color: #475569;
+        --primary: #3b82f6;
+        --primary-hover: #60a5fa;
+        --primary-light: #1e3a8a;
+        --success: #22c55e;
+        --success-bg: #14532d;
+        --warning: #f59e0b;
+        --warning-bg: #78350f;
+        --danger: #ef4444;
+        --danger-bg: #7f1d1d;
+        --highlight-author: #ca8a04;
+        --highlight-source: #1d4ed8;
+        --highlight-date: #15803d;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding-bottom: 3rem;
+    }
+
+    /* ==========================================================================
+       頁首區塊
+       ========================================================================== */
+    header {
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      padding: 1.25rem 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .badge {
+      display: inline-block;
+      background-color: var(--primary-light);
+      color: var(--primary);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      margin-bottom: 0.3rem;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       主版面架構 (桌面左右並排，手機上下排列，不固定整頁高度)
+       ========================================================================== */
+    .container {
+      max-width: 1200px;
+      margin: 1.5rem auto;
+      padding: 0 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* 操作說明折疊區 */
+    .instruction-box {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-left: 5px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .instruction-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 1.05rem;
+      user-select: none;
+    }
+
+    .instruction-content {
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px dashed var(--border-color);
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    .instruction-content ol {
+      margin-left: 1.5rem;
+      margin-top: 0.4rem;
+    }
+
+    .instruction-content li {
+      margin-bottom: 0.3rem;
+    }
+
+    /* 互動主工作區：桌面版左側設定、右側即時結果 */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (min-width: 900px) {
+      .workspace {
+        grid-template-columns: 1.05fr 1fr;
+      }
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.75rem;
+    }
+
+    /* ==========================================================================
+       左側：操作設定與線索填寫區
+       ========================================================================== */
+    .post-selector {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 110px;
+      padding: 0.6rem 0.8rem;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-subtle);
+      color: var(--text-main);
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background-color: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .form-group {
+      margin-bottom: 1.1rem;
+    }
+
+    .form-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .tag-hint {
+      font-size: 0.75rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 4px;
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    .tag-author { background-color: var(--highlight-author); }
+    .tag-source { background-color: var(--highlight-source); }
+    .tag-date { background-color: var(--highlight-date); }
+
+    input[type="text"], select {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background-color: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .radio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-top: 0.4rem;
+    }
+
+    .radio-option {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background-color: var(--bg-subtle);
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: all 0.15s;
+    }
+
+    .radio-option:hover {
+      border-color: var(--primary);
+    }
+
+    .radio-option input[type="radio"] {
+      accent-color: var(--primary);
+      width: 1.1rem;
+      height: 1.1rem;
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+
+    .btn {
+      padding: 0.7rem 1.2rem;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+      flex: 2;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-subtle);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      flex: 1;
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--border-color);
+    }
+
+    /* 輸入檢查與作答回饋訊息框 */
+    .feedback-box {
+      margin-top: 1.25rem;
+      padding: 1rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .feedback-error {
+      background-color: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid var(--danger);
+      display: block;
+    }
+
+    .feedback-warning {
+      background-color: var(--warning-bg);
+      color: var(--warning);
+      border: 1px solid var(--warning);
+      display: block;
+    }
+
+    .feedback-success {
+      background-color: var(--success-bg);
+      color: var(--success);
+      border: 1px solid var(--success);
+      display: block;
+    }
+
+    /* ==========================================================================
+       右側：即時模擬貼文與動態分析儀表板
+       ========================================================================== */
+    .mock-post {
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.25rem;
+      background-color: var(--bg-subtle);
+      margin-bottom: 1.25rem;
+    }
+
+    .post-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background-color: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .post-meta {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .post-author {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .post-time {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .post-body {
+      font-size: 0.98rem;
+      line-height: 1.65;
+      margin-bottom: 0.9rem;
+      white-space: pre-line;
+    }
+
+    .post-source-box {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.75rem;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* 螢光筆標記特效 (由 JS 動態控制) */
+    .hl-author {
+      background-color: var(--highlight-author);
+      color: #0f172a;
+      padding: 0 4px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+    .hl-source {
+      background-color: var(--highlight-source);
+      color: #0f172a;
+      padding: 0 4px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+    .hl-date {
+      background-color: var(--highlight-date);
+      color: #0f172a;
+      padding: 0 4px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    /* 即時檢測狀態儀表板 */
+    .live-status-panel {
+      border-top: 1px solid var(--border-color);
+      padding-top: 1rem;
+    }
+
+    .status-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+
+    .status-item {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.6rem;
+      text-align: center;
+      font-size: 0.85rem;
+    }
+
+    .status-item.found {
+      border-color: var(--success);
+      background-color: var(--success-bg);
+    }
+
+    .status-item strong {
+      display: block;
+      font-size: 0.95rem;
+      margin-top: 0.2rem;
+    }
+
+    .risk-meter {
+      background-color: var(--bg-subtle);
+      border-radius: 8px;
+      padding: 0.85rem;
+      border: 1px solid var(--border-color);
+    }
+
+    .meter-bar-bg {
+      height: 10px;
+      background-color: var(--border-color);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 0.5rem;
+    }
+
+    .meter-bar-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--primary);
+      transition: width 0.4s ease, background-color 0.4s ease;
+    }
+
+    /* ==========================================================================
+       下方區塊：原理解釋 (結合 C++ 迴圈邏輯類比) 與隨堂練習
+       ========================================================================== */
+    .bottom-section {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 900px) {
+      .bottom-section {
+        grid-template-columns: 1.2fr 1fr;
+      }
+    }
+
+    .concept-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      margin-top: 0.75rem;
+    }
+
+    .concept-list li {
+      background-color: var(--bg-subtle);
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      border-left: 4px solid var(--primary);
+      font-size: 0.95rem;
+    }
+
+    .code-block {
+      background-color: var(--bg-code);
+      color: var(--text-code);
+      padding: 1rem;
+      border-radius: 8px;
+      font-family: "Consolas", "Monaco", "Courier New", monospace;
+      font-size: 0.85rem;
+      overflow-x: auto;
+      margin-top: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .code-comment { color: #94a3b8; }
+    .code-keyword { color: #38bdf8; font-weight: bold; }
+    .code-string { color: #a7f3d0; }
+
+    .quiz-question {
+      font-weight: 600;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+      background-color: var(--bg-subtle);
+      padding: 1rem;
+      border-radius: 8px;
+    }
+
+    .toggle-btn {
+      background: none;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頁首 -->
+  <header>
+    <div class="header-container">
+      <div>
+        <span class="badge">高中資訊科技｜媒體識讀與資訊查證</span>
+        <h1>網路查證：消息的來源與日期</h1>
+        <p class="subtitle">透過拆解貼文線索與即時風險檢測，學會判斷資訊的可信度與時效性</p>
+      </div>
+      <div>
+        <button type="button" class="btn btn-secondary" onclick="resetAll()">↺ 全部重設</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- 操作說明區 (可折疊) -->
+    <section class="instruction-box">
+      <div class="instruction-header" onclick="toggleInstructions()">
+        <span>📖 互動操作說明（點擊展開／收合）</span>
+        <span id="inst-arrow">▼</span>
+      </div>
+      <div class="instruction-content" id="inst-body">
+        <p>歡迎來到資訊查證實驗室！在轉發任何網路消息前，請像程式檢查變數一樣，逐一檢視貼文的關鍵線索：</p>
+        <ol>
+          <li><strong>選擇貼文案例：</strong>在左側上方切換「案例 A」、「案例 B」或「案例 C」，右側會即時顯示該則社群貼文。</li>
+          <li><strong>輸入線索檢查：</strong>從右側貼文中找出<strong>「發布作者/帳號」</strong>、<strong>「消息出處/引用來源」</strong>與<strong>「發布/事件日期」</strong>，填入左側欄位（系統會即時在右側用螢光筆標記你找到的線索）。</li>
+          <li><strong>做出查證判斷：</strong>根據找到的線索完整度與日期新舊，選擇這則貼文是否還需要進一步查證，並點擊<strong>「送出查證分析」</strong>獲取詳細回饋。</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 核心互動工作區：桌面左右並排，手機上下排列 -->
+    <section class="workspace">
+
+      <!-- 左側：操作設定與線索填寫 -->
+      <div class="card">
+        <div class="card-title">
+          <span>🔍 步驟一：選擇案例並填入線索</span>
+        </div>
+
+        <!-- 案例切換按鈕 -->
+        <div class="post-selector" role="tablist">
+          <button type="button" class="tab-btn active" id="tab-0" onclick="selectCase(0)">案例 A：停課通知</button>
+          <button type="button" class="tab-btn" id="tab-1" onclick="selectCase(1)">案例 B：健康偏方</button>
+          <button type="button" class="tab-btn" id="tab-2" onclick="selectCase(2)">案例 C：防災演練</button>
+        </div>
+
+        <!-- 填寫表單 -->
+        <form id="verify-form" onsubmit="event.preventDefault(); evaluateSubmission();">
+          <div class="form-group">
+            <label class="form-label" for="input-author">
+              <span>1. 發布作者或粉專名稱是誰？</span>
+              <span class="tag-hint tag-author">黃色標記</span>
+            </label>
+            <input type="text" id="input-author" placeholder="請輸入貼文頂端的帳號或名稱..." oninput="liveUpdate()">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="input-source">
+              <span>2. 貼文提到的「消息出處」為何？</span>
+              <span class="tag-hint tag-source">藍色標記</span>
+            </label>
+            <input type="text" id="input-source" placeholder="例如：某政府機關、朋友群組、或填「無明確出處」..." oninput="liveUpdate()">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="input-date">
+              <span>3. 貼文發布日期（或內文提到的年份）？</span>
+              <span class="tag-hint tag-date">綠色標記</span>
+            </label>
+            <input type="text" id="input-date" placeholder="例如：2021年8月、昨天、或填「無日期」..." oninput="liveUpdate()">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">4. 綜合以上線索，你的查證判斷是？</label>
+            <div class="radio-group">
+              <label class="radio-option">
+                <input type="radio" name="decision" value="need_verify" onchange="liveUpdate()">
+                <span>⚠️ <strong>高度可疑，必須進一步查證</strong>（來源不明或過期舊聞）</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="decision" value="credible" onchange="liveUpdate()">
+                <span>✅ <strong>可信度高，可直接參考</strong>（具官方出處且日期相符）</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary">送出查證分析</button>
+            <button type="button" class="btn btn-secondary" onclick="resetCurrentCase()">清除重填</button>
+          </div>
+        </form>
+
+        <!-- 輸入檢查與作答回饋區 -->
+        <div id="feedback-area" class="feedback-box" role="alert"></div>
+      </div>
+
+      <!-- 右側：即時模擬貼文與線索追蹤結果 -->
+      <div class="card">
+        <div class="card-title">
+          <span>📱 步驟二：貼文檢視與即時分析</span>
+          <span style="font-size: 0.8rem; color: var(--text-muted); font-weight: normal;">系統即時同步中</span>
+        </div>
+
+        <!-- 模擬社群貼文卡片 -->
+        <article class="mock-post" id="mock-post-display">
+          <!-- 內容由 JS 動態渲染 -->
+        </article>
+
+        <!-- 即時檢測儀表板 -->
+        <div class="live-status-panel">
+          <div class="status-title">📊 即時線索捕捉狀態（輸入左側欄位即時亮燈）</div>
+          <div class="status-grid">
+            <div class="status-item" id="stat-author">
+              <span>作者/帳號</span>
+              <strong>未輸入</strong>
+            </div>
+            <div class="status-item" id="stat-source">
+              <span>消息出處</span>
+              <strong>未輸入</strong>
+            </div>
+            <div class="status-item" id="stat-date">
+              <span>時間/日期</span>
+              <strong>未輸入</strong>
+            </div>
+          </div>
+
+          <div class="risk-meter">
+            <div style="display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 700;">
+              <span>線索完整度進度</span>
+              <span id="meter-text">0% (0/4 項完成)</span>
+            </div>
+            <div class="meter-bar-bg">
+              <div class="meter-bar-fill" id="meter-fill"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 下方區塊：原理解釋與隨堂練習 -->
+    <section class="bottom-section">
+
+      <!-- 左下：概念原理解說（結合 C++ 迴圈邏輯比喻） -->
+      <div class="card">
+        <div class="card-title">
+          <span>💡 核心概念解說：為什麼要看「來源」與「日期」？</span>
+        </div>
+        <p style="font-size: 0.95rem; color: var(--text-muted);">
+          假訊息常利用情緒性的字眼讓人急著轉發。查證時，我們必須像 C++ 程式執行條件判斷一樣，逐一檢查資料的「來源（Source）」與「時間戳記（Timestamp）」：
+        </p>
+        <ul class="concept-list">
+          <li>
+            <strong>1. 作者不等於原始出處：</strong><br>
+            轉發貼文的網友或粉專只是「傳聲筒」。如果內文只寫「聽說專家說」、「朋友在醫院工作」，缺乏具名機構或原始連結，就屬於<strong>「二手無源訊息」</strong>，可信度極低。
+          </li>
+          <li>
+            <strong>2. 舊聞重發（移花接木）：</strong><br>
+            即使消息是真的，若發生在幾年前（例如把 2021 年的停課公告拿到今年轉傳），就成了誤導大眾的假消息。<strong>核對年份與日期</strong>是抓出舊聞的關鍵。
+          </li>
+        </ul>
+
+        <!-- 給學過 C++ 迴圈的高中生的邏輯類比 -->
+        <div class="code-block">
+<span class="code-comment">// 【程式邏輯類比】假設你有 N 則網路消息要檢查 (C++ 迴圈概念)</span>
+<span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = 1; i &lt;= N; i++) {
+    <span class="code-keyword">if</span> (!hasOfficialSource(post[i]) || isOutdated(post[i])) {
+        cout &lt;&lt; <span class="code-string">"警告：第 "</span> &lt;&lt; i &lt;&lt; <span class="code-string">" 則消息來源不明或已過期，請先查證！"</span> &lt;&lt; endl;
+    } <span class="code-keyword">else</span> {
+        cout &lt;&lt; <span class="code-string">"第 "</span> &lt;&lt; i &lt;&lt; <span class="code-string">" 則消息具備明確出處與最新日期。"</span> &lt;&lt; endl;
+    }
+}
+        </div>
+      </div>
+
+      <!-- 右下：一題隨堂練習 -->
+      <div class="card">
+        <div class="card-title">
+          <span>✍️ 隨堂觀念練習</span>
+        </div>
+        <div class="quiz-question">
+          小華在班級群組看到一張截圖，內容寫著：「【緊急】明天起全市高中職全面改採線上上課兩週！」截圖上方顯示發文帳號是「台灣生活大小事」，但沒有附上任何教育局公文連結，截圖角落的日期顯示為「2021年5月18日」。請問小華最適合採取哪種行動？
+        </div>
+        <form id="quiz-form" onsubmit="event.preventDefault(); checkQuiz();">
+          <div class="radio-group">
+            <label class="radio-option">
+              <input type="radio" name="quiz" value="A">
+              <span>A. 立刻轉發到所有社團群組，提醒同學明天不要去學校。</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="quiz" value="B">
+              <span>B. 因為發文帳號有「台灣」兩個字，代表是官方發布，直接相信。</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="quiz" value="C">
+              <span>C. 發現日期是2021年舊聞且無官方出處，不轉發並至教育局官網確認。</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="quiz" value="D">
+              <span>D. 私訊「台灣生活大小事」粉專，只要小編回覆是真的就相信。</span>
+            </label>
+          </div>
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary">檢查練習答案</button>
+          </div>
+        </form>
+        <div id="quiz-feedback" class="feedback-box" role="alert"></div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script>
+    /* ==========================================================================
+       教材資料庫：三則虛構社群貼文案例與標準答案設定
+       ========================================================================== */
+    const casesData = [
+      {
+        id: 0,
+        avatar: "熱",
+        author: "熱血家長互助會",
+        postTime: "2021年8月31日 22:15",
+        content: "【緊急轉發】剛剛收到鄰居在群組傳來的消息！因為豪雨特報，明天（9/1）全縣市高中以下學校停課一天！大家趕快通知身邊的家長，明天不用早起送小孩了！！",
+        sourceText: "引用出處：鄰居在 LINE 群組傳來的轉發訊息（無附上縣市政府公告連結）",
+        // 驗證關鍵字與標準答案
+        expectedAuthorKeywords: ["熱血家長", "家長互助", "互助會"],
+        expectedSourceKeywords: ["鄰居", "群組", "line", "無", "沒有", "轉發"],
+        expectedDateKeywords: ["2021", "8月31", "8/31"],
+        correctDecision: "need_verify",
+        explanation: "這則貼文有兩大破綻：第一，消息出處只是「鄰居的群組轉發」，並非縣市政府或人事行政總處的官方公告；第二，發布日期是「2021年8月31日」，屬於過期的舊聞。若未經查證直接轉發，會造成同學與家長的困擾！"
+      },
+      {
+        id: 1,
+        avatar: "養",
+        author: "每日養生健康站",
+        postTime: "昨天 14:20",
+        content: "驚人發現！美國哈佛醫學院最新研究指出，每天早上空腹喝一杯「檸檬汁加小蘇打水」，連續七天就能徹底清除體內所有病毒，連醫生都不敢告訴你的秘密！快分享給爸媽看！",
+        sourceText: "引用出處：文章僅寫「美國哈佛醫學院最新研究」，未提供任何期刊名稱、研究年份或原始網址。",
+        expectedAuthorKeywords: ["每日養生", "養生健康", "健康站"],
+        expectedSourceKeywords: ["哈佛", "無", "沒有", "未提供", "不明"],
+        expectedDateKeywords: ["昨天", "無", "沒有", "不明"],
+        correctDecision: "need_verify",
+        explanation: "雖然貼文提到了「哈佛醫學院」來增加權威感，但卻拿不出具體的研究年份、論文連結或具名醫師，屬於典型的「假借權威、無具體出處」的健康謠言，且發文時間僅寫「昨天」，無法追溯原始研究日期，必須查證！"
+      },
+      {
+        id: 2,
+        avatar: "消",
+        author: "內政部消防署（官方認證帳號）",
+        postTime: "2026年9月18日 09:00",
+        content: "【國家防災日演練通知】配合115年（2026年）國家防災日活動，本署將於 9月21日 上午 09:21 發布「地震速報測試」災防告警細胞廣播訊息（CBS），請收到手機警報聲響的同學與民眾保持冷靜，無須驚慌。",
+        sourceText: "官方來源：內政部消防署全球資訊網 (https://www.nfa.gov.tw) 公告編號 #1150921",
+        expectedAuthorKeywords: ["消防署", "內政部"],
+        expectedSourceKeywords: ["消防署", "官網", "全球資訊網", "nfa", "官方"],
+        expectedDateKeywords: ["2026", "9月18", "9/18", "9月21", "9/21", "115"],
+        correctDecision: "credible",
+        explanation: "這則貼文具備高度可信度！原因有三：(1) 發布者為「內政部消防署」官方認證帳號；(2) 附有明確的政府官方網站出處與公告編號；(3) 發布日期（2026年9月18日）與活動日期（9月21日）明確且符合時效。"
+      }
+    ];
+
+    let currentCaseIndex = 0;
+
+    /* ==========================================================================
+       初始化與頁面渲染邏輯
+       ========================================================================== */
+    window.onload = function() {
+      renderMockPost();
+      liveUpdate();
+    };
+
+    // 切換操作說明展開/收合
+    function toggleInstructions() {
+      const body = document.getElementById("inst-body");
+      const arrow = document.getElementById("inst-arrow");
+      if (body.style.display === "none") {
+        body.style.display = "block";
+        arrow.textContent = "▼";
+      } else {
+        body.style.display = "none";
+        arrow.textContent = "▶";
+      }
+    }
+
+    // 切換貼文案例
+    function selectCase(index) {
+      currentCaseIndex = index;
+      // 更新頁籤樣式
+      for (let i = 0; i < casesData.length; i++) {
+        const tab = document.getElementById("tab-" + i);
+        if (i === index) {
+          tab.classList.add("active");
+        } else {
+          tab.classList.remove("active");
+        }
+      }
+      resetCurrentCase();
+    }
+
+    // 重設當前案例的表單與回饋
+    function resetCurrentCase() {
+      document.getElementById("input-author").value = "";
+      document.getElementById("input-source").value = "";
+      document.getElementById("input-date").value = "";
+      const radios = document.getElementsByName("decision");
+      for (let r of radios) {
+        r.checked = false;
+      }
+      hideFeedback("feedback-area");
+      renderMockPost();
+      liveUpdate();
+    }
+
+    // 全部重設（包含隨堂練習）
+    function resetAll() {
+      selectCase(0);
+      const quizRadios = document.getElementsByName("quiz");
+      for (let r of quizRadios) {
+        r.checked = false;
+      }
+      hideFeedback("quiz-feedback");
+    }
+
+    // 渲染右側模擬貼文（支援關鍵字即時螢光標記）
+    function renderMockPost(highlightAuthor = false, highlightSource = false, highlightDate = false) {
+      const data = casesData[currentCaseIndex];
+      const container = document.getElementById("mock-post-display");
+
+      const authorHTML = highlightAuthor
+        ? `<span class="hl-author">${escapeHTML(data.author)}</span>`
+        : escapeHTML(data.author);
+
+      const dateHTML = highlightDate
+        ? `<span class="hl-date">${escapeHTML(data.postTime)}</span>`
+        : escapeHTML(data.postTime);
+
+      const sourceHTML = highlightSource
+        ? `<span class="hl-source">${escapeHTML(data.sourceText)}</span>`
+        : escapeHTML(data.sourceText);
+
+      container.innerHTML = `
+        <div class="post-header">
+          <div class="avatar">${escapeHTML(data.avatar)}</div>
+          <div class="post-meta">
+            <div class="post-author">${authorHTML}</div>
+            <div class="post-time">發布時間：${dateHTML}</div>
+          </div>
+        </div>
+        <div class="post-body">${escapeHTML(data.content)}</div>
+        <div class="post-source-box">${sourceHTML}</div>
+      `;
+    }
+
+    // 即時更新右側儀表板與貼文標記
+    function liveUpdate() {
+      const authorVal = document.getElementById("input-author").value.trim();
+      const sourceVal = document.getElementById("input-source").value.trim();
+      const dateVal = document.getElementById("input-date").value.trim();
+      const decisionVal = getSelectedRadioValue("decision");
+
+      let completedCount = 0;
+
+      // 更新作者狀態
+      const statAuthor = document.getElementById("stat-author");
+      if (authorVal.length > 0) {
+        statAuthor.classList.add("found");
+        statAuthor.querySelector("strong").textContent = "已填寫 ✓";
+        completedCount++;
+      } else {
+        statAuthor.classList.remove("found");
+        statAuthor.querySelector("strong").textContent = "未輸入";
+      }
+
+      // 更新出處狀態
+      const statSource = document.getElementById("stat-source");
+      if (sourceVal.length > 0) {
+        statSource.classList.add("found");
+        statSource.querySelector("strong").textContent = "已填寫 ✓";
+        completedCount++;
+      } else {
+        statSource.classList.remove("found");
+        statSource.querySelector("strong").textContent = "未輸入";
+      }
+
+      // 更新日期狀態
+      const statDate = document.getElementById("stat-date");
+      if (dateVal.length > 0) {
+        statDate.classList.add("found");
+        statDate.querySelector("strong").textContent = "已填寫 ✓";
+        completedCount++;
+      } else {
+        statDate.classList.remove("found");
+        statDate.querySelector("strong").textContent = "未輸入";
+      }
+
+      if (decisionVal) {
+        completedCount++;
+      }
+
+      // 更新進度條
+      const percent = Math.round((completedCount / 4) * 100);
+      document.getElementById("meter-text").textContent = `${percent}% (${completedCount}/4 項完成)`;
+      const fill = document.getElementById("meter-fill");
+      fill.style.width = percent + "%";
+      fill.style.backgroundColor = percent === 100 ? "var(--success)" : "var(--primary)";
+
+      // 即時在右側貼文亮起對應顏色的螢光標記
+      renderMockPost(authorVal.length > 0, sourceVal.length > 0, dateVal.length > 0);
+    }
+
+    /* ==========================================================================
+       輸入檢查與查證分析評量
+       ========================================================================== */
+    function evaluateSubmission() {
+      const data = casesData[currentCaseIndex];
+      const authorVal = document.getElementById("input-author").value.trim().toLowerCase();
+      const sourceVal = document.getElementById("input-source").value.trim().toLowerCase();
+      const dateVal = document.getElementById("input-date").value.trim().toLowerCase();
+      const decisionVal = getSelectedRadioValue("decision");
+
+      // 1. 輸入檢查 (Input Validation)：確保欄位皆有填寫且非無意義空白
+      if (!authorVal || !sourceVal || !dateVal) {
+        showFeedback("feedback-area", "error", "⚠️ 輸入不完整：請先在上方填寫「發布作者」、「消息出處」與「發布日期」三項線索，再進行分析！");
+        return;
+      }
+
+      if (!decisionVal) {
+        showFeedback("feedback-area", "error", "⚠️ 尚未選擇判斷：請在步驟 4 勾選你認為這則貼文「需要查證」還是「可信度高」。");
+        return;
+      }
+
+      // 2. 檢查線索關鍵字是否符合貼文事實
+      const isAuthorMatch = checkKeywords(authorVal, data.expectedAuthorKeywords);
+      const isSourceMatch = checkKeywords(sourceVal, data.expectedSourceKeywords);
+      const isDateMatch = checkKeywords(dateVal, data.expectedDateKeywords);
+
+      let clueHints = [];
+      if (!isAuthorMatch) clueHints.push("「發布作者」請參考貼文最上方的粗體名稱");
+      if (!isSourceMatch) clueHints.push("「消息出處」請查看貼文底部的引用來源說明框");
+      if (!isDateMatch) clueHints.push("「發布日期」請查看作者名稱下方的時間標示");
+
+      if (clueHints.length > 0) {
+        showFeedback(
+          "feedback-area",
+          "warning",
+          `🔍 線索核對提醒：你填入的部分線索與貼文內容不太相符喔！建議檢查：<br>• ${clueHints.join("<br>• ")}`
+        );
+        return;
+      }
+
+      // 3. 檢查最終查證判斷是否正確
+      if (decisionVal === data.correctDecision) {
+        showFeedback(
+          "feedback-area",
+          "success",
+          `🎉 <strong>查證分析完全正確！</strong><br>${data.explanation}`
+        );
+      } else {
+        showFeedback(
+          "feedback-area",
+          "warning",
+          `🤔 <strong>線索都找對了，但最終判斷可以再想一想！</strong><br>${data.explanation}`
+        );
+      }
+    }
+
+    /* ==========================================================================
+       隨堂練習檢查邏輯
+       ========================================================================== */
+    function checkQuiz() {
+      const ans = getSelectedRadioValue("quiz");
+      if (!ans) {
+        showFeedback("quiz-feedback", "error", "⚠️ 請先選擇一個選項（A、B、C 或 D）再檢查答案！");
+        return;
+      }
+
+      if (ans === "C") {
+        showFeedback(
+          "quiz-feedback",
+          "success",
+          "✅ <strong>答對了！觀念非常清晰！</strong><br>截圖顯示日期為 2021 年（COVID-19 停課期間的舊資料），且發文粉專並非教育主管機關。遇到這類訊息，應先停止轉發並至教育局官網查證。"
+        );
+      } else {
+        let reason = "";
+        if (ans === "A") reason = "未經查證就急著轉發，容易成為假訊息的幫兇，造成班級恐慌。";
+        if (ans === "B") reason = "任何粉專都能取名為「台灣生活大小事」，帳號名稱不能作為官方認證的依據。";
+        if (ans === "D") reason = "非官方粉專的小編本身可能也是轉傳者，應直接向「教育局官網」等原始權威來源查證。";
+
+        showFeedback(
+          "quiz-feedback",
+          "warning",
+          `❌ <strong>再試一次！</strong>${reason} 請重新檢視題目中的「日期」與「發文帳號」線索。`
+        );
+      }
+    }
+
+    /* ==========================================================================
+       輔助工具函式
+       ========================================================================== */
+    function checkKeywords(userInput, keywordsArray) {
+      return keywordsArray.some(kw => userInput.includes(kw.toLowerCase()));
+    }
+
+    function getSelectedRadioValue(name) {
+      const radios = document.getElementsByName(name);
+      for (let i = 0; i < radios.length; i++) {
+        if (radios[i].checked) return radios[i].value;
+      }
+      return null;
+    }
+
+    function showFeedback(elementId, type, htmlMessage) {
+      const box = document.getElementById(elementId);
+      box.className = "feedback-box feedback-" + type;
+      box.innerHTML = htmlMessage;
+    }
+
+    function hideFeedback(elementId) {
+      const box = document.getElementById(elementId);
+      box.className = "feedback-box";
+      box.innerHTML = "";
+    }
+
+    // 防止 XSS 跳脫字元
+    function escapeHTML(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>時態挑戰賽｜現在式 vs. 過去式</title>
+    <style>
+        :root {
+            --bg-page: #0f172a;
+            --bg-card: #1e293b;
+            --bg-panel: #0f172a;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+
+            /* 主題亮色 */
+            --present-color: #10b981;
+            --present-bg: rgba(16, 185, 129, 0.15);
+            --past-color: #f59e0b;
+            --past-bg: rgba(245, 158, 11, 0.15);
+
+            --success: #22c55e;
+            --error: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 10px;
+            min-height: 100vh;
+        }
+
+        /* 窄版單屏遊戲容器：手機與桌面皆聚焦於 440px 寬度內 */
+        .game-shell {
+            width: 100%;
+            max-width: 440px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 14px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* 頂部遊戲狀態列 */
+        .hud-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .hud-title {
+            font-size: 1rem;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .hud-stats {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .stat-pill {
+            background: var(--bg-panel);
+            padding: 4px 9px;
+            border-radius: 999px;
+            border: 1px solid var(--border-color);
+        }
+
+        .icon-btn {
+            background: var(--bg-panel);
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 4px 8px;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .icon-btn:hover {
+            color: var(--text-main);
+            border-color: #64748b;
+        }
+
+        /* 精簡操作說明彈出條 */
+        .help-banner {
+            display: none;
+            background: #1e3a8a;
+            color: #dbeafe;
+            font-size: 0.8rem;
+            padding: 8px 10px;
+            border-radius: 10px;
+            line-height: 1.4;
+        }
+
+        .help-banner.show {
+            display: block;
+        }
+
+        /* 時間軸雷達區（極簡高度） */
+        .radar-box {
+            background: var(--bg-panel);
+            border-radius: 12px;
+            padding: 8px 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .radar-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        svg.radar-svg {
+            width: 100%;
+            height: 46px;
+            display: block;
+        }
+
+        /* 句子任務舞台 */
+        .quest-stage {
+            background: var(--present-bg);
+            border: 2px solid var(--present-color);
+            border-radius: 14px;
+            padding: 12px;
+            text-align: center;
+            transition: all 0.25s ease;
+        }
+
+        .quest-stage.past-mode {
+            background: var(--past-bg);
+            border-color: var(--past-color);
+        }
+
+        .quest-sentence {
+            font-size: 1.18rem;
+            font-weight: 700;
+            line-height: 1.5;
+            margin-bottom: 4px;
+        }
+
+        .blank-slot {
+            display: inline-block;
+            min-width: 68px;
+            padding: 0 8px;
+            border-bottom: 3px solid var(--present-color);
+            color: var(--present-color);
+            font-weight: 800;
+        }
+
+        .past-mode .blank-slot {
+            border-bottom-color: var(--past-color);
+            color: var(--past-color);
+        }
+
+        .cue-tag {
+            display: inline-block;
+            background: rgba(15, 23, 42, 0.75);
+            padding: 1px 7px;
+            border-radius: 6px;
+            font-size: 1.05rem;
+            color: #e2e8f0;
+        }
+
+        .quest-zh {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        /* 條件切換控制區（緊湊網格） */
+        .controls-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .control-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .pill-row {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .chip-btn {
+            flex: 1;
+            padding: 6px 6px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-panel);
+            color: #cbd5e1;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .chip-btn.active {
+            background: #3b82f6;
+            border-color: #3b82f6;
+            color: #ffffff;
+        }
+
+        .chip-btn.cue-btn.active[data-tense="present"] {
+            background: var(--present-bg);
+            color: var(--present-color);
+            border-color: var(--present-color);
+        }
+
+        .chip-btn.cue-btn.active[data-tense="past"] {
+            background: var(--past-bg);
+            color: var(--past-color);
+            border-color: var(--past-color);
+        }
+
+        select.compact-select {
+            width: 100%;
+            padding: 7px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-panel);
+            color: var(--text-main);
+            font-size: 0.85rem;
+            outline: none;
+        }
+
+        /* 玩家輸入作答列 */
+        .action-bar {
+            display: flex;
+            gap: 6px;
+            margin-top: 2px;
+        }
+
+        .verb-input {
+            flex: 1;
+            min-width: 0;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 2px solid var(--border-color);
+            background: var(--bg-panel);
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 700;
+            outline: none;
+        }
+
+        .verb-input:focus {
+            border-color: #3b82f6;
+        }
+
+        .verb-input.shake {
+            animation: shake 0.3s ease-in-out;
+            border-color: var(--error);
+        }
+
+        .verb-input.correct {
+            border-color: var(--success);
+            background: rgba(34, 197, 94, 0.15);
+        }
+
+        .submit-btn {
+            padding: 0 16px;
+            border-radius: 10px;
+            border: none;
+            background: #2563eb;
+            color: #ffffff;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .submit-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .next-btn {
+            padding: 0 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: #334155;
+            color: #ffffff;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* 結果回饋區：平時隱藏，作答後才出現（答錯才給詳細解釋） */
+        .feedback-toast {
+            display: none;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 0.84rem;
+            line-height: 1.45;
+        }
+
+        .feedback-toast.show {
+            display: block;
+        }
+
+        .feedback-toast.win {
+            background: rgba(34, 197, 94, 0.18);
+            border: 1px solid var(--success);
+            color: #86efac;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .feedback-toast.lose {
+            background: rgba(239, 68, 68, 0.18);
+            border: 1px solid var(--error);
+            color: #fecaca;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-shell">
+    <!-- 1. 頂部遊戲狀態列 -->
+    <header class="hud-bar">
+        <div class="hud-title">⚡ 時態大挑戰</div>
+        <div class="hud-stats">
+            <span class="stat-pill">🔥 <span id="streakCount">0</span> 連勝</span>
+            <button type="button" class="icon-btn" id="helpToggleBtn" title="玩法說明">?</button>
+            <button type="button" class="icon-btn" id="resetBtn" title="重設">↺</button>
+        </div>
+    </header>
+
+    <!-- 折疊玩法提示 -->
+    <div class="help-banner" id="helpBanner">
+        <strong>玩法：</strong>切換下方「時間詞、主詞、動作」，觀察時間軸是「重複習慣」還是「過去單一點」，在框內輸入正確動詞形態並送出！
+    </div>
+
+    <!-- 2. 時間軸雷達 -->
+    <div class="radar-box">
+        <div class="radar-labels">
+            <span>◀ 過去</span>
+            <span>現在 NOW</span>
+            <span>未來 ▶</span>
+        </div>
+        <svg class="radar-svg" viewBox="0 0 400 46" id="radarSvg">
+            <line x1="15" y1="24" x2="385" y2="24" stroke="#475569" stroke-width="2" />
+            <line x1="230" y1="6" x2="230" y2="42" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3,3" />
+            <g id="radarLayer"></g>
+        </svg>
+    </div>
+
+    <!-- 3. 句子任務舞台 -->
+    <section class="quest-stage" id="questStage">
+        <div class="quest-sentence" id="questSentence"></div>
+        <div class="quest-zh" id="questZh"></div>
+    </section>
+
+    <!-- 4. 條件切換控制區 -->
+    <section class="controls-grid" aria-label="條件切換">
+        <!-- 時間提示詞（現在式與過去式混合，自動決定時態） -->
+        <div class="pill-row" id="cueGroup"></div>
+
+        <!-- 主詞切換 -->
+        <div class="pill-row" id="subjectGroup">
+            <button type="button" class="chip-btn active" data-subj="I">I (我)</button>
+            <button type="button" class="chip-btn" data-subj="He">He (他・三單)</button>
+            <button type="button" class="chip-btn" data-subj="They">They (他們)</button>
+        </div>
+
+        <!-- 動作選擇 -->
+        <select id="scenarioSelect" class="compact-select" aria-label="選擇動詞">
+            <option value="0">動作：go (去上學)</option>
+            <option value="1">動作：study (讀英文)</option>
+            <option value="2">動作：play (打籃球)</option>
+            <option value="3">動作：drink (喝咖啡)</option>
+        </select>
+    </section>
+
+    <!-- 5. 玩家輸入作答列 -->
+    <div class="action-bar">
+        <input type="text" id="verbInput" class="verb-input" placeholder="輸入正確動詞..." autocomplete="off" spellcheck="false">
+        <button type="button" class="submit-btn" id="submitBtn">送出</button>
+        <button type="button" class="next-btn" id="randomQuestBtn" title="隨機下一題">隨機 🎲</button>
+    </div>
+
+    <!-- 6. 作答回饋（答錯才顯示文法解釋） -->
+    <div class="feedback-toast" id="feedbackToast" role="alert"></div>
+</div>
+
+<script>
+const SCENARIOS = [
+    {
+        base: "go", third: "goes", past: "went",
+        obj: "to school", zh: "去上學",
+        rule: "字尾為 o 的動詞，現在式三單加 -es (goes)；過去式為不規則變化 went。"
+    },
+    {
+        base: "study", third: "studies", past: "studied",
+        obj: "English", zh: "讀英文",
+        rule: "「子音 + y」結尾，現在式三單去 y 加 -ies (studies)，過去式去 y 加 -ied (studied)。"
+    },
+    {
+        base: "play", third: "plays", past: "played",
+        obj: "basketball", zh: "打籃球",
+        rule: "「母音 + y」結尾，直接加 -s (plays) 或 -ed (played)，不可去 y。"
+    },
+    {
+        base: "drink", third: "drinks", past: "drank",
+        obj: "coffee", zh: "喝咖啡",
+        rule: "一般規則三單加 -s (drinks)；過去式為不規則變化 drank。"
+    }
+];
+
+const SUBJECTS = {
+    "I": { label: "I", zh: "我", isThird: false },
+    "He": { label: "He", zh: "他", isThird: true },
+    "They": { label: "They", zh: "他們", isThird: false }
+};
+
+const MIXED_CUES = [
+    { en: "every day", zh: "每天", tense: "present" },
+    { en: "yesterday", zh: "昨天", tense: "past" },
+    { en: "usually", zh: "通常", tense: "present", mid: true },
+    { en: "last night", zh: "昨晚", tense: "past" }
+];
+
+let state = {
+    scenarioId: 0,
+    subjectKey: "I",
+    cueIndex: 0,
+    streak: 0,
+    solvedCurrent: false
+};
+
+const els = {
+    streakCount: document.getElementById("streakCount"),
+    helpToggleBtn: document.getElementById("helpToggleBtn"),
+    helpBanner: document.getElementById("helpBanner"),
+    resetBtn: document.getElementById("resetBtn"),
+    radarLayer: document.getElementById("radarLayer"),
+    questStage: document.getElementById("questStage"),
+    questSentence: document.getElementById("questSentence"),
+    questZh: document.getElementById("questZh"),
+    subjectBtns: document.querySelectorAll("#subjectGroup .chip-btn"),
+    scenarioSelect: document.getElementById("scenarioSelect"),
+    cueGroup: document.getElementById("cueGroup"),
+    verbInput: document.getElementById("verbInput"),
+    submitBtn: document.getElementById("submitBtn"),
+    randomQuestBtn: document.getElementById("randomQuestBtn"),
+    feedbackToast: document.getElementById("feedbackToast")
+};
+
+function getCurrentTense() {
+    return MIXED_CUES[state.cueIndex].tense;
+}
+
+function getExpectedVerb() {
+    const sc = SCENARIOS[state.scenarioId];
+    if (getCurrentTense() === "past") return sc.past;
+    return SUBJECTS[state.subjectKey].isThird ? sc.third : sc.base;
+}
+
+function renderRadar() {
+    if (getCurrentTense() === "present") {
+        const dots = [60, 115, 170, 230, 290, 345];
+        let html = `<rect x="45" y="12" width="315" height="24" rx="12" fill="rgba(16,185,129,0.2)" />`;
+        dots.forEach(x => {
+            html += `<circle cx="${x}" cy="24" r="${x === 230 ? 6 : 4.5}" fill="#10b981" />`;
+        });
+        els.radarLayer.innerHTML = html;
+    } else {
+        els.radarLayer.innerHTML = `
+            <line x1="110" y1="24" x2="230" y2="24" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4,3" />
+            <circle cx="110" cy="24" r="7" fill="#f59e0b" />
+            <text x="110" y="12" text-anchor="middle" font-size="10" fill="#fbbf24" font-weight="bold">已結束</text>
+        `;
+    }
+}
+
+function renderCueChips() {
+    els.cueGroup.innerHTML = "";
+    MIXED_CUES.forEach((c, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.tense = c.tense;
+        btn.className = `chip-btn cue-btn ${state.cueIndex === idx ? "active" : ""}`;
+        btn.textContent = c.en;
+        btn.addEventListener("click", () => {
+            state.cueIndex = idx;
+            prepareNewChallenge();
+        });
+        els.cueGroup.appendChild(btn);
+    });
+}
+
+function renderSentence() {
+    const sc = SCENARIOS[state.scenarioId];
+    const subj = SUBJECTS[state.subjectKey];
+    const cue = MIXED_CUES[state.cueIndex];
+    const typed = els.verbInput.value.trim();
+    const slotText = typed ? typed : `(${sc.base})`;
+
+    els.questStage.classList.toggle("past-mode", cue.tense === "past");
+
+    if (cue.mid) {
+        els.questSentence.innerHTML = `${subj.label} <span class="cue-tag">${cue.en}</span> <span class="blank-slot">${slotText}</span> ${sc.obj}.`;
+    } else {
+        els.questSentence.innerHTML = `${subj.label} <span class="blank-slot">${slotText}</span> ${sc.obj} <span class="cue-tag">${cue.en}</span>.`;
+    }
+    els.questZh.textContent = `${subj.zh}${cue.zh}${sc.zh}`;
+}
+
+function prepareNewChallenge() {
+    state.solvedCurrent = false;
+    els.verbInput.value = "";
+    els.verbInput.classList.remove("correct", "shake");
+    els.feedbackToast.className = "feedback-toast";
+    els.feedbackToast.innerHTML = "";
+    renderAll();
+}
+
+function checkAnswer() {
+    const raw = els.verbInput.value.trim();
+    const expected = getExpectedVerb();
+    const sc = SCENARIOS[state.scenarioId];
+    const subj = SUBJECTS[state.subjectKey];
+    const currentTense = getCurrentTense();
+
+    els.verbInput.classList.remove("shake", "correct");
+    void els.verbInput.offsetWidth; // 觸發重繪讓震動動畫可重複播放
+
+    // 輸入檢查
+    if (!raw || !/^[a-zA-Z]+$/.test(raw)) {
+        els.verbInput.classList.add("shake");
+        els.feedbackToast.className = "feedback-toast show lose";
+        els.feedbackToast.innerHTML = "⚠️ 請輸入純英文字母的動詞形態！";
+        return;
+    }
+
+    if (raw.toLowerCase() === expected.toLowerCase()) {
+        // 答對：給予簡潔正向回饋，不囉唆
+        els.verbInput.value = expected;
+        els.verbInput.classList.add("correct");
+        renderSentence();
+        if (!state.solvedCurrent) {
+            state.streak += 1;
+            state.solvedCurrent = true;
+            els.streakCount.textContent = state.streak;
+        }
+        els.feedbackToast.className = "feedback-toast show win";
+        els.feedbackToast.innerHTML = `🎉 答對了！就是 <strong>${expected}</strong>！（按「隨機 🎲」繼續挑戰）`;
+    } else {
+        // 答錯：連勝歸零，並給出針對性的概念解說
+        state.streak = 0;
+        els.streakCount.textContent = state.streak;
+        els.verbInput.classList.add("shake");
+
+        let reason = "";
+        if (currentTense === "present" && subj.isThird && raw.toLowerCase() === sc.base) {
+            reason = `主詞 <strong>${subj.label}</strong> 是第三人稱單數，現在式代表習慣，動詞字尾須變化！`;
+        } else if (currentTense === "past") {
+            reason = `時間詞是過去時間，動作已結束，必須使用<strong>過去式</strong>（過去式不分人稱）。`;
+        } else if (currentTense === "present") {
+            reason = `現在式代表反覆習慣，請勿使用過去式 <em>${raw}</em>。`;
+        } else {
+            reason = `拼字變化有誤喔！`;
+        }
+
+        els.feedbackToast.className = "feedback-toast show lose";
+        els.feedbackToast.innerHTML = `
+            ❌ <strong>正解是 ${expected}</strong><br>
+            💡 <strong>解析：</strong>${reason} ${sc.rule}
+        `;
+    }
+}
+
+function renderAll() {
+    els.subjectBtns.forEach(btn => btn.classList.toggle("active", btn.dataset.subj === state.subjectKey));
+    els.scenarioSelect.value = state.scenarioId;
+    renderRadar();
+    renderCueChips();
+    renderSentence();
+}
+
+// 事件綁定
+els.helpToggleBtn.addEventListener("click", () => {
+    els.helpBanner.classList.toggle("show");
+});
+
+els.subjectBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+        state.subjectKey = btn.dataset.subj;
+        prepareNewChallenge();
+    });
+});
+
+els.scenarioSelect.addEventListener("change", (e) => {
+    state.scenarioId = parseInt(e.target.value, 10);
+    prepareNewChallenge();
+});
+
+els.verbInput.addEventListener("input", renderSentence);
+els.verbInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") checkAnswer();
+});
+
+els.submitBtn.addEventListener("click", checkAnswer);
+
+els.randomQuestBtn.addEventListener("click", () => {
+    const subjs = ["I", "He", "They"];
+    state.subjectKey = subjs[Math.floor(Math.random() * subjs.length)];
+    state.scenarioId = Math.floor(Math.random() * SCENARIOS.length);
+    state.cueIndex = Math.floor(Math.random() * MIXED_CUES.length);
+    prepareNewChallenge();
+    els.verbInput.focus();
+});
+
+els.resetBtn.addEventListener("click", () => {
+    state = { scenarioId: 0, subjectKey: "I", cueIndex: 0, streak: 0, solvedCurrent: false };
+    els.streakCount.textContent = "0";
+    prepareNewChallenge();
+});
+
+// 初始化
+renderAll();
+</script>
+</body>
+</html>

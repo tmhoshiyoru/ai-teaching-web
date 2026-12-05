@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>互動教材：鍵盤操作｜複製、貼上與復原</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-color: #f1f5f9;
+            --panel-bg: #ffffff;
+            --text-main: #1e293b;
+            --border-color: #cbd5e1;
+            --success: #16a34a;
+            --error: #dc2626;
+            --highlight: #fef08a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 1rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        header {
+            background: var(--panel-bg);
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border: 1px solid var(--border-color);
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: #0f172a;
+        }
+
+        .instructions {
+            font-size: 0.95rem;
+            color: #475569;
+            background: #e0e7ff;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            border-left: 4px solid var(--primary);
+        }
+
+        .main-stage {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .panel {
+            background: var(--panel-bg);
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border: 1px solid var(--border-color);
+        }
+
+        /* 左側：控制與觀察區 */
+        .controls-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .clipboard-viewer {
+            background: #f8fafc;
+            border: 2px dashed #94a3b8;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+
+        .clipboard-viewer.updated {
+            background: var(--highlight);
+            border-color: #eab308;
+        }
+
+        .clipboard-title {
+            font-weight: bold;
+            font-size: 0.9rem;
+            color: #64748b;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .clipboard-content {
+            font-family: 'Courier New', Courier, monospace;
+            color: #0f172a;
+            word-break: break-all;
+            flex-grow: 1;
+        }
+
+        .empty-text {
+            color: #cbd5e1;
+            font-style: italic;
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: background 0.2s;
+            width: 100%;
+        }
+
+        button:hover {
+            background: var(--primary-hover);
+        }
+
+        button.outline {
+            background: white;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+        }
+
+        button.outline:hover {
+            background: #f1f5f9;
+        }
+
+        /* 右側：文字編輯區 */
+        .editor-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            position: relative;
+        }
+
+        .editor-label {
+            font-weight: bold;
+            color: #334155;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .os-hint {
+            font-size: 0.8rem;
+            color: #64748b;
+            font-weight: normal;
+        }
+
+        textarea {
+            width: 100%;
+            height: 200px;
+            padding: 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            resize: vertical;
+            line-height: 1.5;
+            transition: border-color 0.2s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        /* 提示氣泡 (Toast) */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 1000;
+            pointer-events: none;
+        }
+
+        .toast {
+            background: #1e293b;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 9999px;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            animation: slideDown 0.3s ease-out, fadeOut 0.3s ease-in 2s forwards;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+
+        /* 測驗區 */
+        .quiz-section {
+            background: #fffbeb;
+            border: 2px solid #fde047;
+        }
+
+        .quiz-question {
+            font-weight: bold;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            color: #854d0e;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .quiz-option {
+            background: white;
+            border: 2px solid #fcd34d;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quiz-option:hover {
+            background: #fef3c7;
+        }
+
+        .quiz-option.selected {
+            background: #f59e0b;
+            color: white;
+            border-color: #d97706;
+        }
+
+        .feedback {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-weight: bold;
+            display: none;
+        }
+        
+        .feedback.show {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        .feedback.correct {
+            background: #dcfce7;
+            color: var(--success);
+            border: 1px solid #86efac;
+        }
+
+        .feedback.incorrect {
+            background: #fee2e2;
+            color: var(--error);
+            border: 1px solid #fca5a5;
+        }
+
+        @media (min-width: 768px) {
+            .main-stage {
+                flex-direction: row;
+            }
+            .controls-wrapper {
+                flex: 1;
+                max-width: 300px;
+            }
+            .visual-wrapper {
+                flex: 2;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="toast-container" id="toast-container"></div>
+
+<div class="container">
+    <header>
+        <h1>⌨️ 鍵盤操作｜複製、貼上與復原</h1>
+        <div class="instructions">
+            <strong>操作說明：</strong><br>
+            1. 請在右側「文字編輯區」中打字，並用滑鼠反白選取部分文字。<br>
+            2. 使用鍵盤快捷鍵：<strong>Ctrl+C</strong> (複製)、<strong>Ctrl+V</strong> (貼上)、<strong>Ctrl+Z</strong> (復原)。<br>
+            3. 觀察左側「剪貼簿」的變化，以及畫面上方的成功提示。<br>
+            <small style="color: #64748b;">* Mac 使用者請將 Ctrl 替換為 Command (⌘) 鍵。</small>
+        </div>
+    </header>
+
+    <div class="main-stage">
+        <!-- 左側：剪貼簿狀態與控制 -->
+        <div class="controls-wrapper panel">
+            <h2 style="font-size: 1.1rem; margin-bottom: 1rem;">🔍 系統狀態觀察</h2>
+            
+            <div class="clipboard-viewer" id="clipboard-viewer">
+                <div class="clipboard-title">
+                    <span>📝 當前剪貼簿內容</span>
+                </div>
+                <div class="clipboard-content" id="clipboard-content">
+                    <span class="empty-text">(空)</span>
+                </div>
+            </div>
+            
+            <div style="margin-top: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem;">
+                <button id="btn-reset" class="outline">↺ 重設編輯器</button>
+            </div>
+        </div>
+
+        <!-- 右側：文字編輯區 -->
+        <div class="visual-wrapper panel">
+            <div class="editor-container">
+                <div class="editor-label">
+                    <span>✍️ 文字編輯區</span>
+                    <span class="os-hint" id="os-hint">自動偵測系統快捷鍵...</span>
+                </div>
+                <textarea id="main-editor" placeholder="請在此輸入文字，並嘗試選取與複製...">這是一段測試文字。
+請嘗試選取我，然後按下 Ctrl+C 複製！
+接著換行按下 Ctrl+V 貼上。
+如果貼錯了，請按 Ctrl+Z 復原。</textarea>
+            </div>
+        </div>
+    </div>
+
+    <!-- 原理與測驗區 -->
+    <div class="panel">
+        <h2 style="font-size: 1.2rem; margin-bottom: 0.5rem;">📖 概念解說</h2>
+        <p style="font-size: 0.95rem; text-align: justify; margin-bottom: 1rem;">
+            <strong>「剪貼簿 (Clipboard)」</strong>是電腦記憶體中的一塊特殊暫存區。當你按下 <strong>Ctrl+C (Copy)</strong> 時，系統會將你選取的資料「拷貝」一份放入剪貼簿中。當你按下 <strong>Ctrl+V (Paste)</strong> 時，系統會將剪貼簿裡面的內容「印」到游標所在的位置。因為是拷貝，所以只要不複製新的東西覆蓋它，你可以無限次地貼上相同的內容。<br><br>
+            <strong>Ctrl+Z (Undo)</strong> 則是「復原」指令。編輯器會在背景記錄你的每一個動作（新增、刪除、貼上等）形成一個「歷史紀錄」。按下 Ctrl+Z 會退回到上一個歷史紀錄的狀態，是拯救打錯字或誤刪資料的最佳幫手！
+        </p>
+    </div>
+
+    <div class="panel quiz-section">
+        <h2 style="font-size: 1.2rem; margin-bottom: 1rem;">📝 知識驗收：隨堂測驗</h2>
+        <div class="quiz-question" id="quiz-question">
+            <!-- 題目由 JS 動態生成 -->
+        </div>
+        <div class="quiz-options" id="quiz-options">
+            <!-- 選項由 JS 動態生成 -->
+        </div>
+        <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+            <button id="btn-submit" style="width: auto;">送出答案</button>
+            <button id="btn-next" style="display: none; background: var(--success); width: auto;">下一題 ➔</button>
+        </div>
+        <div id="quiz-feedback" class="feedback"></div>
+    </div>
+</div>
+
+<script>
+    // DOM 元素
+    const editor = document.getElementById('main-editor');
+    const clipboardViewer = document.getElementById('clipboard-viewer');
+    const clipboardContent = document.getElementById('clipboard-content');
+    const toastContainer = document.getElementById('toast-container');
+    const btnReset = document.getElementById('btn-reset');
+    const osHint = document.getElementById('os-hint');
+    
+    const defaultText = "這是一段測試文字。\n請嘗試選取我，然後按下 Ctrl+C 複製！\n接著換行按下 Ctrl+V 貼上。\n如果貼錯了，請按 Ctrl+Z 復原。";
+
+    // 偵測作業系統 (僅作提示字眼切換)
+    const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
+    osHint.textContent = isMac ? "快捷鍵：⌘+C, ⌘+V, ⌘+Z" : "快捷鍵：Ctrl+C, Ctrl+V, Ctrl+Z";
+
+    // 產生 Toast 提示
+    function showToast(message, color = '#1e293b') {
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.style.background = color;
+        toast.textContent = message;
+        toastContainer.appendChild(toast);
+
+        // 動畫結束後移除 DOM
+        setTimeout(() => {
+            if (toastContainer.contains(toast)) {
+                toastContainer.removeChild(toast);
+            }
+        }, 2300);
+    }
+
+    // 更新剪貼簿視覺面板
+    function updateClipboardDisplay(text) {
+        if (!text) return;
+        clipboardContent.innerHTML = '';
+        const span = document.createElement('span');
+        span.textContent = text;
+        clipboardContent.appendChild(span);
+        
+        // 觸發閃爍動畫
+        clipboardViewer.classList.add('updated');
+        setTimeout(() => {
+            clipboardViewer.classList.remove('updated');
+        }, 500);
+    }
+
+    // 監聽複製事件 (Copy)
+    editor.addEventListener('copy', (e) => {
+        // 取得使用者選取的文字
+        const selectedText = editor.value.substring(editor.selectionStart, editor.selectionEnd);
+        if (selectedText) {
+            updateClipboardDisplay(selectedText);
+            const keyText = isMac ? '⌘+C' : 'Ctrl+C';
+            showToast(`✅ 成功觸發：複製 (${keyText})`, '#16a34a'); // 綠色
+        }
+    });
+
+    // 監聽貼上事件 (Paste)
+    editor.addEventListener('paste', (e) => {
+        const keyText = isMac ? '⌘+V' : 'Ctrl+V';
+        showToast(`📋 成功觸發：貼上 (${keyText})`, '#2563eb'); // 藍色
+        
+        // 嘗試讀取剪貼簿內容更新面板 (某些瀏覽器可能因安全限制無法讀取，此處為盡力而為)
+        const pastedData = (e.clipboardData || window.clipboardData).getData('text');
+        if(pastedData) {
+             updateClipboardDisplay(pastedData);
+        }
+    });
+
+    // 監聽鍵盤事件 (用於捕捉復原 Undo 與輔助捕捉)
+    editor.addEventListener('keydown', (e) => {
+        const isCtrlOrCmd = isMac ? e.metaKey : e.ctrlKey;
+        
+        // 捕捉 Z (復原)
+        if (isCtrlOrCmd && e.key.toLowerCase() === 'z') {
+            const keyText = isMac ? '⌘+Z' : 'Ctrl+Z';
+            showToast(`↩️ 成功觸發：復原 (${keyText})`, '#eab308'); // 黃色
+        }
+    });
+
+    // 重設按鈕
+    btnReset.addEventListener('click', () => {
+        editor.value = defaultText;
+        clipboardContent.innerHTML = '<span class="empty-text">(空)</span>';
+        showToast("🔄 編輯器已重設");
+        
+        // 順便重設測驗
+        shuffleArray(quizData);
+        currentQuizIndex = 0;
+        loadQuiz(currentQuizIndex);
+    });
+
+    // --- 測驗區邏輯 ---
+    const quizQuestionEl = document.getElementById('quiz-question');
+    const quizOptionsContainer = document.getElementById('quiz-options');
+    const btnSubmit = document.getElementById('btn-submit');
+    const btnNext = document.getElementById('btn-next');
+    const quizFeedback = document.getElementById('quiz-feedback');
+    let selectedAnswer = null;
+    let currentQuizIndex = 0;
+
+    // 測驗題庫資料
+    const quizData = [
+        {
+            question: "如果你選取了「蘋果」兩個字，按下了 <strong>Ctrl+C</strong>；接著你又選取了「香蕉」兩個字，按下了 <strong>Ctrl+C</strong>。最後你按下 <strong>Ctrl+V</strong>，畫面會出現什麼？",
+            options: [
+                { id: "a", text: "A. 蘋果" },
+                { id: "b", text: "B. 蘋果香蕉 (兩者皆有)" },
+                { id: "c", text: "C. 香蕉" },
+                { id: "d", text: "D. 電腦會當機" }
+            ],
+            correctId: "c",
+            explanations: {
+                "a": "<strong>A. 蘋果：</strong>想想看，第二次複製的動作會對剪貼簿造成什麼影響？",
+                "b": "<strong>B. 蘋果香蕉：</strong>一般的剪貼簿並不會自動把複製的東西接在一起喔。",
+                "c": "<strong>C. 香蕉：</strong>一般的系統剪貼簿一次只能記住「最後一次」複製的內容，原本存在剪貼簿裡的「蘋果」會被覆蓋掉。",
+                "d": "<strong>D. 當機：</strong>複製貼上是很安全的操作，不會讓電腦當機啦！"
+            }
+        },
+        {
+            question: "在編輯文字時，你不小心把剛打好的整段重要筆記刪除了！此時你應該盡快按下哪一組快捷鍵來拯救它？",
+            options: [
+                { id: "a", text: "A. Ctrl + C (複製)" },
+                { id: "b", text: "B. Ctrl + V (貼上)" },
+                { id: "c", text: "C. Ctrl + Z (復原)" },
+                { id: "d", text: "D. 趕快把電腦關掉" }
+            ],
+            correctId: "c",
+            explanations: {
+                "a": "<strong>A. 複製：</strong>你已經把字刪除了，沒有東西可以複製囉。",
+                "b": "<strong>B. 貼上：</strong>這會把你剪貼簿裡的東西貼出來，但不會把你誤刪的字找回來。",
+                "c": "<strong>C. 復原：</strong>按下復原可以回到你「刪除前」的狀態，是拯救失誤的最佳幫手！",
+                "d": "<strong>D. 關機：</strong>萬萬不可！關機會讓沒有存檔的資料永遠消失。"
+            }
+        },
+        {
+            question: "你剛剛選取並複製了一張可愛的圖片，接著你連續按了三次 <strong>Ctrl + V</strong> (貼上)，畫面上會發生什麼事？",
+            options: [
+                { id: "a", text: "A. 剪貼簿會清空，什麼都沒有" },
+                { id: "b", text: "B. 出現三張相同的圖片" },
+                { id: "c", text: "C. 出現一張圖片，另外兩次無效" },
+                { id: "d", text: "D. 圖片會被放大三倍" }
+            ],
+            correctId: "b",
+            explanations: {
+                "a": "<strong>A. 清空：</strong>貼上指令並不會消耗或清空剪貼簿裡的內容。",
+                "b": "<strong>B. 三張圖片：</strong>正確！因為是「拷貝」，只要不複製新的東西覆蓋剪貼簿，你可以無限次地貼上相同的內容。",
+                "c": "<strong>C. 無效：</strong>每次按下 Ctrl+V 都會獨立執行一次貼上指令。",
+                "d": "<strong>D. 放大：</strong>貼上只是將內容印出來，不會改變內容的大小屬性。"
+            }
+        }
+    ];
+
+    // 洗牌演算法 (Fisher-Yates Shuffle) 隨機打亂題目順序
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    // 初始化/載入測驗題
+    function loadQuiz(index) {
+        selectedAnswer = null;
+        quizFeedback.classList.remove('show', 'correct', 'incorrect');
+        btnNext.style.display = 'none';
+        btnSubmit.style.display = 'block';
+
+        const quiz = quizData[index];
+        // 動態根據當前索引生成題號
+        quizQuestionEl.innerHTML = `【第 ${index + 1} 題】 ${quiz.question}`;
+        
+        quizOptionsContainer.innerHTML = '';
+        quiz.options.forEach(opt => {
+            const div = document.createElement('div');
+            div.className = 'quiz-option';
+            div.setAttribute('data-value', opt.id);
+            div.textContent = opt.text;
+            quizOptionsContainer.appendChild(div);
+        });
+    }
+
+    // 網頁載入時洗牌並載入第一題
+    shuffleArray(quizData);
+    loadQuiz(currentQuizIndex);
+
+    // 測驗選項點擊
+    quizOptionsContainer.addEventListener('click', (e) => {
+        const optionEl = e.target.closest('.quiz-option');
+        if (!optionEl) return;
+
+        // 清除選取
+        document.querySelectorAll('.quiz-option').forEach(opt => opt.classList.remove('selected'));
+        // 標記選取
+        optionEl.classList.add('selected');
+        selectedAnswer = optionEl.getAttribute('data-value');
+        // 隱藏之前的回饋
+        quizFeedback.classList.remove('show', 'correct', 'incorrect');
+    });
+
+    // 測驗送出判斷
+    btnSubmit.addEventListener('click', () => {
+        if (!selectedAnswer) {
+            quizFeedback.textContent = "⚠️ 請先選擇一個選項再送出喔！";
+            quizFeedback.className = "feedback incorrect show";
+            return;
+        }
+
+        const currentQuiz = quizData[currentQuizIndex];
+        
+        // 組合分行的詳解 HTML
+        let fullExplanationHTML = "<div style='margin-top: 15px; padding-top: 10px; border-top: 1px dashed currentColor; text-align: left; line-height: 1.8;'><strong>【各選項詳解】</strong><br>";
+        for (const [key, text] of Object.entries(currentQuiz.explanations)) {
+            if (key === currentQuiz.correctId) {
+                fullExplanationHTML += `<div style="color: #166534; background: #dcfce7; padding: 2px 8px; border-radius: 4px; margin-bottom: 4px;">✔️ ${text}</div>`;
+            } else {
+                fullExplanationHTML += `<div style="padding: 2px 8px; margin-bottom: 4px;">${text}</div>`;
+            }
+        }
+        fullExplanationHTML += "</div>";
+
+        if (selectedAnswer === currentQuiz.correctId) {
+            quizFeedback.innerHTML = `✅ <strong>答對了！</strong>${fullExplanationHTML}`;
+            quizFeedback.className = "feedback correct show";
+            
+            btnSubmit.style.display = 'none'; 
+            btnNext.style.display = 'block'; 
+            
+            if (currentQuizIndex === quizData.length - 1) {
+                btnNext.textContent = "重新測驗 ↺";
+            } else {
+                btnNext.textContent = "下一題 ➔";
+            }
+        } else {
+            const hint = currentQuiz.explanations[selectedAnswer];
+            quizFeedback.innerHTML = `❌ <strong>答錯了。</strong><br><br>提示：<br>${hint}<br><br>請再試一次！`;
+            quizFeedback.className = "feedback incorrect show";
+        }
+    });
+
+    // 下一題 / 重新測驗
+    btnNext.addEventListener('click', () => {
+        currentQuizIndex++;
+        if (currentQuizIndex >= quizData.length) {
+            currentQuizIndex = 0; 
+            shuffleArray(quizData); 
+        }
+        loadQuiz(currentQuizIndex);
+    });
+
+</script>
+</body>
+</html>

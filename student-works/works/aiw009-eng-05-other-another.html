@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高中英文互動教材：other / the other / others / the others / another</title>
+    <style>
+        /* 全局變數與清爽教育配色 */
+        :root {
+            --bg-main: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            --border-color: #cbd5e1;
+            --accent-blue: #2563eb;
+            --accent-blue-light: #eff6ff;
+            --accent-blue-hover: #1d4ed8;
+            --accent-green: #10b981;
+            --accent-green-light: #ecfdf5;
+            --accent-amber: #f59e0b;
+            --accent-amber-light: #fffbeb;
+            --accent-purple: #7c3aed;
+            --accent-purple-light: #f5f3ff;
+            --accent-red: #ef4444;
+            --accent-red-light: #fef2f2;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            line-height: 1.65;
+            padding: 16px;
+        }
+
+        .container {
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        /* 頁首標題 */
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 18px 16px;
+            background: var(--bg-card);
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--border-color);
+        }
+
+        header h1 {
+            font-size: 1.6rem;
+            color: var(--accent-blue);
+            margin-bottom: 4px;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* 主版面：手機上下排列，桌面左側導覽選單、右側解釋與練習面板 */
+        .main-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        @media (min-width: 860px) {
+            .main-layout {
+                flex-direction: row;
+                align-items: flex-start;
+            }
+            .sidebar {
+                width: 280px;
+                flex-shrink: 0;
+                position: sticky;
+                top: 16px;
+            }
+            .content-area {
+                flex: 1;
+                min-width: 0;
+            }
+        }
+
+        /* 卡片樣式 */
+        .card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        .card:last-child {
+            margin-bottom: 0;
+        }
+
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 14px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        /* 左側切換按鍵列表 */
+        .nav-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nav-btn {
+            width: 100%;
+            text-align: left;
+            padding: 12px 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            background: #f8fafc;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .nav-btn:hover {
+            border-color: #93c5fd;
+            background: var(--accent-blue-light);
+        }
+
+        .nav-btn.active {
+            border-color: var(--accent-blue);
+            background: var(--accent-blue);
+            color: #ffffff;
+            box-shadow: 0 3px 6px rgba(37, 99, 235, 0.25);
+        }
+
+        .nav-btn .word-title {
+            font-size: 1.08rem;
+            font-weight: 800;
+            font-family: "Segoe UI", Arial, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nav-btn .word-sub {
+            font-size: 0.83rem;
+            color: var(--text-secondary);
+        }
+
+        .nav-btn.active .word-sub {
+            color: #dbeafe;
+        }
+
+        .tag-pill {
+            font-size: 0.72rem;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: #e2e8f0;
+            color: #334155;
+            font-weight: 700;
+        }
+
+        .nav-btn.active .tag-pill {
+            background: rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+        }
+
+        /* 口訣提示小卡 */
+        .formula-tip {
+            margin-top: 16px;
+            padding: 12px;
+            background: var(--accent-amber-light);
+            border: 1px solid #fde68a;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            color: #92400e;
+        }
+
+        .formula-tip strong {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 0.92rem;
+        }
+
+        /* 右側解釋面板樣式 */
+        .concept-header {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .concept-word {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--accent-blue);
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .badge-scope {
+            background: var(--accent-purple-light);
+            color: var(--accent-purple);
+            border: 1px solid #ddd6fe;
+        }
+
+        .badge-pos {
+            background: var(--accent-green-light);
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        /* 視覺化圖解區（球/蘋果範圍示意） */
+        .visual-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 16px;
+            margin: 14px 0;
+            text-align: center;
+        }
+
+        .visual-label {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .items-stage {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .item-node {
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            border: 2px solid #cbd5e1;
+            background: #ffffff;
+            color: #475569;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 72px;
+        }
+
+        .item-node.picked {
+            background: #e2e8f0;
+            border-color: #94a3b8;
+            color: #64748b;
+            text-decoration: line-through;
+        }
+
+        .item-node.target {
+            background: var(--accent-blue-light);
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+            transform: scale(1.05);
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.2);
+        }
+
+        .item-node.remaining {
+            background: #f1f5f9;
+            border-style: dashed;
+            color: #94a3b8;
+        }
+
+        .visual-caption {
+            font-size: 0.88rem;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        /* 規則與例句列表 */
+        .rule-box {
+            background: var(--accent-blue-light);
+            border-left: 4px solid var(--accent-blue);
+            padding: 12px 14px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 14px;
+            font-size: 0.96rem;
+        }
+
+        .examples-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .example-item {
+            padding: 12px 14px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+        }
+
+        .en-sentence {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 3px;
+        }
+
+        .en-sentence mark {
+            background: #fef08a;
+            color: #854d0e;
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-weight: 800;
+        }
+
+        .zh-sentence {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .note-sentence {
+            font-size: 0.83rem;
+            color: var(--accent-purple);
+            margin-top: 4px;
+            font-weight: 600;
+        }
+
+        /* 總整理對照表 */
+        .summary-table-wrap {
+            overflow-x: auto;
+            margin-top: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f1f5f9;
+            font-weight: 700;
+            color: var(--text-primary);
+            white-space: nowrap;
+        }
+
+        /* 隨堂練習區 */
+        .quiz-header-stats {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .accuracy-badge {
+            background: var(--accent-green-light);
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 800;
+        }
+
+        .quiz-progress {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .quiz-question-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 14px;
+        }
+
+        .q-tag {
+            display: inline-block;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+            background: var(--accent-blue-light);
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin-bottom: 8px;
+        }
+
+        .q-text {
+            font-size: 1.12rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 14px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        @media (min-width: 600px) {
+            .options-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .opt-btn {
+            padding: 11px 14px;
+            text-align: left;
+            font-size: 1rem;
+            font-weight: 600;
+            background: #ffffff;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .opt-btn:hover:not(:disabled) {
+            border-color: var(--accent-blue);
+            background: var(--accent-blue-light);
+        }
+
+        .opt-btn:disabled {
+            cursor: default;
+        }
+
+        .opt-btn.correct {
+            border-color: var(--accent-green);
+            background: var(--accent-green-light);
+            color: #065f46;
+        }
+
+        .opt-btn.wrong {
+            border-color: var(--accent-red);
+            background: var(--accent-red-light);
+            color: #991b1b;
+        }
+
+        .feedback-box {
+            display: none;
+            padding: 12px 14px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+            font-size: 0.94rem;
+        }
+
+        .feedback-box.visible {
+            display: block;
+        }
+
+        .feedback-box.ok {
+            background: var(--accent-green-light);
+            border: 1px solid #a7f3d0;
+            color: #065f46;
+        }
+
+        .feedback-box.err {
+            background: var(--accent-red-light);
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
+
+        .quiz-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .btn-primary {
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--accent-blue-hover);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .btn-outline:hover {
+            background: #f1f5f9;
+        }
+
+        /* 測驗結算畫面 */
+        .summary-result {
+            text-align: center;
+            padding: 20px 12px;
+        }
+
+        .score-big {
+            font-size: 2.4rem;
+            font-weight: 800;
+            color: var(--accent-blue);
+            margin: 8px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- 頁首 -->
+    <header>
+        <h1>高中英文基礎文法：other / the other / others / the others / another</h1>
+        <p>點擊左側切換不同用法的圖解與例句說明，並透過下方隨堂練習即時檢驗答對率！</p>
+    </header>
+
+    <div class="main-layout">
+        <!-- 左側按鍵選單 -->
+        <aside class="sidebar">
+            <div class="card">
+                <div class="card-title">1. 點選切換文法面板</div>
+                <div class="nav-list" id="nav-list">
+                    <button type="button" class="nav-btn active" data-key="other">
+                        <span class="word-title">other <span class="tag-pill">形容詞</span></span>
+                        <span class="word-sub">其他的（後面接名詞）</span>
+                    </button>
+                    <button type="button" class="nav-btn" data-key="the_other">
+                        <span class="word-title">the other <span class="tag-pill">兩者之一</span></span>
+                        <span class="word-sub">（兩者中的）另一個</span>
+                    </button>
+                    <button type="button" class="nav-btn" data-key="others">
+                        <span class="word-title">others <span class="tag-pill">代名詞</span></span>
+                        <span class="word-sub">其他的人／物（不限範圍）</span>
+                    </button>
+                    <button type="button" class="nav-btn" data-key="the_others">
+                        <span class="word-title">the others <span class="tag-pill">剩餘全部</span></span>
+                        <span class="word-sub">（特定範圍）剩下的全部</span>
+                    </button>
+                    <button type="button" class="nav-btn" data-key="another">
+                        <span class="word-title">another <span class="tag-pill">單數泛指</span></span>
+                        <span class="word-sub">另一個、再一個（三者以上）</span>
+                    </button>
+                    <button type="button" class="nav-btn" data-key="compare">
+                        <span class="word-title">📊 五者總比較表 <span class="tag-pill">快速複習</span></span>
+                        <span class="word-sub">一張表看懂單複數與有沒有 the</span>
+                    </button>
+                </div>
+
+                <div class="formula-tip">
+                    <strong>💡 高中必背兩大判斷口訣：</strong>
+                    1. <b>有加 the</b> ＝ 範圍固定（剩下的全部都算進去）<br>
+                    2. <b>字尾加 s</b> ＝ 本身就是代名詞，後面<b>絕對不再加名詞</b>！
+                </div>
+            </div>
+        </aside>
+
+        <!-- 右側解釋面板與隨堂練習 -->
+        <main class="content-area">
+            <!-- 解釋面板卡片 -->
+            <section class="card" id="explanation-panel">
+                <!-- 由 JavaScript 動態渲染對應面板內容 -->
+            </section>
+
+            <!-- 隨堂練習卡片 -->
+            <section class="card" id="quiz-panel">
+                <div class="card-title">
+                    <span>✍️ 隨堂練習（共 8 題基礎文法測驗）</span>
+                    <div class="quiz-header-stats">
+                        <span class="quiz-progress" id="quiz-progress">第 1 / 8 題</span>
+                        <span class="accuracy-badge" id="accuracy-badge">目前答對率：0% (0/0)</span>
+                    </div>
+                </div>
+
+                <div id="quiz-body">
+                    <!-- 由 JavaScript 動態渲染題目 -->
+                </div>
+            </section>
+        </main>
+    </div>
+</div>
+
+<script>
+    /**
+     * 高中英文基礎文法互動教材：other / the other / others / the others / another
+     * 純原生 JS，零外部依賴，離線可直接開啟
+     */
+    (function () {
+        // 1. 各文法面板的教學資料
+        const GRAMMAR_DATA = {
+            other: {
+                word: 'other',
+                scopeTag: '不限定總數（泛指）',
+                posTag: '形容詞（後面接名詞）',
+                summary: 'other 當形容詞使用，意思是「其他的、別的」，後面通常接「複數可數名詞」或「不可數名詞」，不單獨當主詞或受詞。',
+                visualTitle: '情境示意：桌上有許多書，除了這本以外的「其他書」（不確定總共有幾本）',
+                visualNodes: [
+                    { label: '這本書', sub: 'this book', type: 'picked' },
+                    { label: '其他書本', sub: 'other books', type: 'target' },
+                    { label: '其他書本', sub: 'other books', type: 'target' },
+                    { label: '...', sub: '未指定總數', type: 'remaining' }
+                ],
+                visualCaption: '公式：other + 複數名詞（如 other students, other books）',
+                examples: [
+                    {
+                        en: 'Do you have any <mark>other</mark> questions?',
+                        zh: '你還有「其他的」問題嗎？',
+                        note: '解析：questions 是複數名詞，前面用形容詞 other 修飾。'
+                    },
+                    {
+                        en: 'Some students like math, while <mark>other</mark> students prefer English.',
+                        zh: '有些學生喜歡數學，而「其他的」學生比較喜歡英文。',
+                        note: '解析：other 後面有接名詞 students（若把 other students 合併就會變成 others）。'
+                    }
+                ]
+            },
+            the_other: {
+                word: 'the other',
+                scopeTag: '限定總數 ＝ 2 個',
+                posTag: '代名詞 或 形容詞',
+                summary: '當總數明確只有「兩個」時，第一個用 one，剩下的「那另一個」因為目標非常明確，所以必須加上定冠詞 the，寫成 the other。',
+                visualTitle: '情境示意：總共只有 2 顆蘋果（或雙眼、雙手、馬路兩側）',
+                visualNodes: [
+                    { label: '第一顆', sub: 'One', type: 'picked' },
+                    { label: '剩下的那一顆', sub: 'the other', type: 'target' }
+                ],
+                visualCaption: '必考搭配句型：One ..., and the other ...（一個……，另一個……）',
+                examples: [
+                    {
+                        en: 'I have two brothers. One is a teacher, and <mark>the other</mark> is a doctor.',
+                        zh: '我有兩個哥哥。一個是老師，「另一個」是醫生。',
+                        note: '解析：題目明確說 two brothers（總數為 2），扣掉一個後只剩唯一一個，必用 the other。'
+                    },
+                    {
+                        en: 'Please hold the cup with one hand and open the door with <mark>the other</mark> hand.',
+                        zh: '請用一隻手拿杯子，用「另一隻」手開門。',
+                        note: '解析：人只有兩隻手，the other 也可以當形容詞後接單數名詞 hand。'
+                    }
+                ]
+            },
+            others: {
+                word: 'others',
+                scopeTag: '不限定總數（泛指複數）',
+                posTag: '代名詞（＝ other + 複數名詞）',
+                summary: 'others 本身就是複數代名詞，等於「other + 複數名詞」，意思是「其他的人或事物」（並不是全部）。因為字尾已經有 s，後面絕對不可以再加名詞！',
+                visualTitle: '情境示意：公園裡有很多人（總數未知），一部分人在跑步，還有「其他一些人」在散步',
+                visualNodes: [
+                    { label: '一部分人', sub: 'Some', type: 'picked' },
+                    { label: '其他一些人', sub: 'others', type: 'target' },
+                    { label: '其他一些人', sub: 'others', type: 'target' },
+                    { label: '還有別人', sub: '不限範圍', type: 'remaining' }
+                ],
+                visualCaption: '必考搭配句型：Some ..., and others ...（有些人……，有些人……）',
+                examples: [
+                    {
+                        en: 'Some people like coffee, and <mark>others</mark> like tea.',
+                        zh: '有些人喜歡咖啡，「有些人」喜歡茶。',
+                        note: '解析：沒有限定總人數，且後面沒有名詞，直接用代名詞 others（＝ other people）。'
+                    },
+                    {
+                        en: 'We should always be kind to <mark>others</mark>.',
+                        zh: '我們應該隨時對「別人」友善。',
+                        note: '解析：泛指社會上的其他人，後面不加名詞。'
+                    }
+                ]
+            },
+            the_others: {
+                word: 'the others',
+                scopeTag: '限定範圍（剩下的全部）',
+                posTag: '代名詞（＝ the other + 複數名詞）',
+                summary: '當有一個「明確的總數範圍」（例如全班 30 人、桌上的 5 顆球），扣掉一部分後，「剩下的全部」就用 the others。加上 the 代表範圍鎖定、全部包辦！',
+                visualTitle: '情境示意：桌上一共有 5 顆球，拿走 2 顆後，「剩下的全部 3 顆」就是 the others',
+                visualNodes: [
+                    { label: '第 1 顆', sub: '已拿走', type: 'picked' },
+                    { label: '第 2 顆', sub: '已拿走', type: 'picked' },
+                    { label: '第 3 顆', sub: 'the others', type: 'target' },
+                    { label: '第 4 顆', sub: 'the others', type: 'target' },
+                    { label: '第 5 顆', sub: 'the others', type: 'target' }
+                ],
+                visualCaption: '公式：特定總數 － 部分 ＝ the others（剩下的全部，後面不加名詞）',
+                examples: [
+                    {
+                        en: 'There are five apples on the table. Two are red, and <mark>the others</mark> are green.',
+                        zh: '桌上有五顆蘋果。兩顆是紅色的，「剩下的全部（三顆）」都是綠色的。',
+                        note: '解析：總數明確為 5 顆，扣掉 2 顆後剩下的全部都算在內，故用 the others。'
+                    },
+                    {
+                        en: 'Only three students passed the test; <mark>the others</mark> failed.',
+                        zh: '只有三位學生通過考試；「其餘所有的學生」都不及格。',
+                        note: '解析：全班人數是固定的範圍，除了這三人以外的所有人用 the others。'
+                    }
+                ]
+            },
+            another: {
+                word: 'another',
+                scopeTag: '三者以上（不指定哪一個）',
+                posTag: '形容詞 或 單數代名詞',
+                summary: 'another 是由 an + other 合併而來，因此只能搭配「單數」可數名詞，意思是「（三者以上中的）另一個、再一個」。因為沒有 the，代表隨便哪一個都可以。',
+                visualTitle: '情境示意：這件衣服太小了，請再拿「另外一件（隨便哪件都好）」給我',
+                visualNodes: [
+                    { label: '這一件', sub: '試穿不合', type: 'picked' },
+                    { label: '再拿一件', sub: 'another', type: 'target' },
+                    { label: '架上還有', sub: '其他選擇', type: 'remaining' },
+                    { label: '架上還有', sub: '其他選擇', type: 'remaining' }
+                ],
+                visualCaption: '記憶法：an + other ＝ another（帶有 an，所以只配單數！）',
+                examples: [
+                    {
+                        en: 'This cup of tea is delicious. May I have <mark>another</mark> cup?',
+                        zh: '這杯茶很好喝。我可以「再喝一杯」嗎？',
+                        note: '解析：another 後面接單數名詞 cup，表示「再一個」。'
+                    },
+                    {
+                        en: 'I don’t like this shirt. Please show me <mark>another</mark>.',
+                        zh: '我不喜歡這件襯衫。請拿「另一件」給我看。',
+                        note: '解析：店裡有很多件襯衫（三件以上），隨便再拿一件，可單獨當代名詞。'
+                    }
+                ]
+            }
+        };
+
+        // 2. 隨堂練習題庫（8題高中基礎核心題型）
+        const QUIZ_QUESTIONS = [
+            {
+                tag: '題型 1：兩者中的另一個',
+                question: 'I have two pets. One is a cute dog, and ______ is a lazy cat.',
+                options: ['other', 'the other', 'others', 'another'],
+                answer: 1,
+                explanation: '句首明確提到 two pets（總數只有 2 隻），一隻用 One，剩下的「那另一隻」範圍固定且為單數，因此選 the other。'
+            },
+            {
+                tag: '題型 2：泛指複數代名詞',
+                question: 'Some people enjoy staying at home on weekends, while ______ love going hiking.',
+                options: ['other', 'the other', 'others', 'another'],
+                answer: 2,
+                explanation: '這題沒有設定總人數上限，只是泛指「有些人……，有些人……」，且空格後面沒有名詞，故直接選複數代名詞 others。'
+            },
+            {
+                tag: '題型 3：三者以上「再一個」',
+                question: 'This apple is sour. Could you please give me ______ one?',
+                options: ['another', 'others', 'the others', 'other'],
+                answer: 0,
+                explanation: '空格後面是單數代名詞 one，表示「（眾多蘋果中）再給我另外一顆」，因此用 an + other 結合而成的 another。'
+            },
+            {
+                tag: '題型 4：限定範圍「剩下的全部」',
+                question: 'There are ten students in the classroom. Four are boys, and ______ are girls.',
+                options: ['other', 'others', 'the other', 'the others'],
+                answer: 3,
+                explanation: '教室裡總共有 10 位學生（範圍鎖定），扣掉 4 位男生後，「剩下的全部 6 位」都是女生，且後面沒有名詞，必須用 the others。'
+            },
+            {
+                tag: '題型 5：形容詞修飾複數名詞',
+                question: 'Besides English, what ______ languages can you speak?',
+                options: ['others', 'another', 'other', 'the others'],
+                answer: 2,
+                explanation: '空格後面直接跟著複數名詞 languages！因為 others 與 the others 字尾已有 s 不能再加名詞，another 只能配單數，所以必須選形容詞 other。'
+            },
+            {
+                tag: '題型 6：身體成對部位（總數為 2）',
+                question: 'Close one eye and look at the picture with ______ eye.',
+                options: ['another', 'the other', 'others', 'the others'],
+                answer: 1,
+                explanation: '人只有兩隻眼睛（總數為 2），閉上一隻後，剩下唯一的那一隻要用 the other，後方可接單數名詞 eye。'
+            },
+            {
+                tag: '題型 7：時間與數量「再一個」',
+                question: 'We still have ten minutes left, so we can play ______ game.',
+                options: ['another', 'others', 'the others', 'other'],
+                answer: 0,
+                explanation: 'game 是單數可數名詞，句意為「我們還可以『再玩一場』遊戲」，單數「再一個」用 another。'
+            },
+            {
+                tag: '題型 8：特定總數的剩餘部分',
+                question: 'Five of the books on the shelf are mine, and ______ belong to my sister.',
+                options: ['other', 'another', 'others', 'the others'],
+                answer: 3,
+                explanation: '書架上的書（the books on the shelf）是一個特定範圍，其中 5 本是我的，「剩下的全部」都屬於我姊姊，故選 the others。'
+            }
+        ];
+
+        // DOM 參照
+        const navButtons = document.querySelectorAll('.nav-btn');
+        const explanationPanel = document.getElementById('explanation-panel');
+        const quizProgressEl = document.getElementById('quiz-progress');
+        const accuracyBadgeEl = document.getElementById('accuracy-badge');
+        const quizBodyEl = document.getElementById('quiz-body');
+
+        // 測驗狀態變數
+        let currentQIndex = 0;
+        let answeredCount = 0;
+        let correctCount = 0;
+        let hasAnsweredCurrent = false;
+
+        /**
+         * 渲染左側選單對應的解釋面板
+         */
+        function renderExplanation(key) {
+            // 特殊面板：五者總比較表
+            if (key === 'compare') {
+                explanationPanel.innerHTML = `
+                    <div class="card-title">
+                        <span>📊 五大易混淆字總比較表</span>
+                        <span class="badge badge-scope">考前 30 秒快速掃描</span>
+                    </div>
+                    <p style="color: var(--text-secondary); font-size: 0.95rem;">
+                        做題時只要先問自己兩個問題：<strong>① 後面有沒有接名詞？</strong> <strong>② 範圍是不是固定的（剩下的全部）？</strong> 就能輕鬆選出正解！
+                    </p>
+                    <div class="summary-table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>單字</th>
+                                    <th>詞性（後面能否加名詞）</th>
+                                    <th>單複數與範圍</th>
+                                    <th>常見搭配句型</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong style="color:#2563eb;">other</strong></td>
+                                    <td>形容詞（<strong>必須</strong>加名詞）</td>
+                                    <td>泛指複數／不可數</td>
+                                    <td>other + 複數名詞</td>
+                                </tr>
+                                <tr>
+                                    <td><strong style="color:#2563eb;">the other</strong></td>
+                                    <td>代名詞／形容詞（可加單數名詞）</td>
+                                    <td>限定總數為 <strong>2 個</strong>中的另一個</td>
+                                    <td>One ..., and the other ...</td>
+                                </tr>
+                                <tr>
+                                    <td><strong style="color:#2563eb;">others</strong></td>
+                                    <td>代名詞（<strong>不可</strong>加名詞）</td>
+                                    <td>泛指複數（不限範圍）</td>
+                                    <td>Some ..., and others ...</td>
+                                </tr>
+                                <tr>
+                                    <td><strong style="color:#2563eb;">the others</strong></td>
+                                    <td>代名詞（<strong>不可</strong>加名詞）</td>
+                                    <td>限定範圍內<strong>剩下的全部</strong>（複數）</td>
+                                    <td>特定數量 ..., and the others ...</td>
+                                </tr>
+                                <tr>
+                                    <td><strong style="color:#2563eb;">another</strong></td>
+                                    <td>形容詞／代名詞（可加<strong>單數</strong>名詞）</td>
+                                    <td>三者以上中「<strong>再一個、另一個</strong>」</td>
+                                    <td>another + 單數名詞</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+                return;
+            }
+
+            const data = GRAMMAR_DATA[key];
+            if (!data) return;
+
+            const nodesHtml = data.visualNodes.map(node => `
+                <div class="item-node ${node.type}">
+                    <span>${node.label}</span>
+                    <small style="font-size:0.75rem; font-weight:normal;">${node.sub}</small>
+                </div>
+            `).join('');
+
+            const examplesHtml = data.examples.map(ex => `
+                <div class="example-item">
+                    <div class="en-sentence">${ex.en}</div>
+                    <div class="zh-sentence">${ex.zh}</div>
+                    <div class="note-sentence">💡 ${ex.note}</div>
+                </div>
+            `).join('');
+
+            explanationPanel.innerHTML = `
+                <div class="concept-header">
+                    <span class="concept-word">${data.word}</span>
+                    <span class="badge badge-scope">${data.scopeTag}</span>
+                    <span class="badge badge-pos">${data.posTag}</span>
+                </div>
+
+                <div class="rule-box">
+                    <strong>核心觀念：</strong>${data.summary}
+                </div>
+
+                <div class="visual-box">
+                    <div class="visual-label">${data.visualTitle}</div>
+                    <div class="items-stage">${nodesHtml}</div>
+                    <div class="visual-caption">${data.visualCaption}</div>
+                </div>
+
+                <div style="font-weight: 700; margin-bottom: 8px; color: var(--text-primary);">📖 基礎例句與解析：</div>
+                <div class="examples-list">
+                    ${examplesHtml}
+                </div>
+            `;
+        }
+
+        /**
+         * 更新上方答對率統計標籤
+         */
+        function updateAccuracyStats() {
+            const rate = answeredCount === 0 ? 0 : Math.round((correctCount / answeredCount) * 100);
+            accuracyBadgeEl.textContent = `目前答對率：${rate}% (${correctCount}/${answeredCount})`;
+        }
+
+        /**
+         * 渲染目前題目的隨堂練習畫面
+         */
+        function renderQuizQuestion() {
+            updateAccuracyStats();
+
+            // 若全部題目皆已完成，顯示最終結算與答對率報告
+            if (currentQIndex >= QUIZ_QUESTIONS.length) {
+                const finalRate = Math.round((correctCount / QUIZ_QUESTIONS.length) * 100);
+                let comment = '表現非常棒！你已經完全掌握這五個字的差別了！';
+                if (finalRate < 60) {
+                    comment = '沒關係！建議再點選左側面板複習「範圍是否固定」與「字尾有沒有 s」，再挑戰一次！';
+                } else if (finalRate < 100) {
+                    comment = '觀念很不錯喔！只要再留意錯題的解析細節，就能拿到 100% 滿分！';
+                }
+
+                quizProgressEl.textContent = `已完成全部 ${QUIZ_QUESTIONS.length} 題`;
+                quizBodyEl.innerHTML = `
+                    <div class="summary-result">
+                        <div style="font-size: 1.1rem; font-weight: 700; color: var(--text-secondary);">🎉 隨堂練習完成！最終答對率</div>
+                        <div class="score-big">${finalRate}%</div>
+                        <p style="margin-bottom: 16px; color: var(--text-primary); font-weight: 600;">
+                            共 ${QUIZ_QUESTIONS.length} 題，答對 ${correctCount} 題，答錯 ${QUIZ_QUESTIONS.length - correctCount} 題
+                        </p>
+                        <p style="margin-bottom: 20px; color: var(--text-secondary); font-size: 0.95rem;">${comment}</p>
+                        <button type="button" class="btn btn-primary" id="btn-restart-quiz">🔄 重新練習一次</button>
+                    </div>
+                `;
+
+                document.getElementById('btn-restart-quiz').addEventListener('click', () => {
+                    currentQIndex = 0;
+                    answeredCount = 0;
+                    correctCount = 0;
+                    hasAnsweredCurrent = false;
+                    renderQuizQuestion();
+                });
+                return;
+            }
+
+            hasAnsweredCurrent = false;
+            const q = QUIZ_QUESTIONS[currentQIndex];
+            quizProgressEl.textContent = `第 ${currentQIndex + 1} / ${QUIZ_QUESTIONS.length} 題`;
+
+            const labels = ['(A)', '(B)', '(C)', '(D)'];
+            const optionsHtml = q.options.map((opt, idx) => `
+                <button type="button" class="opt-btn" data-idx="${idx}">
+                    <span style="color: var(--accent-blue); font-weight: 800;">${labels[idx]}</span>
+                    <span>${opt}</span>
+                </button>
+            `).join('');
+
+            quizBodyEl.innerHTML = `
+                <div class="quiz-question-box">
+                    <span class="q-tag">${q.tag}</span>
+                    <div class="q-text">${currentQIndex + 1}. ${q.question}</div>
+                    <div class="options-grid" id="options-grid">
+                        ${optionsHtml}
+                    </div>
+                </div>
+                <div class="feedback-box" id="quiz-feedback"></div>
+                <div class="quiz-actions">
+                    <button type="button" class="btn btn-outline" id="btn-reset-quiz">↺ 重置答對率</button>
+                    <button type="button" class="btn btn-primary" id="btn-next-q" disabled>
+                        ${currentQIndex === QUIZ_QUESTIONS.length - 1 ? '查看最終答對率 ➔' : '下一題 ➔'}
+                    </button>
+                </div>
+            `;
+
+            const optBtns = document.querySelectorAll('.opt-btn');
+            const feedbackEl = document.getElementById('quiz-feedback');
+            const nextBtn = document.getElementById('btn-next-q');
+            const resetBtn = document.getElementById('btn-reset-quiz');
+
+            optBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (hasAnsweredCurrent) return;
+                    hasAnsweredCurrent = true;
+
+                    const chosenIdx = Number(btn.dataset.idx);
+                    const isCorrect = (chosenIdx === q.answer);
+
+                    answeredCount++;
+                    if (isCorrect) {
+                        correctCount++;
+                        btn.classList.add('correct');
+                        feedbackEl.className = 'feedback-box visible ok';
+                        feedbackEl.innerHTML = `<strong>✅ 答對了！</strong> ${q.explanation}`;
+                    } else {
+                        btn.classList.add('wrong');
+                        optBtns[q.answer].classList.add('correct');
+                        feedbackEl.className = 'feedback-box visible err';
+                        feedbackEl.innerHTML = `<strong>❌ 答錯囉！正確答案是 ${labels[q.answer]} ${q.options[q.answer]}。</strong><br>${q.explanation}`;
+                    }
+
+                    // 鎖定所有選項防止重複作答灌水
+                    optBtns.forEach(b => b.disabled = true);
+                    nextBtn.disabled = false;
+                    updateAccuracyStats();
+                });
+            });
+
+            nextBtn.addEventListener('click', () => {
+                currentQIndex++;
+                renderQuizQuestion();
+            });
+
+            resetBtn.addEventListener('click', () => {
+                currentQIndex = 0;
+                answeredCount = 0;
+                correctCount = 0;
+                hasAnsweredCurrent = false;
+                renderQuizQuestion();
+            });
+        }
+
+        // 綁定左側選單切換事件
+        navButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                navButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                renderExplanation(btn.dataset.key);
+            });
+        });
+
+        // 頁面初始化
+        renderExplanation('other');
+        renderQuizQuestion();
+    })();
+</script>
+</body>
+</html>

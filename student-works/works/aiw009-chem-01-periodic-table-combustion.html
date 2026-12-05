@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>化學｜元素週期表入門與大易點燃</title>
+    <style>
+        /* === 基礎設計系統與加大字體變數 === */
+        :root {
+            --bg-main: #0f172a;
+            --card-bg: #1e293b;
+            --card-light: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --border-color: #475569;
+
+            /* 元素分類色彩 (明亮且高對比) */
+            --bg-alkali-metal: #ef4444;      /* 鹼金屬 - 紅 */
+            --bg-alkali-earth: #f97316;      /* 鹼土金屬 - 橘 */
+            --bg-post-transition: #10b981;   /* 其他金屬 - 綠 */
+            --bg-metalloid: #eab308;         /* 類金屬 - 黃 */
+            --bg-reactive-nonmetal: #0284c7; /* 反應性非金屬 - 藍 */
+            --bg-noble-gas: #a855f7;          /* 惰性氣體 - 紫 */
+
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --accent-cyan: #06b6d4;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --success: #10b981;
+
+            --radius-sm: 10px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Microsoft JhengHei", sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 12px;
+            min-height: 100vh;
+            font-size: 1.15rem; /* 大字體基調 */
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* 頁面大標頭 */
+        header {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border: 2px solid var(--border-color);
+            color: #ffffff;
+            padding: 24px 16px;
+            border-radius: var(--radius-md);
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            font-weight: 900;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+        }
+
+        /* 導覽頁籤 (加大按鈕) */
+        .nav-tabs {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background-color: var(--card-bg);
+            color: var(--text-muted);
+            border: 2px solid var(--border-color);
+            padding: 14px 24px;
+            border-radius: var(--radius-md);
+            font-size: 1.2rem;
+            font-weight: 800;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: all 0.2s ease;
+            flex: 1;
+            min-width: 160px;
+            text-align: center;
+        }
+
+        .tab-btn.active {
+            background-color: var(--primary);
+            color: #ffffff;
+            border-color: var(--accent-cyan);
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+        }
+
+        .tab-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* 視圖區域 */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 基礎卡片樣式 (加大字體) */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            border: 2px solid var(--border-color);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--accent-cyan);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .instructions {
+            background-color: rgba(59, 130, 246, 0.15);
+            border-left: 6px solid var(--primary);
+            padding: 14px 18px;
+            border-radius: var(--radius-sm);
+            font-size: 1.15rem;
+            color: #e2e8f0;
+            margin-bottom: 18px;
+        }
+
+        /* 重設按鈕 */
+        .btn-reset {
+            background-color: var(--card-light);
+            color: #ffffff;
+            border: 1.5px solid var(--border-color);
+            padding: 10px 18px;
+            border-radius: var(--radius-sm);
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: all 0.2s ease;
+            min-height: 48px;
+        }
+
+        .btn-reset:active {
+            transform: scale(0.95);
+            background-color: var(--border-color);
+        }
+
+        /* === 週期表網格 (超級加大加粗版) === */
+        .table-scroll-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 10px;
+            margin-bottom: 16px;
+        }
+
+        .ptable-grid {
+            display: grid;
+            grid-template-columns: repeat(8, minmax(64px, 1fr));
+            gap: 8px;
+            min-width: 540px; /* 小螢幕完整防擠壓 */
+            background: var(--bg-main);
+            padding: 12px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+        }
+
+        .element-btn {
+            aspect-ratio: 1;
+            min-height: 64px;
+            border: 2px solid transparent;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 4px;
+            position: relative;
+            user-select: none;
+            touch-action: manipulation;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            color: #ffffff;
+            font-weight: bold;
+        }
+
+        .element-btn:active {
+            transform: scale(0.92);
+        }
+
+        .element-btn.selected {
+            border-color: #ffffff !important;
+            box-shadow: 0 0 0 4px var(--accent-cyan);
+            transform: scale(1.08);
+            z-index: 5;
+        }
+
+        .element-btn .z-num {
+            font-size: 0.85rem;
+            position: absolute;
+            top: 3px;
+            left: 5px;
+            font-weight: 800;
+            opacity: 0.9;
+        }
+
+        .element-btn .symbol {
+            font-size: 1.6rem; /* 顯著加大 */
+            font-weight: 900;
+            line-height: 1;
+            margin-top: 6px;
+        }
+
+        .element-btn .name {
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-top: 2px;
+        }
+
+        .span-6 { grid-column: span 6; visibility: hidden; }
+
+        /* 化學類別色彩分配 (高飽和鮮明對比) */
+        .type-alkali-metal { background-color: var(--bg-alkali-metal); }
+        .type-alkali-earth { background-color: var(--bg-alkali-earth); }
+        .type-post-transition { background-color: var(--bg-post-transition); }
+        .type-metalloid { background-color: var(--bg-metalloid); color: #000000; }
+        .type-reactive-nonmetal { background-color: var(--bg-reactive-nonmetal); }
+        .type-noble-gas { background-color: var(--bg-noble-gas); }
+
+        /* 圖例標示 (加大字體) */
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-top: 12px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-box {
+            width: 20px;
+            height: 20px;
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+
+        /* === 詳情分析與模型 (加大字體與高亮) === */
+        .display-placeholder {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 40px 10px;
+            font-size: 1.2rem;
+        }
+
+        .element-detail {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .element-card-head {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding: 16px;
+            border-radius: var(--radius-sm);
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--border-color);
+        }
+
+        .large-symbol-box {
+            width: 80px;
+            height: 80px;
+            border-radius: var(--radius-sm);
+            background: var(--card-light);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.4rem;
+            font-weight: 900;
+            position: relative;
+            flex-shrink: 0;
+            border: 2px solid var(--accent-cyan);
+            color: #ffffff;
+        }
+
+        .large-symbol-box .z-top {
+            font-size: 0.9rem;
+            position: absolute;
+            top: 4px;
+            left: 6px;
+            color: var(--accent-cyan);
+        }
+
+        .head-title h2 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .head-title .category-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 800;
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .info-card {
+            background: var(--card-light);
+            padding: 14px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+        }
+
+        .info-card .label {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .info-card .val {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .bohr-container {
+            background: var(--card-light);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .bohr-svg {
+            width: 100%;
+            max-width: 220px;
+            height: auto;
+            margin: 0 auto;
+            display: block;
+        }
+
+        /* === 大易點燃專區 CSS === */
+        .triad-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .triad-btn {
+            background: var(--card-light);
+            border: 2px solid var(--border-color);
+            color: var(--text-main);
+            padding: 18px 10px;
+            border-radius: var(--radius-md);
+            font-size: 1.15rem;
+            font-weight: 800;
+            cursor: pointer;
+            touch-action: manipulation;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .triad-btn.active {
+            border-color: var(--danger);
+            background: rgba(239, 68, 68, 0.2);
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
+        }
+
+        .combustion-stage {
+            background: #000000;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 30px;
+            text-align: center;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .fire-animation {
+            font-size: 4.5rem;
+            display: none;
+            animation: burn 0.6s infinite alternate;
+        }
+
+        @keyframes burn {
+            from { transform: scale(0.95); opacity: 0.8; }
+            to { transform: scale(1.1); opacity: 1; filter: drop-shadow(0 0 20px #f97316); }
+        }
+
+        .equation-box {
+            background: rgba(6, 182, 212, 0.15);
+            border: 2px solid var(--accent-cyan);
+            padding: 16px;
+            border-radius: var(--radius-sm);
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--accent-cyan);
+            text-align: center;
+            margin-top: 14px;
+        }
+
+        /* === 問答遊戲專區 CSS === */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.2rem;
+            font-weight: 800;
+            margin-bottom: 14px;
+        }
+
+        .timer-bar-bg {
+            width: 100%;
+            height: 12px;
+            background-color: var(--card-light);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .timer-bar-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--danger));
+            transition: width 0.1s linear;
+        }
+
+        .question-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            font-size: 1.35rem;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 20px;
+            min-height: 110px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .option-btn {
+            background: var(--card-light);
+            border: 2px solid var(--border-color);
+            color: var(--text-main);
+            padding: 18px 20px;
+            border-radius: var(--radius-md);
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .option-btn:not(:disabled):active {
+            transform: scale(0.97);
+            border-color: var(--accent-cyan);
+        }
+
+        .option-btn.correct {
+            background-color: rgba(16, 185, 129, 0.3) !important;
+            border-color: var(--success) !important;
+            color: #6ee7b7 !important;
+        }
+
+        .option-btn.wrong {
+            background-color: rgba(239, 68, 68, 0.3) !important;
+            border-color: var(--danger) !important;
+            color: #fca5a5 !important;
+        }
+
+        .btn-action {
+            background: linear-gradient(135deg, var(--primary), var(--accent-cyan));
+            color: #ffffff;
+            border: none;
+            width: 100%;
+            padding: 18px;
+            border-radius: var(--radius-sm);
+            font-size: 1.3rem;
+            font-weight: 900;
+            cursor: pointer;
+            touch-action: manipulation;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-action:active {
+            transform: scale(0.98);
+        }
+
+        /* 觀念內文加大 */
+        .concept-body h3 {
+            font-size: 1.3rem;
+            color: var(--accent-cyan);
+            margin-top: 14px;
+            margin-bottom: 6px;
+        }
+        .concept-body p {
+            font-size: 1.15rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        /* === 桌面大螢幕佈局 (>= 768px) === */
+        @media (min-width: 768px) {
+            body { padding: 24px; }
+            header h1 { font-size: 2.8rem; }
+            .grid-2col {
+                display: grid;
+                grid-template-columns: 1.2fr 1fr;
+                gap: 20px;
+            }
+            .legend-grid { grid-template-columns: repeat(3, 1fr); }
+            .options-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- 頂部大標題 -->
+    <header>
+        <h1>化學｜元素週期表與大易點燃</h1>
+        <p>探索電子組態、燃燒氧化反應與問答大挑戰</p>
+    </header>
+
+    <!-- 頁籤導覽列 (三大模組) -->
+    <nav class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab('tab-ptable')">🧪 1. 週期表入門</button>
+        <button class="tab-btn" onclick="switchTab('tab-combustion')">🔥 2. 大易點燃專區</button>
+        <button class="tab-btn" onclick="switchTab('tab-quiz')">🎮 3. 問答大挑戰</button>
+    </nav>
+
+    <!-- ==================== 模組 1：週期表入門 ==================== -->
+    <div id="tab-ptable" class="tab-content active">
+        <div class="grid-2col">
+            <!-- 左側/上方：週期表選擇卡片 -->
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                    <div class="card-title" style="margin:0; border:none; padding:0;">📱 點擊選取元素 (前20號)</div>
+                    <button class="btn-reset" onclick="resetPtable()">重設選取</button>
+                </div>
+
+                <div class="instructions">
+                    👉 點選下方 <strong>H ~ Ca</strong> 元素卡片，即可於右側（下方）即時分析原子結構與週期族規律。
+                </div>
+
+                <!-- 週期表橫向滑動保護 -->
+                <div class="table-scroll-wrapper">
+                    <div class="ptable-grid" id="ptable-grid">
+                        <!-- 第1週期 -->
+                        <button class="element-btn type-reactive-nonmetal" data-z="1" onclick="selectElement(1)">
+                            <span class="z-num">1</span><span class="symbol">H</span><span class="name">氫</span>
+                        </button>
+                        <div class="span-6"></div>
+                        <button class="element-btn type-noble-gas" data-z="2" onclick="selectElement(2)">
+                            <span class="z-num">2</span><span class="symbol">He</span><span class="name">氦</span>
+                        </button>
+
+                        <!-- 第2週期 -->
+                        <button class="element-btn type-alkali-metal" data-z="3" onclick="selectElement(3)">
+                            <span class="z-num">3</span><span class="symbol">Li</span><span class="name">鋰</span>
+                        </button>
+                        <button class="element-btn type-alkali-earth" data-z="4" onclick="selectElement(4)">
+                            <span class="z-num">4</span><span class="symbol">Be</span><span class="name">鈹</span>
+                        </button>
+                        <button class="element-btn type-metalloid" data-z="5" onclick="selectElement(5)">
+                            <span class="z-num">5</span><span class="symbol">B</span><span class="name">硼</span>
+                        </button>
+                        <button class="element-btn type-reactive-nonmetal" data-z="6" onclick="selectElement(6)">
+                            <span class="z-num">6</span><span class="symbol">C</span><span class="name">碳</span>
+                        </button>
+                        <button class="element-btn type-reactive-nonmetal" data-z="7" onclick="selectElement(7)">
+                            <span class="z-num">7</span><span class="symbol">N</span><span class="name">氮</span>
+                        </button>
+                        <button class="element-btn type-reactive-nonmetal" data-z="8" onclick="selectElement(8)">
+                            <span class="z-num">8</span><span class="symbol">O</span><span class="name">氧</span>
+                        </button>
+                        <button class="element-btn type-reactive-nonmetal" data-z="9" onclick="selectElement(9)">
+                            <span class="z-num">9</span><span class="symbol">F</span><span class="name">氟</span>
+                        </button>
+                        <button class="element-btn type-noble-gas" data-z="10" onclick="selectElement(10)">
+                            <span class="z-num">10</span><span class="symbol">Ne</span><span class="name">氖</span>
+                        </button>
+
+                        <!-- 第3週期 -->
+                        <button class="element-btn type-alkali-metal" data-z="11" onclick="selectElement(11)">
+                            <span class="z-num">11</span><span class="symbol">Na</span><span class="name">鈉</span>
+                        </button>
+                        <button class="element-btn type-alkali-earth" data-z="12" onclick="selectElement(12)">
+                            <span class="z-num">12</span><span class="symbol">Mg</span><span class="name">鎂</span>
+                        </button>
+                        <button class="element-btn type-post-transition" data-z="13" onclick="selectElement(13)">
+                            <span class="z-num">13</span><span class="symbol">Al</span><span class="name">鋁</span>
+                        </button>
+                        <button class="element-btn type-metalloid" data-z="14" onclick="selectElement(14)">
+                            <span class="z-num">14</span><span class="symbol">Si</span><span class="name">矽</span>
+                        </button>
+                        <button class="element-btn type-reactive-nonmetal" data-z="15" onclick="selectElement(15)">
+                            <span class="z-num">15</span><span class="symbol">P</span><span class="name">磷</span>
+                        </button>
+                        <button class="element-btn type-reactive-nonmetal" data-z="16" onclick="selectElement(16)">
+                            <span class="z-num">16</span><span class="symbol">S</span><span class="name">硫</span>
+                        </button>
+                        <button class="element-btn type-reactive-nonmetal" data-z="17" onclick="selectElement(17)">
+                            <span class="z-num">17</span><span class="symbol">Cl</span><span class="name">氯</span>
+                        </button>
+                        <button class="element-btn type-noble-gas" data-z="18" onclick="selectElement(18)">
+                            <span class="z-num">18</span><span class="symbol">Ar</span><span class="name">氬</span>
+                        </button>
+
+                        <!-- 第4週期 -->
+                        <button class="element-btn type-alkali-metal" data-z="19" onclick="selectElement(19)">
+                            <span class="z-num">19</span><span class="symbol">K</span><span class="name">鉀</span>
+                        </button>
+                        <button class="element-btn type-alkali-earth" data-z="20" onclick="selectElement(20)">
+                            <span class="z-num">20</span><span class="symbol">Ca</span><span class="name">鈣</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 分類圖例 -->
+                <div class="legend-grid">
+                    <div class="legend-item"><div class="legend-box type-alkali-metal"></div>鹼金屬 (1族)</div>
+                    <div class="legend-item"><div class="legend-box type-alkali-earth"></div>鹼土金屬 (2族)</div>
+                    <div class="legend-item"><div class="legend-box type-post-transition"></div>其他金屬</div>
+                    <div class="legend-item"><div class="legend-box type-metalloid"></div>類金屬</div>
+                    <div class="legend-item"><div class="legend-box type-reactive-nonmetal"></div>反應性非金屬</div>
+                    <div class="legend-item"><div class="legend-box type-noble-gas"></div>惰性氣體 (18族)</div>
+                </div>
+            </div>
+
+            <!-- 右側/下方：即時資料分析 -->
+            <div class="card">
+                <div class="card-title">🔍 即時元素分析</div>
+                <div id="ptable-detail-content">
+                    <div class="display-placeholder">
+                        <p>👈 請點擊左側週期表中的元素卡片。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 原理解釋 -->
+        <div class="card concept-body">
+            <div class="card-title">💡 課本重點概念摘要</div>
+            <h3>1. 週期 (Period) ＝ 電子層數</h3>
+            <p>橫列稱為週期。元素位於第幾週期，代表其原子核外擁有幾個電子層（例如第3週期的 Na 擁有 3 個電子層）。</p>
+            <h3>2. 主族 (Group) ＝ 價電子數</h3>
+            <p>直行稱為族。對於主族元素，族號個位數等於最外層價電子數（例如第17族的 Cl 最外層有 7 個價電子）。</p>
+        </div>
+    </div>
+
+    <!-- ==================== 模組 2：大易點燃專區 ==================== -->
+    <div id="tab-combustion" class="tab-content">
+        <div class="card">
+            <div class="card-title">🔥 燃燒三要素互動模擬</div>
+            <div class="instructions">
+                點擊下方三個按鈕以開關燃燒條件！只有當<strong>三要素同時具備</strong>時，劇烈的燃燒反應才會發生。
+            </div>
+
+            <div class="triad-container">
+                <button id="triad-fuel" class="triad-btn" onclick="toggleTriad('fuel')">
+                    <span>🪵 可燃物</span>
+                    <span id="triad-fuel-status" style="font-size:0.9rem; color:var(--text-muted);">選擇: 鈉 (Na)</span>
+                </button>
+                <button id="triad-o2" class="triad-btn" onclick="toggleTriad('o2')">
+                    <span>💨 助燃物</span>
+                    <span id="triad-o2-status" style="font-size:0.9rem; color:var(--text-muted);">(氧氣 O₂)</span>
+                </button>
+                <button id="triad-heat" class="triad-btn" onclick="toggleTriad('heat')">
+                    <span>🌡️ 達到燃點</span>
+                    <span id="triad-heat-status" style="font-size:0.9rem; color:var(--text-muted);">(點火加熱)</span>
+                </button>
+            </div>
+
+            <!-- 選擇可燃物種類 -->
+            <div style="margin-bottom: 20px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                <label style="font-size:1.15rem; font-weight:800;">切換可燃物測試：</label>
+                <select id="fuel-select" onchange="changeFuel()" style="background:var(--card-light); color:#fff; border:2px solid var(--border-color); padding:10px 16px; border-radius:var(--radius-sm); font-size:1.1rem; font-weight:700;">
+                    <option value="Na">鈉 (Na) - 第1族鹼金屬（極易燃燒）</option>
+                    <option value="Mg">鎂 (Mg) - 第2族鹼土金屬（耀眼白光）</option>
+                    <option value="C">碳 (C) - 第14族非金屬（高溫灼熱）</option>
+                    <option value="Ne">氖 (Ne) - 第18族惰性氣體（不可燃）</option>
+                </select>
+            </div>
+
+            <!-- 燃燒實驗舞台 -->
+            <div class="combustion-stage">
+                <div id="fire-icon" class="fire-animation">🔥</div>
+                <div id="combustion-status-text" style="font-size:1.5rem; font-weight:800; color:var(--text-muted);">
+                    請設定燃燒條件...
+                </div>
+            </div>
+
+            <div id="equation-display" class="equation-box" style="display:none;">
+                <!-- 化學反應式 -->
+            </div>
+        </div>
+
+        <div class="card concept-body">
+            <div class="card-title">🧪 元素週期律與氧化反應規律</div>
+            <h3>1. 為什麼第1族 (鹼金屬) 極易點燃氧化？</h3>
+            <p>鋰(Li)、鈉(Na)、鉀(K)的最外層只有 <strong>1 顆價電子</strong>，極容易失去這顆電子達到穩定組態，因此活性極高，在空氣中加熱會迅速劇烈燃燒。</p>
+            <h3>2. 為什麼第18族 (惰性氣體) 完全無法點燃？</h3>
+            <p>氦(He)、氖(Ne)、氬(Ar)最外層電子已填滿（八隅體穩定結構），極難獲得或失去電子，故化學性質非常安定，不具可燃性也不助燃。</p>
+        </div>
+    </div>
+
+    <!-- ==================== 模組 3：問答大挑戰 ==================== -->
+    <div id="tab-quiz" class="tab-content">
+        <!-- 遊戲準備主畫面 -->
+        <div id="quiz-menu-card" class="card" style="text-align:center;">
+            <div class="card-title" style="justify-content:center;">🏆 前20號元素與燃燒問答大挑戰</div>
+            <p style="font-size:1.2rem; color:var(--text-muted); margin-bottom:20px;">
+                考驗您的週期表規律、價電子組態與大易點燃燃燒觀念！
+            </p>
+            <div class="instructions" style="text-align:left; margin-bottom:24px;">
+                🎯 <strong>遊戲規則：</strong><br>
+                • 每局隨機抽取 <strong>10 題</strong>。<br>
+                • 每題限時 <strong>15 秒</strong>，越快答對得分越高。<br>
+                • 支援 <strong>Combo 連擊加成</strong> 與 <strong>排除提示</strong> 機能。
+            </div>
+            <button class="btn-action" onclick="startQuizGame()">🚀 開始挑戰答題</button>
+        </div>
+
+        <!-- 遊戲進行卡片 -->
+        <div id="quiz-play-card" class="card" style="display:none;">
+            <div class="quiz-header">
+                <span id="quiz-progress" style="color:var(--accent-cyan);">第 1 / 10 題</span>
+                <span>🔥 Combo x<span id="combo-count">0</span> | 得分: <span id="quiz-score" style="color:var(--warning);">0</span></span>
+            </div>
+
+            <div class="timer-bar-bg">
+                <div id="timer-bar" class="timer-bar-fill"></div>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; margin-bottom:14px;">
+                <button id="btn-hint" onclick="useQuizHint()" style="background:transparent; border:2px solid var(--warning); color:var(--warning); padding:8px 16px; border-radius:20px; font-weight:800; font-size:1rem; cursor:pointer;">
+                    💡 排除一個錯誤選項 (剩 <span id="hint-num">2</span> 次)
+                </button>
+            </div>
+
+            <div class="question-card" id="question-text">
+                題目載入中...
+            </div>
+
+            <div class="options-grid" id="options-container">
+                <!-- 選項按鈕 -->
+            </div>
+
+            <div id="quiz-explain-box" class="instructions" style="display:none; background:rgba(6,182,212,0.15); border-color:var(--accent-cyan); color:#ffffff;">
+                <!-- 題解 -->
+            </div>
+
+            <button id="btn-next-q" class="btn-action" style="display:none; margin-top:14px;" onclick="nextQuizQuestion()">下一題 ➔</button>
+        </div>
+
+        <!-- 遊戲結算卡片 -->
+        <div id="quiz-result-card" class="card" style="display:none; text-align:center;">
+            <div class="card-title" style="justify-content:center;">🎉 挑戰結束！總結算</div>
+            <div style="font-size:3.5rem; font-weight:900; color:var(--warning); margin:10px 0;" id="final-score">
+                0
+            </div>
+            <div style="font-size:1.4rem; font-weight:800; color:var(--accent-cyan); margin-bottom:20px;" id="final-title">
+                化學新手
+            </div>
+            <div class="instructions" id="result-stats" style="text-align:left; margin-bottom:20px;">
+                <!-- 統計數據 -->
+            </div>
+            <button class="btn-action" onclick="startQuizGame()">🔄 再挑戰一次</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    /* === 1. 頁籤切換邏輯 === */
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+        event.currentTarget.classList.add('active');
+        document.getElementById(tabId).classList.add('active');
+    }
+
+    /* === 2. 元素資料庫 (前20號) === */
+    const elementsData = {
+        1:  { name: "氫", symbol: "H",  period: 1, group: 1,  shells: [1],       category: "反應性非金屬", style: "type-reactive-nonmetal" },
+        2:  { name: "氦", symbol: "He", period: 1, group: 18, shells: [2],       category: "惰性氣體",     style: "type-noble-gas" },
+        3:  { name: "鋰", symbol: "Li", period: 2, group: 1,  shells: [2, 1],    category: "鹼金屬",       style: "type-alkali-metal" },
+        4:  { name: "鈹", symbol: "Be", period: 2, group: 2,  shells: [2, 2],    category: "鹼土金屬",     style: "type-alkali-earth" },
+        5:  { name: "硼", symbol: "B",  period: 2, group: 13, shells: [2, 3],    category: "類金屬",       style: "type-metalloid" },
+        6:  { name: "碳", symbol: "C",  period: 2, group: 14, shells: [2, 4],    category: "反應性非金屬", style: "type-reactive-nonmetal" },
+        7:  { name: "氮", symbol: "N",  period: 2, group: 15, shells: [2, 5],    category: "反應性非金屬", style: "type-reactive-nonmetal" },
+        8:  { name: "氧", symbol: "O",  period: 2, group: 16, shells: [2, 6],    category: "反應性非金屬", style: "type-reactive-nonmetal" },
+        9:  { name: "氟", symbol: "F",  period: 2, group: 17, shells: [2, 7],    category: "反應性非金屬", style: "type-reactive-nonmetal" },
+        10: { name: "氖", symbol: "Ne", period: 2, group: 18, shells: [2, 8],    category: "惰性氣體",     style: "type-noble-gas" },
+        11: { name: "鈉", symbol: "Na", period: 3, group: 1,  shells: [2, 8, 1], category: "鹼金屬",       style: "type-alkali-metal" },
+        12: { name: "鎂", symbol: "Mg", period: 3, group: 2,  shells: [2, 8, 2], category: "鹼土金屬",     style: "type-alkali-earth" },
+        13: { name: "鋁", symbol: "Al", period: 3, group: 13, shells: [2, 8, 3], category: "其他金屬",     style: "type-post-transition" },
+        14: { name: "矽", symbol: "Si", period: 3, group: 14, shells: [2, 8, 4], category: "類金屬",       style: "type-metalloid" },
+        15: { name: "磷", symbol: "P",  period: 3, group: 15, shells: [2, 8, 5], category: "反應性非金屬", style: "type-reactive-nonmetal" },
+        16: { name: "硫", symbol: "S",  period: 3, group: 16, shells: [2, 8, 6], category: "反應性非金屬", style: "type-reactive-nonmetal" },
+        17: { name: "氯", symbol: "Cl", period: 3, group: 17, shells: [2, 8, 7], category: "反應性非金屬", style: "type-reactive-nonmetal" },
+        18: { name: "氬", symbol: "Ar", period: 3, group: 18, shells: [2, 8, 8], category: "惰性氣體",     style: "type-noble-gas" },
+        19: { name: "鉀", symbol: "K",  period: 4, group: 1,  shells: [2, 8, 8, 1], category: "鹼金屬",   style: "type-alkali-metal" },
+        20: { name: "鈣", symbol: "Ca", period: 4, group: 2,  shells: [2, 8, 8, 2], category: "鹼土金屬",   style: "type-alkali-earth" }
+    };
+
+    /* === 3. 模組 1：週期表互動 === */
+    function selectElement(z) {
+        const elem = elementsData[z];
+        document.querySelectorAll('.element-btn').forEach(btn => {
+            if (parseInt(btn.dataset.z) === z) btn.classList.add('selected');
+            else btn.classList.remove('selected');
+        });
+
+        const valence = elem.shells[elem.shells.length - 1];
+        const detailContainer = document.getElementById('ptable-detail-content');
+        
+        detailContainer.innerHTML = `
+            <div class="element-detail">
+                <div class="element-card-head">
+                    <div class="large-symbol-box">
+                        <span class="z-top">${z}</span>
+                        ${elem.symbol}
+                    </div>
+                    <div class="head-title">
+                        <h2>${elem.name} (${elem.symbol})</h2>
+                        <span class="category-badge">${elem.category}</span>
+                    </div>
+                </div>
+
+                <div class="info-grid">
+                    <div class="info-card">
+                        <div class="label">原子序 (Z)</div>
+                        <div class="val">${z}</div>
+                    </div>
+                    <div class="info-card">
+                        <div class="label">週期 (層數)</div>
+                        <div class="val">第 ${elem.period} 週期 (${elem.shells.length}層)</div>
+                    </div>
+                    <div class="info-card">
+                        <div class="label">主族 (Group)</div>
+                        <div class="val">第 ${elem.group} 族</div>
+                    </div>
+                    <div class="info-card">
+                        <div class="label">價電子數</div>
+                        <div class="val">${valence} 顆</div>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <div class="label">電子排佈 (由內而外層)</div>
+                    <div class="val" style="color:var(--accent-cyan);">${elem.shells.join(' - ')}</div>
+                </div>
+
+                <div class="bohr-container">
+                    <div style="font-size:1rem; color:var(--text-muted); margin-bottom:8px; font-weight:700;">波耳原子模型示意圖</div>
+                    ${renderBohrSVG(z, elem.shells)}
+                </div>
+            </div>
+        `;
+    }
+
+    function resetPtable() {
+        document.querySelectorAll('.element-btn').forEach(btn => btn.classList.remove('selected'));
+        document.getElementById('ptable-detail-content').innerHTML = `
+            <div class="display-placeholder">
+                <p>👈 請點擊左側週期表中的元素卡片。</p>
+            </div>
+        `;
+    }
+
+    function renderBohrSVG(z, shells) {
+        const size = 200;
+        const center = size / 2;
+        let svg = `<svg class="bohr-svg" viewBox="0 0 ${size} ${size}">`;
+
+        svg += `<circle cx="${center}" cy="${center}" r="16" fill="#3b82f6" />`;
+        svg += `<text x="${center}" y="${center + 4}" font-size="10" fill="white" font-weight="900" text-anchor="middle">+${z}</text>`;
+
+        const maxR = 85;
+        const step = (maxR - 24) / shells.length;
+
+        shells.forEach((count, layer) => {
+            const r = 26 + (layer * step);
+            svg += `<circle cx="${center}" cy="${center}" r="${r}" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3,3" />`;
+
+            for (let i = 0; i < count; i++) {
+                const angle = (i * (2 * Math.PI / count)) - (Math.PI / 2);
+                const ex = center + r * Math.cos(angle);
+                const ey = center + r * Math.sin(angle);
+                svg += `<circle cx="${ex}" cy="${ey}" r="4.5" fill="#ef4444" />`;
+            }
+        });
+
+        svg += `</svg>`;
+        return svg;
+    }
+
+    /* === 4. 模組 2：大易點燃模擬 === */
+    let triadState = { fuel: false, o2: false, heat: false };
+    let currentFuel = 'Na';
+
+    function toggleTriad(type) {
+        triadState[type] = !triadState[type];
+        const btn = document.getElementById(`triad-${type}`);
+        btn.classList.toggle('active', triadState[type]);
+        updateCombustionState();
+    }
+
+    function changeFuel() {
+        currentFuel = document.getElementById('fuel-select').value;
+        const statusSpan = document.getElementById('triad-fuel-status');
+        const names = { Na: '鈉 (Na)', Mg: '鎂 (Mg)', C: '碳 (C)', Ne: '氖 (Ne)' };
+        statusSpan.innerText = `選擇: ${names[currentFuel]}`;
+        updateCombustionState();
+    }
+
+    function updateCombustionState() {
+        const fireIcon = document.getElementById('fire-icon');
+        const textDisplay = document.getElementById('combustion-status-text');
+        const eqDisplay = document.getElementById('equation-display');
+
+        if (currentFuel === 'Ne') {
+            fireIcon.style.display = 'none';
+            textDisplay.innerHTML = `<span style="color:var(--danger);">❌ 氖 (Ne) 為第18族惰性氣體，八隅體結構極度穩定，完全無法點燃！</span>`;
+            eqDisplay.style.display = 'none';
+            return;
+        }
+
+        if (triadState.fuel && triadState.o2 && triadState.heat) {
+            fireIcon.style.display = 'block';
+            eqDisplay.style.display = 'block';
+
+            if (currentFuel === 'Na') {
+                textDisplay.innerHTML = `<span style="color:var(--warning);">🔥 鈉 (Na) 劇烈燃燒發出黃色火焰，生成黃白色過氧化鈉！</span>`;
+                eqDisplay.innerText = `化學反應式：2Na + O₂  —加熱→  Na₂O₂`;
+            } else if (currentFuel === 'Mg') {
+                textDisplay.innerHTML = `<span style="color:#ffffff;">✨ 鎂 (Mg) 劇烈燃燒發出耀眼奪目白光，生成氧化鎂！</span>`;
+                eqDisplay.innerText = `化學反應式：2Mg + O₂  —加熱→  2MgO`;
+            } else if (currentFuel === 'C') {
+                textDisplay.innerHTML = `<span style="color:var(--danger);">🔥 碳 (C) 高溫燃燒發光，產生二氧化碳氣體！</span>`;
+                eqDisplay.innerText = `化學反應式：C + O₂  —加熱→  CO₂`;
+            }
+        } else {
+            fireIcon.style.display = 'none';
+            eqDisplay.style.display = 'none';
+            
+            let missing = [];
+            if (!triadState.fuel) missing.push('可燃物');
+            if (!triadState.o2) missing.push('助燃物(O₂)');
+            if (!triadState.heat) missing.push('達到燃點(加熱)');
+
+            textDisplay.innerHTML = `缺少條件：<span style="color:var(--warning);">${missing.join('、')}</span><br>未達到燃燒條件。`;
+        }
+    }
+
+    /* === 5. 模組 3：問答大挑戰 === */
+    const quizQuestionsPool = [
+        { q: "原子序 11 的鈉 (Na) 元素，其最外層價電子數為幾顆？", options: ["1 顆", "2 顆", "7 顆", "8 顆"], ans: "1 顆", exp: "鈉 (Na, Z=11) 電子組態為 (2, 8, 1)，最外層價電子數為 1 顆。" },
+        { q: "下列哪一種元素屬於第 18 族惰性氣體，八隅體結構安定且不可燃？", options: ["鈉 (Na)", "鎂 (Mg)", "氖 (Ne)", "氧 (O)"], ans: "氖 (Ne)", exp: "氖 (Ne, Z=10) 電子組態為 (2, 8)，達到穩定八隅體，不可燃亦不助燃。" },
+        { q: "鎂帶 (Mg) 在空氣中點燃加熱時，會產生何種劇烈實驗現象？", options: ["發出耀眼強烈白光", "發出藍紫色紫光", "完全不反應", "產生黃綠色毒氣"], ans: "發出耀眼強烈白光", exp: "鎂 (Mg) 燃燒劇烈氧化，釋放大量光與熱，發出耀眼白光。" },
+        { q: "燃燒三要素不包含下列哪一項？", options: ["可燃物", "助燃物 (氧氣)", "達到燃點", "惰性氣體保護"], ans: "惰性氣體保護", exp: "燃燒三要素為：可燃物、助燃物 (氧氣)、達到燃點。" },
+        { q: "第 3 週期元素共有幾個電子層？", options: ["1 層", "2 層", "3 層", "4 層"], ans: "3 層", exp: "元素的「週期數」就等於其原子核外的「電子層數」。" }
+    ];
+
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizCombo = 0;
+    let quizTimer = null;
+    let quizTimeLeft = 15;
+    let quizHintsLeft = 2;
+
+    function startQuizGame() {
+        document.getElementById('quiz-menu-card').style.display = 'none';
+        document.getElementById('quiz-result-card').style.display = 'none';
+        document.getElementById('quiz-play-card').style.display = 'block';
+
+        quizIndex = 0;
+        quizScore = 0;
+        quizCombo = 0;
+        quizHintsLeft = 2;
+
+        document.getElementById('quiz-score').innerText = '0';
+        document.getElementById('combo-count').innerText = '0';
+        document.getElementById('hint-num').innerText = '2';
+
+        loadQuizQuestion();
+    }
+
+    function loadQuizQuestion() {
+        clearInterval(quizTimer);
+        quizTimeLeft = 15;
+        updateQuizTimerBar();
+
+        const q = quizQuestionsPool[quizIndex];
+        document.getElementById('quiz-progress').innerText = `第 ${quizIndex + 1} / ${quizQuestionsPool.length} 題`;
+        document.getElementById('question-text').innerText = q.q;
+        document.getElementById('quiz-explain-box').style.display = 'none';
+        document.getElementById('btn-next-q').style.display = 'none';
+        document.getElementById('btn-hint').disabled = quizHintsLeft <= 0;
+
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+
+        q.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.onclick = () => checkQuizAns(btn, opt === q.ans);
+            container.appendChild(btn);
+        });
+
+        quizTimer = setInterval(() => {
+            quizTimeLeft -= 0.1;
+            if (quizTimeLeft <= 0) {
+                quizTimeLeft = 0;
+                clearInterval(quizTimer);
+                checkQuizAns(null, false);
+            }
+            updateQuizTimerBar();
+        }, 100);
+    }
+
+    function updateQuizTimerBar() {
+        const pct = (quizTimeLeft / 15) * 100;
+        document.getElementById('timer-bar').style.width = `${pct}%`;
+    }
+
+    function checkQuizAns(btn, isCorrect) {
+        clearInterval(quizTimer);
+        document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+        document.getElementById('btn-hint').disabled = true;
+
+        const q = quizQuestionsPool[quizIndex];
+        const expBox = document.getElementById('quiz-explain-box');
+
+        if (isCorrect) {
+            if (btn) btn.classList.add('correct');
+            quizCombo++;
+            quizScore += 100 + Math.floor(quizTimeLeft * 10) + (quizCombo * 20);
+            expBox.innerHTML = `✅ <strong>答對了！</strong><br>${q.exp}`;
+        } else {
+            if (btn) btn.classList.add('wrong');
+            quizCombo = 0;
+            document.querySelectorAll('.option-btn').forEach(b => {
+                if (b.innerText === q.ans) b.classList.add('correct');
+            });
+            expBox.innerHTML = `❌ <strong>答案錯誤或逾時！</strong> 正確答案為「${q.ans}」。<br>${q.exp}`;
+        }
+
+        document.getElementById('quiz-score').innerText = quizScore;
+        document.getElementById('combo-count').innerText = quizCombo;
+        expBox.style.display = 'block';
+        document.getElementById('btn-next-q').style.display = 'block';
+    }
+
+    function useQuizHint() {
+        if (quizHintsLeft <= 0) return;
+        const q = quizQuestionsPool[quizIndex];
+        const btns = Array.from(document.querySelectorAll('.option-btn')).filter(b => b.innerText !== q.ans && !b.disabled);
+        if (btns.length > 0) {
+            btns[0].style.opacity = '0.3';
+            btns[0].disabled = true;
+            quizHintsLeft--;
+            document.getElementById('hint-num').innerText = quizHintsLeft;
+            if (quizHintsLeft <= 0) document.getElementById('btn-hint').disabled = true;
+        }
+    }
+
+    function nextQuizQuestion() {
+        quizIndex++;
+        if (quizIndex < quizQuestionsPool.length) {
+            loadQuizQuestion();
+        } else {
+            showQuizResult();
+        }
+    }
+
+    function showQuizResult() {
+        document.getElementById('quiz-play-card').style.display = 'none';
+        document.getElementById('quiz-result-card').style.display = 'block';
+        document.getElementById('final-score').innerText = quizScore;
+
+        let title = '化學新手 🧪';
+        if (quizScore >= 1200) title = '大易點燃化學大師 👑';
+        else if (quizScore >= 800) title = '元素反應達人 ⚡';
+        else if (quizScore >= 400) title = '化學探索者 🌟';
+
+        document.getElementById('final-title').innerText = title;
+        document.getElementById('result-stats').innerHTML = `
+            📊 <strong>本次挑戰成就評級：</strong><br>
+            • 獲得稱號：<strong>${title}</strong><br>
+            • 最終累積總得分：<strong>${quizScore} 分</strong>
+        `;
+    }
+</script>
+</body>
+</html>

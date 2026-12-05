@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高中資訊科技：C++ 基礎核心觀念與語法互動學習</title>
+    <style>
+        :root {
+            --bg-main: #faf5ff;
+            --panel-bg: #ffffff;
+            --border-color: #e9d5ff;
+            --primary: #9333ea;
+            --primary-hover: #7e22ce;
+            --code-bg: #1e1b4b;
+            --code-text: #f3e8ff;
+            --accent: #d8b4fe;
+            --text-main: #2e1065;
+            --text-sub: #6b21a8;
+            --danger: #ef4444;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --gem-color: #a855f7;
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 16px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* 頂部 Header & 寶石列 */
+        header {
+            background: var(--panel-bg);
+            padding: 20px;
+            border-radius: var(--radius);
+            box-shadow: 0 2px 4px rgba(147, 51, 234, 0.05);
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header h1 {
+            font-size: 1.4rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .gem-bar {
+            background: #f3e8ff;
+            border: 2px solid var(--border-color);
+            padding: 6px 16px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: bold;
+            color: #6b21a8;
+            font-size: 0.95rem;
+        }
+
+        .gem-icon {
+            font-size: 1.2rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+
+        header p {
+            color: var(--text-sub);
+            font-size: 0.95rem;
+            margin-top: 6px;
+        }
+
+        .guide-box {
+            background: #f3e8ff;
+            border-left: 4px solid var(--primary);
+            padding: 10px 14px;
+            margin-top: 10px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            color: #581c87;
+        }
+
+        /* 商店樣式 */
+        .shop-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .shop-item {
+            background: #faf5ff;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .shop-item:hover {
+            border-color: var(--primary);
+        }
+
+        .shop-title {
+            font-weight: bold;
+            font-size: 0.95rem;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .shop-desc {
+            font-size: 0.8rem;
+            color: var(--text-sub);
+        }
+
+        .shop-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            transition: background 0.2s;
+        }
+
+        .shop-btn:hover {
+            background: var(--primary-hover);
+        }
+
+        .shop-btn:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+        }
+
+        /* 移除重複宣告的 body/container CSS */
+
+        .workspace {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 850px) {
+            .workspace {
+                grid-template-columns: 360px 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--panel-bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 4px rgba(147, 51, 234, 0.04);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--bg-main);
+            padding-bottom: 10px;
+        }
+
+        .panel-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--text-main);
+        }
+
+        .topic-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .topic-btn {
+            text-align: left;
+            background: #faf5ff;
+            border: 2px solid var(--border-color);
+            padding: 10px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--text-main);
+            transition: all 0.2s;
+        }
+
+        .topic-btn:hover {
+            border-color: #d8b4fe;
+            background: #f3e8ff;
+        }
+
+        .topic-btn.active {
+            border-color: var(--primary);
+            background: #f3e8ff;
+            color: var(--primary);
+        }
+
+        .control-group {
+            background: #faf5ff;
+            padding: 14px;
+            border-radius: var(--radius);
+            border: 1px dashed var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .control-title {
+            font-size: 0.88rem;
+            font-weight: bold;
+            color: var(--text-sub);
+        }
+
+        .input-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 0.9rem;
+        }
+
+        .input-row input {
+            width: 80px;
+            padding: 6px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 0.95rem;
+            text-align: center;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.95rem;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-reset {
+            background-color: #8b5cf6;
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+
+        .btn-reset:hover {
+            background-color: #7c3aed;
+        }
+
+        .btn-secondary {
+            background-color: #f3e8ff;
+            color: var(--primary);
+            border: 2px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: #e9d5ff;
+        }
+
+        /* 模擬主機與程式碼區 */
+        .simulator {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .code-window {
+            background: var(--code-bg);
+            color: var(--code-text);
+            border-radius: var(--radius);
+            overflow: hidden;
+            border: 1px solid #3b0764;
+            box-shadow: 0 4px 12px rgba(147, 51, 234, 0.1);
+        }
+
+        .window-header {
+            background: #2e1065;
+            padding: 8px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #3b0764;
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: #d8b4fe;
+        }
+
+        pre {
+            padding: 16px;
+            font-family: 'Consolas', 'Fira Code', Monaco, monospace;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            overflow-x: auto;
+        }
+
+        .kw { color: #f472b6; font-weight: bold; } /* keyword */
+        .vt { color: #c084fc; } /* variable type */
+        .vn { color: #fde047; } /* variable name */
+        .num { color: #38bdf8; } /* number */
+        .str { color: #4ade80; } /* string */
+        .cm { color: #a78bfa; font-style: italic; } /* comment */
+
+        /* 記憶體與 Terminal */
+        .display-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        @media (min-width: 600px) {
+            .display-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .box-card {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .box-title {
+            font-size: 0.88rem;
+            font-weight: bold;
+            color: var(--text-sub);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .memory-cells {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .mem-cell {
+            background: #f3e8ff;
+            border: 2px solid #e9d5ff;
+            border-radius: 8px;
+            padding: 8px 12px;
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .mem-name {
+            font-size: 0.75rem;
+            color: var(--text-sub);
+            font-family: monospace;
+        }
+
+        .mem-val {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--primary);
+            font-family: monospace;
+        }
+
+        .terminal {
+            background: #1e1b4b;
+            color: #e9d5ff;
+            font-family: 'Consolas', monospace;
+            padding: 12px;
+            border-radius: 8px;
+            min-height: 80px;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .section-box {
+            background: var(--panel-bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 4px rgba(147, 51, 234, 0.03);
+        }
+
+        .explanation-card {
+            border-left: 4px solid var(--primary);
+            background: #faf5ff;
+            padding: 12px 16px;
+            border-radius: 0 var(--radius) var(--radius) 0;
+            margin-top: 10px;
+        }
+
+        .quiz-option {
+            display: block;
+            margin: 10px 0;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .quiz-option:hover {
+            background: #faf5ff;
+        }
+
+        .feedback {
+            margin-top: 12px;
+            padding: 12px 16px;
+            border-radius: var(--radius);
+            display: none;
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+
+        .feedback.correct {
+            background: #dcfce7;
+            color: #15803d;
+            border: 1px solid #86efac;
+            display: block;
+        }
+
+        .feedback.incorrect {
+            background: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fca5a5;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="header-top">
+            <h1>💻 高中資訊科技：C++ 基礎觀念與語法互動模擬</h1>
+            <div class="gem-bar">
+                <span class="gem-icon">💎</span>
+                <span>紫色寶石: <span id="gem-count">0</span></span>
+                <span style="margin-left: 8px; font-size: 0.85rem; color: #7e22ce;" id="user-title">【稱號: C++ 新手】</span>
+            </div>
+        </div>
+        <p>學習目標：透過操作左側數值與切換主題，動態觀察 C++ 變數在記憶體中的變化、運算過程與控制台輸出結果。</p>
+        <div class="guide-box">
+            💡 <strong>答題解鎖：</strong> 每當答對下方「隨堂單選測驗」即可獲得 <strong>+10 紫色寶石 💎</strong>，累積寶石可在底部的「紫色寶石商店」兌換黑客螢幕皮膚、稱號與觀念秘笈！
+        </div>
+    </header>
+
+    <div class="workspace">
+        <!-- 左側面板 -->
+        <div class="panel">
+            <div class="panel-header">
+                <span class="panel-title">📚 學習主題</span>
+                <button class="btn btn-reset" onclick="resetAll()">重設參數</button>
+            </div>
+
+            <div class="topic-list">
+                <button class="topic-btn active" onclick="setTopic('var')">1. 變數與指定 (Assignment)</button>
+                <button class="topic-btn" onclick="setTopic('io')">2. 輸入 (cin) 與輸出 (cout)</button>
+                <button class="topic-btn" onclick="setTopic('div')">3. 整數除法 (/) 與餘數 (%)</button>
+                <button class="topic-btn" onclick="setTopic('ifelse')">4. if / else 條件判斷</button>
+                <button class="topic-btn" onclick="setTopic('for')">5. for 迴圈累加求和</button>
+                <button class="topic-btn" onclick="setTopic('while')">6. while 迴圈倒數</button>
+            </div>
+
+            <div class="control-group">
+                <span class="control-title">🎛️ 參數設定：</span>
+                <div id="controls-container">
+                    <!-- 動態渲染控制項 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 右側模擬器 -->
+        <div class="simulator">
+            <!-- 程式碼視窗 -->
+            <div class="code-window">
+                <div class="window-header">
+                    <span>main.cpp</span>
+                    <span>C++17</span>
+                </div>
+                <pre id="code-display"></pre>
+            </div>
+
+            <!-- 記憶體與 Terminal 顯示 -->
+            <div class="display-grid">
+                <div class="box-card">
+                    <span class="box-title">🧠 記憶體變數狀態 (RAM)</span>
+                    <div class="memory-cells" id="memory-display">
+                        <!-- 動態變數卡片 -->
+                    </div>
+                </div>
+
+                <div class="box-card">
+                    <span class="box-title">🖥️ 主機螢幕輸出 (Console)</span>
+                    <div class="terminal" id="terminal-display"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 原理解析 -->
+    <div class="section-box">
+        <h2 style="font-size: 1.1rem; color: var(--primary);">📖 核心概念與觀念解析</h2>
+        <div class="explanation-card" id="exp-display"></div>
+    </div>
+
+    <!-- 隨堂測驗 -->
+    <div class="section-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+            <h2 style="font-size: 1.1rem;">✍️ 隨堂單選測驗 (答對可獲得 +10 💎)</h2>
+            <span style="font-size: 0.88rem; background: #f3e8ff; color: var(--primary); padding: 4px 10px; border-radius: 12px; font-weight: bold;" id="quiz-progress-text">題目 1 / 3</span>
+        </div>
+        <p style="font-weight: bold; margin-bottom: 8px;" id="quiz-question"></p>
+        <form id="quiz-form" onsubmit="event.preventDefault(); checkQuiz();"></form>
+        <div style="display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap;">
+            <button class="btn" type="button" onclick="checkQuiz()">送出檢查答案</button>
+            <button class="btn btn-secondary" type="button" onclick="nextQuizTopic()">下一題 ➔</button>
+        </div>
+        <div class="feedback" id="quiz-feedback"></div>
+    </div>
+
+    <!-- 🛒 紫色寶石商店 -->
+    <div class="section-box">
+        <h2 style="font-size: 1.1rem; color: var(--primary); display: flex; align-items: center; gap: 8px;">
+            🛒 紫色寶石道具商店 (平價升級版)
+        </h2>
+        <p style="font-size: 0.88rem; color: var(--text-sub);">解鎖商品並持續提升等級，獲得更高階的裝備與稱號！</p>
+        
+        <div class="shop-grid">
+            <div class="shop-item">
+                <div>
+                    <div class="shop-title">🏷️ 稱號勳章 <span id="lvl-title" style="font-size: 0.8rem; color: var(--primary); background: #f3e8ff; padding: 2px 6px; border-radius: 4px;">Lv.0</span></div>
+                    <div class="shop-desc" id="desc-title">升級獲得更高級的 C++ 尊爵稱號。</div>
+                </div>
+                <button class="shop-btn" id="buy-title" onclick="upgradeItem('title')">
+                    <span id="price-title">5</span> 💎 升級
+                </button>
+            </div>
+
+            <div class="shop-item">
+                <div>
+                    <div class="shop-title">📟 Console 主機皮膚 <span id="lvl-theme" style="font-size: 0.8rem; color: var(--primary); background: #f3e8ff; padding: 2px 6px; border-radius: 4px;">Lv.0</span></div>
+                    <div class="shop-desc" id="desc-theme">解鎖駭客綠 (Lv.1) 與炫彩紫 (Lv.2) 主機配色。</div>
+                </div>
+                <button class="shop-btn" id="buy-theme" onclick="upgradeItem('theme')">
+                    <span id="price-theme">10</span> 💎 升級
+                </button>
+            </div>
+
+            <div class="shop-item">
+                <div>
+                    <div class="shop-title">📜 C++ 避坑秘笈 <span id="lvl-secret" style="font-size: 0.8rem; color: var(--primary); background: #f3e8ff; padding: 2px 6px; border-radius: 4px;">Lv.0</span></div>
+                    <div class="shop-desc" id="desc-secret">升級逐步解鎖更多 APCS 易錯陷阱特訓。</div>
+                </div>
+                <button class="shop-btn" id="buy-secret" onclick="upgradeItem('secret')">
+                    <span id="price-secret">15</span> 💎 升級
+                </button>
+            </div>
+        </div>
+
+        <div id="secret-box" style="display: none; margin-top: 16px; padding: 14px; background: #f3e8ff; border-radius: 8px; border: 1px dashed var(--primary);">
+            <h4 style="color: var(--primary); margin-bottom: 6px;" id="secret-title">📜 [秘笈內容]</h4>
+            <ul style="font-size: 0.88rem; padding-left: 20px; color: var(--text-main);" id="secret-list">
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentTopic = 'var';
+    let currentQuizIndex = 0; // 當前主題的題目索引
+
+    // 全局狀態與變數預設值
+    let state = {
+        a: 5,
+        b: 3,
+        score: 75,
+        n: 4,
+        count: 3
+    };
+
+    // 遊戲化與寶石狀態
+    let gems = 0;
+    let solvedTopics = {}; // 記錄已答對的題目 key，避免重複刷寶石
+    
+    // 商品等級狀態與升級設定 (降價後)
+    let itemLevels = {
+        title: 0,
+        theme: 0,
+        secret: 0
+    };
+
+    const itemConfigs = {
+        title: {
+            maxLvl: 3,
+            prices: [5, 10, 15],
+            titles: ['【稱號: C++ 新手】', '【稱號: ✨ C++ 學徒】', '【稱號: 🔮 C++ 魔法師】', '【稱號: 👑 C++ 程式大師】']
+        },
+        theme: {
+            maxLvl: 2,
+            prices: [10, 15],
+            names: ['預設暗藍', '綠色駭客 (Lv.1)', '炫彩霓虹紫 (Lv.2)']
+        },
+        secret: {
+            maxLvl: 3,
+            prices: [10, 15, 20]
+        }
+    };
+
+    // 完整的 6 大主題與題庫資料
+    const topicsData = {
+        'var': {
+            controls: [
+                { label: '變數 a 初始值', key: 'a', min: 1, max: 20 },
+                { label: '變數 b 數值', key: 'b', min: 1, max: 20 }
+            ],
+            getCode: () => `<span class="vt">int</span> <span class="vn">a</span> = <span class="num">${state.a}</span>;\n<span class="vt">int</span> <span class="vn">b</span> = <span class="num">${state.b}</span>;\n<span class="cm">// 將 a 與 b 相加後，重新指定寫回 a</span>\n<span class="vn">a</span> = <span class="vn">a</span> + <span class="vn">b</span>;`,
+            getMem: () => [
+                { name: 'int a', val: state.a + state.b },
+                { name: 'int b', val: state.b }
+            ],
+            getOut: () => `[記憶體更新完成]\n變數 a 的值已覆蓋更新為: ${state.a + state.b}`,
+            exp: `<strong>1. 指定算子 (=) 是「賦值」而非判斷相等：</strong><br>在 C++ 中，<code>a = a + b;</code> 表示先計算右側的 <code>${state.a} + ${state.b} = ${state.a + state.b}</code>，再將結果寫回左側的變數 <code>a</code> 中覆蓋舊值。`,
+            quizzes: [
+                {
+                    q: `若 int a = 5; int b = 3; 執行 a = a + b; 後，a 的值會是多少？`,
+                    options: [
+                        { label: 'A. 5', correct: false },
+                        { label: 'B. 3', correct: false },
+                        { label: 'C. 8', correct: true },
+                        { label: 'D. 15', correct: false }
+                    ],
+                    exp: '指定運算子 = 會先計算右邊 (5+3=8)，再將結果寫入左邊變數 a。'
+                },
+                {
+                    q: `在 C++ 中，關於敘述 x = 10; 的理解，下列何者正確？`,
+                    options: [
+                        { label: 'A. 檢查 x 是否等於 10', correct: false },
+                        { label: 'B. 將數值 10 儲存寫入變數 x 的記憶體位置', correct: true },
+                        { label: 'C. 比較 x 與 10 的大小', correct: false },
+                        { label: 'D. 宣告一個常數 x', correct: false }
+                    ],
+                    exp: '= 是「指定」運算子，用來把右邊的值存入左邊變數。'
+                },
+                {
+                    q: `執行 int x = 10; x = x * 2; 後，變數 x 的結果為何？`,
+                    options: [
+                        { label: 'A. 10', correct: false },
+                        { label: 'B. 20', correct: true },
+                        { label: 'C. 12', correct: false },
+                        { label: 'D. 程式語法錯誤', correct: false }
+                    ],
+                    exp: '先計算右邊 10 * 2 = 20，再將 20 指定賦值給 x。'
+                }
+            ]
+        },
+
+        'io': {
+            controls: [
+                { label: '輸入的變數 a', key: 'a', min: -50, max: 100 }
+            ],
+            getCode: () => `<span class="kw">#include</span> <span class="str">&lt;iostream&gt;</span>\n<span class="kw">using namespace</span> std;\n\n<span class="vt">int</span> main() {\n    <span class="vt">int</span> <span class="vn">a</span>;\n    cin &gt;&gt; <span class="vn">a</span>; <span class="cm">// 假設輸入 ${state.a}</span>\n    cout &lt;&lt; <span class="str">"輸入的數值是: "</span> &lt;&lt; <span class="vn">a</span> &lt;&lt; endl;\n    <span class="kw">return</span> <span class="num">0</span>;\n}`,
+            getMem: () => [
+                { name: 'int a', val: state.a }
+            ],
+            getOut: () => `${state.a}\n輸入的數值是: ${state.a}`,
+            exp: `<strong>2. 輸入 cin 與輸出 cout：</strong><br><code>cin &gt;&gt; a;</code> 從鍵盤接收資料寫入 <code>a</code>；<code>cout &lt;&lt; ...</code> 則將資料串流輸出至 Terminal 螢幕。特別注意流向箭頭：<code>cin &gt;&gt;</code> 進入變數，<code>cout &lt;&lt;</code> 流向螢幕。`,
+            quizzes: [
+                {
+                    q: `關於 C++ 中 cin 與 cout 的串流箭頭方向，下列何者正確？`,
+                    options: [
+                        { label: 'A. cin << a; cout >> b;', correct: false },
+                        { label: 'B. cin >> a; cout << b;', correct: true },
+                        { label: 'C. cin >> a; cout >> b;', correct: false },
+                        { label: 'D. cin << a; cout << b;', correct: false }
+                    ],
+                    exp: '記憶法：cin 從外部輸入到變數 (>>)，cout 從變數輸出到螢幕 (<<)。'
+                },
+                {
+                    q: `要在螢幕上印出內容並自動換行，可以使用下列哪一個？`,
+                    options: [
+                        { label: 'A. cin >> endl;', correct: false },
+                        { label: 'B. cout << endl;', correct: true },
+                        { label: 'C. break;', correct: false },
+                        { label: 'D. return endl;', correct: false }
+                    ],
+                    exp: 'endl 用於 cout 串流輸出中，表示 end line（換行並清除快取 buffer）。'
+                },
+                {
+                    q: `欲使用 cin 與 cout，程式開頭必須引用哪一個標頭檔 (Header)？`,
+                    options: [
+                        { label: 'A. #include <cmath>', correct: false },
+                        { label: 'B. #include <iostream>', correct: true },
+                        { label: 'C. #include <string>', correct: false },
+                        { label: 'D. #include <vector>', correct: false }
+                    ],
+                    exp: 'iostream 代表 Input/Output Stream 輸入輸出串流庫。'
+                }
+            ]
+        },
+
+        'div': {
+            controls: [
+                { label: '被除數 a', key: 'a', min: 1, max: 50 },
+                { label: '除數 b', key: 'b', min: 1, max: 20 }
+            ],
+            getCode: () => `<span class="vt">int</span> <span class="vn">a</span> = <span class="num">${state.a}</span>;\n<span class="vt">int</span> <span class="vn">b</span> = <span class="num">${state.b}</span>;\n<span class="vt">int</span> <span class="vn">quotient</span> = <span class="vn">a</span> / <span class="vn">b</span>; <span class="cm">// 整數相除</span>\n<span class="vt">int</span> <span class="vn">remainder</span> = <span class="vn">a</span> % <span class="vn">b</span>; <span class="cm">// 取餘數</span>`,
+            getMem: () => [
+                { name: 'int a', val: state.a },
+                { name: 'int b', val: state.b },
+                { name: 'quotient (商)', val: Math.floor(state.a / state.b) },
+                { name: 'remainder (餘)', val: state.a % state.b }
+            ],
+            getOut: () => `${state.a} / ${state.b} = ${Math.floor(state.a / state.b)}  (小數點直接捨去)\n${state.a} % ${state.b} = ${state.a % state.b}  (取餘數)`,
+            exp: `<strong>3. 整數除法自動截斷小數點：</strong><br>在 C++ 中，當兩個 <code>int</code> 整數相除時，結果依然是整數，小數點後會被<strong>無條件捨去（截斷）</strong>！若要求餘數請使用模數運算子 <code>%</code>。`,
+            quizzes: [
+                {
+                    q: `在 C++ 中，算式 7 / 2 的計算結果為何？`,
+                    options: [
+                        { label: 'A. 3.5', correct: false },
+                        { label: 'B. 3', correct: true },
+                        { label: 'C. 4', correct: false },
+                        { label: 'D. 1', correct: false }
+                    ],
+                    exp: '兩整數相除，結果為整數，小數點部分 (.5) 直接無條件捨去，得到 3。'
+                },
+                {
+                    q: `算式 7 % 2 的計算結果為何？`,
+                    options: [
+                        { label: 'A. 3', correct: false },
+                        { label: 'B. 3.5', correct: false },
+                        { label: 'C. 1', correct: true },
+                        { label: 'D. 0', correct: false }
+                    ],
+                    exp: '% 是取餘數運算符，7 除以 2 商為 3，餘數為 1。'
+                },
+                {
+                    q: `若想得到精確的 2.5，下列哪一個 C++ 算式是正確的？`,
+                    options: [
+                        { label: 'A. 5 / 2', correct: false },
+                        { label: 'B. (int) 5 / 2', correct: false },
+                        { label: 'C. 5.0 / 2', correct: true },
+                        { label: 'D. 5 % 2', correct: false }
+                    ],
+                    exp: '只需將其中一個數寫成浮點型態 5.0，C++ 就會進行浮點數除法運算。'
+                }
+            ]
+        },
+
+        'ifelse': {
+            controls: [
+                { label: '成績分數 score', key: 'score', min: 0, max: 100 }
+            ],
+            getCode: () => `<span class="vt">int</span> <span class="vn">score</span> = <span class="num">${state.score}</span>;\n<span class="kw">if</span> (<span class="vn">score</span> &gt;= <span class="num">60</span>) {\n    cout &lt;&lt; <span class="str">"及格！"</span>;\n} <span class="kw">else</span> {\n    cout &lt;&lt; <span class="str">"不及格！"</span>;\n}`,
+            getMem: () => [
+                { name: 'int score', val: state.score },
+                { name: '條件判定', val: state.score >= 60 ? 'true (真)' : 'false (假)' }
+            ],
+            getOut: () => state.score >= 60 ? '及格！' : '不及格！',
+            exp: `<strong>4. if / else 條件選擇：</strong><br>當 <code>score &gt;= 60</code> 條件成立 (true) 時，執行 <code>if</code> 區塊；否則執行 <code>else</code> 區塊。留意比較相等必須寫 <code>==</code>，常有新手錯寫成 <code>=</code>！`,
+            quizzes: [
+                {
+                    q: `下列哪一個可以在 C++ 中正確檢查變數 score 是否「等於」100？`,
+                    options: [
+                        { label: 'A. if (score = 100)', correct: false },
+                        { label: 'B. if (score == 100)', correct: true },
+                        { label: 'C. if (score === 100)', correct: false },
+                        { label: 'D. if (score := 100)', correct: false }
+                    ],
+                    exp: 'C++ 比較「等於」必須使用雙等號 ==；單等號 = 是指定賦值。'
+                },
+                {
+                    q: `若執行 if (score = 0)，此條件式在 C++ 中評估結果為何？`,
+                    options: [
+                        { label: 'A. 檢查 score 是否為 0', correct: false },
+                        { label: 'B. 將 score 設為 0，且整條條件評估為假 (false)', correct: true },
+                        { label: 'C. 語法錯誤無法編譯', correct: false },
+                        { label: 'D. 永遠評估為真 (true)', correct: false }
+                    ],
+                    exp: '誤用 = 會先將 score 設為 0，而 0 在 C++ 條件代表假 (false)！'
+                },
+                {
+                    q: `執行 int a = 15; if (a % 2 == 0) cout << "偶數"; else cout << "奇數"; 結果為？`,
+                    options: [
+                        { label: 'A. 偶數', correct: false },
+                        { label: 'B. 奇數', correct: true },
+                        { label: 'C. 15', correct: false },
+                        { label: 'D. 無輸出', correct: false }
+                    ],
+                    exp: '15 % 2 餘數為 1 != 0，條件不成立，因此進入 else 印出「奇數」。'
+                }
+            ]
+        },
+
+        'for': {
+            controls: [
+                { label: '累加上限 n', key: 'n', min: 1, max: 10 }
+            ],
+            getCode: () => {
+                let calc = Array.from({length: state.n}, (_, i) => i + 1).join(' + ');
+                return `<span class="vt">int</span> <span class="vn">sum</span> = <span class="num">0</span>;\n<span class="kw">for</span> (<span class="vt">int</span> <span class="vn">i</span> = <span class="num">1</span>; <span class="vn">i</span> &lt;= <span class="num">${state.n}</span>; <span class="vn">i</span>++) {\n    <span class="vn">sum</span> += <span class="vn">i</span>;\n}\n<span class="cm">// 計算結果: ${calc}</span>`;
+            },
+            getMem: () => {
+                let s = 0;
+                for (let i = 1; i <= state.n; i++) s += i;
+                return [
+                    { name: 'int sum', val: s },
+                    { name: '迴圈終止 i', val: state.n + 1 }
+                ];
+            },
+            getOut: () => {
+                let s = 0;
+                let steps = [];
+                for (let i = 1; i <= state.n; i++) {
+                    s += i;
+                    steps.push(`i=${i}: sum=${s}`);
+                }
+                return `[for 迴圈執行歷程]\n` + steps.join('\n') + `\n最終總和 sum = ${s}`;
+            },
+            exp: `<strong>5. for 迴圈累加：</strong><br><code>for (初始化; 條件; 增量)</code>。每次迴圈執行時，<code>i</code> 遞增 1，並將 <code>i</code> 累加進 <code>sum</code> 中（<code>sum += i</code> 等同於 <code>sum = sum + i</code>）。`,
+            quizzes: [
+                {
+                    q: `執行 for (int i = 1; i <= 4; i++) 後，sum += i 的最終結果為何？`,
+                    options: [
+                        { label: 'A. 4', correct: false },
+                        { label: 'B. 10', correct: true },
+                        { label: 'C. 6', correct: false },
+                        { label: 'D. 5', correct: false }
+                    ],
+                    exp: '累加過程為：1 + 2 + 3 + 4 = 10。'
+                },
+                {
+                    q: `語法 sum += i; 相當於下列哪一個語法？`,
+                    options: [
+                        { label: 'A. sum = i;', correct: false },
+                        { label: 'B. sum = sum + i;', correct: true },
+                        { label: 'C. i = sum + i;', correct: false },
+                        { label: 'D. sum == sum + i;', correct: false }
+                    ],
+                    exp: '+= 是複合指定運算子，將左側變數加上右側數值後再賦值給左側。'
+                },
+                {
+                    q: `迴圈 for (int i = 0; i < 5; i++) 一共會執行幾次？`,
+                    options: [
+                        { label: 'A. 4 次', correct: false },
+                        { label: 'B. 5 次 (i 為 0,1,2,3,4)', correct: true },
+                        { label: 'C. 6 次', correct: false },
+                        { label: 'D. 0 次', correct: false }
+                    ],
+                    exp: 'i 從 0 開始到 4 (0, 1, 2, 3, 4)，共執行 5 次。'
+                }
+            ]
+        },
+
+        'while': {
+            controls: [
+                { label: '倒數起始 count', key: 'count', min: 1, max: 10 }
+            ],
+            getCode: () => `<span class="vt">int</span> <span class="vn">count</span> = <span class="num">${state.count}</span>;\n<span class="kw">while</span> (<span class="vn">count</span> &gt; <span class="num">0</span>) {\n    cout &lt;&lt; <span class="vn">count</span> &lt;&lt; <span class="str">" "</span>;\n    <span class="vn">count</span>--; <span class="cm">// 每次減 1</span>\n}\ncout &lt;&lt; <span class="str">"发射！"</span>;`,
+            getMem: () => [
+                { name: 'int count', val: 0 }
+            ],
+            getOut: () => {
+                let res = [];
+                for (let c = state.count; c > 0; c--) {
+                    res.push(c);
+                }
+                return res.join(' ') + ' 發射！';
+            },
+            exp: `<strong>6. while 條件迴圈：</strong><br>只要 <code>count &gt; 0</code> 條件為真，就會持續重複執行區塊。記得要在迴圈內寫入 <code>count--</code> 改變條件，否則會造成程式卡死的<strong>無窮迴圈 (Infinite Loop)</strong>！`,
+            quizzes: [
+                {
+                    q: `若在 while (count > 0) 迴圈內部漏寫了 count--; 會發生什麼事？`,
+                    options: [
+                        { label: 'A. 程式直接跳出', correct: false },
+                        { label: 'B. 形成無窮迴圈卡死', correct: true },
+                        { label: 'C. 自動補上 count--', correct: false },
+                        { label: 'D. 編譯錯誤', correct: false }
+                    ],
+                    exp: '沒有改變條件的變數遞減，count 會永遠大於 0，導致無窮迴圈！'
+                },
+                {
+                    q: `執行 int c = 3; while (c > 0) { c--; } 結束後，c 的數值是多少？`,
+                    options: [
+                        { label: 'A. 3', correct: false },
+                        { label: 'B. 1', correct: false },
+                        { label: 'C. 0', correct: true },
+                        { label: 'D. -1', correct: false }
+                    ],
+                    exp: '當 c 遞減到 0 時，條件 (0 > 0) 不成立跳出迴圈，故 c 最終為 0。'
+                },
+                {
+                    q: `C++ 中語法 count--; 的作用是什麼？`,
+                    options: [
+                        { label: 'A. 將 count 乘以 -1', correct: false },
+                        { label: 'B. 將 count 變數數值減 1', correct: true },
+                        { label: 'C. 檢查 count 是否小於 0', correct: false },
+                        { label: 'D. 宣告 count 為負數', correct: false }
+                    ],
+                    exp: '-- 是遞減運算子，等同於 count = count - 1。'
+                }
+            ]
+        }
+    };
+
+    function setTopic(topicKey) {
+        currentTopic = topicKey;
+        currentQuizIndex = 0; // 重置為該主題的第一題
+        
+        // 更新按鈕 active 樣式
+        document.querySelectorAll('.topic-btn').forEach(btn => btn.classList.remove('active'));
+        if (event && event.target) {
+            event.target.classList.add('active');
+        }
+
+        renderControls();
+        renderSimulator();
+    }
+
+    function renderControls() {
+        const container = document.getElementById('controls-container');
+        const topic = topicsData[currentTopic];
+        container.innerHTML = '';
+
+        topic.controls.forEach(ctrl => {
+            const row = document.createElement('div');
+            row.className = 'input-row';
+            row.innerHTML = `
+                <span>${ctrl.label}:</span>
+                <input type="number" value="${state[ctrl.key]}" min="${ctrl.min}" max="${ctrl.max}" onchange="updateParam('${ctrl.key}', this.value)">
+            `;
+            container.appendChild(row);
+        });
+    }
+
+    function updateParam(key, val) {
+        state[key] = parseInt(val) || 0;
+        renderSimulator();
+    }
+
+    function renderSimulator() {
+        const topic = topicsData[currentTopic];
+
+        // 渲染程式碼
+        document.getElementById('code-display').innerHTML = topic.getCode();
+
+        // 渲染記憶體變數
+        const memContainer = document.getElementById('memory-display');
+        memContainer.innerHTML = '';
+        topic.getMem().forEach(m => {
+            const cell = document.createElement('div');
+            cell.className = 'mem-cell';
+            cell.innerHTML = `
+                <div class="mem-name">${m.name}</div>
+                <div class="mem-val">${m.val}</div>
+            `;
+            memContainer.appendChild(cell);
+        });
+
+        // 渲染 Console 螢幕
+        document.getElementById('terminal-display').innerText = topic.getOut();
+
+        // 渲染解析
+        document.getElementById('exp-display').innerHTML = topic.exp;
+
+        // 渲染測驗
+        renderQuiz();
+    }
+
+    function renderQuiz() {
+        const quizzes = topicsData[currentTopic].quizzes;
+        const quiz = quizzes[currentQuizIndex];
+        
+        document.getElementById('quiz-progress-text').innerText = `題目 ${currentQuizIndex + 1} / ${quizzes.length}`;
+        document.getElementById('quiz-question').innerText = quiz.q;
+        
+        const form = document.getElementById('quiz-form');
+        form.innerHTML = '';
+
+        quiz.options.forEach((opt, idx) => {
+            const label = document.createElement('label');
+            label.className = 'quiz-option';
+            label.innerHTML = `
+                <input type="radio" name="quiz" value="${idx}"> ${opt.label}
+            `;
+            form.appendChild(label);
+        });
+
+        document.getElementById('quiz-feedback').style.display = 'none';
+        document.getElementById('quiz-feedback').className = 'feedback';
+    }
+
+    function checkQuiz() {
+        const selected = document.querySelector('input[name="quiz"]:checked');
+        const feedback = document.getElementById('quiz-feedback');
+        const quiz = topicsData[currentTopic].quizzes[currentQuizIndex];
+
+        if (!selected) {
+            feedback.className = 'feedback incorrect';
+            feedback.innerText = '⚠️ 請先選擇一個選項再點擊檢查！';
+            feedback.style.display = 'block';
+            return;
+        }
+
+        const idx = parseInt(selected.value, 10);
+        if (quiz.options[idx].correct) {
+            let rewardText = '';
+            // 以主題與題號建構獨一無二的 key
+            const quizKey = `${currentTopic}_${currentQuizIndex}`;
+            if (!solvedTopics[quizKey]) {
+                solvedTopics[quizKey] = true;
+                gems += 10;
+                updateGemUI();
+                rewardText = ' 🎉 首次答對！獲得 +10 紫色寶石 💎';
+            }
+
+            feedback.className = 'feedback correct';
+            feedback.innerText = '🎯 ' + quiz.exp + rewardText;
+            feedback.style.display = 'block';
+        } else {
+            feedback.className = 'feedback incorrect';
+            feedback.innerText = '❌ 答案不正確，再試一次！提示：仔細查看畫面上方的「記憶體狀態」與「核心概念解析」。';
+            feedback.style.display = 'block';
+        }
+    }
+
+    function nextQuizTopic() {
+        const quizzes = topicsData[currentTopic].quizzes;
+        if (currentQuizIndex < quizzes.length - 1) {
+            // 切換同一主題的下一題
+            currentQuizIndex++;
+            renderQuiz();
+        } else {
+            // 切換至下一個主題
+            const topics = Object.keys(topicsData);
+            const currentIndex = topics.indexOf(currentTopic);
+            const nextIndex = (currentIndex + 1) % topics.length;
+            const nextTopicKey = topics[nextIndex];
+
+            currentTopic = nextTopicKey;
+            currentQuizIndex = 0;
+            
+            document.querySelectorAll('.topic-btn').forEach((btn, idx) => {
+                if (idx === nextIndex) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+
+            renderControls();
+            renderSimulator();
+        }
+    }
+
+    function updateGemUI() {
+        document.getElementById('gem-count').innerText = gems;
+        
+        // 更新稱號 UI
+        document.getElementById('lvl-title').innerText = `Lv.${itemLevels.title}`;
+        document.getElementById('user-title').innerText = itemConfigs.title.titles[itemLevels.title];
+        if (itemLevels.title < itemConfigs.title.maxLvl) {
+            document.getElementById('price-title').innerText = itemConfigs.title.prices[itemLevels.title];
+        } else {
+            document.getElementById('buy-title').disabled = true;
+            document.getElementById('buy-title').innerText = '已達滿級 (MAX)';
+        }
+
+        // 更新主題 UI
+        document.getElementById('lvl-theme').innerText = `Lv.${itemLevels.theme}`;
+        if (itemLevels.theme < itemConfigs.theme.maxLvl) {
+            document.getElementById('price-theme').innerText = itemConfigs.theme.prices[itemLevels.theme];
+        } else {
+            document.getElementById('buy-theme').disabled = true;
+            document.getElementById('buy-theme').innerText = '已達滿級 (MAX)';
+        }
+
+        // 更新秘笈 UI
+        document.getElementById('lvl-secret').innerText = `Lv.${itemLevels.secret}`;
+        if (itemLevels.secret < itemConfigs.secret.maxLvl) {
+            document.getElementById('price-secret').innerText = itemConfigs.secret.prices[itemLevels.secret];
+        } else {
+            document.getElementById('buy-secret').disabled = true;
+            document.getElementById('buy-secret').innerText = '已達滿級 (MAX)';
+        }
+    }
+
+    function upgradeItem(itemKey) {
+        const config = itemConfigs[itemKey];
+        const currentLvl = itemLevels[itemKey];
+
+        if (currentLvl >= config.maxLvl) return;
+
+        const cost = config.prices[currentLvl];
+        if (gems < cost) {
+            alert(`💎 紫色寶石不足！解鎖/升級此項目需要 ${cost} 寶石。請繼續挑戰測驗！`);
+            return;
+        }
+
+        gems -= cost;
+        itemLevels[itemKey]++;
+        updateGemUI();
+
+        // 應用升級效果
+        if (itemKey === 'theme') {
+            const term = document.getElementById('terminal-display');
+            if (itemLevels.theme === 1) {
+                term.style.background = '#052e16';
+                term.style.color = '#4ade80';
+                term.style.border = '1px solid #22c55e';
+            } else if (itemLevels.theme === 2) {
+                term.style.background = '#2e1065';
+                term.style.color = '#f472b6';
+                term.style.border = '1px solid #c084fc';
+            }
+        } else if (itemKey === 'secret') {
+            const secretBox = document.getElementById('secret-box');
+            const secretTitle = document.getElementById('secret-title');
+            const secretList = document.getElementById('secret-list');
+            secretBox.style.display = 'block';
+
+            secretTitle.innerText = `📜 [秘笈內容] APCS C++ 核心常考陷阱 (已解鎖至 Lv.${itemLevels.secret})`;
+            
+            let contentHtml = '';
+            if (itemLevels.secret >= 1) {
+                contentHtml += `<li>1. <strong>比較寫成指定：</strong> <code>if (x = 5)</code> 恆為真，永遠記得要用 <code>==</code>！</li>
+                                <li>2. <strong>整數截斷：</strong> <code>5 / 2</code> 結果是 <code>2</code>，想要 <code>2.5</code> 必須寫成 <code>5.0 / 2</code>。</li>`;
+            }
+            if (itemLevels.secret >= 2) {
+                contentHtml += `<li>3. <strong>無窮迴圈：</strong> 寫 <code>while</code> 務必確保迴圈體內有改變條件的機制（如 <code>i--</code>）。</li>
+                                <li>4. <strong>陣列越界：</strong> 宣告 <code>int a[5]</code> 存取索引只有 <code>a[0]</code> 到 <code>a[4]</code>。</li>`;
+            }
+            if (itemLevels.secret >= 3) {
+                contentHtml += `<li>5. <strong>忘記頭文件：</strong> 使用 <code>cin / cout</code> 必須加 <code>#include &lt;iostream&gt;</code>。</li>
+                                <li>6. <strong>遞增順序：</strong> <code>i++</code> 是先用後加，<code>++i</code> 是先加後用。</li>`;
+            }
+            secretList.innerHTML = contentHtml;
+        }
+    }
+
+    function buyItem(itemKey, cost) {
+        if (inventory[itemKey]) return;
+
+        if (gems < cost) {
+            alert('💎 紫色寶石不足！請繼續完成其他章節的隨堂測驗賺取寶石。');
+            return;
+        }
+
+        gems -= cost;
+        inventory[itemKey] = true;
+        updateGemUI();
+
+        // 應用購買效果
+        if (itemKey === 'title1') {
+            document.getElementById('user-title').innerText = '【稱號: ✨ C++ 魔法師】';
+        } else if (itemKey === 'themeGreen') {
+            const term = document.getElementById('terminal-display');
+            term.style.background = '#052e16';
+            term.style.color = '#4ade80';
+            term.style.border = '1px solid #22c55e';
+        } else if (itemKey === 'secret') {
+            document.getElementById('secret-box').style.display = 'block';
+        }
+    }
+
+    function resetAll() {
+        state = { a: 5, b: 3, score: 75, n: 5, count: 3 };
+        renderControls();
+        renderSimulator();
+    }
+
+    window.onload = function() {
+        renderControls();
+        renderSimulator();
+        updateGemUI();
+    };
+</script>
+<!-- ... existing code -->

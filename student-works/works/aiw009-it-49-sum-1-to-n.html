@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C++ 基礎教學：1 加到 n 累加求和</title>
+    <style>
+        /* --- 全局樣式與柔和配色（Soft Pastel Palette） --- */
+        :root {
+            --primary-color: #4a7c59;        /* 鼠尾草綠 (主色) */
+            --primary-hover: #3b6347;
+            --primary-light: #e8f0ec;
+            
+            --bg-color: #f7f9fb;             /* 極淡灰藍底色 */
+            --card-bg: #ffffff;              /* 純白卡片背景 */
+            --text-main: #2c3e50;            /* 深藍灰字體 (比純黑更柔和) */
+            --text-muted: #6c7a89;           /* 柔和次要字體 */
+            --border-color: #e2e8f0;         /* 淡灰邊框 */
+            
+            /* 行高亮與提示色 */
+            --active-line: #fef3c7;          /* 奶油黃高亮 */
+            --active-line-border: #f59e0b;
+            
+            /* 程式碼區塊柔和主題 */
+            --code-bg: #273746;             /* 柔和石墨藍 */
+            --code-text: #ecf0f1;
+            
+            /* 按鈕與標籤顏色 */
+            --btn-secondary: #e9ecef;
+            --btn-warning: #e67e22;
+            --badge-i-bg: #e0f2fe;
+            --badge-i-text: #0369a1;
+            --badge-sum-bg: #dcfce7;
+            --badge-sum-text: #15803d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 1rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        header {
+            text-align: center;
+            background-color: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+            border: 1px solid var(--border-color);
+        }
+
+        header h1 {
+            color: var(--primary-color);
+            font-size: 1.75rem;
+            margin-bottom: 0.35rem;
+            letter-spacing: 0.5px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* --- 主要版面組態（桌面版：左1/3，右2/3） --- */
+        .main-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .main-layout {
+                display: grid;
+                grid-template-columns: 1fr 2fr;
+                align-items: start;
+            }
+        }
+
+        /* --- 卡片通用樣式 --- */
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 1.25rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+        }
+
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-main);
+            border-bottom: 2px solid var(--bg-color);
+            padding-bottom: 0.5rem;
+        }
+
+        /* --- 控制區塊（左側） --- */
+        .input-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+        }
+
+        .input-control {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 0.6rem 0.8rem;
+            font-size: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.6rem;
+            outline: none;
+            background-color: #fafbfc;
+            color: var(--text-main);
+            transition: all 0.2s;
+        }
+
+        input[type="number"]:focus {
+            border-color: var(--primary-color);
+            background-color: #fff;
+            box-shadow: 0 0 0 3px rgba(74, 124, 89, 0.15);
+        }
+
+        .error-message {
+            color: #d9534f;
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+            display: none;
+            font-weight: 600;
+            background-color: #fdf2f2;
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.5rem;
+            border: 1px solid #f8d7da;
+        }
+
+        .speed-control {
+            margin-bottom: 1.25rem;
+        }
+
+        .speed-control label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        select {
+            width: 100%;
+            padding: 0.55rem;
+            border-radius: 0.6rem;
+            border: 1px solid var(--border-color);
+            background-color: #fafbfc;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        select:focus {
+            border-color: var(--primary-color);
+        }
+
+        .button-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.6rem;
+        }
+
+        .btn {
+            padding: 0.65rem 0.75rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 0.6rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+            grid-column: span 2;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            box-shadow: 0 2px 6px rgba(74, 124, 89, 0.25);
+        }
+
+        .btn-secondary {
+            background-color: var(--btn-secondary);
+            color: var(--text-main);
+        }
+
+        .btn-secondary:hover {
+            background-color: #dee2e6;
+        }
+
+        .btn-warning {
+            background-color: #f39c12;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background-color: #d68910;
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .status-badge {
+            margin-top: 1rem;
+            padding: 0.65rem;
+            border-radius: 0.6rem;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            background-color: #f1f5f9;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s;
+        }
+
+        /* --- 視覺化提示：累加器示意 --- */
+        .visual-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            background-color: #f8fafc;
+            border: 1px dashed var(--border-color);
+            padding: 0.85rem;
+            border-radius: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .vis-item {
+            text-align: center;
+        }
+
+        .vis-item .label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: block;
+            margin-bottom: 0.2rem;
+        }
+
+        .vis-item .val {
+            font-size: 1.25rem;
+            font-weight: bold;
+            font-family: monospace;
+        }
+
+        /* --- 程式碼與追蹤區塊（右側） --- */
+        .code-container {
+            background-color: var(--code-bg);
+            border-radius: 0.75rem;
+            padding: 0.75rem 0;
+            font-family: 'Consolas', 'Fira Code', 'Courier New', monospace;
+            font-size: 0.95rem;
+            color: var(--code-text);
+            overflow-x: auto;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .code-line {
+            padding: 0.3rem 1rem;
+            display: flex;
+            align-items: center;
+            transition: background-color 0.2s;
+        }
+
+        .line-num {
+            width: 2rem;
+            color: #7f8c8d;
+            user-select: none;
+            font-size: 0.85rem;
+        }
+
+        .line-content {
+            white-space: pre;
+        }
+
+        /* 柔和版程式碼高亮 */
+        .kw { color: #f39c12; font-weight: bold; }   /* 關鍵字 (黃桔) */
+        .type { color: #5dade2; }                    /* 型態 (天藍) */
+        .var { color: #f5b041; }                     /* 變數 (暖黃) */
+        .num { color: #af7ac5; }                     /* 數字 (粉紫) */
+        .op { color: #48c9b0; }                      /* 運算子 (薄荷綠) */
+        .cmt { color: #95a5a6; font-style: italic; } /* 注釋 (灰) */
+
+        .code-line.active {
+            background-color: rgba(243, 156, 18, 0.2);
+            border-left: 4px solid #f39c12;
+            padding-left: calc(1rem - 4px);
+        }
+
+        /* 變數追蹤表 */
+        .tracking-section {
+            margin-top: 1.25rem;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+            font-size: 0.95rem;
+        }
+
+        th, td {
+            padding: 0.65rem 0.5rem;
+            border: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: #f1f5f9;
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        tr.highlight-row {
+            background-color: #fef9c3;
+            font-weight: bold;
+        }
+
+        .badge-value {
+            display: inline-block;
+            padding: 0.15rem 0.55rem;
+            border-radius: 0.35rem;
+            font-family: monospace;
+            font-weight: bold;
+        }
+
+        .badge-i { background-color: var(--badge-i-bg); color: var(--badge-i-text); }
+        .badge-sum { background-color: var(--badge-sum-bg); color: var(--badge-sum-text); }
+
+        /* --- 原理解釋區塊 --- */
+        .explanation-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        @media (min-width: 640px) {
+            .explanation-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .concept-card {
+            background-color: #f8fafc;
+            border: 1px solid var(--border-color);
+            padding: 1rem;
+            border-radius: 0.75rem;
+            transition: transform 0.2s;
+        }
+
+        .concept-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .concept-card h4 {
+            color: var(--primary-color);
+            margin-bottom: 0.4rem;
+            font-size: 0.98rem;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .concept-card p {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+        }
+
+        .code-inline {
+            background-color: #e9ecef;
+            padding: 0.1rem 0.35rem;
+            border-radius: 0.3rem;
+            font-family: monospace;
+            color: #2c3e50;
+            font-size: 0.9em;
+        }
+
+        /* --- 課後小測驗樣式 --- */
+        .quiz-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .quiz-card {
+            background-color: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 1.1rem;
+        }
+
+        .quiz-question {
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--text-main);
+            font-size: 0.98rem;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .quiz-option-label {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.6rem 0.8rem;
+            background-color: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.92rem;
+        }
+
+        .quiz-option-label:hover {
+            border-color: var(--primary-color);
+            background-color: var(--primary-light);
+        }
+
+        .quiz-feedback {
+            margin-top: 0.75rem;
+            padding: 0.65rem 0.85rem;
+            border-radius: 0.5rem;
+            font-size: 0.88rem;
+            display: none;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        .quiz-feedback.correct {
+            display: block;
+            background-color: #dcfce7;
+            color: #15803d;
+            border: 1px solid #86efac;
+        }
+
+        .quiz-feedback.incorrect {
+            display: block;
+            background-color: #fde8e8;
+            color: #9b1c1c;
+            border: 1px solid #fbd5d5;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- 標題區 -->
+    <header>
+        <h1>C++ 基礎教學：1 加到 n 累加求和</h1>
+        <p>適合 C++ 初學者的視覺化變數追蹤與迴圈執行教學</p>
+    </header>
+
+    <!-- 核心觀念解析 -->
+    <div class="card">
+        <div class="card-title">
+            <span>📚</span> 核心觀念解析
+        </div>
+        <div class="explanation-grid">
+            <div class="concept-card">
+                <h4>1. 累加器 <span class="code-inline">sum = 0</span></h4>
+                <p>在計算總和前，必須先建立一個變數來儲存結果，並將其初始值設為 <span class="code-inline">0</span>。若未初始化，變數內可能殘留未知的記憶體亂碼。</p>
+            </div>
+            <div class="concept-card">
+                <h4>2. 遞增與條件 <span class="code-inline">i &lt;= n</span></h4>
+                <p><span class="code-inline">for</span> 迴圈從 <span class="code-inline">i = 1</span> 開始，每次執行完會自動 <span class="code-inline">i++</span> (加 1)。當 <span class="code-inline">i</span> 大於 <span class="code-inline">n</span> 時，條件不成立，迴圈即刻終止。</p>
+            </div>
+            <div class="concept-card">
+                <h4>3. 累加語法 <span class="code-inline">sum += i</span></h4>
+                <p>這是 <span class="code-inline">sum = sum + i</span> 的簡寫。意思是「把目前的 <span class="code-inline">i</span> 加進原本的 <span class="code-inline">sum</span> 裡，再存回 <span class="code-inline">sum</span>」。</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主內容區：控制面板與程式碼追蹤 -->
+    <div class="main-layout">
+        
+        <!-- 左側：控制面板 -->
+        <div class="card">
+            <div class="card-title">
+                <span>⚙️</span> 設定與控制
+            </div>
+
+            <div class="input-group">
+                <label for="inputN">請輸入上限 n (1 ~ 100)：</label>
+                <div class="input-control">
+                    <input type="number" id="inputN" value="5" min="1" max="100" placeholder="輸入 1-100 的整數">
+                </div>
+                <div id="errorMessage" class="error-message"></div>
+            </div>
+
+            <div class="speed-control">
+                <label for="selectSpeed">播放速度：</label>
+                <select id="selectSpeed">
+                    <option value="1200">慢 (1.2 秒/步)</option>
+                    <option value="600" selected>中 (0.6 秒/步)</option>
+                    <option value="250">快 (0.25 秒/步)</option>
+                </select>
+            </div>
+
+            <div class="button-grid">
+                <button id="btnPlay" class="btn btn-primary">
+                    <span>▶</span> 套用並播放
+                </button>
+                <button id="btnPause" class="btn btn-warning" disabled>
+                    <span>⏸</span> 暫停
+                </button>
+                <button id="btnStep" class="btn btn-secondary">
+                    <span>⏯</span> 單步執行
+                </button>
+                <button id="btnReset" class="btn btn-secondary" style="grid-column: span 2;">
+                    <span>🔄</span> 重設
+                </button>
+            </div>
+
+            <div id="statusBadge" class="status-badge">
+                狀態：尚未開始
+            </div>
+
+            <div class="visual-box">
+                <div class="vis-item">
+                    <span class="label">目前計數 i</span>
+                    <span id="visI" class="val badge-value badge-i">-</span>
+                </div>
+                <div style="font-weight: bold; color: var(--text-muted);">+</div>
+                <div class="vis-item">
+                    <span class="label">前次累加 sum</span>
+                    <span id="visSumPrev" class="val badge-value badge-sum">0</span>
+                </div>
+                <div style="font-weight: bold; color: var(--text-muted);">=</div>
+                <div class="vis-item">
+                    <span class="label">新累加 sum</span>
+                    <span id="visSumNext" class="val badge-value badge-sum" style="color: var(--primary-color);">0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右側：程式與狀態追蹤 -->
+        <div class="card">
+            <div class="card-title">
+                <span>💻</span> C++ 程式碼與變數追蹤
+            </div>
+
+            <!-- C++ 程式碼區塊 -->
+            <div class="code-container" id="codeBlock">
+                <div class="code-line" id="line1"><span class="line-num">1</span><span class="line-content"><span class="type">int</span> <span class="var">n</span> <span class="op">=</span> <span class="num" id="codeNVal">5</span>;</span></div>
+                <div class="code-line" id="line2"><span class="line-num">2</span><span class="line-content"><span class="type">int</span> <span class="var">sum</span> <span class="op">=</span> <span class="num">0</span>; <span class="cmt">// 累加器初始化歸零</span></span></div>
+                <div class="code-line" id="line3"><span class="line-num">3</span><span class="line-content"><span class="kw">for</span> (<span class="type">int</span> <span class="var">i</span> <span class="op">=</span> <span class="num">1</span>; <span class="var">i</span> <span class="op">&lt;=</span> <span class="var">n</span>; <span class="var">i</span><span class="op">++</span>) {</span></div>
+                <div class="code-line" id="line4"><span class="line-num">4</span><span class="line-content">    <span class="var">sum</span> <span class="op">+=</span> <span class="var">i</span>; <span class="cmt">// 等同於 sum = sum + i</span></span></div>
+                <div class="code-line" id="line5"><span class="line-num">5</span><span class="line-content">}</span></div>
+                <div class="code-line" id="line6"><span class="line-num">6</span><span class="line-content"><span class="cmt">// 迴圈結束，最終 sum 為總和</span></span></div>
+            </div>
+
+            <!-- 變數追蹤紀錄表 -->
+            <div class="tracking-section">
+                <div style="font-weight: 600; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted);">
+                    📊 歷史執行紀錄 (過往步驟)：
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>迴圈次數</th>
+                                <th>變數 i</th>
+                                <th>加之前的 sum</th>
+                                <th>執行動作</th>
+                                <th>加之後的 sum</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody">
+                            <tr>
+                                <td colspan="5" style="color: var(--text-muted); font-style: italic;">尚未開始執行程式</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 課後小測驗區塊 -->
+    <div class="card">
+        <div class="card-title">
+            <span>✏️</span> 課後觀念小測驗
+        </div>
+        <div class="quiz-container">
+            <!-- 第 1 題 -->
+            <div class="quiz-card">
+                <div class="quiz-question">Q1. 在進行累加前，為什麼變數 sum 的初始值必須設定為 0？</div>
+                <div class="quiz-options">
+                    <label class="quiz-option-label">
+                        <input type="radio" name="q1" value="A"> A. C++ 規定變數一定要等於 0 才能進行加減運算
+                    </label>
+                    <label class="quiz-option-label">
+                        <input type="radio" name="q1" value="B"> B. 避免累加時加到未初始化的未知記憶體殘留值
+                    </label>
+                    <label class="quiz-option-label">
+                        <input type="radio" name="q1" value="C"> C. 設定為 0 才能讓 for 迴圈順利啟動
+                    </label>
+                </div>
+                <div id="q1-feedback" class="quiz-feedback"></div>
+            </div>
+
+            <!-- 第 2 題 -->
+            <div class="quiz-card">
+                <div class="quiz-question">Q2. 當執行到程式碼 sum += i; 時，這行程式碼代表什麼含義？</div>
+                <div class="quiz-options">
+                    <label class="quiz-option-label">
+                        <input type="radio" name="q2" value="A"> A. 將變數 i 的值替換成 sum
+                    </label>
+                    <label class="quiz-option-label">
+                        <input type="radio" name="q2" value="B"> B. 將 sum 與 i 相加後，把結果存回 sum
+                    </label>
+                    <label class="quiz-option-label">
+                        <input type="radio" name="q2" value="C"> C. 判斷 sum 是否大於等於 i
+                    </label>
+                </div>
+                <div id="q2-feedback" class="quiz-feedback"></div>
+            </div>
+
+            <!-- 第 3 題 -->
+            <div class="quiz-card">
+                <div class="quiz-question">Q3. 如果設定 n = 3，迴圈條件為 for (int i = 1; i <= n; i++)，請問迴圈內部的程式碼會執行幾次？</div>
+                <div class="quiz-options">
+                    <label class="quiz-option-label">
+                        <input type="radio" name="q3" value="A"> A. 2 次
+                    </label>
+                    <label class="quiz-option-label">
+                        <input type="radio" name="q3" value="B"> B. 3 次
+                    </label>
+                    <label class="quiz-option-label">
+                        <input type="radio" name="q3" value="C"> C. 4 次
+                    </label>
+                </div>
+                <div id="q3-feedback" class="quiz-feedback"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    /* --- 狀態變數 --- */
+    let currentN = 5;
+    let currentI = 1;
+    let currentSum = 0;
+    let currentLine = 0; // 0: 初始未執行, 1: int n, 2: int sum, 3: for判斷, 4: sum+=i, 5: 迴圈結束
+    
+    let timer = null;
+    let isPlaying = false;
+    let isFinished = false;
+
+    /* --- DOM 元素引用 --- */
+    const inputN = document.getElementById('inputN');
+    const errorMessage = document.getElementById('errorMessage');
+    const selectSpeed = document.getElementById('selectSpeed');
+    const btnPlay = document.getElementById('btnPlay');
+    const btnPause = document.getElementById('btnPause');
+    const btnStep = document.getElementById('btnStep');
+    const btnReset = document.getElementById('btnReset');
+    const statusBadge = document.getElementById('statusBadge');
+    
+    const codeNVal = document.getElementById('codeNVal');
+    const historyTableBody = document.getElementById('historyTableBody');
+    
+    const visI = document.getElementById('visI');
+    const visSumPrev = document.getElementById('visSumPrev');
+    const visSumNext = document.getElementById('visSumNext');
+
+    /* --- 輸入值驗證函式 --- */
+    function validateInput() {
+        const rawVal = inputN.value.trim();
+        
+        if (rawVal === '') {
+            showError('請輸入數字！');
+            return null;
+        }
+
+        const num = Number(rawVal);
+
+        if (isNaN(num)) {
+            showError('請輸入有效的數字！');
+            return null;
+        }
+
+        if (!Number.isInteger(num)) {
+            showError('請輸入整數，不可有小數點！');
+            return null;
+        }
+
+        if (num < 1) {
+            showError('數字必須大於或等於 1！');
+            return null;
+        }
+
+        if (num > 100) {
+            showError('為保持最佳演示效果，數字不能超過 100！');
+            return null;
+        }
+
+        hideError();
+        return num;
+    }
+
+    function showError(msg) {
+        errorMessage.textContent = msg;
+        errorMessage.style.display = 'block';
+    }
+
+    function hideError() {
+        errorMessage.textContent = '';
+        errorMessage.style.display = 'none';
+    }
+
+    /* --- 程式列標記更新 --- */
+    function setHighlightLine(lineNum) {
+        for (let i = 1; i <= 6; i++) {
+            const line = document.getElementById(`line${i}`);
+            if (line) {
+                if (i === lineNum) {
+                    line.classList.add('active');
+                } else {
+                    line.classList.remove('active');
+                }
+            }
+        }
+    }
+
+    /* --- 介面控制狀態更新 --- */
+    function updateUIState() {
+        btnPlay.disabled = isPlaying || isFinished;
+        btnPause.disabled = !isPlaying;
+        btnStep.disabled = isPlaying || isFinished;
+        inputN.disabled = isPlaying;
+
+        if (isFinished) {
+            statusBadge.textContent = `✅ 執行完成！1 到 ${currentN} 的累加總和為：${currentSum}`;
+            statusBadge.style.backgroundColor = '#dcfce7';
+            statusBadge.style.color = '#15803d';
+            statusBadge.style.borderColor = '#86efac';
+        } else if (isPlaying) {
+            statusBadge.textContent = '▶ 動態播放中...';
+            statusBadge.style.backgroundColor = '#e8f0ec';
+            statusBadge.style.color = '#4a7c59';
+            statusBadge.style.borderColor = '#c2dbce';
+        } else if (currentLine > 0) {
+            statusBadge.textContent = '⏸ 暫停/單步執行中';
+            statusBadge.style.backgroundColor = '#fef3c7';
+            statusBadge.style.color = '#b45309';
+            statusBadge.style.borderColor = '#fde68a';
+        } else {
+            statusBadge.textContent = '狀態：尚未開始';
+            statusBadge.style.backgroundColor = '#f1f5f9';
+            statusBadge.style.color = '#475569';
+            statusBadge.style.borderColor = '#e2e8f0';
+        }
+    }
+
+    /* --- 重設狀態 --- */
+    function resetSimulation() {
+        stopTimer();
+        isPlaying = false;
+        isFinished = false;
+        
+        const validN = validateInput();
+        currentN = validN !== null ? validN : 5;
+        
+        currentI = 1;
+        currentSum = 0;
+        currentLine = 0;
+
+        codeNVal.textContent = currentN;
+        setHighlightLine(0);
+
+        // 重置視覺化區塊
+        visI.textContent = '-';
+        visSumPrev.textContent = '0';
+        visSumNext.textContent = '0';
+
+        // 清空歷史表格
+        historyTableBody.innerHTML = `
+            <tr>
+                <td colspan="5" style="color: var(--text-muted); font-style: italic;">尚未開始執行程式</td>
+            </tr>
+        `;
+
+        updateUIState();
+    }
+
+    /* --- 停止定時器 --- */
+    function stopTimer() {
+        if (timer !== null) {
+            clearInterval(timer);
+            timer = null;
+        }
+    }
+
+    /* --- 核心單步執行邏輯 --- */
+    function step() {
+        if (isFinished) return;
+
+        // 如果是剛啟動
+        if (currentLine === 0) {
+            const validN = validateInput();
+            if (validN === null) {
+                stopTimer();
+                isPlaying = false;
+                updateUIState();
+                return;
+            }
+            currentN = validN;
+            codeNVal.textContent = currentN;
+            historyTableBody.innerHTML = ''; // 清空預設提示文字
+            
+            currentLine = 1;
+            setHighlightLine(1);
+            return;
+        }
+
+        if (currentLine === 1) {
+            currentLine = 2;
+            setHighlightLine(2);
+            return;
+        }
+
+        if (currentLine === 2) {
+            currentLine = 3;
+            setHighlightLine(3);
+            visI.textContent = currentI;
+            return;
+        }
+
+        if (currentLine === 3) {
+            // 檢查迴圈條件 i <= n
+            if (currentI <= currentN) {
+                currentLine = 4;
+                setHighlightLine(4);
+            } else {
+                // 迴圈結束
+                currentLine = 6;
+                setHighlightLine(6);
+                isFinished = true;
+                stopTimer();
+                isPlaying = false;
+                updateUIState();
+            }
+            return;
+        }
+
+        if (currentLine === 4) {
+            // 執行 sum += i
+            const prevSum = currentSum;
+            currentSum += currentI;
+
+            // 更新視覺化提示
+            visI.textContent = currentI;
+            visSumPrev.textContent = prevSum;
+            visSumNext.textContent = currentSum;
+
+            // 新增歷史紀錄至表格頂端
+            const newRow = document.createElement('tr');
+            newRow.classList.add('highlight-row');
+            newRow.innerHTML = `
+                <td>第 ${currentI} 次</td>
+                <td><span class="badge-value badge-i">${currentI}</span></td>
+                <td>${prevSum}</td>
+                <td><span style="font-family: monospace; font-weight: bold; color: var(--primary-color);">sum += ${currentI}</span></td>
+                <td><span class="badge-value badge-sum">${currentSum}</span></td>
+            `;
+
+            // 移除舊行的螢光標記
+            const oldRows = historyTableBody.querySelectorAll('tr');
+            oldRows.forEach(r => r.classList.remove('highlight-row'));
+
+            // 插入最上方以利閱讀
+            historyTableBody.insertBefore(newRow, historyTableBody.firstChild);
+
+            // 準備推進到下一次迴圈判斷
+            currentI++;
+            currentLine = 3;
+            setHighlightLine(3);
+        }
+    }
+
+    /* --- 事件監聽器綁定 --- */
+
+    // 1. 套用並播放
+    btnPlay.addEventListener('click', () => {
+        const validN = validateInput();
+        if (validN === null) return;
+
+        if (isFinished) {
+            resetSimulation();
+        }
+
+        stopTimer();
+        isPlaying = true;
+        updateUIState();
+
+        const speed = parseInt(selectSpeed.value, 10);
+        
+        // 立即執行第一步
+        step();
+        
+        // 開啟動態播放
+        if (!isFinished) {
+            timer = setInterval(() => {
+                step();
+            }, speed);
+        }
+    });
+
+    // 2. 暫停
+    btnPause.addEventListener('click', () => {
+        stopTimer();
+        isPlaying = false;
+        updateUIState();
+    });
+
+    // 3. 單步執行
+    btnStep.addEventListener('click', () => {
+        const validN = validateInput();
+        if (validN === null) return;
+
+        if (isPlaying) {
+            stopTimer();
+            isPlaying = false;
+        }
+
+        step();
+        updateUIState();
+    });
+
+    // 4. 重設
+    btnReset.addEventListener('click', () => {
+        resetSimulation();
+    });
+
+    // 5. 輸入框監聽（輸入改變時自動驗證）
+    inputN.addEventListener('input', () => {
+        const validN = validateInput();
+        if (validN !== null && !isPlaying && currentLine === 0) {
+            currentN = validN;
+            codeNVal.textContent = currentN;
+        }
+    });
+
+    // 6. 速度切換（若播放中則即時生效）
+    selectSpeed.addEventListener('change', () => {
+        if (isPlaying) {
+            stopTimer();
+            const speed = parseInt(selectSpeed.value, 10);
+            timer = setInterval(() => {
+                step();
+            }, speed);
+        }
+    });
+
+    /* --- 小測驗邏輯綁定 --- */
+    const quizAnswers = {
+        q1: { correct: 'B', explanation: '正確！在 C++ 中，未初始化的變數可能存有未知的舊記憶體資料（亂碼），歸零才能確保計算精準。' },
+        q2: { correct: 'B', explanation: '正確！sum += i 是複合賦值運算子，完全等同於 sum = sum + i。' },
+        q3: { correct: 'B', explanation: '正確！i 會依序為 1, 2, 3，當 i 變成 4 時才會因為大於 n (3) 而停止，因此迴圈內容共執行 3 次。' }
+    };
+
+    document.querySelectorAll('.quiz-options').forEach(group => {
+        group.addEventListener('change', (e) => {
+            const questionName = e.target.name;
+            const selectedVal = e.target.value;
+            const feedbackEl = document.getElementById(`${questionName}-feedback`);
+            const answerData = quizAnswers[questionName];
+
+            if (selectedVal === answerData.correct) {
+                feedbackEl.className = 'quiz-feedback correct';
+                feedbackEl.textContent = '🎉 ' + answerData.explanation;
+            } else {
+                feedbackEl.className = 'quiz-feedback incorrect';
+                feedbackEl.textContent = '❌ 不太對喔，再想想看！';
+            }
+        });
+    });
+
+    /* --- 初始化頁面 --- */
+    resetSimulation();
+</script>
+
+</body>
+</html>

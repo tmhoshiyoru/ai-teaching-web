@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>鍵盤操作｜複製、貼上與復原 互動實驗室</title>
+  <style>
+    /* ==========================================================================
+       1. 設計系統與色彩變數（對齊元素週期表互動教材之實驗室／教科書紙張質感）
+       ========================================================================== */
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-title: #0f172a;
+      --text-main: #334155;
+      --text-muted: #64748b;
+      --text-light: #94a3b8;
+      --border-color: #e2e8f0;
+
+      /* 主視覺：沉穩科學藍 */
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-light: #eff6ff;
+      --primary-border: #bfdbfe;
+
+      /* 機能色系 1：複製 / 剪貼簿 (Ctrl+C) — 科學藍系 */
+      --copy-bg: #eff6ff;
+      --copy-border: #bfdbfe;
+      --copy-text: #1e40af;
+
+      /* 機能色系 2：貼上 / 插入覆蓋 (Ctrl+V) — 翡翠綠系 */
+      --paste-bg: #ecfdf5;
+      --paste-border: #a7f3d0;
+      --paste-text: #065f46;
+
+      /* 機能色系 3：復原 / 堆疊 (Ctrl+Z) — 琥珀橘系 */
+      --undo-bg: #fffbeb;
+      --undo-border: #fde68a;
+      --undo-text: #92400e;
+
+      /* 警告 / 錯誤提示 — 珊瑚紅系 */
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --danger-text: #991b1b;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.05);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    /* ==========================================================================
+       2. 基礎重置與全域樣式（min-height: 100vh，手機自然捲動不鎖死高度）
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 立體微凸淺灰鍵帽樣式 (<kbd>) */
+    kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 7px;
+      font-family: var(--font-mono);
+      font-size: 0.82em;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text-title);
+      background-color: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-bottom-width: 2px;
+      border-radius: 6px;
+      box-shadow: 0 2px 0 rgba(15, 23, 42, 0.08);
+      vertical-align: middle;
+      margin: 0 2px;
+      user-select: none;
+    }
+
+    /* 機能分類徽章（對齊元素週期表分類色塊質感） */
+    .func-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      border: 1px solid transparent;
+    }
+    .func-badge.copy {
+      background-color: var(--copy-bg);
+      border-color: var(--copy-border);
+      color: var(--copy-text);
+    }
+    .func-badge.paste {
+      background-color: var(--paste-bg);
+      border-color: var(--paste-border);
+      color: var(--paste-text);
+    }
+    .func-badge.undo {
+      background-color: var(--undo-bg);
+      border-color: var(--undo-border);
+      color: var(--undo-text);
+    }
+
+    /* ==========================================================================
+       3. 頁首與操作說明區
+       ========================================================================== */
+    .app-header {
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .badge-tag {
+      background-color: var(--copy-bg);
+      color: var(--copy-text);
+      border: 1px solid var(--copy-border);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 1.28rem;
+      font-weight: 800;
+      color: var(--text-title);
+      letter-spacing: -0.01em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-guide-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--primary-light);
+      color: var(--primary-hover);
+      border: 1px solid var(--primary-border);
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-guide-toggle:hover {
+      background-color: #dbeafe;
+    }
+
+    /* 操作說明摺疊面板 */
+    .guide-drawer {
+      max-width: 1280px;
+      margin: 14px auto 0;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      font-size: 0.92rem;
+      color: var(--text-main);
+    }
+
+    .guide-drawer.hidden {
+      display: none;
+    }
+
+    .guide-drawer-lead {
+      display: block;
+      color: var(--text-title);
+      margin-bottom: 10px;
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+    }
+
+    .guide-step {
+      background: var(--bg-card);
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .guide-step.step-copy { border-top: 3px solid var(--copy-text); }
+    .guide-step.step-paste { border-top: 3px solid var(--paste-text); }
+    .guide-step.step-undo { border-top: 3px solid var(--undo-text); }
+
+    .guide-step strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+    .guide-step.step-copy strong { color: var(--copy-text); }
+    .guide-step.step-paste strong { color: var(--paste-text); }
+    .guide-step.step-undo strong { color: var(--undo-text); }
+
+    /* ==========================================================================
+       4. 主容器與雙欄響應式佈局 (>860px 左右雙欄, <=860px 單欄上下)
+       ========================================================================== */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .workspace-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    @media (min-width: 861px) {
+      .workspace-grid {
+        flex-direction: row;
+        align-items: flex-start;
+      }
+      .col-left {
+        width: 38%;
+        flex-shrink: 0;
+      }
+      .col-right {
+        width: 62%;
+        flex-grow: 1;
+      }
+    }
+
+    /* 卡片通用樣式（純白、1px #e2e8f0 邊框、16px 大圓角、柔和微陰影） */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-color);
+      gap: 8px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.06rem;
+      font-weight: 800;
+      color: var(--text-title);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ==========================================================================
+       5. 左側欄：設定、虛擬快捷鍵、系統剪貼簿與復原堆疊狀態監控
+       ========================================================================== */
+    .control-group {
+      margin-bottom: 18px;
+    }
+
+    .control-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      letter-spacing: 0.03em;
+    }
+
+    /* 範例切換與重設按鈕列 */
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      min-height: 38px;
+    }
+
+    .btn:hover {
+      background-color: var(--bg-subtle);
+      border-color: #cbd5e1;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-preset.active {
+      background-color: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-hover);
+    }
+
+    .btn-reset {
+      background-color: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+      margin-left: auto;
+    }
+
+    .btn-reset:hover {
+      background-color: #fee2e2;
+      border-color: #fca5a5;
+    }
+
+    /* 虛擬快捷鍵按鈕群（採用機能粉彩分類色塊，對齊元素週期表元素格視覺） */
+    .shortcut-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .btn-key {
+      flex-direction: column;
+      padding: 12px 6px;
+      gap: 4px;
+      border-bottom-width: 3px;
+      border-radius: var(--radius-md);
+      transition: transform 0.1s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-key:active,
+    .btn-key.key-active {
+      border-bottom-width: 1px;
+      transform: translateY(2px);
+    }
+
+    .btn-key.key-copy {
+      background-color: var(--copy-bg);
+      border-color: var(--copy-border);
+      color: var(--copy-text);
+    }
+    .btn-key.key-copy:hover {
+      background-color: #dbeafe;
+      border-color: #93c5fd;
+    }
+
+    .btn-key.key-paste {
+      background-color: var(--paste-bg);
+      border-color: var(--paste-border);
+      color: var(--paste-text);
+    }
+    .btn-key.key-paste:hover {
+      background-color: #d1fae5;
+      border-color: #6ee7b7;
+    }
+
+    .btn-key.key-undo {
+      background-color: var(--undo-bg);
+      border-color: var(--undo-border);
+      color: var(--undo-text);
+    }
+    .btn-key.key-undo:hover {
+      background-color: #fef3c7;
+      border-color: #fcd34d;
+    }
+
+    .btn-key .key-name {
+      font-size: 0.96rem;
+      font-weight: 800;
+    }
+
+    .btn-key .key-combo {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      opacity: 0.88;
+    }
+
+    /* 系統剪貼簿顯示區（科學藍機能色塊） */
+    .clipboard-box {
+      background-color: var(--bg-subtle);
+      border: 1.5px dashed #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      min-height: 66px;
+      transition: all 0.2s ease;
+    }
+
+    .clipboard-box.has-data {
+      background-color: var(--copy-bg);
+      border: 1.5px solid var(--copy-border);
+    }
+
+    .clipboard-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .clipboard-content {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--copy-text);
+      white-space: pre-wrap;
+      word-break: break-all;
+      margin: 0;
+    }
+
+    .clipboard-empty {
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-weight: 400;
+      font-style: italic;
+      font-size: 0.88rem;
+    }
+
+    /* 復原堆疊（Undo Stack）視覺化（琥珀橘機能色塊） */
+    .stack-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .stack-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+    }
+
+    .stack-item.top-item {
+      background-color: var(--undo-bg);
+      border-color: var(--undo-border);
+    }
+
+    .stack-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background-color: #e2e8f0;
+      color: var(--text-main);
+      flex-shrink: 0;
+    }
+
+    .stack-item.top-item .stack-badge {
+      background-color: #f59e0b;
+      color: #ffffff;
+    }
+
+    .stack-preview {
+      font-family: var(--font-mono);
+      color: var(--text-title);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex-grow: 1;
+    }
+
+    .stack-empty-msg {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 14px;
+      background-color: var(--bg-subtle);
+      border: 1px dashed #cbd5e1;
+      border-radius: var(--radius-md);
+    }
+
+    /* ==========================================================================
+       6. 右側欄：模擬編輯區、輸入檢查防呆列、操作前後變化對照
+       ========================================================================== */
+    .selection-status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+    }
+
+    .selection-count {
+      font-weight: 800;
+      color: var(--primary-hover);
+    }
+
+    .selection-preview-text {
+      font-family: var(--font-mono);
+      background-color: #ffffff;
+      border: 1px solid var(--border-color);
+      padding: 2px 8px;
+      border-radius: 6px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-title);
+    }
+
+    .editor-textarea {
+      width: 100%;
+      min-height: 165px;
+      padding: 14px 16px;
+      font-family: var(--font-sans);
+      font-size: 1.02rem;
+      line-height: 1.7;
+      color: var(--text-title);
+      background-color: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      resize: vertical;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .editor-textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    /* 輸入檢查與防呆狀態列（置於右側編輯區下方，即時回饋操作結果） */
+    .feedback-banner {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .feedback-banner.info {
+      background-color: var(--bg-subtle);
+      border-color: var(--border-color);
+      color: var(--text-main);
+    }
+
+    .feedback-banner.copy-state {
+      background-color: var(--copy-bg);
+      border-color: var(--copy-border);
+      color: var(--copy-text);
+    }
+
+    .feedback-banner.paste-state {
+      background-color: var(--paste-bg);
+      border-color: var(--paste-border);
+      color: var(--paste-text);
+    }
+
+    .feedback-banner.undo-state {
+      background-color: var(--undo-bg);
+      border-color: var(--undo-border);
+      color: var(--undo-text);
+    }
+
+    .feedback-banner.danger {
+      background-color: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .feedback-icon {
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .editor-hint {
+      margin-top: 8px;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    /* 操作前後對照面板 (Before vs. After) */
+    .diff-header-meta {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--copy-text);
+      background-color: var(--copy-bg);
+      border: 1px solid var(--copy-border);
+      padding: 3px 11px;
+      border-radius: 999px;
+    }
+
+    .diff-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .diff-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .diff-pane {
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-page);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .diff-pane-title {
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background-color: var(--bg-subtle);
+      color: var(--text-title);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .diff-pane.after-pane .diff-pane-title {
+      background-color: var(--paste-bg);
+      color: var(--paste-text);
+      border-bottom-color: var(--paste-border);
+    }
+
+    .diff-body {
+      padding: 12px;
+      font-size: 0.92rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 100px;
+      margin: 0;
+      color: var(--text-main);
+    }
+
+    /* 高亮標記樣式（對應機能色系） */
+    .hl-selected {
+      background-color: var(--copy-bg);
+      color: var(--copy-text);
+      padding: 1px 4px;
+      border-radius: 4px;
+      border: 1px solid var(--copy-border);
+      font-weight: 700;
+    }
+
+    .hl-inserted {
+      background-color: var(--paste-bg);
+      color: var(--paste-text);
+      padding: 1px 4px;
+      border-radius: 4px;
+      border: 1px solid var(--paste-border);
+      font-weight: 700;
+    }
+
+    .hl-restored {
+      background-color: var(--undo-bg);
+      color: var(--undo-text);
+      padding: 1px 4px;
+      border-radius: 4px;
+      border: 1px solid var(--undo-border);
+      font-weight: 700;
+    }
+
+    .hl-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.1em;
+      background-color: var(--primary);
+      vertical-align: text-bottom;
+      margin: 0 1px;
+    }
+
+    /* ==========================================================================
+       7. 下方全寬區塊一：原理解釋（元素週期表分類卡片質感）
+       ========================================================================== */
+    .concept-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .concept-card {
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .concept-card.card-copy { border-top: 4px solid #3b82f6; }
+    .concept-card.card-paste { border-top: 4px solid #10b981; }
+    .concept-card.card-undo { border-top: 4px solid #f59e0b; }
+
+    .concept-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .concept-name {
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: var(--text-title);
+    }
+
+    .concept-diagram {
+      background-color: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-title);
+      text-align: center;
+    }
+
+    .concept-desc {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-main);
+    }
+
+    .concept-keypoint {
+      margin-top: auto;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      border: 1px solid transparent;
+    }
+
+    .card-copy .concept-keypoint {
+      background-color: var(--copy-bg);
+      border-color: var(--copy-border);
+      color: var(--copy-text);
+    }
+
+    .card-paste .concept-keypoint {
+      background-color: var(--paste-bg);
+      border-color: var(--paste-border);
+      color: var(--paste-text);
+    }
+
+    .card-undo .concept-keypoint {
+      background-color: var(--undo-bg);
+      border-color: var(--undo-border);
+      color: var(--undo-text);
+    }
+
+    /* ==========================================================================
+       8. 下方全寬區塊二：隨堂單選練習題
+       ========================================================================== */
+    .quiz-question {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text-title);
+      background-color: var(--bg-subtle);
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--primary);
+      margin-bottom: 16px;
+    }
+
+    .quiz-question code {
+      font-family: var(--font-mono);
+      background-color: #ffffff;
+      border: 1px solid var(--border-color);
+      padding: 1px 6px;
+      border-radius: 5px;
+      color: var(--primary-hover);
+      font-weight: 700;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .quiz-option-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 15px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      background-color: #ffffff;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .quiz-option-label:hover {
+      background-color: var(--bg-page);
+      border-color: #94a3b8;
+    }
+
+    .quiz-option-label input[type="radio"] {
+      margin-top: 4px;
+      accent-color: var(--primary);
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    .quiz-option-label code {
+      font-family: var(--font-mono);
+      background-color: var(--bg-subtle);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: var(--text-title);
+      font-weight: 700;
+    }
+
+    .quiz-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      padding: 10px 20px;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .quiz-feedback {
+      margin-top: 14px;
+      padding: 15px 18px;
+      border-radius: var(--radius-md);
+      font-size: 0.94rem;
+      display: none;
+    }
+
+    .quiz-feedback.show {
+      display: block;
+    }
+
+    .quiz-feedback.correct {
+      background-color: var(--paste-bg);
+      border: 1px solid var(--paste-border);
+      color: var(--paste-text);
+    }
+
+    .quiz-feedback.incorrect {
+      background-color: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部標題列與操作說明切換 -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="title-group">
+        <span class="badge-tag">高中資訊科技｜互動實作</span>
+        <h1 class="app-title">鍵盤操作：複製、貼上與復原</h1>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btnToggleGuide" class="btn-guide-toggle" aria-expanded="true">
+          <span>📖 操作說明（可摺疊）</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 操作說明面板 -->
+    <div id="guideDrawer" class="guide-drawer">
+      <strong class="guide-drawer-lead">🎯 學習目標：透過實際操作，觀察「編輯區文件」、「系統剪貼簿」與「復原堆疊」三者如何各自獨立運作！</strong>
+      <div class="guide-grid">
+        <div class="guide-step step-copy">
+          <strong>1. 選取與複製 (<kbd>Ctrl</kbd>+<kbd>C</kbd>)</strong>
+          在右側編輯區反白選取文字，按下 <kbd>Ctrl</kbd>+<kbd>C</kbd>（Mac 為 <kbd>Cmd</kbd>+<kbd>C</kbd>）或點擊左側「複製」鍵，觀察左側科學藍「系統剪貼簿」變化。
+        </div>
+        <div class="guide-step step-paste">
+          <strong>2. 移動游標與貼上 (<kbd>Ctrl</kbd>+<kbd>V</kbd>)</strong>
+          點擊編輯區任意位置（或反白覆蓋一段文字），按下 <kbd>Ctrl</kbd>+<kbd>V</kbd>，觀察對照面板中翡翠綠高亮的新增片段。
+        </div>
+        <div class="guide-step step-undo">
+          <strong>3. 逐步復原 (<kbd>Ctrl</kbd>+<kbd>Z</kbd>)</strong>
+          按下 <kbd>Ctrl</kbd>+<kbd>Z</kbd> 退回上一步，觀察琥珀橘「復原堆疊」頂端紀錄如何被彈出，並驗證「剪貼簿」是否會跟著退回！
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容區 -->
+  <main class="container">
+
+    <!-- 上半部：左右雙欄工作區 -->
+    <div class="workspace-grid">
+
+      <!-- 左側欄（38%）：操作設定與即時狀態監控 -->
+      <aside class="col-left section-stack">
+
+        <!-- 卡片 1：範例切換、鍵盤捷徑模擬按鈕與一鍵重設 -->
+        <section class="card" aria-label="操作控制台">
+          <div class="card-header">
+            <h2 class="card-title">🎛️ 操作控制台</h2>
+            <button type="button" id="btnResetAll" class="btn btn-reset" title="清空剪貼簿、復原堆疊與練習題作答，恢復初始狀態">
+              ↺ 一鍵重設
+            </button>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">1. 選擇練習範例文本</span>
+            <div class="preset-bar">
+              <button type="button" class="btn btn-preset active" data-preset="fair">範例一：園遊會海報</button>
+              <button type="button" class="btn btn-preset" data-preset="notes">範例二：資科課筆記</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">2. 鍵盤捷徑模擬（點擊或直接按實體鍵盤）</span>
+            <div class="shortcut-buttons">
+              <button type="button" id="btnVirtualCopy" class="btn btn-key key-copy">
+                <span class="key-name">複製</span>
+                <span class="key-combo">Ctrl + C</span>
+              </button>
+              <button type="button" id="btnVirtualPaste" class="btn btn-key key-paste">
+                <span class="key-name">貼上</span>
+                <span class="key-combo">Ctrl + V</span>
+              </button>
+              <button type="button" id="btnVirtualUndo" class="btn btn-key key-undo">
+                <span class="key-name">復原</span>
+                <span class="key-combo">Ctrl + Z</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 卡片 2：內部記憶體狀態視覺化（剪貼簿 + 復原堆疊） -->
+        <section class="card" aria-label="系統內部狀態監控">
+          <div class="card-header">
+            <h2 class="card-title">🧠 系統內部狀態監控</h2>
+          </div>
+
+          <!-- 系統剪貼簿 -->
+          <div class="control-group">
+            <div class="clipboard-meta">
+              <span class="func-badge copy">系統剪貼簿 Clipboard</span>
+              <span id="clipboardLength" style="font-weight:700;">0 字元</span>
+            </div>
+            <div id="clipboardBox" class="clipboard-box">
+              <p id="clipboardDisplay" class="clipboard-content clipboard-empty">（目前剪貼簿為空，請先選取文字並按 Ctrl+C）</p>
+            </div>
+          </div>
+
+          <!-- 復原堆疊 -->
+          <div class="control-group">
+            <div class="clipboard-meta">
+              <span class="func-badge undo">復原堆疊 Undo Stack (LIFO)</span>
+              <span id="stackCount" style="font-weight:700;">可復原：0 步</span>
+            </div>
+            <div id="stackContainer">
+              <div class="stack-empty-msg">尚無編輯變更紀錄（目前位於最初始狀態）</div>
+            </div>
+          </div>
+        </section>
+
+      </aside>
+
+      <!-- 右側欄（62%）：即時結果區（模擬編輯區、輸入檢查防呆列、前後對照） -->
+      <section class="col-right section-stack">
+
+        <!-- 卡片 3：模擬文字編輯區與輸入檢查狀態列 -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">📝 模擬文字編輯區</h2>
+            <span style="font-size:0.82rem; color:var(--text-muted);">相容 Windows <kbd>Ctrl</kbd> 與 Mac <kbd>Cmd</kbd></span>
+          </div>
+
+          <!-- 即時選取狀態列 -->
+          <div class="selection-status-bar">
+            <span id="selectionCount" class="selection-count">目前選取：0 字元</span>
+            <span id="selectionPreview" class="selection-preview-text">選取預覽：（未選取任何文字）</span>
+          </div>
+
+          <textarea id="editorTextarea" class="editor-textarea" spellcheck="false" aria-label="模擬文字編輯區"></textarea>
+
+          <!-- 輸入檢查與防呆狀態列 -->
+          <div id="feedbackBanner" class="feedback-banner info" role="status" aria-live="polite">
+            <span class="feedback-icon">ℹ️</span>
+            <span id="feedbackText">請在上方編輯區反白選取文字，接著使用鍵盤或左側按鈕練習複製、貼上與復原。</span>
+          </div>
+
+          <div class="editor-hint">
+            💡 <strong>選取技巧：</strong>可用滑鼠拖曳反白，或按住 <kbd>Shift</kbd> + <kbd>←</kbd>/<kbd>→</kbd> 方向鍵精準微調選取範圍。
+          </div>
+        </div>
+
+        <!-- 卡片 4：操作前後變化對照面板 -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">🔍 操作前後差異高亮對照</h2>
+            <span id="lastActionBadge" class="diff-header-meta">尚未執行快捷鍵操作</span>
+          </div>
+
+          <div class="diff-grid">
+            <div class="diff-pane">
+              <div class="diff-pane-title">
+                <span>操作前狀態 (Before)</span>
+                <span style="font-weight:600; font-size:0.76rem; color:var(--copy-text);">藍色＝當時選取區</span>
+              </div>
+              <div id="diffBeforeBody" class="diff-body">（執行複製、貼上或復原後，此處將顯示操作前的文本與游標／選取位置）</div>
+            </div>
+
+            <div class="diff-pane after-pane">
+              <div class="diff-pane-title">
+                <span>操作後狀態 (After)</span>
+                <span style="font-weight:600; font-size:0.76rem; color:var(--paste-text);">綠色＝新增 / 琥珀＝還原</span>
+              </div>
+              <div id="diffAfterBody" class="diff-body">（此處將同步對照操作後的文本結果，方便觀察前後變化）</div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </div>
+
+    <!-- 下方區塊一：核心概念與資料結構原理解釋 -->
+    <section class="card" aria-label="核心原理解釋">
+      <div class="card-header">
+        <h2 class="card-title">💡 核心概念與資料結構原理解釋</h2>
+      </div>
+
+      <div class="concept-grid">
+        <!-- 概念 1：複製 -->
+        <article class="concept-card card-copy">
+          <div class="concept-card-head">
+            <span class="concept-name">1. 複製 (Copy)</span>
+            <span class="func-badge copy"><kbd>Ctrl</kbd>+<kbd>C</kbd></span>
+          </div>
+          <div class="concept-diagram">
+            [編輯區選取文字] ──(讀取)──▶ [系統剪貼簿]
+          </div>
+          <p class="concept-desc">
+            屬於<strong>「非破壞性讀取（Non-destructive Read）」</strong>。系統將目前反白選取的資料複製一份，寫入記憶體中的「剪貼簿」暫存區，原本編輯區內的文字完全不會改變。
+          </p>
+          <div class="concept-keypoint">
+            <strong>關鍵特性：</strong>標準剪貼簿只保留最新一筆資料，每次執行新的複製，都會直接<strong>覆蓋</strong>原本剪貼簿裡的舊內容。
+          </div>
+        </article>
+
+        <!-- 概念 2：貼上 -->
+        <article class="concept-card card-paste">
+          <div class="concept-card-head">
+            <span class="concept-name">2. 貼上 (Paste)</span>
+            <span class="func-badge paste"><kbd>Ctrl</kbd>+<kbd>V</kbd></span>
+          </div>
+          <div class="concept-diagram">
+            [系統剪貼簿] ──(寫入游標處)──▶ [編輯區文件]
+          </div>
+          <p class="concept-desc">
+            從剪貼簿讀取資料並插入目前游標所在位置；若貼上時編輯區正反白選取著某段文字，則會直接用剪貼簿內容<strong>覆蓋替換</strong>該段選取文字。
+          </p>
+          <div class="concept-keypoint">
+            <strong>關鍵特性：</strong>貼上後，剪貼簿內的資料<strong>並不會消失</strong>！因此你可以連續按多次 <kbd>Ctrl</kbd>+<kbd>V</kbd> 重複貼上相同內容。
+          </div>
+        </article>
+
+        <!-- 概念 3：復原 -->
+        <article class="concept-card card-undo">
+          <div class="concept-card-head">
+            <span class="concept-name">3. 復原 (Undo)</span>
+            <span class="func-badge undo"><kbd>Ctrl</kbd>+<kbd>Z</kbd></span>
+          </div>
+          <div class="concept-diagram">
+            [復原堆疊頂端 Pop] ──(還原)──▶ [上一個文件狀態]
+          </div>
+          <p class="concept-desc">
+            運用資料結構中的<strong>「堆疊（Stack，後進先出 LIFO）」</strong>原理。每次文件內容發生變動，系統就會將舊狀態推入（Push）堆疊；按下復原時，則從頂端彈出（Pop）最近一次紀錄。
+          </p>
+          <div class="concept-keypoint">
+            <strong>常見迷思：</strong><kbd>Ctrl</kbd>+<kbd>Z</kbd> 還原的是「文件的編輯歷史」，<strong>不會</strong>把系統剪貼簿還原成上一個複製的內容！
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 下方區塊二：隨堂觀念練習題 -->
+    <section class="card" aria-label="隨堂觀念練習">
+      <div class="card-header">
+        <h2 class="card-title">✍️ 隨堂觀念檢測（單選題）</h2>
+        <span style="font-size:0.84rem; color:var(--text-muted);">作答後可直接在上方模擬器實測驗證</span>
+      </div>
+
+      <div class="quiz-question">
+        小華在文字編輯器中輸入了「<code>高一資訊科技</code>」，接著依序進行以下 4 個操作：<br>
+        ① 選取「<code>高一</code>」並按下 <kbd>Ctrl</kbd>+<kbd>C</kbd><br>
+        ② 選取「<code>科技</code>」並按下 <kbd>Ctrl</kbd>+<kbd>C</kbd><br>
+        ③ 將游標移到整行文字最後面，按下 <kbd>Ctrl</kbd>+<kbd>V</kbd><br>
+        ④ 最後按下一次 <kbd>Ctrl</kbd>+<kbd>Z</kbd><br><br>
+        請問完成上述所有操作後，<strong>編輯區的文件內容</strong>與<strong>系統剪貼簿內的資料</strong>分別為何？
+      </div>
+
+      <form id="quizForm">
+        <div class="quiz-options">
+          <label class="quiz-option-label">
+            <input type="radio" name="quizOption" value="A">
+            <span><strong>(A)</strong> 文件內容為「<code>高一資訊科技</code>」，剪貼簿內容為「<code>高一</code>」</span>
+          </label>
+          <label class="quiz-option-label">
+            <input type="radio" name="quizOption" value="B">
+            <span><strong>(B)</strong> 文件內容為「<code>高一資訊科技</code>」，剪貼簿內容為「<code>科技</code>」</span>
+          </label>
+          <label class="quiz-option-label">
+            <input type="radio" name="quizOption" value="C">
+            <span><strong>(C)</strong> 文件內容為「<code>高一資訊科技科技</code>」，剪貼簿內容為「<code>科技</code>」</span>
+          </label>
+          <label class="quiz-option-label">
+            <input type="radio" name="quizOption" value="D">
+            <span><strong>(D)</strong> 文件內容為「<code>高一資訊</code>」，剪貼簿內容為「<code>高一</code>」</span>
+          </label>
+        </div>
+
+        <div class="quiz-actions">
+          <button type="submit" class="btn btn-primary">檢查答案</button>
+          <button type="button" id="btnLoadQuizScenario" class="btn">🧪 將此題情境載入上方編輯器親自實驗</button>
+        </div>
+      </form>
+
+      <div id="quizFeedback" class="quiz-feedback" role="alert"></div>
+    </section>
+
+  </main>
+
+  <script>
+    /* ==========================================================================
+       互動教材核心邏輯 (純原生 JavaScript，零外部依賴)
+       ========================================================================== */
+    (function () {
+      'use strict';
+
+      // 1. 預設練習範例文本
+      const PRESETS = {
+        fair: {
+          name: '範例一：園遊會海報',
+          text: '【高一愛班 園遊會攤位招募】\n時間：本週五 13:00 - 16:00\n地點：活動中心前廣場\n主打商品：手作珍珠鮮奶茶、脆皮雞蛋糕\n歡迎全校師生蒞臨支持！'
+        },
+        notes: {
+          name: '範例二：資科課筆記',
+          text: '資料結構重點整理：\n1. 堆疊 (Stack)：後進先出 (LIFO)，常用於復原 (Undo) 功能。\n2. 佇列 (Queue)：先進先出 (FIFO)，常用於印表機排程。'
+        },
+        quiz: {
+          name: '隨堂題情境',
+          text: '高一資訊科技'
+        }
+      };
+
+      // 2. 應用程式狀態 (State)
+      const state = {
+        currentPreset: 'fair',
+        clipboard: '',           // 系統剪貼簿內容
+        undoStack: [],           // 復原堆疊，每筆為 { text: string, actionLabel: string }
+        lastCommittedText: ''    // 用於偵測手動輸入變更，以便推入 Undo Stack
+      };
+
+      // 3. DOM 元素快取
+      const el = {
+        btnToggleGuide: document.getElementById('btnToggleGuide'),
+        guideDrawer: document.getElementById('guideDrawer'),
+        btnResetAll: document.getElementById('btnResetAll'),
+        presetButtons: document.querySelectorAll('.btn-preset'),
+        btnVirtualCopy: document.getElementById('btnVirtualCopy'),
+        btnVirtualPaste: document.getElementById('btnVirtualPaste'),
+        btnVirtualUndo: document.getElementById('btnVirtualUndo'),
+        feedbackBanner: document.getElementById('feedbackBanner'),
+        feedbackText: document.getElementById('feedbackText'),
+        clipboardBox: document.getElementById('clipboardBox'),
+        clipboardLength: document.getElementById('clipboardLength'),
+        clipboardDisplay: document.getElementById('clipboardDisplay'),
+        stackCount: document.getElementById('stackCount'),
+        stackContainer: document.getElementById('stackContainer'),
+        selectionCount: document.getElementById('selectionCount'),
+        selectionPreview: document.getElementById('selectionPreview'),
+        editor: document.getElementById('editorTextarea'),
+        lastActionBadge: document.getElementById('lastActionBadge'),
+        diffBeforeBody: document.getElementById('diffBeforeBody'),
+        diffAfterBody: document.getElementById('diffAfterBody'),
+        quizForm: document.getElementById('quizForm'),
+        quizFeedback: document.getElementById('quizFeedback'),
+        btnLoadQuizScenario: document.getElementById('btnLoadQuizScenario')
+      };
+
+      // 4. 工具函式：HTML 跳脫字元
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // 按鈕按下視覺回饋動畫（當使用者敲擊實體鍵盤時同步觸發左側對應按鈕）
+      function pulseVirtualButton(buttonEl) {
+        if (!buttonEl) return;
+        buttonEl.classList.add('key-active');
+        setTimeout(() => {
+          buttonEl.classList.remove('key-active');
+        }, 160);
+      }
+
+      // 5. 更新回饋橫幅（info / copy-state / paste-state / undo-state / danger）
+      function showFeedback(type, message) {
+        el.feedbackBanner.className = 'feedback-banner ' + type;
+        const iconMap = {
+          'info': 'ℹ️',
+          'copy-state': '📋',
+          'paste-state': '✅',
+          'undo-state': '↩️',
+          'danger': '⚠️'
+        };
+        el.feedbackBanner.querySelector('.feedback-icon').textContent = iconMap[type] || 'ℹ️';
+        el.feedbackText.textContent = message;
+      }
+
+      // 6. 更新選取區狀態顯示
+      function updateSelectionStatus() {
+        const start = el.editor.selectionStart;
+        const end = el.editor.selectionEnd;
+        const selectedText = el.editor.value.substring(start, end);
+        const len = selectedText.length;
+
+        el.selectionCount.textContent = `目前選取：${len} 字元`;
+        if (len === 0) {
+          el.selectionPreview.textContent = '選取預覽：（未選取任何文字）';
+        } else {
+          const compact = selectedText.replace(/\n/g, '↵');
+          el.selectionPreview.textContent = `選取預覽：「${compact}」`;
+        }
+      }
+
+      // 7. 渲染左側剪貼簿與復原堆疊狀態
+      function renderSystemState() {
+        // 渲染剪貼簿
+        if (state.clipboard.length > 0) {
+          el.clipboardBox.classList.add('has-data');
+          el.clipboardLength.textContent = `${state.clipboard.length} 字元`;
+          el.clipboardDisplay.className = 'clipboard-content';
+          el.clipboardDisplay.textContent = state.clipboard;
+        } else {
+          el.clipboardBox.classList.remove('has-data');
+          el.clipboardLength.textContent = '0 字元';
+          el.clipboardDisplay.className = 'clipboard-content clipboard-empty';
+          el.clipboardDisplay.textContent = '（目前剪貼簿為空，請先選取文字並按 Ctrl+C）';
+        }
+
+        // 渲染復原堆疊 (LIFO：最新狀態顯示在最上方)
+        const count = state.undoStack.length;
+        el.stackCount.textContent = `可復原：${count} 步`;
+
+        if (count === 0) {
+          el.stackContainer.innerHTML = '<div class="stack-empty-msg">尚無編輯變更紀錄（目前位於最初始狀態）</div>';
+        } else {
+          const list = document.createElement('ul');
+          list.className = 'stack-list';
+
+          for (let i = count - 1; i >= 0; i--) {
+            const item = state.undoStack[i];
+            const isTop = (i === count - 1);
+            const li = document.createElement('li');
+            li.className = 'stack-item' + (isTop ? ' top-item' : '');
+
+            const badge = document.createElement('span');
+            badge.className = 'stack-badge';
+            badge.textContent = isTop ? 'TOP 頂端' : `#${i + 1}`;
+
+            const preview = document.createElement('span');
+            preview.className = 'stack-preview';
+            const cleanText = item.text.replace(/\n/g, '↵');
+            preview.textContent = `[${item.actionLabel}前] ${cleanText || '(空白文件)'}`;
+
+            li.appendChild(badge);
+            li.appendChild(preview);
+            list.appendChild(li);
+          }
+
+          el.stackContainer.innerHTML = '';
+          el.stackContainer.appendChild(list);
+        }
+      }
+
+      // 8. 渲染操作前後對照面板 (Before vs. After)
+      function renderDiffComparison(actionTitle, beforeHtml, afterHtml, badgeStyle) {
+        el.lastActionBadge.textContent = `最近操作：${actionTitle}`;
+        if (badgeStyle === 'paste') {
+          el.lastActionBadge.style.backgroundColor = 'var(--paste-bg)';
+          el.lastActionBadge.style.borderColor = 'var(--paste-border)';
+          el.lastActionBadge.style.color = 'var(--paste-text)';
+        } else if (badgeStyle === 'undo') {
+          el.lastActionBadge.style.backgroundColor = 'var(--undo-bg)';
+          el.lastActionBadge.style.borderColor = 'var(--undo-border)';
+          el.lastActionBadge.style.color = 'var(--undo-text)';
+        } else {
+          el.lastActionBadge.style.backgroundColor = 'var(--copy-bg)';
+          el.lastActionBadge.style.borderColor = 'var(--copy-border)';
+          el.lastActionBadge.style.color = 'var(--copy-text)';
+        }
+        el.diffBeforeBody.innerHTML = beforeHtml;
+        el.diffAfterBody.innerHTML = afterHtml;
+      }
+
+      // 輔助函式：在指定範圍插入高亮標籤
+      function buildHighlightedHtml(text, start, end, highlightClass, showCursorAtStart) {
+        const before = escapeHtml(text.slice(0, start));
+        const target = escapeHtml(text.slice(start, end));
+        const after = escapeHtml(text.slice(end));
+
+        if (start === end) {
+          return showCursorAtStart
+            ? `${before}<span class="hl-cursor" title="游標位置"></span>${after}`
+            : escapeHtml(text);
+        }
+        return `${before}<span class="${highlightClass}">${target}</span>${after}`;
+      }
+
+      // 9. 核心動作 A：執行複製 (Ctrl+C)
+      function performCopy() {
+        pulseVirtualButton(el.btnVirtualCopy);
+        const text = el.editor.value;
+        const start = el.editor.selectionStart;
+        const end = el.editor.selectionEnd;
+
+        // 輸入檢查：未選取任何文字
+        if (start === end) {
+          showFeedback('danger', '輸入檢查提示：目前未選取任何文字！複製操作不會覆蓋系統剪貼簿。');
+          el.editor.focus();
+          return;
+        }
+
+        const selectedText = text.substring(start, end);
+        const hadOldClipboard = state.clipboard.length > 0;
+        state.clipboard = selectedText;
+
+        try {
+          if (document.queryCommandSupported && document.queryCommandSupported('copy')) {
+            document.execCommand('copy');
+          }
+        } catch (err) {
+          // 忽略沙盒環境權限限制
+        }
+
+        const highlightedDoc = buildHighlightedHtml(text, start, end, 'hl-selected', false);
+        renderDiffComparison('複製 (Ctrl+C)', highlightedDoc, highlightedDoc, 'copy');
+
+        renderSystemState();
+        const extraNote = hadOldClipboard ? '（已覆蓋原本剪貼簿的舊資料）' : '';
+        showFeedback('copy-state', `已複製 ${selectedText.length} 個字元到系統剪貼簿！${extraNote}`);
+        el.editor.focus();
+      }
+
+      // 10. 核心動作 B：執行貼上 (Ctrl+V)
+      function performPaste() {
+        pulseVirtualButton(el.btnVirtualPaste);
+
+        // 輸入檢查：剪貼簿為空
+        if (state.clipboard.length === 0) {
+          showFeedback('danger', '輸入檢查提示：系統剪貼簿目前是空的，無法貼上內容！請先反白選取文字並按 Ctrl+C。');
+          el.editor.focus();
+          return;
+        }
+
+        const oldText = el.editor.value;
+        const start = el.editor.selectionStart;
+        const end = el.editor.selectionEnd;
+        const clipText = state.clipboard;
+
+        // 將操作前狀態推入復原堆疊 (Push)
+        state.undoStack.push({
+          text: oldText,
+          actionLabel: '貼上'
+        });
+
+        const newText = oldText.slice(0, start) + clipText + oldText.slice(end);
+        const newCursorPos = start + clipText.length;
+
+        el.editor.value = newText;
+        el.editor.focus();
+        el.editor.setSelectionRange(newCursorPos, newCursorPos);
+        state.lastCommittedText = newText;
+
+        const beforeHtml = buildHighlightedHtml(oldText, start, end, 'hl-selected', true);
+        const afterHtml = buildHighlightedHtml(newText, start, newCursorPos, 'hl-inserted', false);
+        renderDiffComparison('貼上 (Ctrl+V)', beforeHtml, afterHtml, 'paste');
+
+        updateSelectionStatus();
+        renderSystemState();
+        const replaceNote = (start !== end) ? '（已覆蓋原本反白選取的文字）' : '';
+        showFeedback('paste-state', `已貼上「${clipText.replace(/\n/g, '↵')}」${replaceNote}！剪貼簿內容仍保留，可連續重複貼上。`);
+      }
+
+      // 11. 核心動作 C：執行復原 (Ctrl+Z)
+      function performUndo() {
+        pulseVirtualButton(el.btnVirtualUndo);
+
+        // 輸入檢查：復原堆疊為空
+        if (state.undoStack.length === 0) {
+          showFeedback('danger', '輸入檢查提示：復原堆疊已空，目前已經回到最初始狀態，沒有更早的紀錄可復原。');
+          el.editor.focus();
+          return;
+        }
+
+        const currentText = el.editor.value;
+        const previousSnapshot = state.undoStack.pop();
+        const restoredText = previousSnapshot.text;
+
+        el.editor.value = restoredText;
+        el.editor.focus();
+        el.editor.setSelectionRange(restoredText.length, restoredText.length);
+        state.lastCommittedText = restoredText;
+
+        renderDiffComparison(
+          `復原 (Ctrl+Z)｜退回「${previousSnapshot.actionLabel}」前`,
+          escapeHtml(currentText || '(空白文件)'),
+          `<span class="hl-restored">${escapeHtml(restoredText || '(空白文件)')}</span>`,
+          'undo'
+        );
+
+        updateSelectionStatus();
+        renderSystemState();
+        showFeedback('undo-state', `已執行復原（Pop 堆疊頂端紀錄），文件已退回上一個狀態！請注意：系統剪貼簿內容不會改變。`);
+      }
+
+      // 12. 載入指定範例並重設編輯區、剪貼簿、復原堆疊與練習題狀態
+      function loadPreset(presetKey, keepClipboard, resetQuiz) {
+        const preset = PRESETS[presetKey] || PRESETS.fair;
+        state.currentPreset = presetKey;
+        if (!keepClipboard) {
+          state.clipboard = '';
+        }
+        state.undoStack = [];
+        state.lastCommittedText = preset.text;
+
+        el.editor.value = preset.text;
+        el.editor.setSelectionRange(0, 0);
+
+        el.presetButtons.forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.preset === presetKey);
+        });
+
+        el.lastActionBadge.textContent = '已載入初始狀態';
+        el.lastActionBadge.style.backgroundColor = 'var(--copy-bg)';
+        el.lastActionBadge.style.borderColor = 'var(--copy-border)';
+        el.lastActionBadge.style.color = 'var(--copy-text)';
+        el.diffBeforeBody.textContent = '（執行複製、貼上或復原後，此處將顯示操作前的文本與游標／選取位置）';
+        el.diffAfterBody.textContent = '（此處將同步對照操作後的文本結果，方便觀察前後變化）';
+
+        if (resetQuiz) {
+          el.quizForm.reset();
+          el.quizFeedback.className = 'quiz-feedback';
+          el.quizFeedback.innerHTML = '';
+        }
+
+        updateSelectionStatus();
+        renderSystemState();
+      }
+
+      // ========================================================================
+      // 13. 事件監聽器綁定
+      // ========================================================================
+
+      el.btnToggleGuide.addEventListener('click', function () {
+        const isHidden = el.guideDrawer.classList.toggle('hidden');
+        el.btnToggleGuide.setAttribute('aria-expanded', String(!isHidden));
+      });
+
+      el.presetButtons.forEach(btn => {
+        btn.addEventListener('click', function () {
+          loadPreset(this.dataset.preset, false, false);
+          showFeedback('info', `已切換至「${PRESETS[this.dataset.preset].name}」，剪貼簿與復原堆疊已重設。`);
+        });
+      });
+
+      el.btnResetAll.addEventListener('click', function () {
+        loadPreset(state.currentPreset, false, true);
+        showFeedback('info', '已重設全部狀態：編輯區恢復初始文本，剪貼簿、復原堆疊與練習題作答均已清空。');
+      });
+
+      el.btnVirtualCopy.addEventListener('click', performCopy);
+      el.btnVirtualPaste.addEventListener('click', performPaste);
+      el.btnVirtualUndo.addEventListener('click', performUndo);
+
+      el.editor.addEventListener('keydown', function (e) {
+        const isModifier = e.ctrlKey || e.metaKey;
+        if (!isModifier) return;
+
+        const key = e.key.toLowerCase();
+        if (key === 'c') {
+          e.preventDefault();
+          performCopy();
+        } else if (key === 'v') {
+          e.preventDefault();
+          performPaste();
+        } else if (key === 'z' && !e.shiftKey) {
+          e.preventDefault();
+          performUndo();
+        }
+      });
+
+      el.editor.addEventListener('input', function () {
+        const currentVal = el.editor.value;
+        if (currentVal !== state.lastCommittedText) {
+          state.undoStack.push({
+            text: state.lastCommittedText,
+            actionLabel: '手動編輯'
+          });
+          renderDiffComparison(
+            '手動鍵盤編輯',
+            escapeHtml(state.lastCommittedText || '(空白文件)'),
+            escapeHtml(currentVal || '(空白文件)'),
+            'paste'
+          );
+          state.lastCommittedText = currentVal;
+          renderSystemState();
+        }
+        updateSelectionStatus();
+      });
+
+      ['select', 'keyup', 'mouseup', 'touchend'].forEach(evtName => {
+        el.editor.addEventListener(evtName, updateSelectionStatus);
+      });
+
+      el.quizForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const selected = el.quizForm.querySelector('input[name="quizOption"]:checked');
+
+        if (!selected) {
+          el.quizFeedback.className = 'quiz-feedback show incorrect';
+          el.quizFeedback.innerHTML = '<strong>⚠️ 尚未選擇答案：</strong>請先點選 (A)、(B)、(C) 或 (D) 其中一個選項再檢查答案！';
+          return;
+        }
+
+        const ans = selected.value;
+        if (ans === 'B') {
+          el.quizFeedback.className = 'quiz-feedback show correct';
+          el.quizFeedback.innerHTML = `
+            <strong>🎉 答對了！正確答案是 (B)！</strong><br>
+            <strong>完整觀念解析：</strong><br>
+            1. 步驟 ① 複製「高一」，剪貼簿變為「高一」；步驟 ② 複製「科技」時，新複製的資料會<strong>覆蓋</strong>剪貼簿，因此剪貼簿變為「科技」。<br>
+            2. 步驟 ③ 貼上後，文件暫時變成「高一資訊科技科技」。<br>
+            3. 步驟 ④ 按下 <kbd>Ctrl</kbd>+<kbd>Z</kbd> 復原時，系統從<strong>復原堆疊</strong>退回上一步的文件狀態（「高一資訊科技」），但<strong>復原並不會改變系統剪貼簿</strong>，所以剪貼簿內依然保留著「科技」！
+          `;
+        } else {
+          let hint = '';
+          if (ans === 'A') {
+            hint = '迷思診斷：你正確判斷出文件會復原為「高一資訊科技」，但請注意 <kbd>Ctrl</kbd>+<kbd>Z</kbd> 只會還原「文件編輯歷史」，並<strong>不會</strong>把剪貼簿退回步驟 ① 的「高一」喔！';
+          } else if (ans === 'C') {
+            hint = '迷思診斷：步驟 ③ 貼上後文件確實變成「高一資訊科技科技」，但別忘了步驟 ④ 還按了一次 <kbd>Ctrl</kbd>+<kbd>Z</kbd> 復原！';
+          } else if (ans === 'D') {
+            hint = '迷思診斷：複製（<kbd>Ctrl</kbd>+<kbd>C</kbd>）是非破壞性讀取，不會把原本的「科技」剪掉；且剪貼簿在步驟 ② 已被「科技」覆蓋。';
+          }
+          el.quizFeedback.className = 'quiz-feedback show incorrect';
+          el.quizFeedback.innerHTML = `
+            <strong>❌ 再想一想喔！你選了 (${ans})</strong><br>
+            ${hint}<br>
+            💡 建議點擊右側的「🧪 將此題情境載入上方編輯器親自實驗」，實際操作一遍觀察變化！
+          `;
+        }
+      });
+
+      el.btnLoadQuizScenario.addEventListener('click', function () {
+        loadPreset('quiz', false, false);
+        showFeedback('info', '已載入隨堂練習題情境：「高一資訊科技」。請依題目步驟親自操作並觀察左右兩側變化！');
+        el.editor.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      // 初始化啟動
+      loadPreset('fair', false, true);
+    })();
+  </script>
+</body>
+</html>

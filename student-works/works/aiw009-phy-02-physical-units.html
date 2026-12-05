@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>物理｜物理量與單位互動學習</title>
+    <style>
+        /* CSS Reset 與 基礎樣式 */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f4f6f9;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        header h1 {
+            color: #1e3a8a;
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: #4b5563;
+            font-size: 0.95rem;
+        }
+
+        /* 主版面配置：桌面左側設定、右側結果 */
+        .main-container {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            flex: 1;
+        }
+
+        .panel-title {
+            font-size: 1.2rem;
+            color: #1f2937;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 10px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* 表單控制 */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #374151;
+        }
+
+        select, input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        select:focus, input[type="number"]:focus {
+            border-color: #3b82f6;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-row input {
+            flex: 2;
+        }
+
+        .input-row select {
+            flex: 1;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-reset {
+            background-color: #e5e7eb;
+            color: #374151;
+        }
+
+        .btn-reset:hover {
+            background-color: #d1d5db;
+        }
+
+        /* 右側結果呈現區 */
+        .result-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .result-status {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .status-normal {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        .status-absurd {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .scene-description {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+
+        .scene-detail {
+            color: #4b5563;
+            font-size: 0.95rem;
+        }
+
+        /* 底部原理與練習區 */
+        .bottom-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .quiz-option {
+            display: block;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quiz-option:hover {
+            background: #eff6ff;
+            border-color: #93c5fd;
+        }
+
+        .quiz-option input {
+            margin-right: 10px;
+        }
+
+        .feedback-box {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 6px;
+            display: none;
+            font-weight: 600;
+        }
+
+        .feedback-correct {
+            background-color: #dcfce7;
+            color: #15803d;
+            border: 1px solid #86efac;
+        }
+
+        .feedback-incorrect {
+            background-color: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fca5a5;
+        }
+
+        .concept-box {
+            background: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 14px;
+            border-radius: 0 8px 8px 0;
+            margin-top: 10px;
+        }
+
+        /* 延伸註釋展開控制 */
+        .toggle-note-btn {
+            background-color: #dbeafe;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+            padding: 2px 8px;
+            font-size: 0.8rem;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-left: 6px;
+            transition: all 0.2s;
+            display: inline-block;
+        }
+
+        .toggle-note-btn:hover {
+            background-color: #bfdbfe;
+        }
+
+        .extra-note {
+            display: none;
+            background: #ffffff;
+            border: 1px dashed #93c5fd;
+            padding: 8px 12px;
+            margin-top: 6px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            color: #1e40af;
+        }
+
+        /* 動畫模擬畫布與視覺元素 */
+        .simulation-canvas {
+            width: 100%;
+            height: 180px;
+            background: #1e293b;
+            border-radius: 8px;
+            margin-top: 12px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.3);
+        }
+
+        /* 情境 A：跑道與跑步動畫 */
+        .track {
+            width: 90%;
+            height: 40px;
+            border-bottom: 3px dashed #94a3b8;
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+        }
+
+        .runner-icon {
+            font-size: 28px;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            transform: scaleX(-1); /* 水平翻轉 Emoji 使其面向右側終點線前進 */
+            transition: left 0.1s linear;
+        }
+
+        .finish-line {
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            width: 6px;
+            height: 35px;
+            background: #ef4444;
+            border-radius: 2px;
+        }
+
+        /* 情境 B：天平 / 秤重動畫 */
+        .scale-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            color: white;
+            padding: 10px;
+            overflow: hidden;
+        }
+
+        .scale-beam {
+            width: 130px;
+            height: 6px;
+            background: #cbd5e1;
+            position: relative;
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-origin: center;
+            margin-top: 15px;
+        }
+
+        .scale-base {
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-bottom: 30px solid #64748b;
+            margin-top: -2px;
+        }
+
+        .scale-pan {
+            position: absolute;
+            top: 6px;
+            width: 32px;
+            height: 4px;
+            background: #94a3b8;
+        }
+
+        .scale-pan.left { left: 0px; }
+        .scale-pan.right { right: 0px; }
+
+        .scale-weight {
+            position: absolute;
+            bottom: 4px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 20px;
+            transition: transform 0.3s;
+            white-space: nowrap;
+        }
+
+        /* 情境 C：高鐵列車長度動畫 */
+        .train-track-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        .train-wrapper {
+            display: flex;
+            align-items: center;
+            overflow-x: auto;
+            max-width: 100%;
+            padding: 8px 0;
+        }
+
+        .train-head {
+            font-size: 32px;
+            flex-shrink: 0;
+        }
+
+        .train-body {
+            height: 16px;
+            background: #38bdf8;
+            border-radius: 4px;
+            margin-left: 2px;
+            flex-shrink: 0;
+            transition: width 0.5s ease;
+        }
+
+        .comparison-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 6px 12px;
+            border-radius: 20px;
+            margin-top: 6px;
+            font-size: 13px;
+            color: #e2e8f0;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        /* 籃球場圖示並列區域 */
+        .court-icons-container {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 6px;
+            background: rgba(30, 58, 138, 0.5);
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1px solid #3b82f6;
+            max-width: 95%;
+            overflow: hidden;
+        }
+
+        .court-icon {
+            font-size: 16px;
+            background: #d97706;
+            padding: 2px 4px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .city-background {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 6px;
+        }
+
+        /* RWD 響應式切換（手機端上下排列） */
+        @media (max-width: 768px) {
+            .main-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>物理｜物理量與單位互動學習</h1>
+        <p>💡 學習目標：體驗「數值 + 正確單位」才是完整的物理量，感受單位選錯時帶來的巨大差異！</p>
+    </header>
+
+    <!-- 1. 原理解釋區（移至最上方） -->
+    <div class="panel" style="margin-bottom: 20px;">
+        <h2 class="panel-title">📘 原理解釋：什麼是物理量與 SI 單位？</h2>
+        <div class="concept-box">
+            <p><strong>1. 物理量的組成：</strong>一個完整的物理量包含「數值」與「單位」（例如：長度 = 300 m）。如果只有數值而沒有單位，這數字將毫無意義。</p>
+            <p><strong>2. SI 國際單位制（Système International d'Unités）：</strong>為了方便全球科學與商業交流，國際訂定了 7 個基本單位。在本操作中涉及的三個基本物理量為：</p>
+            <ul style="margin-left: 20px; margin-top: 6px;">
+                <li>
+                    <strong>長度 (Length)：</strong>公尺 (m)
+                    <button class="toggle-note-btn" onclick="toggleNote('note-length', this)">顯示額外補充</button>
+                    <div id="note-length" class="extra-note">
+                        💡 <strong>延伸觀念：</strong>在大自然或天文学中，常用的長度單位還有奈米 ($10^{-9}\text{ m}$)、天文單位 (AU，約 $1.5 \times 10^{11}\text{ m}$) 與光年 (ly，光在一真空中行進一年的距離，約 $9.46 \times 10^{15}\text{ m}$)。現代國際公尺是以「光在真空中於 $1/299,792,458$ 秒內所行的距離」來嚴格定義的。
+                    </div>
+                </li>
+                <li>
+                    <strong>時間 (Time)：</strong>秒 (s)
+                    <button class="toggle-note-btn" onclick="toggleNote('note-time', this)">顯示額外補充</button>
+                    <div id="note-time" class="extra-note">
+                        💡 <strong>延伸觀念：</strong>早期的「1 秒」是以平均太陽日的 $1/86400$ 定義，但由於地球自轉速度並不均勻，現今的國際標準秒是以「銫-133 原子基態的兩個超精細能階間躍遷對應輻射的 9,192,631,770 個週期」來精確定義（即銫原子鐘）。
+                    </div>
+                </li>
+                <li>
+                    <strong>質量 (Mass)：</strong>公斤 (kg)
+                    <button class="toggle-note-btn" onclick="toggleNote('note-mass', this)">顯示額外補充</button>
+                    <div id="note-mass" class="extra-note">
+                        💡 <strong>延伸觀念：</strong>歷史上曾經使用「鉑銥合金原器」作為公斤標準，但從 2019 年起，國際度量衡大會正式改用基本物理常數——「普朗克常數 ($h = 6.62607015 \times 10^{-34}\text{ J}\cdot\text{s}$)」來重新精確定義公斤，使其不再受實物損耗或質變影響。
+                    </div>
+                </li>
+            </ul>
+            <p style="margin-top: 6px;"><strong>3. 單位換算的重要性：</strong>換算時需注意頭綴文字（如 k = 10³, c = 10⁻², m = 10⁻³），單位選擇錯誤可能會使數值誇大數千倍或縮小數千倍，造成極大的認知偏差！</p>
+        </div>
+    </div>
+
+    <!-- 2. 主版面：左側操作設定、右側即時結果 -->
+    <div class="main-container">
+        <!-- 左側：操作設定區 -->
+        <div class="panel">
+            <h2 class="panel-title">⚙️ 1. 設定物理量與單位</h2>
+
+            <div class="form-group">
+                <label for="sceneSelect">選擇現實生活情境：</label>
+                <select id="sceneSelect" onchange="updateScene()">
+                    <option value="runner">情境 A：高中生百米衝刺時間（原設計：12.5 s）</option>
+                    <option value="phone">情境 B：智慧型手機的質量（原設計：200 g）</option>
+                    <option value="train">情境 C：台灣高鐵的車長（原設計：300 m）</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="inputValue">輸入測量數值：</label>
+                <div class="input-row">
+                    <input type="number" id="inputValue" value="12.5" step="any" oninput="calculateResult()">
+                    <select id="unitSelect" onchange="calculateResult()">
+                        <!-- 動態載入單位選項 -->
+                    </select>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn-reset" onclick="resetToDefault()">🔄 重設預設值</button>
+            </div>
+        </div>
+
+        <!-- 右側：即時結果區 -->
+        <div class="panel">
+            <h2 class="panel-title">📊 2. 現實結果模擬</h2>
+            <div id="resultOutput">
+                <!-- 動態呈現結果 -->
+            </div>
+            <!-- 動態視覺模擬區塊 -->
+            <div id="simulationCanvas" class="simulation-canvas">
+                <!-- JavaScript 動態注入動畫 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. 下方：觀念隨堂練習 -->
+    <div class="bottom-section">
+        <div class="panel">
+            <h2 class="panel-title">✏️ 觀念隨堂練習</h2>
+            <p style="margin-bottom: 12px; font-weight: 600;">題目：下列關於物理量與單位的敘述，何者完全正確？</p>
+            
+            <label class="quiz-option">
+                <input type="radio" name="quiz" value="A">
+                A. 只要數字算對了，單位寫 cm 或 m 對結果沒有影響。
+            </label>
+            <label class="quiz-option">
+                <input type="radio" name="quiz" value="B">
+                B. 國際單位制 (SI) 中，質量的基本單位是公克 (g)。
+            </label>
+            <label class="quiz-option">
+                <input type="radio" name="quiz" value="C">
+                C. 物理量必須同時包含「數值」與「單位」，且 SI 制中質量的基本單位是公斤 (kg)。
+            </label>
+            <label class="quiz-option">
+                <input type="radio" name="quiz" value="D">
+                D. 時間的 SI 基本單位是小時 (hr)，因為比較符合日常生活習慣。
+            </label>
+
+            <button style="background-color: #3b82f6; color: white; margin-top: 10px;" onclick="checkQuiz()">送出作答</button>
+
+            <div id="quizFeedback" class="feedback-box"></div>
+        </div>
+    </div>
+
+    <script>
+        // 情境資料庫
+        const scenes = {
+            runner: {
+                type: 'time',
+                name: '高中生百米衝刺時間',
+                defaultValue: 12.5,
+                defaultUnit: 's',
+                units: [
+                    { label: '秒 (s)', factor: 1, baseUnit: 's' },
+                    { label: '毫秒 (ms)', factor: 0.001, baseUnit: 's' },
+                    { label: '分 (min)', factor: 60, baseUnit: 's' },
+                    { label: '小時 (hr)', factor: 3600, baseUnit: 's' }
+                ],
+                standardSi: '12.5 s',
+                evaluate: (valInSeconds) => {
+                    if (valInSeconds >= 10 && valInSeconds <= 20) {
+                        return { status: 'normal', text: '合理的百米跑速度！這是正常高中生或短跑選手的合理成績。' };
+                    } else if (valInSeconds < 1) {
+                        return { status: 'absurd', text: `太誇張了！這相當於 ${valInSeconds} 秒跑完 100 公尺，比閃電俠還要快！` };
+                    } else if (valInSeconds > 3600) {
+                        const hrs = (valInSeconds / 3600).toFixed(1);
+                        return { status: 'absurd', text: `太慢了！這相當於跑 100 公尺花了 ${hrs} 小時，這比蝸牛爬行還要慢上許多！` };
+                    } else {
+                        return { status: 'absurd', text: `時間設定為 ${valInSeconds} 秒，這不太符合常人百米衝刺的經驗（約 10~20 秒）。` };
+                    }
+                }
+            },
+            phone: {
+                type: 'mass',
+                name: '智慧型手機的質量',
+                defaultValue: 200,
+                defaultUnit: 'g',
+                units: [
+                    { label: '公克 (g)', factor: 0.001, baseUnit: 'kg' },
+                    { label: '公斤 (kg)', factor: 1, baseUnit: 'kg' },
+                    { label: '毫克 (mg)', factor: 0.000001, baseUnit: 'kg' },
+                    { label: '公噸 (t)', factor: 1000, baseUnit: 'kg' }
+                ],
+                standardSi: '0.2 kg',
+                evaluate: (valInKg) => {
+                    if (valInKg >= 0.15 && valInKg <= 0.3) {
+                        return { status: 'normal', text: '正常的重量！手機能舒適地握在手中或放口袋。' };
+                    } else if (valInKg >= 200) {
+                        return { status: 'absurd', text: `荒謬的重量！相當於 ${valInKg} 公斤（大約是一頭成年大美洲獅或數台冰箱的重量），口袋會被撕裂！` };
+                    } else if (valInKg < 0.001) {
+                        return { status: 'absurd', text: `太輕了！相當於 ${(valInKg * 1000).toFixed(3)} 公克，這比一張紙還要輕，吹口氣就飛走了！` };
+                    } else {
+                        return { status: 'absurd', text: `質量換算為 ${valInKg} 公斤，不太符合智慧型手機的常態重量（約 0.15 ~ 0.25 kg）。` };
+                    }
+                }
+            },
+            train: {
+                type: 'length',
+                name: '台灣高鐵的車長',
+                defaultValue: 300,
+                defaultUnit: 'm',
+                units: [
+                    { label: '公尺 (m)', factor: 1, baseUnit: 'm' },
+                    { label: '公里 (km)', factor: 1000, baseUnit: 'm' },
+                    { label: '公分 (cm)', factor: 0.01, baseUnit: 'm' },
+                    { label: '毫米 (mm)', factor: 0.001, baseUnit: 'm' }
+                ],
+                standardSi: '300 m',
+                evaluate: (valInMeters) => {
+                    if (valInMeters >= 250 && valInMeters <= 400) {
+                        return { status: 'normal', text: '合理的車長！台灣高鐵 700T 型列車 12 節車廂總長約為 304 公尺。' };
+                    } else if (valInMeters >= 100000) {
+                        return { status: 'absurd', text: `太長了！相當於 ${(valInMeters / 1000).toFixed(1)} 公里，這列車長度可以直接從台北一路延伸到台中了！` };
+                    } else if (valInMeters <= 5) {
+                        return { status: 'absurd', text: `太短了！相當於 ${valInMeters} 公尺，這比一台玩具小汽車或迴力車還要小，乘客根本站不進去！` };
+                    } else {
+                        return { status: 'absurd', text: `長度相當於 ${valInMeters} 公尺，與真實高鐵列車長度（約 300 公尺）差距頗大。` };
+                    }
+                }
+            }
+        };
+
+        let runnerAnimationInterval = null;
+
+        // 切換情境時更新 UI
+        function updateScene() {
+            const sceneKey = document.getElementById('sceneSelect').value;
+            const currentScene = scenes[sceneKey];
+
+            // 更新輸入預設值
+            document.getElementById('inputValue').value = currentScene.defaultValue;
+
+            // 更新單位下拉選單
+            const unitSelect = document.getElementById('unitSelect');
+            unitSelect.innerHTML = '';
+            currentScene.units.forEach(u => {
+                const opt = document.createElement('option');
+                opt.value = u.factor;
+                opt.textContent = u.label;
+                if (u.label.includes(`(${currentScene.defaultUnit})`)) {
+                    opt.selected = true;
+                }
+                unitSelect.appendChild(opt);
+            });
+
+            calculateResult();
+        }
+
+        // 即時計算與結果渲染
+        function calculateResult() {
+            const sceneKey = document.getElementById('sceneSelect').value;
+            const currentScene = scenes[sceneKey];
+            const inputVal = parseFloat(document.getElementById('inputValue').value);
+            const unitFactor = parseFloat(document.getElementById('unitSelect').value);
+            const resultDiv = document.getElementById('resultOutput');
+            const simCanvas = document.getElementById('simulationCanvas');
+
+            if (runnerAnimationInterval) {
+                clearInterval(runnerAnimationInterval);
+            }
+
+            // 輸入檢查 (Validation)
+            if (isNaN(inputVal) || inputVal <= 0) {
+                resultDiv.innerHTML = `
+                    <div class="result-card">
+                        <span class="result-status status-absurd">⚠️ 輸入錯誤</span>
+                        <div class="scene-description">請輸入大於 0 的有效數值！</div>
+                        <div class="scene-detail">物理量的數值必須是合理的正實數。</div>
+                    </div>
+                `;
+                simCanvas.innerHTML = '<span style="color: #94a3b8;">⚠️ 無法模擬無效輸入</span>';
+                return;
+            }
+
+            // 計算換算成基本單位後的值
+            const baseValue = inputVal * unitFactor;
+            const evalResult = currentScene.evaluate(baseValue);
+
+            const isNormal = evalResult.status === 'normal';
+            const badgeClass = isNormal ? 'status-normal' : 'status-absurd';
+            const badgeText = isNormal ? '✅ 現實合理' : '❌ 現實荒謬 / 單位錯誤';
+
+            resultDiv.innerHTML = `
+                <div class="result-card">
+                    <span class="result-status ${badgeClass}">${badgeText}</span>
+                    <div class="scene-description">${currentScene.name} = ${inputVal} ${getSelectedUnitText()}</div>
+                    <div class="scene-detail" style="margin-top: 8px;">
+                        <strong>SI 換算相當於：</strong> ${baseValue.toLocaleString()} ${currentScene.units[0].baseUnit}
+                    </div>
+                    <div class="scene-detail" style="margin-top: 8px; color: ${isNormal ? '#166534' : '#991b1b'}; font-weight: 500;">
+                        <strong>結果模擬效果：</strong> ${evalResult.text}
+                    </div>
+                </div>
+            `;
+
+            // 根據不同情境渲染相應動畫
+            renderSimulation(sceneKey, baseValue);
+        }
+
+        // 動畫渲染邏輯
+        function renderSimulation(sceneKey, baseValue) {
+            const simCanvas = document.getElementById('simulationCanvas');
+
+            if (sceneKey === 'runner') {
+                // 情境 A：跑者動畫
+                simCanvas.innerHTML = `
+                    <div class="track">
+                        <div id="runner" class="runner-icon">🏃</div>
+                        <div class="finish-line"></div>
+                    </div>
+                `;
+                const runner = document.getElementById('runner');
+                let pos = 0;
+
+                // 根據秒數調整速度 (基本 12.5 秒時約 2.5 秒走完視覺 track)
+                // 秒數極小時速度極快，秒數巨大時極慢
+                let speed;
+                if (baseValue < 1) {
+                    speed = 15; // 超速衝刺
+                } else if (baseValue > 3600) {
+                    speed = 0.05; // 幾乎動不了
+                } else {
+                    speed = Math.max(0.2, Math.min(10, (12.5 / baseValue) * 2));
+                }
+
+                runnerAnimationInterval = setInterval(() => {
+                    pos += speed;
+                    if (pos > 88) {
+                        pos = 0;
+                    }
+                    runner.style.left = pos + '%';
+                }, 50);
+
+            } else if (sceneKey === 'phone') {
+                // 情境 B：質量天平秤重動畫
+                let rotateDeg = 0;
+                let weightIcon = '📱';
+                let effectText = '';
+
+                // 以標準手機質量 0.2 kg (200g) 為平衡基準點
+                // 根據實際 kg 數相較於 0.2 kg 的比例計算傾斜角度 (-35deg 到 +35deg)
+                const targetKg = 0.2;
+                const ratio = baseValue / targetKg;
+
+                if (ratio > 1) {
+                    // 重量大於標準：天平向左傾斜（角度為正）
+                    rotateDeg = Math.min(35, Math.log10(ratio) * 15);
+                } else if (ratio < 1) {
+                    // 重量小於標準：天平向右傾斜（角度為負）
+                    rotateDeg = Math.max(-35, -Math.log10(1 / Math.max(ratio, 0.000001)) * 15);
+                } else {
+                    rotateDeg = 0;
+                }
+
+                if (baseValue >= 200) {
+                    weightIcon = '🦏'; // 超重（如大象/美洲獅）
+                    effectText = `<span style="color: #f87171; font-size: 12px; margin-top: 4px;">💥 極度超重 (${baseValue.toLocaleString()} kg)！壓垮天平</span>`;
+                } else if (baseValue > 0.3) {
+                    weightIcon = '🏋️'; // 偏重
+                    effectText = `<span style="color: #fbbf24; font-size: 12px; margin-top: 4px;">⚠️ 重量過重 (${baseValue.toLocaleString()} kg)</span>`;
+                } else if (baseValue < 0.001) {
+                    weightIcon = '🪶'; // 微克/毫克級
+                    effectText = `<span style="color: #38bdf8; font-size: 12px; margin-top: 4px;">🎈 極度輕微 (${(baseValue * 1000).toFixed(3)} g)！漂浮起來</span>`;
+                } else if (baseValue < 0.15) {
+                    weightIcon = '🍃'; // 偏輕
+                    effectText = `<span style="color: #fbbf24; font-size: 12px; margin-top: 4px;">⚠️ 重量過輕 (${(baseValue * 1000).toFixed(1)} g)</span>`;
+                } else {
+                    weightIcon = '📱'; // 標準手機
+                    effectText = '<span style="color: #4ade80; font-size: 12px; margin-top: 4px;">⚖️ 重量適中 (約 200g)</span>';
+                }
+
+                // 計算顯示的文字內容 (適當選擇 g 或 kg)
+                let displayValText = baseValue >= 1 ? `${baseValue} kg` : `${(baseValue * 1000).toFixed(1)} g`;
+
+                simCanvas.innerHTML = `
+                    <div class="scale-container">
+                        <div class="scale-beam" style="transform: rotate(${rotateDeg.toFixed(1)}deg);">
+                            <div class="scale-pan left">
+                                <div class="scale-weight">${weightIcon}</div>
+                            </div>
+                            <div class="scale-pan right">
+                                <div class="scale-weight" style="font-size:14px; color:#cbd5e1;">200g</div>
+                            </div>
+                        </div>
+                        <div class="scale-base"></div>
+                        <div style="font-size: 13px; font-weight: bold; margin-top: 6px; color: #e2e8f0;">秤重物：${displayValText}</div>
+                        ${effectText}
+                    </div>
+                `;
+
+            } else if (sceneKey === 'train') {
+                // 情境 C：高鐵長度模擬與現實對照物
+                let trainWidthPx = 100;
+                let trainNote = '';
+                let comparisonHtml = '';
+
+                if (baseValue >= 100000) {
+                    // 極長（如 300 km 或 100 km 以上）
+                    trainWidthPx = 260;
+                    trainNote = `長度達 ${(baseValue / 1000).toLocaleString()} km`;
+                    comparisonHtml = `
+                        <div class="comparison-wrapper">
+                            <span>🗺️ 現實對照：相當於 <strong>${(baseValue / 160000).toFixed(1)} 倍</strong> 台北到台中的距離 (約 160 km)</span>
+                        </div>
+                    `;
+                } else if (baseValue >= 1000) {
+                    // 公里級別（如 1 km ~ 99 km）
+                    trainWidthPx = 220;
+                    trainNote = `長度達 ${(baseValue / 1000).toFixed(2)} km`;
+                    comparisonHtml = `
+                        <div class="comparison-wrapper">
+                            <span>🏢 現實對照：相當於 <strong>${(baseValue / 508).toFixed(1)} 座</strong> 台北 101 大樓的高度 (508 m)</span>
+                        </div>
+                    `;
+                } else if (baseValue >= 100) {
+                    // 百公尺級（包含標準高鐵長度 300m）
+                    trainWidthPx = Math.min(200, Math.max(80, (baseValue / 300) * 120));
+                    trainNote = `列車長度 (${baseValue} m)`;
+                    const courtCountNum = baseValue / 28;
+                    const courtCountStr = courtCountNum.toFixed(1);
+
+                    // 生成籃球場視覺圖示（最多顯示 5 個圖示，過多則自動簡化顯示）
+                    const integerCourts = Math.floor(courtCountNum);
+                    let courtIconsHtml = '';
+                    const maxDisplay = 5;
+
+                    if (integerCourts > 0) {
+                        const displayCount = Math.min(integerCourts, maxDisplay);
+                        for (let i = 0; i < displayCount; i++) {
+                            courtIconsHtml += `<span class="court-icon" title="籃球場 (28m)">🏀</span>`;
+                        }
+                        if (integerCourts > maxDisplay) {
+                            courtIconsHtml += `<span style="color: #fbbf24; font-size: 12px; margin-left: 4px; font-weight: bold;">+${(courtCountNum - maxDisplay).toFixed(1)} 個</span>`;
+                        } else if (courtCountNum % 1 >= 0.3) {
+                            courtIconsHtml += `<span style="color: #cbd5e1; font-size: 11px; margin-left: 2px;">(半場)</span>`;
+                        }
+                    } else {
+                        courtIconsHtml = `<span class="court-icon">🏀</span><span style="color: #cbd5e1; font-size: 11px;">(約 ${courtCountStr} 個球場)</span>`;
+                    }
+
+                    comparisonHtml = `
+                        <div class="court-icons-container">
+                            <span style="font-size: 11px; color: #93c5fd; white-space: nowrap; margin-right: 2px;">對照 (${courtCountStr} 個球場):</span>
+                            ${courtIconsHtml}
+                        </div>
+                    `;
+                } else if (baseValue >= 10) {
+                    // 十公尺級（如 10m ~ 99m）
+                    trainWidthPx = Math.max(30, (baseValue / 300) * 120);
+                    trainNote = `短列車/車廂長度 (${baseValue} m)`;
+                    comparisonHtml = `
+                        <div class="comparison-wrapper">
+                            <span>🚌 現實對照：相當於 <strong>${(baseValue / 12).toFixed(1)} 台</strong> 大型公車相連長度 (單台公車約 12 m)</span>
+                        </div>
+                    `;
+                } else if (baseValue >= 1) {
+                    // 個位數公尺級（1m ~ 9m）
+                    trainWidthPx = Math.max(12, baseValue * 5);
+                    trainNote = `微型長度 (${baseValue} m)`;
+                    comparisonHtml = `
+                        <div class="comparison-wrapper">
+                            <span>🚗 現實對照：相當於 <strong>${(baseValue / 4.5).toFixed(1)} 台</strong> 一般轎車長度 (單台轎車約 4.5 m)</span>
+                        </div>
+                    `;
+                } else {
+                    // 公分 / 毫米級（< 1m）
+                    trainWidthPx = 6;
+                    trainNote = `極小微型長度 (${(baseValue * 100).toFixed(1)} cm)`;
+                    comparisonHtml = `
+                        <div class="comparison-wrapper">
+                            <span>✏️ 現實對照：相當於 <strong>${(baseValue / 0.15).toFixed(1)} 支</strong> 原子筆的長度 (單支筆約 15 cm)</span>
+                        </div>
+                    `;
+                }
+
+                simCanvas.innerHTML = `
+                    <div class="train-track-container">
+                        <div class="train-wrapper">
+                            <span class="train-head">🚄</span>
+                            <div class="train-body" style="width: ${trainWidthPx}px;"></div>
+                        </div>
+                        <div class="city-background">${trainNote}</div>
+                        ${comparisonHtml}
+                    </div>
+                `;
+            }
+        }
+
+        // 取得當前選取的單位文字
+        function getSelectedUnitText() {
+            const unitSelect = document.getElementById('unitSelect');
+            if (unitSelect && unitSelect.selectedIndex !== -1) {
+                return unitSelect.options[unitSelect.selectedIndex].text;
+            }
+            return '';
+        }
+
+        // 重設預設值
+        function resetToDefault() {
+            const sceneKey = document.getElementById('sceneSelect').value;
+            const currentScene = scenes[sceneKey];
+            document.getElementById('inputValue').value = currentScene.defaultValue;
+            
+            // 重新選回預設單位
+            const unitSelect = document.getElementById('unitSelect');
+            Array.from(unitSelect.options).forEach(opt => {
+                if (opt.text.includes(`(${currentScene.defaultUnit})`)) {
+                    opt.selected = true;
+                }
+            });
+
+            calculateResult();
+        }
+
+        // 折疊/展開延伸註釋
+        function toggleNote(noteId, btn) {
+            const noteEl = document.getElementById(noteId);
+            if (noteEl.style.display === 'block') {
+                noteEl.style.display = 'none';
+                btn.textContent = '顯示額外補充';
+            } else {
+                noteEl.style.display = 'block';
+                btn.textContent = '隱藏額外補充';
+            }
+        }
+
+        // 隨堂練習檢查作答
+        function checkQuiz() {
+            const selectedOpt = document.querySelector('input[name="quiz"]:checked');
+            const feedbackDiv = document.getElementById('quizFeedback');
+
+            if (!selectedOpt) {
+                feedbackDiv.className = 'feedback-box feedback-incorrect';
+                feedbackDiv.style.display = 'block';
+                feedbackDiv.innerHTML = '⚠️ 請先選擇一個選項再送出！';
+                return;
+            }
+
+            if (selectedOpt.value === 'C') {
+                feedbackDiv.className = 'feedback-box feedback-correct';
+                feedbackDiv.style.display = 'block';
+                feedbackDiv.innerHTML = '🎉 正確！物理量必須包含「數值」與「單位」，且 SI 基本單位中質量的標準單位是公斤 (kg)。';
+            } else {
+                feedbackDiv.className = 'feedback-box feedback-incorrect';
+                feedbackDiv.style.display = 'block';
+                feedbackDiv.innerHTML = '❌ 答錯囉！請再試一次。提示：思考物理量的完整定義以及 SI 制中質量的基本單位是什麼。';
+            }
+        }
+
+        // 頁面載入完成後初始化
+        window.onload = function() {
+            updateScene();
+        };
+    </script>
+</body>
+</html>

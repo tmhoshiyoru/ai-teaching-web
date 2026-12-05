@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>網路防詐小學堂：免費獎勵陷阱大解密</title>
+    <style>
+        /* === 基礎與主題變數定義 === */
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --border: #e2e8f0;
+            --danger: #ef4444;
+            --danger-bg: #fef2f2;
+            --success: #10b981;
+            --success-bg: #ecfdf5;
+            --warning: #f59e0b;
+            --warning-bg: #fffbe6;
+            --radius: 12px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 16px;
+        }
+
+        header {
+            max-width: 1200px;
+            margin: 0 auto 20px auto;
+            text-align: center;
+            padding: 16px;
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            color: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        header h1 {
+            font-size: 1.75rem;
+            margin-bottom: 6px;
+        }
+
+        header p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        /* === 主配置：欄位佈局 === */
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        /* 桌面版雙欄 */
+        @media (min-width: 768px) {
+            .main-container {
+                grid-template-columns: 1fr 1fr;
+            }
+            .bottom-section {
+                grid-column: span 2;
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 8px;
+            color: var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* === 左側：操作與儀表板 === */
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            background: #f1f5f9;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.4rem;
+            color: var(--primary);
+        }
+
+        .scenario-box {
+            background: #f8fafc;
+            border-left: 4px solid var(--primary);
+            padding: 12px 16px;
+            border-radius: 4px;
+        }
+
+        .scenario-sender {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .scenario-msg {
+            font-size: 1.05rem;
+            font-weight: 600;
+        }
+
+        /* 輸入與操作區域 */
+        .interactive-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        input[type="text"], input[type="password"], select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+
+        input:focus, select:focus {
+            outline: 2px solid var(--primary);
+            border-color: transparent;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        .btn-danger:hover { background: #dc2626; }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        .btn-success:hover { background: #059669; }
+
+        .btn-secondary {
+            background: #64748b;
+            color: white;
+        }
+        .btn-secondary:hover { background: #475569; }
+
+        .error-msg {
+            color: var(--danger);
+            font-size: 0.85rem;
+            display: none;
+        }
+
+        /* === 右側：即時模擬與結果分析 === */
+        .mock-screen {
+            background: #1e293b;
+            color: #f8fafc;
+            border-radius: 8px;
+            padding: 16px;
+            font-family: monospace;
+            min-height: 180px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mock-header {
+            border-bottom: 1px solid #334155;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            font-size: 0.85rem;
+            color: #94a3b8;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .mock-content {
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .feedback-box {
+            padding: 16px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .feedback-box.show {
+            display: block;
+        }
+
+        .feedback-box.safe {
+            background: var(--success-bg);
+            border: 1px solid var(--success);
+            color: #065f46;
+        }
+
+        .feedback-box.unsafe {
+            background: var(--danger-bg);
+            border: 1px solid var(--danger);
+            color: #991b1b;
+        }
+
+        .feedback-title {
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 6px;
+        }
+
+        /* === 下方：原理解釋與觀念測驗 === */
+        .concept-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        @media (min-width: 640px) {
+            .concept-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .concept-card {
+            background: #f1f5f9;
+            padding: 12px;
+            border-radius: 8px;
+            border-top: 3px solid var(--primary);
+        }
+
+        .concept-card h4 {
+            font-size: 0.95rem;
+            margin-bottom: 4px;
+            color: var(--primary);
+        }
+
+        .concept-card p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .quiz-option {
+            display: block;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quiz-option:hover {
+            border-color: var(--primary);
+            background: #f0fdf4;
+        }
+
+        .quiz-option input {
+            margin-right: 8px;
+        }
+
+        .quiz-feedback {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 6px;
+            font-weight: bold;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>網路防詐小學堂</h1>
+        <p>「遊戲點數與免費獎勵陷阱」互動闖關體驗</p>
+    </header>
+
+    <div class="main-container">
+        <!-- 左側：操作區 -->
+        <div class="card">
+            <div class="card-title">
+                <span>🎮 闖關操作區</span>
+                <button class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.8rem;" onclick="resetGame()">重設遊戲</button>
+            </div>
+
+            <!-- 計分板 -->
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <div>目前關卡</div>
+                    <div class="stat-value" id="current-stage-text">1 / 3</div>
+                </div>
+                <div class="stat-item">
+                    <div>防詐安全積分</div>
+                    <div class="stat-value" id="score-text">100</div>
+                </div>
+            </div>
+
+            <!-- 說明敘述 -->
+            <div class="scenario-box">
+                <div class="scenario-sender" id="scam-sender">💬 訊息來源：未知社群私訊</div>
+                <div class="scenario-msg" id="scam-msg">「恭喜！你獲得熱門遊戲神級造型免費領取資格！請輸入遊戲帳號與密碼領取。」</div>
+            </div>
+
+            <!-- 玩家決策與操作互動表單 -->
+            <form class="interactive-form" id="game-form" onsubmit="event.preventDefault();">
+                <div class="form-group">
+                    <label for="user-action">你打算怎麼做？</label>
+                    <select id="user-action" onchange="handleActionChange()">
+                        <option value="">-- 請選擇應對動作 --</option>
+                        <option value="provide_info">依照指示填寫資料 / 提供驗證碼</option>
+                        <option value="pay_first">依要求付清少量手續費以領獎</option>
+                        <option value="verify_official">離場並透過官方管道/客服核實</option>
+                        <option value="ignore_report">不予理會並檢舉封鎖</option>
+                    </select>
+                    <div class="error-msg" id="action-error">請選擇一個應對動作！</div>
+                </div>
+
+                <!-- 動態顯示輸入框（模擬可能被要求的敏感資訊） -->
+                <div class="form-group" id="input-data-group" style="display: none;">
+                    <label for="input-data">輸入對方要求你填寫的資料：</label>
+                    <input type="text" id="input-data" placeholder="例如：帳號密碼 / 簡訊驗證碼 / 點數序號">
+                    <div class="error-msg" id="input-error">欄位不能為空！請輸入模擬資料。</div>
+                </div>
+
+                <div class="btn-group">
+                    <button type="button" class="btn btn-danger" onclick="submitDecision(false)">❌ 信任並送出</button>
+                    <button type="button" class="btn btn-success" onclick="submitDecision(true)">🛡️ 判定詐騙 / 拒絕提供</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 右側：即時結果與解析 -->
+        <div class="card">
+            <div class="card-title">
+                <span>📱 模擬畫面與判定結果</span>
+            </div>
+
+            <!-- 虛構模擬畫面 -->
+            <div class="mock-screen">
+                <div class="mock-header">
+                    <span>模擬系統終端機</span>
+                    <span id="mock-status">STATUS: WAIT_INPUT</span>
+                </div>
+                <div class="mock-content" id="mock-content">
+                    > 等待玩家決策...<br>
+                    > 請評估左側訊息是否安全，並做出相應處置。
+                </div>
+            </div>
+
+            <!-- 作答回饋卡片 -->
+            <div class="feedback-box" id="feedback-box">
+                <div class="feedback-title" id="feedback-title">解析標題</div>
+                <div id="feedback-desc">詳細理由說明...</div>
+                <button class="btn btn-secondary" style="margin-top: 12px; width: 100%;" id="next-btn" onclick="nextStage()">下一關 ➔</button>
+            </div>
+        </div>
+
+        <!-- 下方：原理解釋與練習（跨雙欄） -->
+        <div class="card bottom-section">
+            <div class="card-title">
+                <span>📚 防詐原理剖析與課本知識對照</span>
+            </div>
+
+            <!-- 原理解釋 -->
+            <div class="concept-grid">
+                <div class="concept-card">
+                    <h4>1. 零信任原則 (Zero Trust)</h4>
+                    <p>不論訊息來自於社交平台、陌生簡訊或好友帳號（可能遭盜用），均應「先懷疑、後查證」，絕不私下提供敏感資料。</p>
+                </div>
+                <div class="concept-card">
+                    <h4>2. 驗證碼 = 帳號鑰匙</h4>
+                    <p>簡訊 OTP 驗證碼或小額付款驗證碼等同於本人授權印章，轉交他人即代表將帳號控制權或付款授權交付他人。</p>
+                </div>
+                <div class="concept-card">
+                    <h4>3. 先付款再領獎 = 詐騙鐵律</h4>
+                    <p>要求預先購買遊戲點數、繳交保證金或解鎖費才能領取獎勵，百分之百為詐騙手段。</p>
+                </div>
+            </div>
+
+            <!-- 一題課本觀念練習 -->
+            <div style="margin-top: 12px; border-top: 1px dashed var(--border); padding-top: 16px;">
+                <h3 style="font-size: 1.1rem; margin-bottom: 10px;">✏️ 課本觀念隨堂測驗</h3>
+                <p style="margin-bottom: 12px; font-weight: 500;">題目：若同學在通訊軟體上收到好友傳來「我手機壞了，幫我代收簡訊驗證碼」的訊息，最安全的處置方式為何？</p>
+                
+                <form id="quiz-form">
+                    <label class="quiz-option">
+                        <input type="radio" name="quiz" value="A"> A. 既然是熟識的好朋友，直接傳驗證碼給他幫忙
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="quiz" value="B"> B. 請對方拍照證明手機壞掉，拍照後再提供
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="quiz" value="C"> C. 提高警覺，改用電話或當面聯繫該好友，確認是否帳號遭盜用
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="quiz" value="D"> D. 幫他代收，但要求對方先轉帳 100 元手續費
+                    </label>
+                    
+                    <button type="button" class="btn btn-secondary" style="margin-top: 6px;" onclick="checkQuiz()">檢查測驗答案</button>
+                </form>
+                <div class="quiz-feedback" id="quiz-feedback"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* === 虛構關卡資料庫 === */
+        const stages = [
+            {
+                id: 1,
+                sender: "💬 未知社群私訊 (虛構帳號：GameMaster999)",
+                msg: "「【限時福利】慶祝虛構遊戲《星際爭霸戰》五週年！登入即送免費神級造型！請點擊連結填寫遊戲帳號與密碼以直接匯入獎勵。」",
+                isScam: true,
+                trapType: "竊取帳密",
+                explanation: "⚠️ 這是典型的『釣魚詐騙』！官方營運團隊絕不會私訊向玩家索取帳號密碼。提供密碼將導致帳號遭盜用及資產損失。"
+            },
+            {
+                id: 2,
+                sender: "📩 簡訊系統通知 (虛構系統：165-FakeMsg)",
+                msg: "「【中獎通知】恭喜獲得免費 3,000 點遊戲點數！請回傳您手機剛收到的一組 6 位數簡訊驗證碼以完成兌換。」",
+                isScam: true,
+                trapType: "索取驗證碼/小額付款",
+                explanation: "⚠️ 驗證碼是你的個人身分認證印章！詐騙集團正嘗試利用你的手機門號進行小額消費或開通服務。提供驗證碼會直接造成電話帳款暴增。"
+            },
+            {
+                id: 3,
+                sender: "🌐 虛構賣場私訊 (虛構賣家：點數折扣大王)",
+                msg: "「你標中的超便宜點數卡需先轉帳 200 元作為保證金/手續費，確認入帳後將發送 2000 元序號。」",
+                isScam: true,
+                trapType: "先付款陷阱",
+                explanation: "⚠️ 『先付款/先交保證金才能領獎或購買』是標準詐騙公式。付款後對方會立即封鎖失聯，無法追回款項。"
+            },
+            {
+                id: 4,
+                sender: "📱 虛構社群動態 (虛構專頁：全城瘋抽獎)",
+                msg: "「只要將此貼文『公開分享至 5 個遊戲社團』並填寫手機門號，即可免抽獎直接獲得萬用遊戲禮券 1,000 元！」",
+                isScam: true,
+                trapType: "個資蒐集與裂變式詐騙",
+                explanation: "⚠️ 利用『轉發公開即可領獎』來強迫散播詐騙資訊，並藉機蒐集個人門號名單（後續用於精準簡訊詐騙或小額扣款陷阱）。"
+            },
+            {
+                id: 5,
+                sender: "🎮 遊戲內密語 (虛構玩家：代刷高手小李)",
+                msg: "「幫你代刷高階副本與限定稱號！免收費，只需先將帳號綁定的 Google / Apple 驗證碼跟備援碼傳給我登入即可。」",
+                isScam: true,
+                trapType: "帳號資產全盤轉移",
+                explanation: "⚠️ 備援碼與二次驗證碼一旦交出，詐騙者可直接重設你的帳號安全密碼並綁定其手機，導致帳號永久失去所有權！"
+            }
+        ];
+
+        let currentStageIndex = 0;
+        let score = 100;
+
+        // 初始化頁面
+        window.onload = function() {
+            loadStage(currentStageIndex);
+        };
+
+        // 載入關卡
+        function loadStage(index) {
+            const stage = stages[index];
+            document.getElementById('current-stage-text').innerText = `${index + 1} / ${stages.length}`;
+            document.getElementById('scam-sender').innerText = stage.sender;
+            document.getElementById('scam-msg').innerText = stage.msg;
+
+            // UI 重置
+            document.getElementById('user-action').value = "";
+            document.getElementById('input-data').value = "";
+            document.getElementById('input-data-group').style.display = "none";
+            document.getElementById('action-error').style.display = "none";
+            document.getElementById('input-error').style.display = "none";
+            document.getElementById('feedback-box').className = "feedback-box";
+            
+            // 重置模擬畫面
+            document.getElementById('mock-status').innerText = "STATUS: WAIT_INPUT";
+            document.getElementById('mock-status').style.color = "#94a3b8";
+            document.getElementById('mock-content').innerHTML = `> 載入關卡 ${index + 1}...<br>> 收到來自「${stage.sender.split(' ')[1]}」的訊息。<br>> 請選擇應對方式。`;
+        }
+
+        // 下拉選單變更時顯示/隱藏輸入框
+        function handleActionChange() {
+            const action = document.getElementById('user-action').value;
+            const inputGroup = document.getElementById('input-data-group');
+            document.getElementById('action-error').style.display = "none";
+
+            if (action === 'provide_info' || action === 'pay_first') {
+                inputGroup.style.display = "flex";
+            } else {
+                inputGroup.style.display = "none";
+            }
+        }
+
+        // 提交玩家決策 (isRefusal = true 代表按下拒絕/判定詐騙, false 代表信任/送出)
+        function submitDecision(isRefusal) {
+            const actionSelect = document.getElementById('user-action');
+            const inputData = document.getElementById('input-data');
+            const actionVal = actionSelect.value;
+
+            // 1. 輸入檢查
+            let hasError = false;
+            if (!actionVal) {
+                document.getElementById('action-error').style.display = "block";
+                hasError = true;
+            } else {
+                document.getElementById('action-error').style.display = "none";
+            }
+
+            if ((actionVal === 'provide_info' || actionVal === 'pay_first') && !inputData.value.trim()) {
+                document.getElementById('input-error').style.display = "block";
+                hasError = true;
+            } else {
+                document.getElementById('input-error').style.display = "none";
+            }
+
+            if (hasError) return;
+
+            const currentStage = stages[currentStageIndex];
+            const feedbackBox = document.getElementById('feedback-box');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackDesc = document.getElementById('feedback-desc');
+            const mockStatus = document.getElementById('mock-status');
+            const mockContent = document.getElementById('mock-content');
+
+            // 2. 判斷邏輯
+            // 正確決策條件：玩家選擇「拒絕/判定詐騙」並且應對方式為「檢舉封鎖」或「官方核實」
+            const isCorrectAction = (actionVal === 'verify_official' || actionVal === 'ignore_report');
+            const isPlayerCorrect = (isRefusal && isCorrectAction) || (!isRefusal && !currentStage.isScam && !isCorrectAction);
+
+            if (isPlayerCorrect) {
+                // 答對/成功防護
+                feedbackBox.className = "feedback-box show safe";
+                feedbackTitle.innerText = "🛡️ 防禦成功！正確處置";
+                feedbackDesc.innerText = `${currentStage.explanation}\n你在實務中選擇了正確的查證與防禦作為，成功守護個人帳號與資產。`;
+                
+                mockStatus.innerText = "STATUS: SAFE";
+                mockStatus.style.color = "#10b981";
+                mockContent.innerHTML = `<span style="color: #10b981;">[系統攔截成功]</span><br>> 偵測到風險行為：${currentStage.trapType}<br>> 玩家處置：已拒絕並查證/檢舉。<br>> 資產狀態：安全。`;
+            } else {
+                // 答錯/落入陷阱
+                score = Math.max(0, score - 30);
+                document.getElementById('score-text').innerText = score;
+
+                feedbackBox.className = "feedback-box show unsafe";
+                feedbackTitle.innerText = "🚨 警告！你已落入詐騙陷阱";
+                feedbackDesc.innerText = `${currentStage.explanation}\n不當操作將造成帳號遭盜、個資外洩或財務損失！`;
+
+                mockStatus.innerText = "STATUS: DANGER";
+                mockStatus.style.color = "#ef4444";
+                mockContent.innerHTML = `<span style="color: #ef4444;">[資產受損警告]</span><br>> 踩入陷阱：${currentStage.trapType}<br>> 洩漏資料：${inputData.value.trim() || '進行了風險操作'}<br>> 扣除安全積分 30 分！`;
+            }
+
+            // 更新下一關按鈕文字
+            const nextBtn = document.getElementById('next-btn');
+            if (currentStageIndex === stages.length - 1) {
+                nextBtn.innerText = "🏆 檢視最終結算結果";
+            } else {
+                nextBtn.innerText = "下一關 ➔";
+            }
+        }
+
+        // 進入下一關或結算
+        function nextStage() {
+            if (currentStageIndex < stages.length - 1) {
+                currentStageIndex++;
+                loadStage(currentStageIndex);
+            } else {
+                // 結算畫面
+                document.getElementById('mock-status').innerText = "STATUS: COMPLETED";
+                document.getElementById('mock-status').style.color = "#6366f1";
+                document.getElementById('mock-content').innerHTML = `
+                    <span style="color: #6366f1;">[闖關完成]</span><br>
+                    > 最終安全積分：${score} / 100<br>
+                    > 評價：${score === 100 ? '🎉 防詐達人！具備極佳安全意識。' : score >= 70 ? '👍 良好的資安觀念，請保持警覺！' : '⚠️ 需加強網路資安觀念，注意防範免費陷阱。'}
+                `;
+                
+                const feedbackBox = document.getElementById('feedback-box');
+                feedbackBox.className = "feedback-box show safe";
+                document.getElementById('feedback-title').innerText = "🎉 遊戲體驗結束";
+                document.getElementById('feedback-desc').innerText = `您已完成所有演練。請複習下方防詐原理與隨堂測驗，鞏固安全防禦觀念！`;
+                document.getElementById('next-btn').style.display = "none";
+            }
+        }
+
+        // 重設遊戲
+        function resetGame() {
+            currentStageIndex = 0;
+            score = 100;
+            document.getElementById('score-text').innerText = score;
+            document.getElementById('next-btn').style.display = "block";
+            loadStage(0);
+        }
+
+        // 隨堂測驗檢查
+        function checkQuiz() {
+            const form = document.getElementById('quiz-form');
+            const selected = form.options ? form.options.value : document.querySelector('input[name="quiz"]:checked');
+            const feedback = document.getElementById('quiz-feedback');
+
+            if (!selected) {
+                feedback.style.display = "block";
+                feedback.style.background = "var(--danger-bg)";
+                feedback.style.color = "var(--danger)";
+                feedback.innerText = "⚠️ 請先選擇一個選項作答！";
+                return;
+            }
+
+            feedback.style.display = "block";
+            if (selected.value === 'C') {
+                feedback.style.background = "var(--success-bg)";
+                feedback.style.color = "#065f46";
+                feedback.innerText = "✅ 正確！當好友在通訊軟體提出異常要求時，極有可能是帳號被盜用，務必透過第二管道（電話或當面）再次核實。";
+            } else {
+                feedback.style.background = "var(--danger-bg)";
+                feedback.style.color = "#991b1b";
+                feedback.innerText = "❌ 答錯囉！簡訊驗證碼絕對不可以代收或轉交他人，這通常是小額付款或帳號盜用詐騙手段。正確解答為 (C)。";
+            }
+        }
+    </script>
+</body>
+</html>

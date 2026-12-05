@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>瀏覽器｜網址列與搜尋框互動教材</title>
+    <style>
+        :root {
+            --game-bg: #f4ece1;
+            --game-card: #ffffff;
+            --game-orange: #f97316;
+            --game-orange-hover: #ea580c;
+            --game-orange-light: #ffedd5;
+            --game-dark-panel: #292524;
+            --game-dark-card: #1c1917;
+            --text-main: #1c1917;
+            --text-muted: #78716c;
+            --border-color: #e7e5e4;
+            --primary: #2563eb;
+            --success: #16a34a;
+            --warning: #d97706;
+            --danger: #dc2626;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--game-bg);
+            color: var(--text-main);
+            line-height: 1.5;
+            padding: 16px;
+            background-image: radial-gradient(#e7e5e4 1px, transparent 1px);
+            background-size: 16px 16px;
+        }
+
+        /* 頂部遊戲狀態列 */
+        .top-game-bar {
+            max-width: 1200px;
+            margin: 0 auto 16px auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--game-dark-panel);
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.15);
+            border: 2px solid #44403c;
+        }
+
+        .top-game-bar .game-title {
+            font-size: 1.1rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #fbbf24;
+        }
+
+        .top-game-bar .game-stats {
+            display: flex;
+            gap: 16px;
+            font-family: monospace;
+            font-size: 0.95rem;
+            font-weight: bold;
+        }
+
+        .stat-badge {
+            background: #44403c;
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1px solid #78716c;
+            color: #f59e0b;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* 頂層網格：左側遊戲視窗 + 右側活動操作面板 */
+        .game-top-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        @media (min-width: 880px) {
+            .game-top-grid {
+                grid-template-columns: 7fr 5fr;
+            }
+        }
+
+        /* 遊戲視窗卡片 (左側) */
+        .viewport-card {
+            background: var(--game-card);
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+            border: 4px solid #f97316;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .viewport-title {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--game-dark-panel);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px dashed #f5d0fe;
+            padding-bottom: 8px;
+        }
+
+        /* 虛擬瀏覽器畫面 */
+        .browser-window {
+            border: 3px solid #78716c;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #fff;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .browser-header {
+            background: #e7e5e4;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 2px solid #a8a29e;
+        }
+
+        .window-controls {
+            display: flex;
+            gap: 6px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .dot-red { background-color: #ef4444; }
+        .dot-yellow { background-color: #f59e0b; }
+        .dot-green { background-color: #10b981; }
+
+        .mock-address-bar {
+            flex-grow: 1;
+            background: #ffffff;
+            border: 2px solid #a8a29e;
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: #292524;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .browser-content {
+            padding: 16px;
+            min-height: 200px;
+            background: #fafaf9;
+        }
+
+        /* 處理步驟高亮 */
+        .process-steps {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 6px;
+        }
+
+        @media (min-width: 500px) {
+            .process-steps {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .step-item {
+            padding: 8px;
+            border-radius: 6px;
+            background: #f5f5f4;
+            border: 2px solid #e7e5e4;
+            font-size: 0.78rem;
+            text-align: center;
+            color: var(--text-muted);
+            transition: all 0.3s;
+        }
+
+        .step-item.active {
+            background: #ffedd5;
+            border-color: #f97316;
+            color: #c2410c;
+            font-weight: bold;
+        }
+
+        /* 右側活動/操作面板區 */
+        .action-panel-card {
+            background: var(--game-card);
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+            border: 2px solid #e7e5e4;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .action-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid var(--game-bg);
+            padding-bottom: 8px;
+        }
+
+        .instruction-box {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 0.85rem;
+            color: #1e40af;
+        }
+
+        .form-group {
+            margin-bottom: 8px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 8px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #a8a29e;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--game-orange);
+            box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.2);
+        }
+
+        .btn-game-orange {
+            background: var(--game-orange);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #c2410c;
+            transition: all 0.1s;
+            white-space: nowrap;
+        }
+
+        .btn-game-orange:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #c2410c;
+        }
+
+        /* 3x2 / 2x2 橘色九宮格風格快速按鈕區 */
+        .preset-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .preset-btn {
+            background: #fff7ed;
+            border: 2px solid #fdba74;
+            border-radius: 8px;
+            padding: 8px 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #c2410c;
+            cursor: pointer;
+            text-align: center;
+            box-shadow: 0 2px 0 #fed7aa;
+            transition: all 0.15s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+        }
+
+        .preset-btn:hover {
+            background: #ffedd5;
+            border-color: #f97316;
+        }
+
+        .preset-btn:active {
+            transform: translateY(2px);
+            box-shadow: none;
+        }
+
+        /* 下層狀態與測驗介面 (模仿遊戲底層 Status Panel) */
+        .bottom-status-card {
+            background: var(--game-dark-panel);
+            color: #f5f5f4;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            border: 3px solid #44403c;
+        }
+
+        .bottom-status-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #fbbf24;
+            margin-bottom: 12px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #57534e;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* 數據欄位風格 grid */
+        .status-data-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+            background: var(--game-dark-card);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #57534e;
+        }
+
+        @media (min-width: 768px) {
+            .status-data-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .data-column h4 {
+            color: #38bdf8;
+            font-size: 0.9rem;
+            margin-bottom: 6px;
+        }
+
+        .data-column ul {
+            font-size: 0.82rem;
+            color: #d6d3d1;
+            padding-left: 18px;
+            line-height: 1.6;
+        }
+
+        /* 測驗問題樣式 */
+        .quiz-box {
+            background: #1c1917;
+            border: 1px solid #57534e;
+            border-radius: 8px;
+            padding: 14px;
+        }
+
+        .quiz-option {
+            display: block;
+            margin: 8px 0;
+            padding: 8px 12px;
+            background: #292524;
+            border: 1px solid #57534e;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: background 0.2s;
+            color: #f5f5f4;
+        }
+
+        .quiz-option:hover {
+            background: #44403c;
+        }
+
+        .quiz-option input {
+            margin-right: 8px;
+        }
+
+        /* 狀態 Badge */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: bold;
+        }
+
+        .type-url {
+            background: #dcfce7;
+            color: #15803d;
+            border: 1px solid #86efac;
+        }
+
+        .type-search {
+            background: #fef3c7;
+            color: #b45309;
+            border: 1px solid #fde68a;
+        }
+
+        /* 回饋框 */
+        .feedback-box {
+            margin-top: 10px;
+            padding: 10px 12px;
+            border-radius: 6px;
+            display: none;
+            font-size: 0.85rem;
+        }
+
+        .feedback-success {
+            background-color: #064e3b;
+            color: #a7f3d0;
+            border: 1px solid #059669;
+        }
+
+        .feedback-error {
+            background-color: #7f1d1d;
+            color: #fecaca;
+            border: 1px solid #dc2626;
+        }
+
+        .btn-reset {
+            background: #57534e;
+            color: #f5f5f4;
+            border: none;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .btn-reset:hover {
+            background: #78716c;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 頂部遊戲狀態列 -->
+    <div class="top-game-bar">
+        <div class="game-title">
+            <span>🎮 瀏覽器機制模擬器</span>
+        </div>
+        <div class="game-stats">
+            <span class="stat-badge">WEEK 01</span>
+            <span class="stat-badge">SCORE 000013361</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- 頂層網格：[2. 遊戲視窗 (左)] + [1. 右邊活動介面 (右)] -->
+        <div class="game-top-grid">
+            
+            <!-- [2. 虛擬瀏覽器畫面與解析流程] (主遊戲視窗) -->
+            <div class="viewport-card">
+                <div class="viewport-title">
+                    <span>2. 虛擬瀏覽器畫面與解析流程</span>
+                    <span id="inputCategoryBadge" class="status-badge" style="display:none;">待機中</span>
+                </div>
+
+                <!-- 模擬瀏覽器視窗 -->
+                <div class="browser-window">
+                    <div class="browser-header">
+                        <div class="window-controls">
+                            <span class="dot dot-red"></span>
+                            <span class="dot dot-yellow"></span>
+                            <span class="dot dot-green"></span>
+                        </div>
+                        <div class="mock-address-bar" id="mockAddressBar">
+                            🔒 <span id="addressText">about:blank</span>
+                        </div>
+                    </div>
+                    <div class="browser-content" id="browserContent">
+                        <div style="text-align: center; color: var(--text-muted); margin-top: 40px;">
+                            <p style="font-size: 2.2rem; margin-bottom: 6px;">🌐</p>
+                            <p style="font-size: 0.9rem;">請在右側操作面板輸入網址或關鍵字以發送請求。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 運作步驟處理 -->
+                <div style="margin-top: 4px;">
+                    <div style="font-size: 0.8rem; font-weight: bold; margin-bottom: 6px; color: var(--text-muted);">
+                        ⚡ 瀏覽器背景解析階段：
+                    </div>
+                    <div class="process-steps">
+                        <div class="step-item" id="step1">1. 語法與字串拆解</div>
+                        <div class="step-item" id="step2">2. URL vs 搜尋引擎判斷</div>
+                        <div class="step-item" id="step3">3. 網路請求與渲染</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- [1. 輸入測試面板] (右邊活動介面) -->
+            <div class="action-panel-card">
+                <div class="action-title">
+                    <span>1. 輸入測試面板</span>
+                    <button class="btn-reset" onclick="resetDemo()">🔄 重置</button>
+                </div>
+
+                <div class="instruction-box">
+                    <strong>💡 操作指引：</strong>
+                    <ul>
+                        <li>輸入完整網址或關鍵字後點擊「送出請求」。</li>
+                        <li>也可點擊下方「快速範例按鈕」體驗判斷差別。</li>
+                    </ul>
+                </div>
+
+                <div class="form-group">
+                    <label for="browserInput">網址列 / 搜尋欄位 (Omnibox)</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="browserInput" placeholder="輸入網址或關鍵字..." onkeydown="handleKeyDown(event)">
+                        <button class="btn-game-orange" onclick="processInput()">送出請求</button>
+                    </div>
+                </div>
+
+                <!-- 快速測試按鈕矩陣 (風格與右側活動清單對齊) -->
+                <div>
+                    <span style="font-size: 0.8rem; font-weight: bold; color: var(--text-muted);">⚡ 快速活動選項：</span>
+                    <div class="preset-grid">
+                        <button class="preset-btn" onclick="setPreset('https://www.edu.tw')">
+                            <span>🌐 完整 URL</span>
+                            <span style="font-size: 0.7rem; font-weight: normal; opacity: 0.8;">https://www.edu.tw</span>
+                        </button>
+                        <button class="preset-btn" onclick="setPreset('wikipedia.org')">
+                            <span>🔗 網域名稱</span>
+                            <span style="font-size: 0.7rem; font-weight: normal; opacity: 0.8;">wikipedia.org</span>
+                        </button>
+                        <button class="preset-btn" onclick="setPreset('台灣首都在哪裡')">
+                            <span>🔍 搜尋語句</span>
+                            <span style="font-size: 0.7rem; font-weight: normal; opacity: 0.8;">台灣首都在哪裡</span>
+                        </button>
+                        <button class="preset-btn" onclick="setPreset('Python 程式設計教學')">
+                            <span>📖 關鍵字</span>
+                            <span style="font-size: 0.7rem; font-weight: normal; opacity: 0.8;">Python 程式教學</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 驗證訊息 -->
+                <div id="validationMsg" class="feedback-box"></div>
+            </div>
+
+        </div>
+
+        <!-- [3. 核心觀念解析與檢測] (下層狀態介面) -->
+        <div class="bottom-status-card">
+            <div class="bottom-status-title">
+                <span>3. 核心觀念解析與觀念測驗</span>
+                <span style="font-size: 0.8rem; color: #a8a29e; font-weight: normal;">STATUS PANEL</span>
+            </div>
+
+            <div class="status-data-grid">
+                <!-- 第一欄：課本觀念數據摘要 -->
+                <div class="data-column">
+                    <h4>📘 課本核心觀念摘要</h4>
+                    <ul>
+                        <li><strong>網址 (URL)：</strong>包含協定（如 `https://`）與域名，能精確定位網路上特定資源的絕對位址。</li>
+                        <li><strong>搜尋關鍵字：</strong>當字串不符 URL 格式（如包含空格或純中文），瀏覽器會自動轉換為搜尋引擎 URL（如 <code>google.com/search?q=...</code>）。</li>
+                        <li><strong>智慧網址列 (Omnibox)：</strong>將網址列與搜尋框合二為一的設計。</li>
+                    </ul>
+                </div>
+
+                <!-- 第二欄：模擬狀態統計與監控 -->
+                <div class="data-column">
+                    <h4>📊 模擬器運作數據</h4>
+                    <ul>
+                        <li>網址判斷規則：檢查通訊協定 (`http://`) 或 頂級網域 (`.tw`, `.org`, `.com`)</li>
+                        <li>含空白字串：強制判定為「搜尋關鍵字」</li>
+                        <li>安全防護：自動進行 HTML 轉義防止 XSS 腳本注入</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 下方觀念測驗區 -->
+            <div class="quiz-box">
+                <div style="font-size: 0.9rem; font-weight: bold; color: #fbbf24; margin-bottom: 8px;">
+                    ✏️ 課本觀念自我檢測
+                </div>
+                <p style="font-size: 0.85rem; margin-bottom: 8px;">
+                    題目：小明在瀏覽器智慧網址列輸入了 <code>taiwan.gov.tw</code> 並按下 Enter，請問瀏覽器會如何處理？
+                </p>
+
+                <form id="quizForm" onsubmit="checkQuiz(event)">
+                    <label class="quiz-option">
+                        <input type="radio" name="quiz" value="A"> A. 判定為關鍵字，帶往搜尋引擎尋找含有 "taiwan.gov.tw" 的文章
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="quiz" value="B"> B. 識別出頂級網域 <code>.gov.tw</code> 語法，自動補全協定並透過 DNS 解析直接連線網站
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="quiz" value="C"> C. 顯示語法錯誤訊息並拒絕連線
+                    </label>
+
+                    <button type="submit" class="btn-game-orange" style="margin-top: 8px; font-size: 0.8rem; padding: 6px 14px;">
+                        驗證答案
+                    </button>
+                </form>
+
+                <div id="quizFeedback" class="feedback-box"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // 常見 TLD (頂級網域) 清單
+        const commonTLDs = ['.com', '.edu', '.gov', '.org', '.net', '.tw', '.io', '.cc', '.info'];
+
+        // 鍵盤事件
+        function handleKeyDown(e) {
+            if (e.key === 'Enter') {
+                processInput();
+            }
+        }
+
+        // 設定快速預設
+        function setPreset(val) {
+            document.getElementById('browserInput').value = val;
+            processInput();
+        }
+
+        // 重置
+        function resetDemo() {
+            document.getElementById('browserInput').value = '';
+            document.getElementById('validationMsg').style.display = 'none';
+            document.getElementById('inputCategoryBadge').style.display = 'none';
+            document.getElementById('addressText').textContent = 'about:blank';
+            
+            document.getElementById('browserContent').innerHTML = `
+                <div style="text-align: center; color: var(--text-muted); margin-top: 40px;">
+                    <p style="font-size: 2.2rem; margin-bottom: 6px;">🌐</p>
+                    <p style="font-size: 0.9rem;">請在右側操作面板輸入網址或關鍵字以發送請求。</p>
+                </div>
+            `;
+
+            resetSteps();
+        }
+
+        function resetSteps() {
+            for (let i = 1; i <= 3; i++) {
+                document.getElementById(`step${i}`).classList.remove('active');
+            }
+        }
+
+        // HTML 轉義
+        function escapeHtml(str) {
+            return str.replace(/[&<>"']/g, function(m) {
+                return {
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+                }[m];
+            });
+        }
+
+        // URL 判斷
+        function isURL(input) {
+            const trimmed = input.trim();
+            if (/\s/.test(trimmed)) return false;
+            if (/^https?:\/\//i.test(trimmed)) return true;
+            const lower = trimmed.toLowerCase();
+            return commonTLDs.some(tld => lower.includes(tld));
+        }
+
+        // 處理主邏輯
+        function processInput() {
+            const rawInput = document.getElementById('browserInput').value.trim();
+            const valMsg = document.getElementById('validationMsg');
+            const badge = document.getElementById('inputCategoryBadge');
+            const addressText = document.getElementById('addressText');
+            const content = document.getElementById('browserContent');
+
+            if (!rawInput) {
+                valMsg.className = 'feedback-box feedback-error';
+                valMsg.style.display = 'block';
+                valMsg.innerHTML = '⚠️ 請輸入網址或關鍵字！';
+                return;
+            }
+            valMsg.style.display = 'none';
+
+            resetSteps();
+            document.getElementById('step1').classList.add('active');
+
+            const safeInput = escapeHtml(rawInput);
+            const isUrlFormat = isURL(rawInput);
+
+            setTimeout(() => {
+                document.getElementById('step2').classList.add('active');
+                badge.style.display = 'inline-block';
+
+                if (isUrlFormat) {
+                    let targetUrl = rawInput;
+                    if (!/^https?:\/\//i.test(targetUrl)) {
+                        targetUrl = 'https://' + targetUrl;
+                    }
+
+                    badge.textContent = '類型：網址 (URL)';
+                    badge.className = 'status-badge type-url';
+                    addressText.textContent = targetUrl;
+
+                    document.getElementById('step3').classList.add('active');
+
+                    content.innerHTML = `
+                        <div style="padding: 12px; background: #ffffff; border: 1px solid #e7e5e4; border-radius: 8px;">
+                            <span style="color: var(--success); font-weight: bold; font-size: 0.85rem;">🔗 直連網站頁面 (Direct Connection)</span>
+                            <h2 style="font-size: 1.1rem; margin: 6px 0; color: var(--primary);">${safeInput} 的官方首頁</h2>
+                            <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 10px;">
+                                瀏覽器已透過 DNS 解析出 IP 位址，並建立 HTTP/HTTPS 安全連線。
+                            </p>
+                            <div style="background: #f5f5f4; padding: 8px; border-radius: 6px; font-size: 0.78rem; border-left: 3px solid var(--success);">
+                                <strong>傳輸狀態：</strong> 200 OK | GET ${escapeHtml(targetUrl)}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(rawInput)}`;
+                    
+                    badge.textContent = '類型：關鍵字 (Keyword)';
+                    badge.className = 'status-badge type-search';
+                    addressText.textContent = searchUrl;
+
+                    document.getElementById('step3').classList.add('active');
+
+                    content.innerHTML = `
+                        <div style="padding: 12px; background: #ffffff; border: 1px solid #e7e5e4; border-radius: 8px;">
+                            <span style="color: var(--warning); font-weight: bold; font-size: 0.85rem;">🔍 搜尋引擎結果頁 (SERP)</span>
+                            <h2 style="font-size: 1.05rem; margin: 6px 0;">關於「<span style="color:var(--primary);">${safeInput}</span>」的結果</h2>
+                            
+                            <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px;">
+                                <div style="border-bottom: 1px solid #f5f5f4; padding-bottom: 4px;">
+                                    <div style="font-size: 0.7rem; color: #78716c;">https://zh.wikipedia.org › wiki › ${safeInput}</div>
+                                    <div style="font-size: 0.85rem; color: #1d4ed8; font-weight: 600;">${safeInput} - 維基百科條目</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 0.7rem; color: #78716c;">https://www.news-example.com › topic</div>
+                                    <div style="font-size: 0.85rem; color: #1d4ed8; font-weight: 600;">最新關於 ${safeInput} 的相關新聞與報導</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }, 100);
+        }
+
+        // 測驗檢查
+        function checkQuiz(e) {
+            e.preventDefault();
+            const selected = document.querySelector('input[name="quiz"]:checked');
+            const feedback = document.getElementById('quizFeedback');
+            feedback.style.display = 'block';
+
+            if (!selected) {
+                feedback.className = 'feedback-box feedback-error';
+                feedback.innerHTML = '⚠️ 請先選擇一個選項！';
+                return;
+            }
+
+            if (selected.value === 'B') {
+                feedback.className = 'feedback-box feedback-success';
+                feedback.innerHTML = '✅ 正確！<br><strong>解析：</strong><code>taiwan.gov.tw</code> 包含標準頂級網域 <code>.gov.tw</code>，智慧網址列會自動識別為網址並連線。';
+            } else {
+                feedback.className = 'feedback-box feedback-error';
+                feedback.innerHTML = '❌ 答案不正確！<br><strong>提示：</strong>請注意字串中是否包含網域後綴（如 <code>.gov.tw</code>）。';
+            }
+        }
+    </script>
+</body>
+</html>

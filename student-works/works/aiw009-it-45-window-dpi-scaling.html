@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>電腦基礎｜視窗與螢幕縮放互動教材</title>
+    <style>
+        /* === 全局樣式與主題設定 === */
+        :root {
+            --bg-color: #f0f4f8;
+            --card-bg: #ffffff;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --secondary: #64748b;
+            --text-main: #1e293b;
+            --text-muted: #475569;
+            --border: #cbd5e1;
+            --desktop-bg: #0f172a;
+            --window-bg: #ffffff;
+            --window-header: #e2e8f0;
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --accent-purple: #8b5cf6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Microsoft JhengHei", sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 16px;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        header {
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            border-left: 6px solid var(--primary);
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 6px;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* === 兩欄式核心版面 (電腦端左右、手機端上下) === */
+        .workspace {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: flex-start;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .panel-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--text-main);
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* === 控制項區塊 === */
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .control-group label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .control-group input[type="range"] {
+            width: 100%;
+            cursor: pointer;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 10px 14px;
+            border: none;
+            border-radius: 6px;
+            background-color: var(--primary);
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            text-align: center;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary);
+        }
+
+        .btn-secondary:hover {
+            background-color: #475569;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1.5px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background-color: #eff6ff;
+        }
+
+        /* 數據顯示儀表 */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            background-color: #f8fafc;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .metric-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+        }
+
+        .metric-label {
+            color: var(--text-muted);
+        }
+
+        .metric-value {
+            font-weight: bold;
+            font-family: monospace;
+            color: var(--primary);
+        }
+
+        /* === 右側模擬桌面區域 === */
+        .desktop-area {
+            background-color: var(--desktop-bg);
+            border-radius: 12px;
+            padding: 16px;
+            min-height: 480px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        .desktop-screen-info {
+            color: #94a3b8;
+            font-size: 0.8rem;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .mock-desktop-grid {
+            flex: 1;
+            position: relative;
+            background-image: radial-gradient(#334155 1px, transparent 1px);
+            background-size: 20px 20px;
+            border: 1px dashed #475569;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: auto;
+        }
+
+        /* === 模擬視窗 === */
+        .mock-window {
+            background-color: var(--window-bg);
+            border-radius: 8px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            transition: all 0.2s ease-out;
+            position: absolute;
+            border: 1px solid #94a3b8;
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        .window-header {
+            background-color: var(--window-header);
+            padding: 8px 12px;
+            border-top-left-radius: 7px;
+            border-top-right-radius: 7px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .window-title {
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .window-controls {
+            display: flex;
+            gap: 6px;
+        }
+
+        .win-btn {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            cursor: pointer;
+        }
+
+        .win-close { background-color: #ef4444; }
+        .win-min { background-color: #f59e0b; }
+        .win-max { background-color: #10b981; }
+
+        .window-body {
+            padding: 16px;
+            overflow: auto;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transform-origin: top left;
+        }
+
+        .mock-article {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .mock-article h3 {
+            color: var(--primary);
+            font-size: 1.1em;
+            line-height: 1.3;
+        }
+
+        .mock-article p {
+            font-size: 0.9em;
+            color: #334155;
+            line-height: 1.5;
+        }
+
+        .mock-layout-box {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .sub-box {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 0.8em;
+            text-align: center;
+            color: #1e40af;
+        }
+
+        /* === 下方原理說明與測驗區 === */
+        .bottom-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .bottom-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .concept-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .concept-card h2 {
+            font-size: 1.2rem;
+            color: var(--primary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .concept-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .concept-list li {
+            position: relative;
+            padding-left: 20px;
+            font-size: 0.95rem;
+        }
+
+        .concept-list li::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        /* 隨堂測驗樣式 */
+        .quiz-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quiz-option:hover {
+            background-color: #f8fafc;
+            border-color: var(--primary);
+        }
+
+        .quiz-option input[type="radio"] {
+            cursor: pointer;
+        }
+
+        .feedback-box {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .feedback-correct {
+            background-color: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .feedback-incorrect {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        /* 標籤提示 */
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            background: #e2e8f0;
+            color: #475569;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- 頁頭 -->
+    <header>
+        <h1>電腦基礎學習教材：視窗與螢幕縮放機制</h1>
+        <p>探索「調整視窗大小」、「視窗最大化」與「螢幕文字縮放 (Scale/DPI)」對軟體畫面佈局與解析度的實質影響。</p>
+    </header>
+
+    <!-- 主工作區：左設定 / 右視覺成果 -->
+    <div class="workspace">
+        <!-- 左側：操作與控制區 -->
+        <div class="panel">
+            <div class="panel-title">
+                <span>操作控制面板</span>
+                <button class="btn btn-outline" style="padding: 4px 8px; font-size: 0.8rem;" onclick="resetControls()">重設參數</button>
+            </div>
+
+            <!-- 控制項 1: 視窗寬度 -->
+            <div class="control-group">
+                <label for="winWidthSlider">
+                    <span>視窗寬度 (Width)</span>
+                    <span id="winWidthVal">500 px</span>
+                </label>
+                <input type="range" id="winWidthSlider" min="280" max="700" value="500" oninput="updateLayout()">
+            </div>
+
+            <!-- 控制項 2: 視窗高度 -->
+            <div class="control-group">
+                <label for="winHeightSlider">
+                    <span>視窗高度 (Height)</span>
+                    <span id="winHeightVal">360 px</span>
+                </label>
+                <input type="range" id="winHeightSlider" min="200" max="420" value="360" oninput="updateLayout()">
+            </div>
+
+            <!-- 控制項 3: 最大化按鈕 -->
+            <div class="button-group">
+                <button class="btn" id="maxBtn" onclick="toggleMaximize()">視窗最大化 (Maximize)</button>
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid #e2e8f0;">
+
+            <!-- 控制項 4: 系統顯示縮放 Rate -->
+            <div class="control-group">
+                <label for="scaleSlider">
+                    <span>螢幕/文字縮放 (Scale/DPI)</span>
+                    <span id="scaleVal">100%</span>
+                </label>
+                <input type="range" id="scaleSlider" min="100" max="200" step="25" value="100" oninput="updateLayout()">
+            </div>
+
+            <!-- 即時即時資訊與參數驗證 -->
+            <div class="panel-title" style="margin-top: 8px;">
+                <span>即時物理/邏輯數據</span>
+            </div>
+            <div class="metrics-grid">
+                <div class="metric-item">
+                    <span class="metric-label">模擬螢幕總解析度：</span>
+                    <span class="metric-value">800 × 450 pt</span>
+                </div>
+                <div class="metric-item">
+                    <span class="metric-label">視窗物理占用像素：</span>
+                    <span class="metric-value" id="metricPhysical">500 × 360 px</span>
+                </div>
+                <div class="metric-item">
+                    <span class="metric-label">內容可用邏輯空間：</span>
+                    <span class="metric-value" id="metricLogical">500 × 318 px</span>
+                </div>
+                <div class="metric-item">
+                    <span class="metric-label">文字/元件整體放大率：</span>
+                    <span class="metric-value" id="metricScale">100%</span>
+                </div>
+                <div class="metric-item">
+                    <span class="metric-label">版面換行狀態：</span>
+                    <span class="metric-value" id="metricOverflow" style="color: var(--accent-green);">正常呈現</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右側：模擬螢幕桌面 -->
+        <div class="desktop-area">
+            <div class="desktop-screen-info">
+                <span>🖥️ 模擬顯示器 (800×450 基準解析度)</span>
+                <span id="statusTag" class="tag">自由調整模式</span>
+            </div>
+
+            <div class="mock-desktop-grid" id="desktopContainer">
+                <!-- 模擬視窗 -->
+                <div class="mock-window" id="mockWindow">
+                    <!-- 標題列 -->
+                    <div class="window-header">
+                        <div class="window-title">
+                            <span>📄 檔案總管 / 應用程式</span>
+                        </div>
+                        <div class="window-controls">
+                            <span class="win-btn win-min" title="最小化"></span>
+                            <span class="win-btn win-max" onclick="toggleMaximize()" title="最大化/還原"></span>
+                            <span class="win-btn win-close" title="關閉"></span>
+                        </div>
+                    </div>
+                    <!-- 視窗內容區 (受 Scale 影響) -->
+                    <div class="window-body" id="windowBody">
+                        <div class="mock-article">
+                            <h3>資訊科技與數位生活</h3>
+                            <p id="sampleText">高解析度螢幕在高 DPI 設定下，文字與視窗元件會經由作業系統自動進行等比例放大縮放。</p>
+                        </div>
+                        <div class="mock-layout-box">
+                            <div class="sub-box">區塊 A (元件)</div>
+                            <div class="sub-box">區塊 B (元件)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 下方區塊：原理解釋與觀念測驗 -->
+    <div class="bottom-section">
+        <!-- 觀念解釋 -->
+        <div class="concept-card">
+            <h2>💡 三種操作的核心原理比較</h2>
+            <ul class="concept-list">
+                <li>
+                    <strong>調整視窗大小 (Resize)：</strong>
+                    改變視窗在螢幕上的「物理尺寸數量」。視窗變大時，內容顯示區域（Viewport）隨之擴展，可容納更多文字與多欄版面，元件尺寸本身不變。
+                </li>
+                <li>
+                    <strong>視窗最大化 (Maximize)：</strong>
+                    將視窗邊界直接拉伸至填滿整個螢幕可用區域（滿版）。這是「調整大小」的極限狀態，可獲得最大邏輯顯示寬度。
+                </li>
+                <li>
+                    <strong>螢幕/文字縮放 (DPI Scaling)：</strong>
+                    針對高解析度螢幕（如 4K 螢幕），系統將 UI 元件與字型依比例（如 125%、150%）放大。<strong>注意：</strong>視窗佔用的實體空間若不變，文字放大會導致「可顯示的內容範圍減少」或觸發滾動條。
+                </li>
+            </ul>
+        </div>
+
+        <!-- 觀念小測驗 -->
+        <div class="concept-card">
+            <h2>✏️ 課本觀念隨堂驗證</h2>
+            <div id="quizContainer">
+                <p style="font-weight: 600; margin-bottom: 12px;" id="quizQuestion">
+                    問題：小明在使用 4K 螢幕時覺得文字太小，因此在系統設定中將「顯示器縮放倍率」從 100% 調整為 150%。在視窗物理大小不變的情況下，這會帶來什麼變化？
+                </p>
+                <form id="quizForm">
+                    <label class="quiz-option">
+                        <input type="radio" name="option" value="A">
+                        <span>(A) 視窗會自動最大化，占滿整個螢幕</span>
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="option" value="B">
+                        <span>(B) 文字與圖示變大，但視窗內能容納的內容資訊量相對變少</span>
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="option" value="C">
+                        <span>(C) 螢幕的總物理像素數量增加 1.5 倍</span>
+                    </label>
+                    <label class="quiz-option">
+                        <input type="radio" name="option" value="D">
+                        <span>(D) 視窗內的排版完全不會受到任何影響</span>
+                    </label>
+                </form>
+                <div class="button-group" style="margin-top: 14px;">
+                    <button class="btn" onclick="checkAnswer()">提交答案</button>
+                </div>
+                <div id="feedbackBox" class="feedback-box"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // === 狀態變數 ===
+    let isMaximized = false;
+    let savedWidth = 500;
+    let savedHeight = 360;
+
+    // === DOM 元素指針 ===
+    const mockWindow = document.getElementById('mockWindow');
+    const windowBody = document.getElementById('windowBody');
+    const winWidthSlider = document.getElementById('winWidthSlider');
+    const winHeightSlider = document.getElementById('winHeightSlider');
+    const scaleSlider = document.getElementById('scaleSlider');
+
+    const winWidthVal = document.getElementById('winWidthVal');
+    const winHeightVal = document.getElementById('winHeightVal');
+    const scaleVal = document.getElementById('scaleVal');
+
+    const metricPhysical = document.getElementById('metricPhysical');
+    const metricLogical = document.getElementById('metricLogical');
+    const metricScale = document.getElementById('metricScale');
+    const metricOverflow = document.getElementById('metricOverflow');
+
+    const maxBtn = document.getElementById('maxBtn');
+    const statusTag = document.getElementById('statusTag');
+
+    // === 核心更新邏輯 ===
+    function updateLayout() {
+        let width = parseInt(winWidthSlider.value);
+        let height = parseInt(winHeightSlider.value);
+        const scale = parseInt(scaleSlider.value);
+
+        // 輸入安全檢查與範圍防護
+        width = Math.max(280, Math.min(700, width));
+        height = Math.max(200, Math.min(420, height));
+
+        // 更新控制顯示數值
+        winWidthVal.textContent = width + ' px';
+        winHeightVal.textContent = height + ' px';
+        scaleVal.textContent = scale + '%';
+
+        if (isMaximized) {
+            // 最大化模式
+            mockWindow.style.left = '0px';
+            mockWindow.style.top = '0px';
+            mockWindow.style.width = '100%';
+            mockWindow.style.height = '100%';
+            winWidthSlider.disabled = true;
+            winHeightSlider.disabled = true;
+            statusTag.textContent = '視窗最大化模式';
+            statusTag.style.background = '#dcfce7';
+            statusTag.style.color = '#15803d';
+        } else {
+            // 一般調整模式
+            mockWindow.style.left = '50%';
+            mockWindow.style.top = '50%';
+            mockWindow.style.transform = 'translate(-50%, -50%)';
+            mockWindow.style.width = width + 'px';
+            mockWindow.style.height = height + 'px';
+            winWidthSlider.disabled = false;
+            winHeightSlider.disabled = false;
+            statusTag.textContent = '自由調整模式';
+            statusTag.style.background = '#e2e8f0';
+            statusTag.style.color = '#475569';
+        }
+
+        // 應用 DPI / 文字縮放 (Transform Scale)
+        const scaleFactor = scale / 100;
+        windowBody.style.fontSize = scaleFactor + 'rem';
+        
+        // 數據計算與儀表板更新
+        const actualWidth = isMaximized ? 760 : width;
+        const actualHeight = isMaximized ? 410 : height;
+        const contentHeaderHeight = 42; // 模擬視窗標題列高度
+        const logicalHeight = Math.round((actualHeight - contentHeaderHeight) / scaleFactor);
+        const logicalWidth = Math.round(actualWidth / scaleFactor);
+
+        metricPhysical.textContent = `${actualWidth} × ${actualHeight} px`;
+        metricLogical.textContent = `${logicalWidth} × ${logicalHeight} px`;
+        metricScale.textContent = `${scale}%`;
+
+        // 判斷是否產生溢位 (Overflow)
+        if (logicalWidth < 300 || logicalHeight < 180) {
+            metricOverflow.textContent = '出現邊界擠壓/需滾動';
+            metricOverflow.style.color = '#ef4444';
+        } else {
+            metricOverflow.textContent = '版面舒適';
+            metricOverflow.style.color = '#10b981';
+        }
+    }
+
+    // === 切換最大化按鈕 ===
+    function toggleMaximize() {
+        isMaximized = !isMaximized;
+        if (isMaximized) {
+            maxBtn.textContent = '還原視窗 (Restore)';
+            maxBtn.classList.add('btn-secondary');
+        } else {
+            maxBtn.textContent = '視窗最大化 (Maximize)';
+            maxBtn.classList.remove('btn-secondary');
+            // 清除居中 transform 影響
+            mockWindow.style.transform = '';
+        }
+        updateLayout();
+    }
+
+    // === 重設面板參數 ===
+    function resetControls() {
+        isMaximized = false;
+        maxBtn.textContent = '視窗最大化 (Maximize)';
+        maxBtn.classList.remove('btn-secondary');
+        mockWindow.style.transform = '';
+
+        winWidthSlider.value = 500;
+        winHeightSlider.value = 360;
+        scaleSlider.value = 100;
+
+        updateLayout();
+    }
+
+    // === 答題驗證與回饋機制 ===
+    function checkAnswer() {
+        const selectedOption = document.querySelector('input[name="option"]:checked');
+        const feedbackBox = document.getElementById('feedbackBox');
+
+        if (!selectedOption) {
+            feedbackBox.style.display = 'block';
+            feedbackBox.className = 'feedback-box feedback-incorrect';
+            feedbackBox.textContent = '⚠️ 請先選擇一個選項再提交答案！';
+            return;
+        }
+
+        const answer = selectedOption.value;
+        feedbackBox.style.display = 'block';
+
+        if (answer === 'B') {
+            feedbackBox.className = 'feedback-box feedback-correct';
+            feedbackBox.innerHTML = '<strong>✅ 正確！</strong><br>縮放倍率 (Scale) 會放大文字與 UI 元件，因此在視窗實體像素大小不變時，可容納的邏輯空間（Logical Area）變小，可顯示的文字與內容資訊量會相對減少。';
+        } else {
+            feedbackBox.className = 'feedback-box feedback-incorrect';
+            feedbackBox.innerHTML = '<strong>❌ 不太正確喔！</strong><br>提示：請試著在左側控制面板將「螢幕/文字縮放」調大至 150%，觀察視窗內的文字大小與右側邊界變化，再試一次！';
+        }
+    }
+
+    // 初始化頁面佈局
+    window.onload = function() {
+        updateLayout();
+    };
+</script>
+</body>
+</html>

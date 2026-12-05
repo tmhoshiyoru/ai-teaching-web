@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>資訊安全與網路防詐實驗室</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap');
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #f0f7f4;
+            color: #2d3748;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(167, 215, 197, 0.4);
+            box-shadow: 0 8px 24px -4px rgba(60, 116, 92, 0.08);
+        }
+        .cute-border {
+            border: 2px dashed #a8e6cf;
+        }
+        .inspect-badge {
+            animation: bounce-soft 2s infinite;
+        }
+        @keyframes bounce-soft {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <!-- Header / Navbar -->
+    <header class="border-b border-emerald-100 bg-white/90 sticky top-0 z-50 backdrop-blur shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <!-- Cute Mascot SVG Icon -->
+                <div class="bg-emerald-100 p-2 rounded-2xl text-emerald-600 flex items-center justify-center shadow-inner">
+                    <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none">
+                        <path d="M32 6C18 6 10 14 10 24C10 38 32 58 32 58C32 58 54 38 54 24C54 14 46 6 32 6Z" fill="#81C784"/>
+                        <circle cx="25" cy="22" r="3" fill="#2E7D32"/>
+                        <circle cx="39" cy="22" r="3" fill="#2E7D32"/>
+                        <path d="M29 28C31 30 33 30 35 28" stroke="#2E7D32" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M18 12L12 4M46 12L52 4" stroke="#4CAF50" stroke-width="3" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight text-emerald-900 flex items-center gap-1.5">
+                        網路防詐與資安實驗室
+                        <span class="text-xs font-normal text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">萌貓防衛隊</span>
+                    </h1>
+                    <p class="text-xs text-emerald-600/80">資訊科技動手做實戰課</p>
+                </div>
+            </div>
+            <div id="progress-indicator" class="hidden text-xs font-semibold text-emerald-800 bg-emerald-100/80 border border-emerald-300 px-3 py-1.5 rounded-full flex items-center gap-1">
+                <span>🐾 案例</span> <span id="current-step" class="font-bold text-emerald-700">1</span> / 4
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-5xl mx-auto px-4 py-6 flex-grow w-full">
+
+        <!-- SECTION 1: Concept Intro (Visible initially) -->
+        <section id="section-intro" class="space-y-6">
+            <div class="glass-card rounded-3xl p-6 md:p-8 border-emerald-200 relative overflow-hidden">
+                <!-- Background Decorative SVG Illustration -->
+                <div class="absolute -right-4 -bottom-6 opacity-20 pointer-events-none hidden md:block">
+                    <svg class="w-64 h-64" viewBox="0 0 200 200" fill="none">
+                        <circle cx="100" cy="100" r="80" fill="#A5D6A7"/>
+                        <path d="M60 140 C80 100, 120 100, 140 140" stroke="#2E7D32" stroke-width="8" stroke-linecap="round"/>
+                        <circle cx="70" cy="80" r="10" fill="#2E7D32"/>
+                        <circle cx="130" cy="80" r="10" fill="#2E7D32"/>
+                    </svg>
+                </div>
+
+                <div class="inline-flex items-center space-x-1.5 bg-emerald-100 text-emerald-800 border border-emerald-300 px-3 py-1 rounded-full text-xs font-semibold mb-3">
+                    <svg class="w-4 h-4 text-emerald-600" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M11 3a1 1 0 10-2 0v1a1 1 0 102 0V3zM15.657 5.757a1 1 0 00-1.414-1.414l-.707.707a1 1 0 001.414 1.414l.707-.707zM18 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM5.05 6.464A1 1 0 103.636 5.05l-.707.707a1 1 0 001.414 1.414l.707-.707zM5 10a1 1 0 01-1 1H3a1 1 0 110-2h1a1 1 0 011 1zM8 16v1a1 1 0 102 0v-1a1 1 0 10-2 0zM12 14a2 2 0 11-4 0 2 2 0 014 0z"/>
+                    </svg>
+                    <span>學習小指南</span>
+                </div>
+
+                <h2 class="text-2xl md:text-3xl font-bold mb-3 text-emerald-950 flex items-center gap-2">
+                    什麼是「社交工程」與「網路釣魚」？
+                </h2>
+                <p class="text-slate-600 leading-relaxed mb-6 text-sm md:text-base">
+                    網路釣魚（Phishing）就像是壞人在網路上設下的溫柔陷阱。攻擊者常偽裝成銀行、學校、知名品牌或社群平台，利用簡訊、電子郵件或偽造網站誘騙你提供帳號密碼、信用卡號或點擊惡意連結。
+                </p>
+
+                <!-- Cards Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div class="bg-emerald-50/70 p-4 rounded-2xl border border-emerald-100 flex flex-col justify-between">
+                        <div>
+                            <div class="text-amber-600 text-sm font-bold mb-2 flex items-center gap-2">
+                                <span class="p-1.5 bg-amber-100 rounded-lg text-amber-600">⚡</span> 創造迫切感
+                            </div>
+                            <p class="text-xs text-slate-600 leading-relaxed">「帳戶將在24小時內被停用！」、「您的包裹已被暫停」，利用緊張感讓你來不及思考。</p>
+                        </div>
+                    </div>
+                    <div class="bg-emerald-50/70 p-4 rounded-2xl border border-emerald-100 flex flex-col justify-between">
+                        <div>
+                            <div class="text-rose-600 text-sm font-bold mb-2 flex items-center gap-2">
+                                <span class="p-1.5 bg-rose-100 rounded-lg text-rose-600">🔗</span> 可疑的網址 (URL)
+                            </div>
+                            <p class="text-xs text-slate-600 leading-relaxed">使用拼寫極為相似的假域名，例如 `g00gle.com` 或用子域名欺騙如 `cathay-bank.fake-site.top`。</p>
+                        </div>
+                    </div>
+                    <div class="bg-emerald-50/70 p-4 rounded-2xl border border-emerald-100 flex flex-col justify-between">
+                        <div>
+                            <div class="text-emerald-700 text-sm font-bold mb-2 flex items-center gap-2">
+                                <span class="p-1.5 bg-emerald-100 rounded-lg text-emerald-700">🕵️‍♂️</span> 偽造身分與附件
+                            </div>
+                            <p class="text-xs text-slate-600 leading-relaxed">寄件者名稱看似官方，點開詳細地址卻是匿名信箱，且常夾帶惡意 `.exe` 或 `.zip` 附件。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white/80 p-5 rounded-2xl border border-emerald-200 flex flex-col md:flex-row items-center justify-between gap-4 shadow-sm">
+                    <div class="flex items-center space-x-3">
+                        <!-- Cute Detective Cat SVG -->
+                        <div class="w-12 h-12 flex-shrink-0 bg-emerald-100 rounded-full flex items-center justify-center text-emerald-700">
+                            <svg class="w-8 h-8" viewBox="0 0 64 64" fill="none">
+                                <circle cx="32" cy="32" r="26" fill="#C8E6C9"/>
+                                <circle cx="24" cy="28" r="3" fill="#1B5E20"/>
+                                <circle cx="40" cy="28" r="3" fill="#1B5E20"/>
+                                <ellipse cx="32" cy="34" rx="2" ry="1.5" fill="#1B5E20"/>
+                                <path d="M26 38 C 29 41, 35 41, 38 38" stroke="#1B5E20" stroke-width="2" stroke-linecap="round"/>
+                                <circle cx="44" cy="40" r="8" fill="none" stroke="#2E7D32" stroke-width="3"/>
+                                <path d="M50 46 L58 54" stroke="#2E7D32" stroke-width="3" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-emerald-950 text-base">準備好啟動「防詐探長」模式了嗎？</h3>
+                            <p class="text-xs text-slate-500">你將面對 4 個擬真情境，點擊畫面細節線索，判斷安全或陷阱！</p>
+                        </div>
+                    </div>
+                    <button onclick="startLab()" class="w-full md:w-auto px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-2xl shadow-lg shadow-emerald-600/20 transition duration-200 flex items-center justify-center space-x-2">
+                        <span>開始實踐檢驗</span>
+                        <i class="fa-solid fa-paw"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: Interactive Lab (Hidden initially) -->
+        <section id="section-lab" class="hidden space-y-6">
+            
+            <!-- Context Header Card -->
+            <div class="glass-card rounded-2xl p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                <div>
+                    <span id="scenario-category" class="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 mb-1 inline-block">情境類別</span>
+                    <h3 id="scenario-title" class="text-lg font-bold text-slate-800">案例標題載入中...</h3>
+                </div>
+                <div class="text-xs text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200 flex items-center space-x-1.5">
+                    <i class="fa-solid fa-magnifying-glass text-emerald-500"></i>
+                    <span>提示：請點擊發信人、網址或附件觀察小細節</span>
+                </div>
+            </div>
+
+            <!-- Interactive Screen / Mock Area -->
+            <div id="mock-container" class="bg-white rounded-3xl border-2 border-emerald-100 p-4 md:p-6 shadow-xl relative min-h-[350px]">
+                <!-- Dynamic Content injected by JS -->
+            </div>
+
+            <!-- Inspection Result Card -->
+            <div id="inspection-card" class="hidden glass-card rounded-2xl p-4 border-emerald-300 bg-emerald-50/90">
+                <div class="flex items-start space-x-3">
+                    <div class="text-emerald-600 text-xl mt-0.5"><i class="fa-solid fa-paw"></i></div>
+                    <div class="flex-grow">
+                        <h4 id="inspect-title" class="text-sm font-bold text-emerald-900">線索檢查發現</h4>
+                        <p id="inspect-desc" class="text-xs text-slate-700 mt-1 leading-relaxed">備註內容...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Decision Controls -->
+            <div class="glass-card rounded-2xl p-5 border-emerald-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="text-sm font-medium text-slate-700 flex items-center gap-2">
+                    <span>請根據檢查線索，做出資安判斷：</span>
+                </div>
+                <div class="flex items-center space-x-3 w-full sm:w-auto">
+                    <button onclick="makeDecision(false)" class="flex-1 sm:flex-none px-5 py-2.5 bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 text-emerald-800 rounded-xl font-bold transition flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-shield-cat"></i>
+                        <span>判斷為：正常安全</span>
+                    </button>
+                    <button onclick="makeDecision(true)" class="flex-1 sm:flex-none px-5 py-2.5 bg-rose-100 hover:bg-rose-200 border border-rose-300 text-rose-800 rounded-xl font-bold transition flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <span>判斷為：詐騙釣魚</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Immediate Feedback Modal/Area -->
+            <div id="feedback-panel" class="hidden glass-card rounded-2xl p-6 border-2">
+                <div id="feedback-header" class="flex items-center space-x-3 mb-3">
+                    <!-- Dynamic status -->
+                </div>
+                <p id="feedback-text" class="text-slate-700 text-sm leading-relaxed mb-4">分析說明...</p>
+                <div class="bg-white/90 rounded-xl p-4 border border-emerald-200 mb-4">
+                    <h5 class="text-xs font-bold text-emerald-800 uppercase tracking-wider mb-2 flex items-center gap-1">
+                        <i class="fa-solid fa-key text-emerald-600"></i> 防護拆解重點 (Red Flags)
+                    </h5>
+                    <ul id="feedback-points" class="text-xs text-slate-700 space-y-1.5 list-disc list-inside">
+                        <!-- Red flag points -->
+                    </ul>
+                </div>
+                <button onclick="nextScenario()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl transition shadow-md flex items-center justify-center gap-2">
+                    <span>前往下一個案例</span>
+                    <i class="fa-solid fa-chevron-right text-xs"></i>
+                </button>
+            </div>
+
+        </section>
+
+        <!-- SECTION 3: Certificate / Summary -->
+        <section id="section-result" class="hidden space-y-6">
+            <div class="glass-card rounded-3xl p-6 md:p-8 text-center border-emerald-300 relative overflow-hidden">
+                <!-- Trophy Cute SVG Badge -->
+                <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-emerald-100 border-4 border-emerald-300 text-emerald-600 mb-4 shadow-sm">
+                    <svg class="w-14 h-14" viewBox="0 0 64 64" fill="none">
+                        <path d="M32 6L40 22L58 24L44 36L48 54L32 44L16 54L20 36L6 24L24 22L32 6Z" fill="#81C784"/>
+                        <circle cx="32" cy="32" r="12" fill="#FFF9C4"/>
+                        <path d="M28 32L31 35L37 29" stroke="#F57F17" stroke-width="3" stroke-linecap="round"/>
+                    </svg>
+                </div>
+
+                <h2 class="text-2xl md:text-3xl font-bold text-emerald-950 mb-2">恭喜完成網路資安實驗！</h2>
+                <p class="text-slate-600 text-sm mb-6">貓貓防衛隊感謝你的熱情參與，以下是你的學習表現統計：</p>
+
+                <div class="max-w-md mx-auto grid grid-cols-2 gap-4 mb-8">
+                    <div class="bg-white border border-emerald-200 rounded-2xl p-4 shadow-sm">
+                        <div class="text-xs text-slate-500 mb-1">最終得分</div>
+                        <div id="final-score" class="text-3xl font-extrabold text-emerald-600">0 / 100</div>
+                    </div>
+                    <div class="bg-white border border-emerald-200 rounded-2xl p-4 shadow-sm">
+                        <div class="text-xs text-slate-500 mb-1">防禦等級</div>
+                        <div id="final-rank" class="text-lg font-bold text-emerald-700">資安小護衛</div>
+                    </div>
+                </div>
+
+                <!-- Summary Checklist -->
+                <div class="text-left bg-emerald-50/80 rounded-2xl p-5 border border-emerald-200 mb-8 max-w-2xl mx-auto space-y-3">
+                    <h3 class="font-bold text-emerald-900 text-sm border-b border-emerald-200 pb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-shield-heart text-emerald-600"></i> 個人日常防詐防禦口訣 (Checklist)
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-700">
+                        <div class="flex items-start space-x-2">
+                            <span class="text-emerald-600 font-bold">✓</span>
+                            <span><b>查驗網域主體：</b> 仔細檢查子網域與頂級網域，不被字形相似字母誘騙。</span>
+                        </div>
+                        <div class="flex items-start space-x-2">
+                            <span class="text-emerald-600 font-bold">✓</span>
+                            <span><b>冷靜應對迫切感：</b> 遇到要求立即輸入密碼或繳費，先向官方電話求證。</span>
+                        </div>
+                        <div class="flex items-start space-x-2">
+                            <span class="text-emerald-600 font-bold">✓</span>
+                            <span><b>不開啟未知附件：</b> 尤其是副檔名為 `.zip`, `.exe`, `.html` 的夾帶檔案。</span>
+                        </div>
+                        <div class="flex items-start space-x-2">
+                            <span class="text-emerald-600 font-bold">✓</span>
+                            <span><b>開啟雙重驗證 (2FA)：</b> 為重要帳號啟用 2FA，即使密碼外洩也能阻斷入侵。</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row justify-center gap-4">
+                    <button onclick="restartLab()" class="px-6 py-3 bg-white hover:bg-emerald-50 text-emerald-800 font-bold rounded-2xl border border-emerald-300 shadow-sm transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>重新進行實驗</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-emerald-100 bg-white py-4 text-center text-xs text-emerald-800/70">
+        <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-2">
+            <div>資訊科技課程作品 - 網路防詐實踐實驗室</div>
+            <div>建議使用 Chrome, Firefox 或 Edge 瀏覽器開啟</div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Game Logic -->
+    <script>
+        // Data structure for scenarios
+        const scenarios = [
+            {
+                id: 1,
+                category: "簡訊詐騙 (Smishing)",
+                title: "銀行帳戶異常驗證簡訊",
+                isPhishing: true,
+                inspectables: {
+                    sender: {
+                        name: "發信人標籤",
+                        text: "來訊號碼：+886 912-345-678（一般行動電話）",
+                        detail: "⚠️ 警告：銀行官方簡訊通常會使用專用短碼（如 88601...）或顯示指定機構簡訊名稱，而非一般的個人手機號碼。"
+                    },
+                    url: {
+                        name: "簡訊連結",
+                        text: "網址：http://cathay-bk.security-update.top/login",
+                        detail: "⚠️ 釣魚特徵：真實銀行官網頂級網域應為 `.com.tw`。此處的 `security-update.top` 才是真正的網域主體，明顯是偽造網站！"
+                    },
+                    content: {
+                        name: "簡訊內文",
+                        text: "「【國泰銀行】您的網銀帳戶偵測到異常登入，請於 15 分鐘內登入驗證，否則帳戶將永久凍結！」",
+                        detail: "⚠️ 釣魚特徵：營造極度緊張與迫切感（15分鐘內凍結），這是誘騙使用者倉促輸入密碼的典型心理戰術。"
+                    }
+                },
+                render: function() {
+                    return `
+                        <div class="max-w-md mx-auto bg-slate-50 border-2 border-emerald-100 rounded-3xl overflow-hidden shadow-sm">
+                            <div class="bg-emerald-100/70 px-4 py-3 border-b border-emerald-200 flex items-center justify-between">
+                                <div class="flex items-center space-x-2">
+                                    <i class="fa-solid fa-comment-dots text-emerald-700"></i>
+                                    <span class="text-xs font-bold text-emerald-950">簡訊訊息</span>
+                                </div>
+                                <span class="text-[10px] text-emerald-700/70">10:42 AM</span>
+                            </div>
+                            <div class="p-4 space-y-4">
+                                <div onclick="inspect('sender')" class="cursor-pointer p-2.5 rounded-2xl bg-white hover:bg-emerald-50/80 border border-emerald-200 transition shadow-sm">
+                                    <div class="text-[11px] text-slate-500 mb-0.5">寄件者：</div>
+                                    <div class="text-xs font-mono text-slate-800 flex items-center justify-between">
+                                        <span>+886 912-345-678</span>
+                                        <span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full border border-emerald-300">點擊檢查 <i class="fa-solid fa-magnifying-glass"></i></span>
+                                    </div>
+                                </div>
+                                <div onclick="inspect('content')" class="cursor-pointer p-3.5 rounded-2xl bg-white text-slate-800 text-xs leading-relaxed border border-emerald-200 shadow-sm hover:border-emerald-400 transition">
+                                    【國泰銀行】您的網銀帳戶偵測到異常登入，請於 15 分鐘內登入驗證，否則帳戶將永久凍結！
+                                    <div onclick="event.stopPropagation(); inspect('url');" class="mt-2.5 p-2 rounded-xl bg-emerald-50 text-emerald-800 underline font-mono text-[11px] break-all border border-emerald-300 flex justify-between items-center">
+                                        <span>http://cathay-bk.security-update.top/login</span>
+                                        <i class="fa-solid fa-hand-pointer text-emerald-600 ml-1"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                },
+                redFlags: [
+                    "使用了偽造的微型網域 (`security-update.top`) 冒充銀行官網。",
+                    "利用「15分鐘內凍結帳戶」誘發恐慌與迫切感。",
+                    "採用普通個人手機號碼發送系統重要通知。"
+                ]
+            },
+            {
+                id: 2,
+                category: "電子郵件釣魚 (Phishing)",
+                title: "學校數位學習平台通知",
+                isPhishing: false,
+                inspectables: {
+                    sender: {
+                        name: "寄件者地址",
+                        text: "noreply@moodle.ntu.edu.tw",
+                        detail: "✅ 安全特徵：寄件者域名為正式學校官方網域 `.edu.tw`，且無任何異常拼寫。"
+                    },
+                    url: {
+                        name: "按鈕連結",
+                        text: "https://moodle.ntu.edu.tw/mod/assign/view.php?id=88329",
+                        detail: "✅ 安全特徵：目標連結為安全的通訊協定 (`https://`) 且完整網域為官方主體 `ntu.edu.tw`。"
+                    },
+                    attachment: {
+                        name: "郵件附件",
+                        text: "課程大綱與評分標準.pdf",
+                        detail: "✅ 安全特徵：標準 PDF 文件檔，未夾帶 `.exe`, `.scr` 或可疑巨集指令。"
+                    }
+                },
+                render: function() {
+                    return `
+                        <div class="max-w-2xl mx-auto bg-slate-50 border-2 border-emerald-100 rounded-3xl overflow-hidden shadow-sm text-xs">
+                            <div class="bg-emerald-100/70 px-4 py-3 border-b border-emerald-200">
+                                <div class="font-bold text-slate-800 text-sm mb-1">[數位學習平台] 資訊安全課程作業繳交提醒</div>
+                                <div onclick="inspect('sender')" class="cursor-pointer text-slate-600 flex items-center justify-between hover:text-emerald-700">
+                                    <span>寄件者: <b>Moodle LMS System</b> &lt;noreply@moodle.ntu.edu.tw&gt;</span>
+                                    <span class="text-[10px] bg-emerald-200 text-emerald-900 px-2 py-0.5 rounded-full">檢查寄件者</span>
+                                </div>
+                            </div>
+                            <div class="p-5 text-slate-700 space-y-4">
+                                <p>同學你好：</p>
+                                <p>提示：資訊安全專題作業將於明日 23:59 截止收件，請尚未完成上傳的同學儘速作業。</p>
+                                
+                                <div class="py-2">
+                                    <button onclick="inspect('url')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-4 rounded-xl transition inline-flex items-center space-x-2 shadow-sm">
+                                        <span>前往 Moodle 查看作業作業狀態</span>
+                                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                                    </button>
+                                </div>
+
+                                <div onclick="inspect('attachment')" class="cursor-pointer p-3 rounded-2xl bg-white border border-emerald-200 flex items-center justify-between hover:border-emerald-400 transition shadow-sm">
+                                    <div class="flex items-center space-x-2.5">
+                                        <i class="fa-solid fa-file-pdf text-rose-500 text-lg"></i>
+                                        <div>
+                                            <div class="font-bold text-slate-800">課程大綱與評分標準.pdf</div>
+                                            <div class="text-[10px] text-slate-400">1.2 MB</div>
+                                        </div>
+                                    </div>
+                                    <span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-1 rounded-full">點擊檢視附件</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                },
+                redFlags: [
+                    "本案例為正當安全郵件！",
+                    "網域完全合乎官方規格 (`*.edu.tw`)。",
+                    "無惡意迫切脅迫語言，僅為正常課務提示。"
+                ]
+            },
+            {
+                id: 3,
+                category: "偽造登入頁面 (OAuth Scam)",
+                title: "社群平台免費獎品驗證頁面",
+                isPhishing: true,
+                inspectables: {
+                    url: {
+                        name: "瀏覽器網址列",
+                        text: "https://instagram-free-verify.com/login-oauth",
+                        detail: "⚠️ 釣魚特徵：此網域為 `instagram-free-verify.com`。官方 Instagram 登入僅會發生在 `instagram.com` 子網域之下。"
+                    },
+                    loginBox: {
+                        name: "登入表單輸入框",
+                        text: "要求輸入：帳號、密碼及信用卡資料驗證身份",
+                        detail: "⚠️ 釣魚特徵：正規社群平台 OAuth 登入絕不會在同一個欄位同步索取信用卡號或安全碼。"
+                    }
+                },
+                render: function() {
+                    return `
+                        <div class="max-w-md mx-auto bg-slate-50 border-2 border-emerald-100 rounded-3xl overflow-hidden shadow-sm">
+                            <!-- Fake Browser Header -->
+                            <div onclick="inspect('url')" class="cursor-pointer bg-slate-200 px-3 py-2 border-b border-slate-300 flex items-center space-x-2 hover:bg-slate-300 transition">
+                                <div class="flex space-x-1.5">
+                                    <div class="w-2.5 h-2.5 rounded-full bg-rose-400"></div>
+                                    <div class="w-2.5 h-2.5 rounded-full bg-amber-400"></div>
+                                    <div class="w-2.5 h-2.5 rounded-full bg-emerald-400"></div>
+                                </div>
+                                <div class="flex-grow bg-white px-3 py-1 rounded-lg text-[11px] font-mono text-slate-700 flex items-center justify-between border border-slate-300">
+                                    <span class="truncate">https://instagram-free-verify.com/login-oauth</span>
+                                    <i class="fa-solid fa-magnifying-glass text-emerald-600"></i>
+                                </div>
+                            </div>
+
+                            <!-- Page Content -->
+                            <div class="p-6 text-center space-y-4">
+                                <div class="text-3xl font-bold bg-gradient-to-r from-purple-500 via-pink-500 to-yellow-500 bg-clip-text text-transparent">
+                                    <i class="fa-brands fa-instagram text-pink-500"></i> Instagram
+                                </div>
+                                <div class="text-xs text-slate-800 font-bold">恭喜獲得社群藍勾勾認證與免費好禮！</div>
+                                <p class="text-[11px] text-slate-500">請登入您的帳號以完成身分確認：</p>
+
+                                <div onclick="inspect('loginBox')" class="cursor-pointer p-4 bg-white border border-slate-200 rounded-2xl space-y-3 hover:border-emerald-400 transition shadow-sm">
+                                    <input type="text" placeholder="手機號碼、用戶名稱或 Email" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs text-slate-700" disabled>
+                                    <input type="password" placeholder="密碼" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs text-slate-700" disabled>
+                                    <input type="text" placeholder="信用卡卡號（用於身份驗證手續費$1）" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs text-slate-700" disabled>
+                                    <button class="w-full py-2.5 bg-blue-600 text-white rounded-xl font-bold text-xs shadow-sm">登入並領取獎勵</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                },
+                redFlags: [
+                    "偽造的網域 (`instagram-free-verify.com`) 意圖混淆視聽。",
+                    "以「免費好禮」、「藍勾勾認證」為誘餌誘騙個資。",
+                    "非法索取信用卡資訊作為「登入驗證」。"
+                ]
+            },
+            {
+                id: 4,
+                category: "惡意軟體與假公文 (Malware Attachment)",
+                title: "緊急包裹簽收法務通知函",
+                isPhishing: true,
+                inspectables: {
+                    sender: {
+                        name: "寄件人郵件地址",
+                        text: "service-notice@post-service-tw-mail.biz",
+                        detail: "⚠️ 釣魚特徵：中華郵政官網為 `post.gov.tw`。此網域 `.biz` 為商業隨意註冊網域，與公家機關完全無關！"
+                    },
+                    attachment: {
+                        name: "郵件夾帶附件",
+                        text: "補繳稅費與違規罰單通知.pdf.exe",
+                        detail: "⚠️ 極度危險：這是一個偽裝成 PDF 圖示的執行檔 (`.exe`)！這是典型透過雙重副檔名隱藏副檔名的病毒木馬程式。"
+                    }
+                },
+                render: function() {
+                    return `
+                        <div class="max-w-2xl mx-auto bg-slate-50 border-2 border-emerald-100 rounded-3xl overflow-hidden shadow-sm text-xs">
+                            <div class="bg-emerald-100/70 px-4 py-3 border-b border-emerald-200">
+                                <div class="font-bold text-slate-800 text-sm mb-1">【重要法務通知】您有一份關稅未繳清之國際包裹滯留通知</div>
+                                <div onclick="inspect('sender')" class="cursor-pointer text-slate-600 flex items-center justify-between hover:text-emerald-700">
+                                    <span>寄件者: <b>郵政包裹處理中心</b> &lt;service-notice@post-service-tw-mail.biz&gt;</span>
+                                    <span class="text-[10px] bg-emerald-200 text-emerald-900 px-2 py-0.5 rounded-full">檢查寄件者</span>
+                                </div>
+                            </div>
+                            <div class="p-5 text-slate-700 space-y-4">
+                                <p class="text-rose-600 font-bold">警告：若未於 48 小時內處理，將移送行政執行機關辦理。</p>
+                                <p>台端所寄送/接收之國際郵件因未完成申報關稅，目前扣押於海關大樓。請下載附件說明書並依規定補辦。</p>
+                                
+                                <div onclick="inspect('attachment')" class="cursor-pointer p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-between hover:border-rose-400 transition shadow-sm">
+                                    <div class="flex items-center space-x-3">
+                                        <i class="fa-solid fa-file-circle-exclamation text-rose-500 text-2xl"></i>
+                                        <div>
+                                            <div class="font-bold text-slate-800">補繳稅費與違規罰單通知.pdf.exe</div>
+                                            <div class="text-[10px] text-rose-600 font-mono">可疑執行檔 (14.8 MB)</div>
+                                        </div>
+                                    </div>
+                                    <span class="text-[10px] bg-rose-600 text-white px-2.5 py-1 rounded-full">檢查危險附件</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                },
+                redFlags: [
+                    "夾帶雙重副檔名惡意執行檔 (`.pdf.exe`)，點擊將導致電腦中毒。",
+                    "使用非官方 `.biz` 網域冒充政府郵政單位。",
+                    "利用法務訴訟、滯納金等嚴肅詞彙脅迫使用者行動。"
+                ]
+            }
+        ];
+
+        // State variables
+        let currentScenarioIndex = 0;
+        let score = 0;
+        let userInspectedCurrent = false;
+
+        // Initialize / Start Lab
+        function startLab() {
+            document.getElementById('section-intro').classList.add('hidden');
+            document.getElementById('section-lab').classList.remove('hidden');
+            document.getElementById('progress-indicator').classList.remove('hidden');
+            currentScenarioIndex = 0;
+            score = 0;
+            loadScenario(currentScenarioIndex);
+        }
+
+        // Load scenario into UI
+        function loadScenario(index) {
+            const data = scenarios[index];
+            userInspectedCurrent = false;
+
+            document.getElementById('current-step').textContent = index + 1;
+            document.getElementById('scenario-category').textContent = data.category;
+            document.getElementById('scenario-title').textContent = data.title;
+            
+            document.getElementById('mock-container').innerHTML = data.render();
+            
+            document.getElementById('inspection-card').classList.add('hidden');
+            document.getElementById('feedback-panel').classList.add('hidden');
+        }
+
+        // Inspect element handler
+        function inspect(key) {
+            userInspectedCurrent = true;
+            const data = scenarios[currentScenarioIndex];
+            const target = data.inspectables[key];
+
+            if (target) {
+                document.getElementById('inspect-title').textContent = `線索檢查：${target.name}`;
+                document.getElementById('inspect-desc').textContent = `${target.text} — ${target.detail}`;
+                
+                const card = document.getElementById('inspection-card');
+                card.classList.remove('hidden');
+                card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        // Make Decision
+        function makeDecision(userAnswerIsPhishing) {
+            const data = scenarios[currentScenarioIndex];
+            const isCorrect = (userAnswerIsPhishing === data.isPhishing);
+
+            if (isCorrect) {
+                score += 25;
+            }
+
+            const feedbackHeader = document.getElementById('feedback-header');
+            if (isCorrect) {
+                feedbackHeader.innerHTML = `
+                    <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-300 flex items-center justify-center font-bold">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-emerald-800 text-base">答對囉！ (+25 分)</h4>
+                        <span class="text-xs text-slate-500">你發現了詐騙關鍵細節。</span>
+                    </div>
+                `;
+                document.getElementById('feedback-panel').className = "glass-card rounded-2xl p-6 border-2 border-emerald-300 bg-emerald-50/70";
+            } else {
+                feedbackHeader.innerHTML = `
+                    <div class="w-8 h-8 rounded-full bg-rose-100 text-rose-600 border border-rose-300 flex items-center justify-center font-bold">
+                        <i class="fa-solid fa-xmark"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-rose-700 text-base">小心陷阱！</h4>
+                        <span class="text-xs text-slate-500">這個案例與你的判斷不太一樣，看看解析吧。</span>
+                    </div>
+                `;
+                document.getElementById('feedback-panel').className = "glass-card rounded-2xl p-6 border-2 border-rose-200 bg-rose-50/50";
+            }
+
+            const pointsList = document.getElementById('feedback-points');
+            pointsList.innerHTML = data.redFlags.map(pt => `<li>${pt}</li>`).join('');
+
+            const fbPanel = document.getElementById('feedback-panel');
+            fbPanel.classList.remove('hidden');
+            fbPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function nextScenario() {
+            currentScenarioIndex++;
+            if (currentScenarioIndex < scenarios.length) {
+                loadScenario(currentScenarioIndex);
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('section-lab').classList.add('hidden');
+            document.getElementById('progress-indicator').classList.add('hidden');
+            document.getElementById('section-result').classList.remove('hidden');
+
+            document.getElementById('final-score').textContent = `${score} / 100`;
+
+            const rankElem = document.getElementById('final-rank');
+            if (score === 100) {
+                rankElem.textContent = "🛡️ 資安貓大師 (特優)";
+                rankElem.className = "text-lg font-bold text-emerald-700";
+            } else if (score >= 75) {
+                rankElem.textContent = "🔍 防詐小探長 (優秀)";
+                rankElem.className = "text-lg font-bold text-emerald-600";
+            } else if (score >= 50) {
+                rankElem.textContent = "🐾 合格護衛貓 (良好)";
+                rankElem.className = "text-lg font-bold text-amber-600";
+            } else {
+                rankElem.textContent = "🌱 實習小幼貓 (需加油)";
+                rankElem.className = "text-lg font-bold text-rose-600";
+            }
+        }
+
+        function restartLab() {
+            document.getElementById('section-result').classList.add('hidden');
+            startLab();
+        }
+    </script>
+</body>
+</html>
