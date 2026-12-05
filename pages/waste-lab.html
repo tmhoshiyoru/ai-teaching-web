@@ -11,6 +11,9 @@ button[aria-pressed=true],.drop-active{outline:3px solid #35674b;background:#dce
 label{display:block}input,select{display:block;width:100%;padding:.4em;margin-top:.3rem}p{margin:.65em 0}
 .feedback{background:#e9f3e7;border-radius:12px;padding:1rem;margin:1rem 0;min-height:4rem}
 .price{display:block;font-size:1.45rem}.best{border:2px solid #35674b}.muted{color:#485e4f}
+.embedded main{padding:clamp(12px,3vw,22px)}
+.embedded fieldset:first-of-type{margin-top:0}
+[hidden]{display:none!important}
 </style></head><body><main><a href="practice.html">返回入門實作</a>
 <h1>垃圾分類挑戰</h1>
 <p>桌上剩下幾樣午餐後要收拾的物品。把物品拖進分類區，或先點一張物品卡，再點分類。</p>
@@ -20,12 +23,17 @@ label{display:block}input,select{display:block;width:100%;padding:.4em;margin-to
 <button id="reset" type="button">重新開始</button>
 <p class="muted">本練習只選分類較明確的物品。實際排出方式、分類桶名稱和收運時間可能因地區而異，請依學校或當地清潔隊公告。<a href="https://recycle.moenv.gov.tw/Services/QA">環境部資源回收問答</a></p>
 </main><script>
+const embedded=new URLSearchParams(location.search).get('lesson')==='preview';
+if(embedded){
+ document.body.classList.add('embedded');
+ for(const element of document.querySelectorAll('main > a, main > h1, main > p:first-of-type')) element.hidden=true;
+}
 const items = [
   {name:'倒空洗淨的飲料寶特瓶', bin:'資源回收', reason:'寶特瓶是可回收的塑膠容器。倒空與清理可以減少內容物污染其他回收物。'},
   {name:'倒空的鋁製汽水罐', bin:'資源回收', reason:'飲料鋁罐是可再利用的金屬容器。先把剩下的飲料倒掉。'},
   {name:'乾淨乾燥的舊報紙', bin:'資源回收', reason:'乾燥的報紙可作為廢紙回收，實際排出時與瓶罐分開。'},
   {name:'用過的衛生紙', bin:'一般垃圾', reason:'用過的衛生紙依一般垃圾處理，不能與乾淨廢紙一起回收。'}
-];
+].filter((item,index)=>!embedded||index>=2);
 const itemArea=document.querySelector('#items');
 const binArea=document.querySelector('#bins');
 const feedback=document.querySelector('#feedback');
@@ -74,4 +82,10 @@ document.querySelector('#reset').addEventListener('click',()=>{
  buttons.forEach((b,i)=>{b.disabled=false;b.draggable=true;b.textContent=items[i].name;b.setAttribute('aria-pressed','false');});
  feedback.textContent='先選一件物品，觀察它的材質和使用狀態。';
 });
+if(embedded && window.parent!==window){
+ const main=document.querySelector('main');
+ new ResizeObserver(()=>window.parent.postMessage({
+  type:'aiw-lesson-size',height:Math.ceil(main.getBoundingClientRect().height+2)
+ },'*')).observe(main);
+}
 </script></body></html>

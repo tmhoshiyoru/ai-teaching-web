@@ -11,6 +11,10 @@ button[aria-pressed=true],.drop-active{outline:3px solid #35674b;background:#dce
 label{display:block}input,select{display:block;width:100%;padding:.4em;margin-top:.3rem}p{margin:.65em 0}
 .feedback{background:#e9f3e7;border-radius:12px;padding:1rem;margin:1rem 0;min-height:4rem}
 .price{display:block;font-size:1.45rem}.best{border:2px solid #35674b}.muted{color:#485e4f}
+.embedded main{padding:clamp(12px,3vw,22px)}
+.embedded fieldset{margin-top:0}
+[hidden]{display:none!important}
+#decision textarea{display:block;width:100%;font:inherit;margin:.3rem 0 .65rem;padding:.45rem}
 </style></head><body><main><a href="practice.html">返回入門實作</a>
 <h1>哪個優惠比較划算？</h1>
 <p>買同一款商品時，三家店各有一種優惠。先猜哪家最省，再改單價、件數與預算，比較實付金額。</p>
@@ -19,6 +23,11 @@ label{display:block}input,select{display:block;width:100%;padding:.4em;margin-to
 <label>購買數量（件）<input id="quantity" type="number" min="1" max="99" step="1" value="3" required></label>
 <label>預算（元）<input id="budget" type="number" min="0" max="1000000" step="1" value="300" required></label>
 <label>我猜最省的方案<select id="guess"><option value="">先不猜</option><option value="discount">全單八折</option><option value="pair">第二件半價</option><option value="threshold">滿 300 折 80</option></select></label></div></fieldset>
+<form id="decision" hidden>
+<label for="reason">你為什麼選這個方案？</label>
+<textarea id="reason" rows="2" maxlength="200" required></textarea>
+<button type="submit">驗證我的選擇</button>
+</form>
 <p id="summary" class="feedback" role="status"></p><div class="grid" id="results"></div>
 <p class="muted">同款同價，優惠各自獨立，不疊加，也不計運費。滿額以原價小計計算，只折一次。金額保留至小數兩位。</p>
 <button id="reset" type="button">回到起始條件</button>
@@ -26,9 +35,40 @@ label{display:block}input,select{display:block;width:100%;padding:.4em;margin-to
 const byId=id=>document.getElementById(id);
 const [price,quantity,budget,guess]=['price','quantity','budget','guess'].map(byId);
 const results=byId('results'),summary=byId('summary');
+const mode=new URLSearchParams(location.search).get('lesson');
+const compareOnly=mode==='compare', mission=mode==='mission';
+const reasonInput=byId('reason'),decision=byId('decision');
+let revealed=false;
+function resetValues(){
+ price.value=compareOnly?100:120;
+ quantity.value=compareOnly?2:3;
+ budget.value=300;
+ guess.value='';
+ reasonInput.value='';
+ revealed=false;
+}
+if(compareOnly||mission){
+ document.body.classList.add('embedded');
+ for(const element of document.querySelectorAll('main > a, main > h1, main > p:first-of-type')) element.hidden=true;
+ resetValues();
+ budget.closest('label').hidden=true;
+ if(compareOnly){
+  guess.closest('label').hidden=true;
+  document.querySelector('.muted').hidden=true;
+ }else{
+  price.closest('label').hidden=true;
+  quantity.closest('label').hidden=true;
+  guess.options[0].textContent='請選一個方案';
+  decision.hidden=false;
+ }
+}
 const money=cents=>(cents/100).toLocaleString('zh-TW',{maximumFractionDigits:2})+' 元';
 function render(){
  results.replaceChildren();
+ if(mission&&!revealed){
+  summary.textContent='選好方案並寫下理由，再查看計算結果。';
+  return;
+ }
  if([price,quantity,budget].some(input=>!input.validity.valid||!Number.isInteger(input.valueAsNumber))){
   summary.textContent='請輸入範圍內的整數：單價 1～10,000 元、數量 1～99 件、預算 0～1,000,000 元。';
   return;
@@ -39,18 +79,36 @@ function render(){
   {id:'discount',name:'全單八折',total:subtotal*8/10,reason:'每件都打八折。'},
   {id:'pair',name:'第二件半價',total:subtotal-pairs*unit/2,reason:'每兩件有一件半價，共 '+pairs+' 組。落單的商品原價。'},
   {id:'threshold',name:'滿 300 折 80',total:subtotal-(subtotal>=30000?8000:0),reason:subtotal>=30000?'達門檻，只折抵一次。':'未滿 300 元，沒有折抵。'}
- ];
+ ].filter(offer=>!compareOnly||offer.id!=='threshold');
  const best=Math.min(...offers.map(o=>o.total));
  const winners=offers.filter(o=>o.total===best);
- summary.textContent='原價 '+money(subtotal)+'。'+(winners.length>1?'並列最低：':'最低：')+winners.map(o=>o.name).join('、')+'，'+money(best)+'。'+(best>limit?'最低價仍超出預算。':'至少一種方案符合預算。')+(guess.value?(winners.some(o=>o.id===guess.value)?' 你的猜測符合結果。':' 你的猜測和結果不同，看看各方案的折抵理由。'):'');
+ summary.textContent='原價 '+money(subtotal)+'。'+(winners.length>1?'並列最低：':'最低：')+winners.map(o=>o.name).join('、')+'，'+money(best)+'。'+(compareOnly?'':best>limit?'最低價仍超出預算。':'至少一種方案符合預算。')+(guess.value?(winners.some(o=>o.id===guess.value)?' 你的猜測符合結果。':' 你的猜測和結果不同，看看各方案的折抵理由。'):'');
  for(const {id,name,total,reason} of offers){
   const card=document.createElement('article');card.className=total===best?'card best':'card';card.dataset.offer=id;
-  const values=[['h2',name],['strong',money(total)],['p',reason],['p','省 '+money(subtotal-total)+'｜'+(total>limit?'超出預算 '+money(total-limit):'預算還剩 '+money(limit-total))],['p',total===best?'與最低價相同':'比最低價多 '+money(total-best)]];
+  const values=[['h2',name],['strong',money(total)],['p',reason],['p','省 '+money(subtotal-total)+(compareOnly?'':'｜'+(total>limit?'超出預算 '+money(total-limit):'預算還剩 '+money(limit-total)))],['p',total===best?'與最低價相同':'比最低價多 '+money(total-best)]];
   for(const [tag,value] of values){const child=document.createElement(tag);child.textContent=value;if(tag==='strong')child.className='price';card.append(child);}
   results.append(card);
  }
 }
-for(const input of [price,quantity,budget,guess])input.addEventListener('input',render);
-byId('reset').addEventListener('click',()=>{price.value=120;quantity.value=3;budget.value=300;guess.value='';render();});
+for(const input of [price,quantity,budget,guess,reasonInput]){
+ input.addEventListener('input',()=>{revealed=false;render();});
+}
+decision.addEventListener('submit',event=>{
+ event.preventDefault();
+ if(!guess.value||!reasonInput.value.trim()){
+  summary.textContent='請選擇方案並寫下理由。';
+  (guess.value?reasonInput:guess).focus();
+  return;
+ }
+ revealed=true;
+ render();
+});
+byId('reset').addEventListener('click',()=>{resetValues();render();});
 render();
+if ((compareOnly || mission) && window.parent !== window) {
+ const main=document.querySelector('main');
+ new ResizeObserver(() => window.parent.postMessage({
+  type:'aiw-lesson-size', height:Math.ceil(main.getBoundingClientRect().height+2)
+ },'*')).observe(main);
+}
 </script></body></html>
