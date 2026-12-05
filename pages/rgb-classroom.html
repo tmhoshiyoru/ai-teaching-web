@@ -585,9 +585,6 @@
       font-size: 0.92rem;
       color: #93c5fd;
       margin-bottom: 0.4rem;
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
     }
 
     .science-note ul {
@@ -605,6 +602,8 @@
       border-top: 1px solid var(--border-subtle);
       margin-top: auto;
     }
+    h1,h2{text-wrap:balance;line-break:strict}
+    .heading-phrase{display:inline-block;white-space:nowrap}
   </style>
 
 <link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
@@ -637,7 +636,7 @@
     <div class="header-container">
       <div class="title-group">
         <span class="badge">國高中自然科學・光學</span>
-        <h1>RGB 色光三原色混合互動教材</h1>
+        <h1><span class="heading-phrase">RGB 色光</span><span class="heading-phrase">三原色混合</span><span class="heading-phrase">互動教材</span></h1>
       </div>
       <div class="subtitle">加法混色原理（Additive Color Mixing）即時實驗室</div>
     </div>
@@ -690,7 +689,7 @@
 
         <!-- 課堂知識補充 -->
         <div class="science-note">
-          <h2>💡 觀念小百科：為什麼色光越混越亮？</h2>
+          <h2><span class="heading-phrase">💡 觀念小百科：</span><span class="heading-phrase">為什麼色光</span><span class="heading-phrase">越混越亮？</span></h2>
           <ul>
             <li><strong>光的三原色</strong>為<strong>紅光 (R)</strong>、<strong>綠光 (G)</strong>、<strong>藍光 (B)</strong>，屬於「加法混色」。</li>
             <li>等量兩兩混合會產生二次色光：<strong>紅+綠＝黃光</strong>、<strong>綠+藍＝青光</strong>、<strong>紅+藍＝洋紅光</strong>。</li>

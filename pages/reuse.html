@@ -41,12 +41,12 @@
 <header class="topbar"><button class="menu-toggle" id="menu-toggle" type="button" aria-label="收合或展開課程導覽" aria-expanded="true"><span></span><span></span><span></span></button><div class="breadcrumb"><span>讓教材走進課堂</span><b>/</b><strong>測試、保存與重用</strong></div></header>
 <div class="page-wrap">
 <header class="page-intro">
-  <h1>讓做好的教材可以一直使用</h1>
+  <h1><span class="heading-phrase">讓做好的教材</span><span class="heading-phrase">可以一直使用</span></h1>
   <p>在 Gemini 中看見可以操作的網頁，並不代表教材已經完成。接下來，我們要確認它能獨立運作，並保存一份日後可以繼續修改的檔案。</p>
 </header>
 
 <section class="content-section">
-  <h2>確認教材能不能用</h2>
+  <h2><span class="heading-phrase">確認教材</span><span class="heading-phrase">能不能用</span></h2>
   <div class="checklist">
     <label><input type="checkbox"><span><strong>內容正確嗎？</strong> 確認學科知識、計算結果與互動模型符合教學需求。</span></label>
     <label><input type="checkbox"><span><strong>操作正常嗎？</strong> 實際按按鈕、拖曳或輸入數值，確認結果符合預期。</span></label>
@@ -56,7 +56,7 @@
 </section>
 
 <section class="content-section">
-  <h2>把教材保存到自己的電腦</h2>
+  <h2><span class="heading-phrase">把教材保存</span><span class="heading-phrase">到自己的電腦</span></h2>
   <ol>
     <li><strong>下載完整 HTML。</strong> 在 Gemini Canvas 選「程式碼」，再點「匯出」→「下載程式碼」。如果「匯出」還不能按，先等生成完成。</li>
     <li><strong>放進容易找到的資料夾。</strong> 例如在「文件」建立「網頁教材」。若檔案直接進入「下載」，把下載的 <code>.html</code> 檔移到這個資料夾。</li>
@@ -102,7 +102,7 @@ AI 僅作為開發工具。教材執行時不得呼叫 Gemini 或其他生成式
 </section>
 
 <section class="content-section">
-  <h2>如果下載的網頁不能使用</h2>
+  <h2><span class="heading-phrase">如果下載的</span><span class="heading-phrase">網頁不能使用</span></h2>
   <p>若下載後跳出「請輸入 API 金鑰」、只在 Canvas 能操作，或按鈕需要 AI 回覆才有結果，先用一般瀏覽器開啟 HTML 並重試。請 AI 找出連線或 Canvas 專屬功能，把教材的計算、判斷和回饋改用網頁內的 JavaScript 實作，再下載驗證。</p>
   <p>有時下載的網頁雖然能開啟，按鈕卻沒有反應。回到原本的對話，請 Gemini 重新提供整份檔案，再下載並重做同一個操作測試。</p>
   <textarea class="prompt-result" id="recover-prompt" readonly aria-label="重新輸出完整 HTML 的提示詞">我下載的 HTML 檔案無法正常操作。請在 Canvas 重新輸出一份從 &lt;!DOCTYPE html&gt; 到 &lt;/html&gt; 的完整單檔，CSS 與 JavaScript 全部內嵌，不要用省略標記或只輸出差異。保留目前的教材內容、畫面及所有互動，不使用外部資源或 API，讓我下載後能獨立開啟並操作。
@@ -113,7 +113,7 @@ AI 僅作為開發工具。教材執行時不得呼叫 Gemini 或其他生成式
 </section>
 
 <section class="content-section">
-  <h2>下次想修改教材，不必重新開始</h2>
+  <h2><span class="heading-phrase">下次想修改教材，</span><span class="heading-phrase">不必重新開始</span></h2>
   <ul>
     <li><strong>原本的 Gemini 對話還在：</strong>回原對話，說明這次想改什麼，以及哪些功能要保留。</li>
     <li><strong>已經是新的對話：</strong>用「上傳與工具」加入先前保存的完整 HTML。若介面無法附加檔案，也可用文字編輯器開啟檔案、全選並複製到對話。請 Gemini 從舊教材接續修改。</li>
