@@ -17,9 +17,33 @@
 <main class="main-area" id="main-content">
 <header class="topbar"><button class="menu-toggle" id="menu-toggle" type="button" aria-label="收合或展開課程導覽" aria-expanded="true"><span></span><span></span><span></span></button><div class="breadcrumb"><span>讓教材走進課堂</span><b>/</b><strong>發布到 Google Sites</strong></div></header>
 <div class="page-wrap">
-<header class="page-intro"><p class="eyebrow"><span></span>發布給學生使用</p><h1>把教材放上網，<br>讓學生能在課堂使用。</h1><p>先用 Gemini Canvas 完成並發布教材，再把它放進 Google Sites。之後每做一份新教材，就在同一個網站新增頁面，學生只要記住一個入口。</p></header>
+<header class="page-intro"><h1>讓學生透過網址使用你的教材</h1><p>完成互動網頁後，不需要請學生下載 HTML，也不需要他們開啟 Gemini。我們可以利用 Google Sites，將教材發布成學生能直接開啟的網頁。</p></header>
+<section class="content-section"><h2>發布第一份教材</h2>
+<ol>
+<li><strong>建立網站。</strong> 登入 <a href="https://sites.google.com/">Google Sites（Google 協作平台）</a>，選「空白」建立網站，輸入課程名稱。</li>
+<li><strong>新增整頁嵌入。</strong> 在右側選「頁面」。展開底部「＋」，點「整頁嵌入」，輸入教材名稱後按「完成」。若看不到側欄，先把視窗拉寬。<figure style="margin: .7rem 0"><img src="../assets/learning/sites-full-page-embed.jpg" width="77" height="29" alt="Google Sites 新增頁面選單內的整頁嵌入項目"><figcaption>點選「整頁嵌入」。這是 AIW-002 測試站的實際介面。</figcaption></figure></li>
+<li><strong>貼上完整 HTML。</strong> 用記事本開啟<a href="reuse.html">已保存的 HTML</a>，按 Ctrl+A 全選、Ctrl+C 複製。回到整頁嵌入頁，選「嵌入程式碼」，貼上完整內容，再按「下一個」→「插入」。</li>
+<li><strong>預覽並操作。</strong> 點上方「預覽」，試一次按鈕、滑桿或重設，確認結果正常，再退出預覽。</li>
+<li><strong>設定網址與檢視權限。</strong> 按右上角「發布」，填寫網址名稱。在「誰可以查看我的網站」檢查對象。要調整時點「管理」，確認設定的是「已發布的網站」的檢視權限。</li>
+<li><strong>發布並複製網址。</strong> 回到發布視窗按「發布」。成功後用「複製已發布的網站連結」，或從「發布選項」開啟已發布的網站，再複製網址。</li>
+<li><strong>從學生角度再試一次。</strong> 若網站開放所有人檢視，在 Chrome 按 Ctrl+Shift+N 開無痕視窗，貼上發布網址，再操作和重設。僅限校內時，用有檢視權的學生帳號測試。</li>
+</ol>
+<figure class="info-card" style="margin-inline:0"><img style="max-width:100%;height:auto" loading="lazy" src="../assets/learning/sites-rgb-student.png" alt="無痕視窗開啟 RGB 教材後顯示滑桿、色塊及一致的數值"><figcaption>步驟 7 的實測畫面。拖動滑桿，確認色塊和數字跟著變。</figcaption></figure>
+<p>如果已在 Canvas 做完教材，也能用「匯出」→「Google 協作平台」建立帶有整頁嵌入的草稿，再接續預覽、確認權限與發布。AIW-002 用這個方式建立第一頁。</p>
+</section>
+<section class="content-section"><h2>在同一個網站新增其他教材</h2>
+<p>同一個 Google Sites 可以放不同課程、章節或單元。回到原本的網站編輯器，在同一個入口下新增第二頁即可。</p>
+<ol><li>選「頁面」→「新增頁面」，填入第二份教材名稱後按「完成」。</li><li>切到「插入」→「內嵌」→「嵌入程式碼」，貼上第二份完整 HTML，按「下一個」→「插入」。如果要讓教材使用整頁，可在新增時直接選「整頁嵌入」。</li><li>預覽時從網站導覽進入第二頁。確認兩頁都能操作，再「發布」。</li></ol>
+</section>
+<section class="content-section"><h2>更新已發布的教材</h2>
+<p class="soft-callout"><strong>Gemini 中的修改不會自動同步到 Google Sites。</strong></p>
+<p>AIW-002 的 RGB 教材更新時，是在原頁換掉嵌入內容，保留學生原本的網址。</p>
+<ol><li>從 Gemini <a href="reuse.html">重新取得完整 HTML</a>，先在電腦確認新版可操作，再用記事本複製全部內容。</li><li>在 Sites 選原本的教材頁，點嵌入區塊的「編輯」，以新版 HTML 取代舊內容。</li><li>按「下一個」→「儲存」，預覽後重新「發布」。保持原頁和網址設定，用學生原本的連結開啟，確認新版已顯示。</li></ol>
+</section>
+<section class="content-section"><h2>如果學生打不開</h2>
+<ul><li><strong>只有草稿：</strong>確認已按「發布」。</li><li><strong>貼到編輯網址：</strong>重新複製已發布的網站連結。</li><li><strong>沒有檢視權限：</strong>檢查已發布網站的瀏覽對象。</li><li><strong>學校帳號限制對外發布：</strong>如果課程需要對外開放，接續<a href="github.html">GitHub Pages 備援教材</a>。</li></ul>
+</section>
 
-<section class="content-section"><h2>第一次匯出，先建立草稿</h2><ol><li>確認 Canvas 預覽能操作，並先<a href="reuse.html">保存完整 HTML</a>。</li><li>在 Canvas 按「匯出」→「Google 協作平台」。出現建立成功的提示後，按「開啟 Google 協作平台」。</li><li>這會建立獨立草稿。先按「預覽」看教材，再考慮發布。若帳號沒有匯出選項，可在 <a href="https://sites.google.com/">Google Sites</a> 開空白測試站，依下一段手動嵌入。</li></ol></section><section class="content-section"><h2>在同一個課程網站新增一份教材</h2><ol><li>開啟原本的 Sites 編輯器，把視窗拉寬到看得到右側面板。</li><li>選「頁面」→「新增頁面」，輸入教材名稱，再按「完成」。</li><li>切到「插入」→「內嵌」→「嵌入程式碼」，貼上完整 HTML，按「下一個」→「插入」。</li><li>用「預覽」檢查導覽、畫面大小及互動，再發布。</li></ol></section><section class="content-section"><h2>更新原頁，沿用原本的網址</h2><p class="soft-callout"><strong>Canvas 匯出會建立獨立副本。</strong>日後在 Canvas 修改，不會自動同步到 Sites。</p><ol><li>在 Gemini 取得新版完整 HTML，先確認它可操作。</li><li>回 Sites 選原有教材頁，點該嵌入區塊的「編輯」。整頁嵌入也從畫面上的「編輯」進入。</li><li>以完整新版程式碼取代舊內容，按「下一個」→「儲存」。預覽通過後重新發布，再開原來的公開網址比對。</li></ol></section><section class="content-section"><h2>設定誰能看，再用學生視角檢查</h2><ol><li>按「發布」，填寫網站網址。檢查「誰可以查看我的網站」；如需調整，從「管理」查看已發布網站的權限，編輯權限另外設定。</li><li>依課程需要選擇對象。只給校內使用就用學生帳號測試；允許所有人檢視就用未登入的無痕視窗測試。若校務帳號沒有需要的選項，先請管理員確認。</li><li>確認能開啟、能從導覽進入每份教材、能操作和重設。分享發布網址給學生。</li></ol><figure><img style="max-width:100%;height:auto" loading="lazy" src="../assets/learning/sites-rgb-student.png" alt="無痕視窗中第二份 RGB 教材顯示滑桿、色塊及一致的 RGB 數值"><figcaption>實測畫面：學生能操作第二頁，滑桿、色塊和數值同步。</figcaption></figure><p>如果 Sites 無法使用，改走<a href="github.html">GitHub Pages 備援</a>。</p></section>
 <nav class="lesson-nav" aria-label="課程前後站"><a href="reuse.html"><small>上一站</small>測試、保存與重用</a><a class="next" href="github.html"><small>下一站</small>GitHub 備援教材</a></nav>
 <footer class="site-footer"><span>AI 教學網頁 · 發布到 Google Sites</span><a href="extensions.html">進階延伸與工具</a></footer>
 </div></main></body></html>
