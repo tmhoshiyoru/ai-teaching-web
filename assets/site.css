@@ -119,3 +119,88 @@ textarea.prompt-result { display:block; box-sizing:border-box; width:100%; max-w
 .lesson-diagram { margin:1rem 0; }
 .lesson-diagram img { display:block; width:100%; height:auto; max-width:760px; }
 @media (max-width:600px) { .brief-form .form-actions { flex-wrap:wrap; } .brief-form .form-actions .form-status { flex-basis:100%; } }
+
+/* The shortcut stays in the sticky header without covering lesson controls. */
+.topbar .breadcrumb { min-width: 0; line-height: 1.35; }
+.workshop-qr-trigger {
+  flex: none;
+  margin-left: auto;
+  padding: 7px 11px;
+  border: 1px solid var(--green);
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--green-deep);
+  font-size: .8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.workshop-qr-trigger:hover { background: var(--mint); }
+.workshop-qr-dialog {
+  width: min(620px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  padding: clamp(16px, 3vw, 32px);
+  border: 2px solid var(--green-deep);
+  border-radius: 20px;
+  background: var(--white);
+  color: var(--ink);
+  text-align: center;
+}
+.workshop-qr-dialog::backdrop { background: #162a22b5; }
+.workshop-qr-dialog h2 { margin: 0; text-wrap: balance; }
+.workshop-qr-dialog img {
+  display: block;
+  width: min(100%, 460px, 60vh);
+  height: auto;
+  margin: 10px auto;
+}
+.brief-storage-note { font-size: .88rem; }
+.brief-transfer { margin: 1rem 0 .65rem; }
+.brief-transfer .form-status { flex-basis: 100%; }
+
+/* Keep short interface copy balanced and avoid a single glyph at the end of prose. */
+.main-area :is(h3, h4, button, .subtitle, .route-card strong, .route-card small, .breadcrumb strong) {
+  text-wrap: balance;
+  line-break: strict;
+}
+.main-area :is(p, figcaption, .step-card strong, .process-item strong) {
+  text-wrap: pretty;
+  line-break: strict;
+  overflow-wrap: anywhere;
+}
+.text-phrase { display: inline-block; white-space: nowrap; }
+.main-area .workflow-history p { text-wrap: balance; }
+
+.showcase-gallery-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  margin-top: 28px;
+  padding: 16px 20px;
+  border: 1px solid #cad9c8;
+  border-radius: 16px;
+  background: var(--mint);
+}
+.showcase-gallery-link h2, .showcase-gallery-link p { margin: 0; }
+.showcase-gallery-link h2 { font-size: 1.25rem; font-weight: 600; }
+.academy-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: center;
+  overflow: hidden;
+  border: 1.5px solid #566158;
+  border-radius: var(--radius);
+  background: var(--white);
+}
+.academy-feature > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.academy-feature-copy { padding: clamp(17px, 3vw, 34px); }
+.academy-feature-copy h3 { font-size: 1.45rem; }
+.academy-feature-copy .button { max-width: 100%; }
+@media (max-width: 760px) {
+  .academy-feature { grid-template-columns: minmax(0, 1fr); }
+}

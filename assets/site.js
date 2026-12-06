@@ -155,30 +155,139 @@ menuButton?.addEventListener("click", () => {
   menuButton.setAttribute("aria-expanded", String(!collapsed));
 });
 
+const briefKey = "ai-teaching-web.lesson-brief.v1";
+
+function readBrief() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(briefKey));
+    return saved && typeof saved === "object" ? saved : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeBrief(brief) {
+  try {
+    if (Object.values(brief).some(value => value.trim())) {
+      localStorage.setItem(briefKey, JSON.stringify(brief));
+    } else {
+      localStorage.removeItem(briefKey);
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 document.querySelectorAll("[data-prompt-builder]").forEach(form => {
-  form.querySelector("[data-fill-example]")?.addEventListener("click", () => {
-    form.querySelectorAll("[data-example]").forEach(field => {
-      field.value = field.dataset.example;
-    });
-    const output = document.getElementById(form.dataset.output);
+  const fields = [...form.querySelectorAll("[data-prompt-label]")];
+  const output = document.getElementById(form.dataset.output);
+  const status = form.querySelector("[data-form-status]");
+  const copyButton = document.querySelector(`[data-copy-target="${form.dataset.output}"]`);
+  const copyStatus = document.getElementById(copyButton?.dataset.copyStatus || "");
+
+  function clearResult() {
     if (output) output.textContent = "";
-    const copyButton = document.querySelector(`[data-copy-target="${form.dataset.output}"]`);
-    const copyStatus = document.getElementById(copyButton?.dataset.copyStatus || "");
     if (copyStatus) copyStatus.textContent = "";
-    const status = form.querySelector("[data-form-status]");
-    if (status) status.textContent = "已帶入範例，可先修改再產生提示詞。";
+  }
+
+  function restoreBrief() {
+    const brief = readBrief();
+    fields.forEach(field => {
+      const value = brief[field.dataset.promptLabel];
+      field.value = typeof value === "string" ? value : "";
+    });
+  }
+
+  function saveBrief() {
+    return writeBrief(Object.fromEntries(fields.map(field => [field.dataset.promptLabel, field.value])));
+  }
+
+  restoreBrief();
+  window.addEventListener("pageshow", event => {
+    if (!event.persisted) return;
+    restoreBrief();
+    clearResult();
+    status.textContent = "";
+  });
+  form.addEventListener("input", () => {
+    clearResult();
+    status.textContent = saveBrief() ? "" : "目前的瀏覽器無法保存填答，請先複製提示詞。";
+  });
+  form.querySelector("[data-clear-brief]")?.addEventListener("click", () => {
+    fields.forEach(field => { field.value = ""; });
+    clearResult();
+    status.textContent = writeBrief({}) ? "已清除填答。" : "表單已清空，但瀏覽器未允許清除本機紀錄。";
+    fields[0].focus();
+  });
+  form.querySelector("[data-fill-example]")?.addEventListener("click", () => {
+    fields.forEach(field => { field.value = field.dataset.example; });
+    clearResult();
+    status.textContent = saveBrief() ? "已帶入範例，可先修改再產生提示詞。" : "已帶入範例，目前的瀏覽器無法保存填答。";
   });
   form.addEventListener("submit", event => {
     event.preventDefault();
-    const fields = [...form.querySelectorAll("[data-prompt-label]")];
     const answers = fields.map(field => [field.dataset.promptLabel, field.value.trim() || "（請補上）"]);
     const prompt = `請先根據以下教學需求，提出 3 種不同的互動教材構想。先不要撰寫程式碼。每種構想請說明：學生要做什麼、操作後會看到什麼變化、這個變化如何幫助理解知識，以及可能的學科正確性風險。請避免把分數、排行榜或裝飾性遊戲元素當成主要動機。\n\n${answers.map(([label, value]) => `${label}：${value}`).join("\n")}\n\nAI 僅作為開發工具。教材執行時不得呼叫 Gemini 或其他生成式 AI 服務，不得要求 API 金鑰，不得依賴 Canvas 專屬執行環境。下載完整 HTML 後，應能在一般瀏覽器直接操作。`;
-    const output = document.getElementById(form.dataset.output);
     if (output) output.textContent = prompt;
-    const status = form.querySelector("[data-form-status]");
     if (status) status.textContent = "整理好了，複製後貼到 Gemini，先請它提構想。";
   });
 });
+
+const buildPrompt = document.querySelector("#build-prompt");
+if (buildPrompt) {
+  const status = document.querySelector("#brief-transfer-status");
+  const copyStatus = document.querySelector("#build-copy-status");
+  const template = buildPrompt.defaultValue;
+  let previousValue = template;
+  let manuallyEdited = buildPrompt.value !== template;
+  buildPrompt.addEventListener("input", () => {
+    manuallyEdited = true;
+    copyStatus.textContent = "";
+    if (status) status.textContent = "";
+  });
+
+  document.querySelector("[data-import-brief]")?.addEventListener("click", () => {
+    if (manuallyEdited || buildPrompt.value !== previousValue) {
+      status.textContent = "提示詞已經過編輯，保留目前內容。";
+      return;
+    }
+    const brief = readBrief();
+    const mapping = new Map([
+      ["學科與單元", "學科與單元"],
+      ["聚焦概念", "聚焦概念"],
+      ["學生容易卡關之處", "學生容易卡關之處"],
+      ["學習目標", "預期學習成果"],
+      ["學科正確內容", "教師提供的正確內容與限制"]
+    ]);
+    let imported = false;
+    const draft = template.replace(/^【([^】]+)】.*$/gm, (line, label) => {
+      const value = brief[mapping.get(label)];
+      if (typeof value !== "string" || !value.trim()) return line;
+      imported = true;
+      return `【${label}】${value.trim()}`;
+    });
+    if (!imported) {
+      status.textContent = "找不到已保存的填答。你可以直接使用下方範本。";
+      return;
+    }
+    buildPrompt.value = previousValue = draft;
+    copyStatus.textContent = "";
+    status.textContent = "已帶入教學需求，可以繼續編輯提示詞。";
+  });
+
+  document.querySelector("[data-clear-brief]")?.addEventListener("click", () => {
+    if (!writeBrief({})) {
+      status.textContent = "瀏覽器未允許清除紀錄。";
+      return;
+    }
+    if (!manuallyEdited && buildPrompt.value === previousValue) {
+      buildPrompt.value = previousValue = template;
+      copyStatus.textContent = "";
+    }
+    status.textContent = manuallyEdited ? "已清除填答紀錄，保留你編輯的提示詞。" : "已清除填答紀錄。";
+  });
+}
 
 document.querySelectorAll("[data-copy-target]").forEach(button => {
   button.addEventListener("click", async () => {
@@ -202,3 +311,28 @@ document.querySelectorAll("[data-copy-target]").forEach(button => {
     }
   });
 });
+
+const topbar = document.querySelector(".topbar");
+if (nav && topbar) {
+  const trigger = document.createElement("button");
+  trigger.type = "button";
+  trigger.className = "workshop-qr-trigger";
+  trigger.textContent = "QR Code";
+  trigger.setAttribute("aria-label", "顯示研習首頁 QR Code");
+  trigger.setAttribute("aria-haspopup", "dialog");
+
+  const dialog = document.createElement("dialog");
+  dialog.id = "workshop-qr";
+  dialog.className = "workshop-qr-dialog";
+  dialog.setAttribute("aria-labelledby", "workshop-qr-title");
+  trigger.setAttribute("aria-controls", dialog.id);
+  dialog.innerHTML = `
+    <h2 id="workshop-qr-title">掃描以開啟研習首頁</h2>
+    <img src="${pagePrefix}assets/workshop-qr.svg" alt="研習首頁 QR Code" width="370" height="370">
+    <form method="dialog"><button class="button button-secondary" autofocus>關閉</button></form>
+  `;
+  topbar.append(trigger);
+  document.body.append(dialog);
+  trigger.addEventListener("click", () => dialog.showModal());
+  dialog.addEventListener("close", () => trigger.focus());
+}

@@ -28,7 +28,7 @@
 <meta name="twitter:description" content="跨科互動教材示範：數學畢氏定理、公民行政法與地球科學行星風系">
 <meta name="twitter:image" content="https://tmhoshiyoru.github.io/ai-teaching-web/assets/brand/workshop-share.png">
 <meta name="twitter:image:alt" content="HK 水墨星芒標誌與研習主題：0 基礎架網頁：AI 程式設計的教與學">
-<link rel="stylesheet" href="../assets/student-gallery.css">
+
 </head>
 <body data-page="showcase">
 <a class="skip-link" href="#main-content">跳到主要內容</a>
@@ -84,26 +84,24 @@
 </div></section>
 </div>
 </section>
-<section class="content-section aiw-section" aria-labelledby="student-featured-title">
-  <div class="aiw-section-head">
-    <h2 id="student-featured-title">學生精選作品</h2>
-    <p><a href="student-work.html#aiw-gallery">看全部學生作品 →</a></p>
+<section class="showcase-gallery-link" aria-labelledby="student-featured-title">
+  <div>
+    <h2 id="student-featured-title">學生作品</h2>
+    <p>到學生作品區瀏覽精選五件，或依科目與關鍵字探索 81 件作品。</p>
   </div>
-  <div id="student-featured"></div>
+  <a class="button button-secondary" href="student-work.html#aiw-gallery">瀏覽學生作品 Gallery</a>
 </section>
 <section class="content-section" aria-labelledby="teacher-sites-title">
   <h2 id="teacher-sites-title"><span class="heading-phrase">教師自製</span><span class="heading-phrase">教學網站</span></h2>
-  <a href="https://tmhoshiyoru.github.io/programming-academy/" target="_blank" rel="noopener noreferrer">小綠綠程式學苑<span class="outbound-icon" aria-hidden="true"> ↗</span></a>
+  <article class="academy-feature">
+    <img src="../assets/workflow/academy-home.jpg" width="1345" height="630" loading="lazy" alt="小綠綠程式學苑首頁實拍，列出 C++ 程式設計、機器人專題及 APCS 練習網互動平台">
+    <div class="academy-feature-copy">
+      <h3><span class="text-phrase">小綠綠</span><span class="text-phrase">程式學苑</span></h3>
+      <p>從 C++ 程式設計、機器人專題到 APCS 練習，把各門課的單元與互動<span class="text-phrase">教材</span>整理在同一個教學網站。</p>
+      <a class="button button-primary" href="https://tmhoshiyoru.github.io/programming-academy/" target="_blank" rel="noopener noreferrer">開啟小綠綠程式學苑<span class="outbound-icon" aria-hidden="true"> ↗</span></a>
+    </div>
+  </article>
 </section>
 <nav class="lesson-nav" aria-label="課程前後站"><a href="../index.html"><small>上一站</small>課程首頁</a><a class="next" href="student-work.html"><small>下一站</small>學生作品</a></nav>
 <footer class="site-footer"><span>AI 教學網頁 · 示範作品區</span><a href="extensions.html">進階延伸與工具</a></footer>
-</div></main><script src="../student-works/gallery-data.js"></script>
-<script src="../assets/student-gallery.js"></script>
-<script>
-AIW009Gallery.mountFeatured(document.getElementById('student-featured'), {
-  data: window.AIW009_GALLERY,
-  dataRoot: '../student-works/',
-  layout: 'compact'
-});
-</script>
-</body></html>
+</div></main></body></html>

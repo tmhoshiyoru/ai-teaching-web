@@ -47,6 +47,11 @@
   <p>不必一開始就想好整個網頁長什麼樣子。先讓 AI 理解你的教學需求，一起討論幾種可能的做法。</p>
   <p>先把<a href="design.html">教學需求表單</a>整理出的構想提示詞貼給 AI。以購物優惠為例，你可以請它比較「調整購買件數看金額」與「在預算內選方案」兩種做法，看看哪一種符合你想教的內容。</p>
   <p>選定一種做法後，再使用下方的製作提示詞，把方括號換成自己的教學需求。若要做購物優惠教材，就把「每兩件有一件半價、落單原價」寫進正確規則。</p>
+  <div class="prompt-tools brief-transfer">
+    <button class="button button-secondary" type="button" data-import-brief>帶入先前的教學需求</button>
+    <button class="button button-secondary" type="button" data-clear-brief>清除填答</button>
+    <span class="form-status" id="brief-transfer-status" role="status"></span>
+  </div>
   <textarea class="prompt-result" id="build-prompt" aria-label="網頁製作提示詞範本，可直接編輯">請根據以下教學企劃製作一份互動教學網頁。
 
 【學科與單元】［填寫］
@@ -95,7 +100,7 @@ AI 僅作為開發工具。教材執行時不得呼叫 Gemini 或其他生成式
 <section class="content-section">
   <h2><span class="heading-phrase">04｜</span><span class="heading-phrase">別讓每份教材</span><span class="heading-phrase">都長得一樣</span></h2>
   <p>以色光混合教材為例，假設我們要在教室投影，哪些資訊應該優先讓學生看到？</p>
-  <p>畫面上的 HEX 是十六進位色碼，用來表示網頁上的顏色。</p>
+  <p>畫面上的 HEX 是十六進位色碼，用來表示<span class="text-phrase">網頁</span>上的顏色。</p>
   <div class="card-grid rgb-compare">
 <figure class="info-card"><h3>改造前｜Gemini 原稿</h3><img src="../assets/learning/rgb-original-yellow.png" alt="Gemini 原稿同時呈現光束圖、混色色塊、數值及控制面板" loading="lazy"><figcaption><a href="../assets/learning/rgb-gemini-original.html" target="_blank" rel="noopener noreferrer">開啟 Gemini 原稿<span class="outbound-icon" aria-hidden="true"> ↗</span></a></figcaption></figure>
 <figure class="info-card"><h3>改造後｜投影版</h3><img src="../assets/learning/rgb-projector-yellow.png" alt="投影版在上方放大黃色混色色塊與 RGB 數字，滑桿移到下方" loading="lazy"><figcaption><a href="rgb-classroom.html" target="_blank" rel="noopener noreferrer">開啟版面改造示範<span class="outbound-icon" aria-hidden="true"> ↗</span></a></figcaption></figure>

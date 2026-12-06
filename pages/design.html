@@ -73,7 +73,8 @@
 <section class="content-section">
   <h2>換你想一想</h2>
   <p>用自己的課堂內容填寫，或先帶入購物優惠範例，看看每一欄可以怎麼寫。</p>
-  <form class="brief-form" data-prompt-builder data-output="idea-prompt">
+  <p class="brief-storage-note">填答會自動存在這個瀏覽器，用完共用電腦請按「清除填答」。</p>
+  <form class="brief-form" autocomplete="off" data-prompt-builder data-output="idea-prompt">
     <label>學科與單元<input data-prompt-label="學科與單元" data-example="數學・生活中的折扣與消費" placeholder="例如：數學・折扣"></label>
     <label>你希望學生理解哪個概念？<input data-prompt-label="聚焦概念" data-example="調整商品單價、件數，比較不同優惠的實付金額。" placeholder="例如：購買數量如何影響優惠"></label>
     <label class="full">學生目前容易卡在哪裡<textarea data-prompt-label="學生容易卡關之處" data-example="只知道折扣越大越好，卻不會比較實際支出。" placeholder="描述課堂觀察"></textarea></label>
@@ -82,6 +83,7 @@
     <div class="form-actions">
       <button class="button button-secondary" type="button" data-fill-example>帶入購物優惠範例</button>
       <button class="button button-primary" type="submit">產生互動構想提示詞</button>
+      <button class="button button-secondary" type="button" data-clear-brief>清除填答</button>
       <span class="form-status" data-form-status aria-live="polite"></span>
     </div>
   </form>
