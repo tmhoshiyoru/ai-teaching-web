@@ -50,22 +50,22 @@
   <h2 id="practice-choices" tabindex="-1">選一題開始</h2>
   <div class="practice-grid">
     <button class="info-card practice-choice" type="button" aria-expanded="false" aria-controls="lesson-F">
-      <strong>哪個優惠比較划算？</strong><span>調整價格、件數與預算，比較實付金額。</span>
+      <strong><span class="text-phrase">哪個優惠</span><span class="text-phrase">比較划算？</span></strong><span><span class="text-phrase">調整價格、</span><span class="text-phrase">件數與預算，</span><span class="text-phrase">比較實付金額。</span></span>
     </button>
     <button class="info-card practice-choice" type="button" aria-expanded="false" aria-controls="lesson-E">
-      <strong>垃圾分類挑戰</strong><span>把物品分進合適的類別，讀回饋理解原因。</span>
+      <strong><span class="text-phrase">垃圾分類</span><span class="text-phrase">挑戰</span></strong><span><span class="text-phrase">把物品分進</span><span class="text-phrase">合適的類別，</span><span class="text-phrase">讀回饋理解原因。</span></span>
     </button>
     <button class="info-card practice-choice" type="button" aria-expanded="false" aria-controls="lesson-0">
-      <strong>RGB 色光混合</strong><span>調整三種色光，觀察色塊和數值一起變化。</span>
+      <strong><span class="text-phrase">RGB 色光</span><span class="text-phrase">混合</span></strong><span><span class="text-phrase">調整三種色光，</span><span class="text-phrase">觀察色塊和數值</span><span class="text-phrase">一起變化。</span></span>
     </button>
     <button class="info-card practice-choice" type="button" aria-expanded="false" aria-controls="lesson-1">
-      <strong>三角形內角和</strong><span>改變頂點位置，觀察內角如何變化。</span>
+      <strong><span class="text-phrase">三角形</span><span class="text-phrase">內角和</span></strong><span><span class="text-phrase">改變頂點位置，</span><span class="text-phrase">觀察內角</span><span class="text-phrase">如何變化。</span></span>
     </button>
     <button class="info-card practice-choice" type="button" aria-expanded="false" aria-controls="lesson-2">
-      <strong>供需曲線模擬</strong><span>調整需求，觀察曲線及均衡價格、數量如何變動。</span>
+      <strong><span class="text-phrase">供需曲線</span><span class="text-phrase">模擬</span></strong><span><span class="text-phrase">調整需求，</span><span class="text-phrase">觀察曲線及</span><span class="text-phrase">均衡價格、</span><span class="text-phrase">數量如何變動。</span></span>
     </button>
     <button class="info-card practice-choice" type="button" aria-expanded="false" aria-controls="lesson-3">
-      <strong>自訂學科教材</strong><span>用自己想解決的課堂問題開始。</span>
+      <strong><span class="text-phrase">自訂學科</span><span class="text-phrase">教材</span></strong><span><span class="text-phrase">用自己想解決的</span><span class="text-phrase">課堂問題開始。</span></span>
     </button>
   </div>
 </section>
@@ -183,7 +183,7 @@ AI 僅作為開發工具。教材執行時不得呼叫 Gemini 或其他生成式
 .practice-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12.5rem),1fr));gap:.75rem}
 .practice-choice {display:flex;flex-direction:column;gap:.35rem;text-align:left;min-height:6.4rem;font:inherit;color:inherit;cursor:pointer}
 .practice-choice strong {font-size:1.1rem}
-.practice-choice span {color:var(--ink-soft)}
+.practice-choice > span {color:var(--ink-soft);text-wrap:pretty}
 .practice-choice[aria-expanded="true"] {background:#eaf4e8;outline:2px solid #39795d;outline-offset:-2px}
 .practice-detail p {margin:.35rem 0 .9rem}
 .practice-detail .prompt-result {width:100%;min-height:11rem}
