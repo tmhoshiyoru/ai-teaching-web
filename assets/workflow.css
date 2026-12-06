@@ -259,3 +259,13 @@ body[data-page="my-workflow"] .page-intro h1 { text-wrap:balance; }
   .workflow-panel.is-entering .workflow-team .workflow-role,
   .workflow-panel.is-entering .workflow-validation { animation:none; }
 }
+
+.workflow-review-track { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.workflow-review-track h3 { margin:0; }
+.workflow-review-case figure { margin:0; max-width:720px; }
+.workflow-review-case figure img { display:block; width:100%; height:auto; border-radius:10px; }
+.workflow-review-case figcaption { margin-top:5px; color:var(--ink-soft); font-size:.82rem; }
+.workflow-conclusion { margin-top:24px; }
+@media (max-width:700px) {
+  .workflow-review-track { grid-template-columns:1fr; }
+}
