@@ -70,13 +70,22 @@
   </div>
 </section>
 
-<section class="content-section" id="practice-common" hidden>
+<section class="content-section" id="practice-common">
   <h2><span class="heading-phrase">用</span> <span class="heading-phrase">Gemini Canvas</span> <span class="heading-phrase">做自己的版本</span></h2>
-  <ol>
-    <li>開啟 <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">Gemini<span class="outbound-icon" aria-hidden="true"> ↗</span></a>，在輸入框旁選「上傳與工具」→「更多工具」→「Canvas」。</li>
-    <li>複製所選題目的提示詞，貼到對話框並送出。若用自己的題目，先把範本欄位換成你的教學需求。</li>
-    <li>生成後點「預覽」，照題目的驗收步驟試一次。要調整畫面或功能，回到同一個對話交代。</li>
-  </ol>
+  <p>Gemini Canvas 可以在同一個對話裡製作、預覽和修改網頁。先用色光範例熟悉操作，再到 Gemini 製作自己的教材。</p>
+  <div class="prompt-tools">
+    <a class="button button-primary" href="canvas-simulator.html" target="_blank" rel="noopener noreferrer">開始 Canvas 操作模擬<span class="outbound-icon" aria-hidden="true"> ↗</span></a>
+    <a class="button button-secondary" href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">前往 Gemini 製作<span class="outbound-icon" aria-hidden="true"> ↗</span></a>
+  </div>
+  <p><small>模擬器不需登入，固定使用預先準備的 RGB 色光教材。</small></p>
+  <details>
+    <summary>查看 Gemini Canvas 詳細操作步驟</summary>
+    <ol>
+      <li>開啟 <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">Gemini<span class="outbound-icon" aria-hidden="true"> ↗</span></a>，在輸入框旁選「上傳與工具」→「更多工具」→「Canvas」。</li>
+      <li>複製所選題目的提示詞，貼到對話框並送出。若用自己的題目，先把範本欄位換成你的教學需求。</li>
+      <li>生成後點「預覽」，照題目的驗收步驟試一次。要調整畫面或功能，回到同一個對話交代。</li>
+    </ol>
+  </details>
 </section>
 <section class="content-section practice-detail" id="lesson-F" hidden aria-labelledby="lesson-title-F">
   <h2 id="lesson-title-F" tabindex="-1"><span class="heading-phrase">哪個優惠</span><span class="heading-phrase">比較划算？</span></h2>
@@ -179,7 +188,7 @@ AI 僅作為開發工具。教材執行時不得呼叫 Gemini 或其他生成式
 .practice-detail p {margin:.35rem 0 .9rem}
 .practice-detail .prompt-result {width:100%;min-height:11rem}
 #practice-choices,#practice-common {scroll-margin-top:95px}
-#practice-common[hidden],.practice-detail[hidden] {display:none}
+.practice-detail[hidden] {display:none}
 </style>
 <script>
 const choices = [...document.querySelectorAll(".practice-choice")];
@@ -192,7 +201,6 @@ for (const choice of choices) {
       card.setAttribute("aria-expanded", String(active));
       document.getElementById(card.getAttribute("aria-controls")).hidden = !active;
     }
-    common.hidden = !opening;
     if (opening) common.scrollIntoView({block:"start"});
   });
 }
