@@ -21,34 +21,61 @@
 <meta name="twitter:description" content="即使沒有程式設計基礎，也能運用 AI，將抽象的學科知識轉化成學生可以操作、觀察與探索的互動教材。">
 <meta name="twitter:image" content="https://tmhoshiyoru.github.io/ai-teaching-web/assets/brand/workshop-share.png">
 <meta name="twitter:image:alt" content="HK 水墨星芒標誌與研習主題：0 基礎架網頁：AI 程式設計的教與學">
-<style>body{margin:0;background:#f8f7f2;color:#24392d;font:1.1rem/1.65 system-ui,sans-serif}main{max-width:44rem;margin:auto;padding:1rem}svg{width:100%;max-height:300px;background:#fff;border-radius:1rem}#vertex{touch-action:none;cursor:grab}label{display:block;margin:.6rem 0}input{width:min(70%,20rem);accent-color:#337757}button{padding:.45rem .8rem;font:inherit;color:inherit}a{color:#245f46}#result{font-weight:bold}</style><main><a href="practice.html">返回入門實作</a><h1>供需曲線模擬</h1><p>保持供給不變，調整需求。觀察交點的價格與數量。</p>
-<svg viewBox="0 0 320 220" role="img" aria-label="需求、供給及均衡點"><path id="axes" fill="none" stroke="#20382b" stroke-width="2"/><text x="12" y="25">價格</text><text x="265" y="202">數量</text><line id="supply" stroke="#337757" stroke-width="3"/><text x="239" y="53">供給</text><line id="demand" stroke="#ad502f" stroke-width="3"/><text id="tag" x="54">需求</text><path id="guides" stroke="#466056" stroke-dasharray="4 4" fill="none"/><circle id="point" r="6" fill="#21382b"/></svg>
+<style>body{margin:0;background:#f8f7f2;color:#24392d;font:1.1rem/1.65 system-ui,sans-serif}main{max-width:44rem;margin:auto;padding:1rem}svg{width:100%;max-height:300px;background:#fff;border-radius:1rem}svg text{font-size:12px;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}label{display:block;margin:.6rem 0}input{width:min(70%,20rem);accent-color:#337757}button{padding:.45rem .8rem;font:inherit;color:inherit}a{color:#245f46}#result{font-weight:bold}#shift{margin:.4rem 0;padding:.6rem .8rem;border-left:4px solid #337757;background:#fff;border-radius:0 .6rem .6rem 0}h2{font-size:1.15rem;margin:1.4rem 0 .3rem}dl{margin:.3rem 0}dt{font-weight:bold}dd{margin:0 0 .5rem}.note{color:#4b5d52;font-size:1rem}</style><main><a href="practice.html">返回入門實作</a><h1>供需曲線模擬</h1><p>保持供給不變，調整需求。觀察交點的價格與數量。</p>
+<svg viewBox="0 0 320 220" role="img" aria-label="需求曲線、供給曲線及均衡點"><path id="axes" fill="none" stroke="#20382b" stroke-width="2"/><text x="12" y="25">價格</text><text x="265" y="202">數量</text><path id="supply" fill="none" stroke="#337757" stroke-width="3"/><text x="268" y="34">供給</text><path id="base" fill="none" stroke="#ad502f" stroke-width="2" stroke-dasharray="3 4" opacity=".55"/><text id="baseTag" x="268" fill="#ad502f" opacity=".75">原需求</text><path id="demand" fill="none" stroke="#ad502f" stroke-width="3"/><text id="tag" x="54">需求</text><path id="guides" stroke="#466056" stroke-dasharray="4 4" fill="none"/><circle id="basePoint" r="4" fill="#fff" stroke="#21382b" stroke-width="1.5"/><circle id="point" r="6" fill="#21382b"/></svg>
 <p id="result" aria-live="polite"></p><label>需求截距 <input id="d" type="range" min="35" max="70" value="50"></label><button id="reset">重設</button>
-<p>此模型設定供給價格為 10＋0.5×數量，需求價格為需求截距−0.5×數量。其他條件固定。</p>
+<p id="shift"></p>
+<h2>需求曲線移動，還是沿著需求曲線移動？</h2>
+<dl><dt>需求改變：整條需求曲線移動</dt><dd>價格以外的因素改變，例如所得、偏好、相關商品價格或對未來的預期，使買方在每一個價格下想買的數量都變了。本頁的滑桿模擬這種情況：拉高需求截距，整條曲線往右上方移動。</dd>
+<dt>需求量改變：沿著同一條需求曲線移動</dt><dd>只有這項商品本身的價格改變，需求曲線不動，買方在同一條曲線上換到另一點。例如供給改變使價格下跌，買方就沿著需求曲線往右下方移動，買得更多。本頁固定供給，所以不示範這種情況。</dd></dl>
+<p class="note">此模型設定供給價格為 10＋0.4×數量＋0.0025×數量²，需求價格為需求截距−0.6×數量＋0.0025×數量²，數量範圍 0～100，其他條件固定。這是為了教學而設計的簡化模型，參數只是示意，不是實際市場資料。真實市場的供需曲線可能接近直線，也可能是曲線，要看資料而定；課本常畫成直線，是為了方便計算。</p>
 <script>
 const el=id=>document.getElementById(id), d=el('d');
-const maxQuantity=100, maxPrice=80;
+const maxQuantity=100, maxPrice=80, baseIntercept=50;
 const toPlot=(quantity,price)=>({x:48+216*quantity/maxQuantity,y:180-160*price/maxPrice});
-const supplyPrice=quantity=>10+0.5*quantity;
-const demandPrice=(intercept,quantity)=>intercept-0.5*quantity;
-function drawLine(id,start,end){
-  const line=el(id);
-  for(const [key,value] of Object.entries({x1:start.x,y1:start.y,x2:end.x,y2:end.y})){
-    line.setAttribute(key,value);
+const supplyPrice=quantity=>10+0.4*quantity+0.0025*quantity**2;
+const demandPrice=(intercept,quantity)=>intercept-0.6*quantity+0.0025*quantity**2;
+// 先消除二分法留下的極小誤差，再顯示到小數兩位（例如 41.25 不會被顯示成 41.2）
+const round=v=>String(Math.round(Number(v.toFixed(6))*100)/100);
+function curvePath(priceAt){
+  let path='';
+  for(let quantity=0;quantity<=maxQuantity;quantity+=2){
+    const {x,y}=toPlot(quantity,priceAt(quantity));
+    path+=(quantity?'L':'M')+x.toFixed(2)+' '+y.toFixed(2);
   }
+  return path;
+}
+// 均衡：需求價格＝供給價格。在 0～100 之間需求遞減、供給遞增，只有一個交點，用二分法求出
+function equilibrium(intercept){
+  let low=0,high=maxQuantity;
+  for(let i=0;i<50;i++){
+    const mid=(low+high)/2;
+    if(demandPrice(intercept,mid)>supplyPrice(mid)) low=mid; else high=mid;
+  }
+  const quantity=(low+high)/2;
+  return {quantity,price:supplyPrice(quantity)};
 }
 const origin=toPlot(0,0), axisTop=toPlot(0,maxPrice), axisRight=toPlot(maxQuantity,0);
 el('axes').setAttribute('d',`M${axisTop.x} ${axisTop.y}V${origin.y}H${axisRight.x}`);
-drawLine('supply',toPlot(0,supplyPrice(0)),toPlot(maxQuantity,supplyPrice(maxQuantity)));
+el('supply').setAttribute('d',curvePath(supplyPrice));
+el('base').setAttribute('d',curvePath(q=>demandPrice(baseIntercept,q)));
+el('baseTag').setAttribute('y',toPlot(maxQuantity,demandPrice(baseIntercept,maxQuantity)).y+16);
+const start=equilibrium(baseIntercept), startPoint=toPlot(start.quantity,start.price);
+el('basePoint').setAttribute('cx',startPoint.x);el('basePoint').setAttribute('cy',startPoint.y);
 function draw(){
-  const n=Number(d.value),q=n-10,p=supplyPrice(q);
-  const {x,y}=toPlot(q,p);
-  const endQuantity=Math.min(maxQuantity,2*n);
-  drawLine('demand',toPlot(0,demandPrice(n,0)),toPlot(endQuantity,demandPrice(n,endQuantity)));
+  const n=Number(d.value),{quantity:q,price:p}=equilibrium(n);
+  const {x,y}=toPlot(q,p), moved=n!==baseIntercept;
+  el('demand').setAttribute('d',curvePath(quantity=>demandPrice(n,quantity)));
   el('tag').setAttribute('y',toPlot(0,n).y-5);
+  for(const id of ['base','baseTag','basePoint']) el(id).style.display=moved?'':'none';
   el('point').setAttribute('cx',x);el('point').setAttribute('cy',y);
   el('guides').setAttribute('d',`M${origin.x} ${y}H${x}V${origin.y}`);
-  el('result').textContent='需求截距 '+n+'　均衡價格 '+p+'　均衡數量 '+q;
+  el('result').textContent='需求截距 '+n+'　均衡價格 '+round(p)+'　均衡數量 '+round(q);
+  el('shift').textContent=!moved
+    ?'目前是原來的需求曲線。拉動滑桿，觀察整條需求曲線怎麼移動。'
+    :(n>baseIntercept
+      ?'需求增加：整條需求曲線往右上方移動（虛線是原來的位置）。供給曲線不動，均衡點沿著供給曲線往右上方移動，價格上升、成交量增加。'
+      :'需求減少：整條需求曲線往左下方移動（虛線是原來的位置）。供給曲線不動，均衡點沿著供給曲線往左下方移動，價格下降、成交量減少。');
 }
-d.addEventListener('input',draw);el('reset').addEventListener('click',()=>{d.value=50;draw();});draw();
+d.addEventListener('input',draw);el('reset').addEventListener('click',()=>{d.value=baseIntercept;draw();});draw();
 </script></main></html>

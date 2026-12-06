@@ -62,7 +62,7 @@
       <strong>三角形內角和</strong><span>改變頂點位置，觀察內角如何變化。</span>
     </button>
     <button class="info-card practice-choice" type="button" aria-expanded="false" aria-controls="lesson-2">
-      <strong>供需曲線模擬</strong><span>調整需求，觀察均衡價格和數量。</span>
+      <strong>供需曲線模擬</strong><span>調整需求，觀察曲線及均衡價格、數量如何變動。</span>
     </button>
     <button class="info-card practice-choice" type="button" aria-expanded="false" aria-controls="lesson-3">
       <strong>自訂學科教材</strong><span>用自己想解決的課堂問題開始。</span>
@@ -141,15 +141,15 @@ AI 僅作為開發工具。教材執行時不得呼叫 Gemini 或其他生成式
 <section class="content-section practice-detail" id="lesson-2" hidden aria-labelledby="lesson-title-2">
   <h2 id="lesson-title-2" tabindex="-1">供需曲線模擬</h2>
   <ol>
-    <li><strong>這份教材想讓學生學會什麼？</strong><p>能在供給不變的模型裡，說明需求提高時均衡價格與數量怎麼變。</p></li>
-    <li><strong>開啟成品並操作看看</strong><p>提高需求截距，觀察兩條線的交點怎麼移動。 <a href="market-lab.html" target="_blank" rel="noopener noreferrer">開啟成品<span class="outbound-icon" aria-hidden="true"> ↗</span></a></p></li>
+    <li><strong>這份教材想讓學生學會什麼？</strong><p>能在供給不變的情況下，說明需求增加如何影響均衡價格與數量，並分辨「需求曲線移動」與「沿著需求曲線移動」。</p></li>
+    <li><strong>開啟成品並操作看看</strong><p>提高需求截距，觀察整條需求曲線如何移動，以及均衡點如何沿著固定的供給曲線移動。 <a href="market-lab.html" target="_blank" rel="noopener noreferrer">開啟成品<span class="outbound-icon" aria-hidden="true"> ↗</span></a></p></li>
     <li><strong>複製提示詞，使用 Gemini Canvas 生成自己的版本</strong>
-      <textarea class="prompt-result" id="practice-2" aria-label="供需曲線模擬提示詞" readonly>請製作台灣繁體中文互動教學網頁。以橫軸數量、縱軸價格畫線性供需曲線。用滑桿改變需求截距，供給不變，標出並即時更新均衡價格和數量。附重設。 請交付可直接開啟的完整單一 HTML，包含內嵌 CSS 與 JavaScript，不使用外部資源、API 或後端。
+      <textarea class="prompt-result" id="practice-2" aria-label="供需曲線模擬提示詞" readonly>請製作台灣繁體中文互動教學網頁。以橫軸數量（0～100）、縱軸價格（0～80）畫供需曲線。採用教學用的非線性模型：供給價格＝10＋0.4×數量＋0.0025×數量²，需求價格＝需求截距−0.6×數量＋0.0025×數量²。供給固定，以滑桿調整需求截距（35～70，預設 50）。用數值方法求兩條曲線的交點，標出並即時更新均衡價格與數量，最多顯示到小數第二位。調整後以虛線保留原需求曲線，並說明「需求曲線移動」與「沿著需求曲線移動」的差異。註明參數僅供教學示意，真實供需曲線的形狀視市場資料而定。提供重設按鈕。 請交付可直接開啟的完整單一 HTML，包含內嵌 CSS 與 JavaScript，不使用外部資源、API 或後端。
 
 AI 僅作為開發工具。教材執行時不得呼叫 Gemini 或其他生成式 AI 服務，不得要求 API 金鑰，不得依賴 Canvas 專屬執行環境。下載完整 HTML 後，應能在一般瀏覽器直接操作。</textarea><button class="button button-secondary" type="button" data-copy-target="practice-2" data-copy-status="practice-status-2">複製提示詞</button><p id="practice-status-2" role="status"></p>
     </li>
-    <li><strong>試著改變一個功能或畫面</strong><p>請 Gemini 新增「記錄目前結果」按鈕，讓學生把兩次調整的需求截距、均衡價格與均衡數量記下來並排比較。</p></li>
-    <li><strong>確認操作與結果</strong><p>把需求截距從 50 改成 70，均衡價格應從 30 變成 40，數量從 40 變成 60。標記要落在兩條曲線的交點。</p></li>
+    <li><strong>進階修改練習（選做）</strong><p>請 Gemini 新增供給曲線調整滑桿。先把需求維持在預設值，只調整供給，觀察均衡點如何沿著同一條需求曲線移動。</p></li>
+    <li><strong>確認操作與結果</strong><p>把需求截距從 50 改成 70，均衡價格應從 30 升至 43，數量從 40 增至 60。標記應落在兩條曲線的交點，原需求曲線以虛線保留。按下重設後，應回到需求截距 50。</p></li>
   </ol>
   <a href="#practice-choices" class="text-link">回到題目選擇</a>
 </section>
