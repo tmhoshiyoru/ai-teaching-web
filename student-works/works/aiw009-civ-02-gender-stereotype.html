@@ -911,19 +911,19 @@
           <form id="quizForm" novalidate>
             <div class="quiz-options">
               <label class="quiz-option">
-                <input type="radio" name="citizenQuiz" value="A" />
+                <input type="radio" name="citizenQuiz" value="substantive-equality" />
                 <span><strong>(A)</strong> 展現了「實質平等」精神，因為主管主動體諒女性的家庭負擔並給予差異化安排。</span>
               </label>
               <label class="quiz-option">
-                <input type="radio" name="citizenQuiz" value="B" />
+                <input type="radio" name="citizenQuiz" value="stereotype" />
                 <span><strong>(B)</strong> 落入了「性別刻板印象」與「玻璃天花板」效應，未經當事人意願協商即預設女性應承擔家務，變相剝奪女性升遷機會。</span>
               </label>
               <label class="quiz-option">
-                <input type="radio" name="citizenQuiz" value="C" />
+                <input type="radio" name="citizenQuiz" value="biological-determinism" />
                 <span><strong>(C)</strong> 符合「生理性別決定論」，因為男性在體力與出差適應力上天生優於女性，屬於合理的職場分工。</span>
               </label>
               <label class="quiz-option">
-                <input type="radio" name="citizenQuiz" value="D" />
+                <input type="radio" name="citizenQuiz" value="mainstreaming" />
                 <span><strong>(D)</strong> 已經達成「性別主流化」，因為公司在制定標準時採取了完全一致的齊頭式業績門檻。</span>
               </label>
             </div>
@@ -974,7 +974,7 @@
               text: "「向高層做技術架構簡報壓力很大，男生抗壓性比較強、邏輯也比較適合講技術，這部分由我跟阿哲來扛就好。」",
               isStereotype: true,
               concept: "性別氣質刻板化與玻璃天花板",
-              explanation: "預設男性較具邏輯與抗壓性，讓男性獨占高能見度的核心簡報機會，長期將造成女性晉升的無形障礙（玻璃天花板）。"
+              explanation: "預設男性較具邏輯與抗壓性，讓男性獨占高能見度的核心簡報機會，長期下來，即使女性有能力也符合資格，仍可能難以升遷，形成「玻璃天花板」。"
             },
             {
               id: "w3",
@@ -1036,7 +1036,7 @@
             },
             {
               title: "2. 玻璃天花板（Glass Ceiling）",
-              body: "指組織中並無明文規定禁止女性或少數群體升遷，但因缺乏核心歷練機會、性別偏見與非正式網絡排除，形成一道看不見卻難以突破的晉升障礙。"
+              body: "指一個人明明有能力、也符合資格，卻因性別等因素，受到看不見的限制，難以升到更高的職位。例如，公司沒有明文限制女性升遷，但重要專案總是交給男性，讓女性較難累積升遷所需的經驗。"
             },
             {
               title: "3. 適才適所的實質平權",
@@ -1700,6 +1700,19 @@
         });
       }
 
+      const quizOptions = el.quizForm?.querySelector(".quiz-options");
+      const quizChoices = new Map(Array.from(quizOptions?.children ?? [], (label) => [
+        label.querySelector("input").value, label
+      ]));
+      const quizLetter = (value) => quizChoices.get(value).querySelector("strong").textContent;
+
+      function shuffleQuizOptions() {
+        shuffleArray([...quizChoices.values()]).forEach((label, index) => {
+          label.querySelector("strong").textContent = "(" + "ABCD"[index] + ")";
+          quizOptions.appendChild(label);
+        });
+      }
+
       if (el.quizForm) {
         el.quizForm.addEventListener("submit", (event) => {
           event.preventDefault();
@@ -1715,27 +1728,27 @@
           el.quizValidation.classList.remove("visible");
           const ans = selected.value;
 
-          if (ans === "B") {
+          if (ans === "stereotype") {
             appState.quizStatus = "completed";
             updateTabBadgeUI(3, "completed");
             el.quizFeedback.className = "quiz-feedback visible correct";
             el.quizFeedback.innerHTML =
               "<h4>作答正確！你精準掌握了「性別刻板印象」與「實質平等」概念。</h4>" +
-              "<p><strong>正確解析 (B)：</strong>主管未經女性員工本人意願確認，便預設「女性必須兼顧接送小孩與家務」，這是典型的性別角色刻板印象；以此為由排除女性晉升副理，更構成職場上的「玻璃天花板（無形升遷障礙）」。</p>" +
-              "<p><strong>其他選項迷思：</strong>(A) 真正的實質平等是提供托育支持或彈性工時制度，而非直接剝奪女性升遷資格；(C) 出差與工作能力取決於個人條件，非生理性別天生決定；(D) 表面一致的業績標準僅為「形式平等」，且主管在執行時已違反公平原則。</p>";
+              "<p><strong>正確解析 " + quizLetter("stereotype") + "：</strong>主管未經女性員工本人意願確認，便預設「女性必須兼顧接送小孩與家務」，這是典型的性別角色刻板印象；以此為由排除女性晉升副理，更構成職場上的「玻璃天花板（無形升遷障礙）」。</p>" +
+              "<p><strong>其他選項迷思：</strong>" + quizLetter("substantive-equality") + " 真正的實質平等是提供托育支持或彈性工時制度，而非直接剝奪女性升遷資格；" + quizLetter("biological-determinism") + " 出差與工作能力取決於個人條件，非生理性別天生決定；" + quizLetter("mainstreaming") + " 表面一致的業績標準僅為「形式平等」，且主管在執行時已違反公平原則。</p>";
           } else {
             appState.quizStatus = "in-progress";
             updateTabBadgeUI(3, "in-progress");
             const distractorNote =
-              ans === "A"
-                ? "你選了 (A)：主管表面上說「體貼」，但實際上未經當事人同意就直接剝奪其升遷機會，這是一種「善意偏見（Benevolent Sexism）」，並非真正的實質平等。"
-                : ans === "C"
-                ? "你選了 (C)：公民課本強調「生理性別（Sex）」不等於「社會角色與能力」，將出差與管理能力歸因於男性天生優勢，正是一種性別刻板印象。"
-                : "你選了 (D)：即使業績標準表面相同（形式平等），主管在推薦階段卻因性別預設而排除女性，並未落實性別主流化與實質平等。";
+              ans === "substantive-equality"
+                ? "你選了 " + quizLetter(ans) + "：主管表面上說「體貼」，但實際上未經當事人同意就直接剝奪其升遷機會，這是一種「善意偏見（Benevolent Sexism）」，並非真正的實質平等。"
+                : ans === "biological-determinism"
+                ? "你選了 " + quizLetter(ans) + "：公民課本強調「生理性別（Sex）」不等於「社會角色與能力」，將出差與管理能力歸因於男性天生優勢，正是一種性別刻板印象。"
+                : "你選了 " + quizLetter(ans) + "：即使業績標準表面相同（形式平等），主管在推薦階段卻因性別預設而排除女性，並未落實性別主流化與實質平等。";
 
             el.quizFeedback.className = "quiz-feedback visible incorrect";
             el.quizFeedback.innerHTML =
-              "<h4>再想一想！這題的正確答案是 (B)。</h4>" +
+              "<h4>再想一想！這題的正確答案是 " + quizLetter("stereotype") + "。</h4>" +
               "<p><strong>你的選項診斷：</strong>" +
               distractorNote +
               "</p>" +
@@ -1747,6 +1760,7 @@
       function resetQuiz() {
         if (!el.quizForm) return;
         el.quizForm.reset();
+        shuffleQuizOptions();
         el.quizValidation.classList.remove("visible");
         el.quizFeedback.className = "quiz-feedback";
         el.quizFeedback.innerHTML = "";
@@ -1772,6 +1786,7 @@
 
       function initApp() {
         try {
+          if (quizOptions) shuffleQuizOptions();
           switchTab(0, false);
         } catch (err) {
           console.error("初始化互動教材時發生錯誤：", err);

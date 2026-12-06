@@ -1274,10 +1274,9 @@ window.AIW009_GALLERY = {
       "thumbnail": "thumbs/aiw009-civ-02-gender-stereotype.jpg",
       "featured": true,
       "featuredRank": 5,
-      "aiAssistedRefinement": false,
+      "aiAssistedRefinement": true,
       "requiresNetwork": false,
-      "networkDependencies": [],
-      "subjectReviewPending": true
+      "networkDependencies": []
     }
   ]
 };
