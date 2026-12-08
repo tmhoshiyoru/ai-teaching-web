@@ -317,8 +317,16 @@ if (nav && topbar) {
   const trigger = document.createElement("button");
   trigger.type = "button";
   trigger.className = "workshop-qr-trigger";
-  trigger.textContent = "QR Code";
-  trigger.setAttribute("aria-label", "顯示研習首頁 QR Code");
+  const qrSource = `${pagePrefix}assets/workshop-qr.svg`;
+  const qrImage = document.createElement("img");
+  qrImage.src = qrSource;
+  qrImage.alt = "";
+  qrImage.width = 370;
+  qrImage.height = 370;
+  const qrLabel = document.createElement("span");
+  qrLabel.textContent = "研習網站 QR Code";
+  trigger.append(qrImage, qrLabel);
+  trigger.setAttribute("aria-label", "放大研習首頁 QR Code");
   trigger.setAttribute("aria-haspopup", "dialog");
 
   const dialog = document.createElement("dialog");
@@ -328,9 +336,10 @@ if (nav && topbar) {
   trigger.setAttribute("aria-controls", dialog.id);
   dialog.innerHTML = `
     <h2 id="workshop-qr-title">掃描以開啟研習首頁</h2>
-    <img src="${pagePrefix}assets/workshop-qr.svg" alt="研習首頁 QR Code" width="370" height="370">
+    <img src="${qrSource}" alt="研習首頁 QR Code" width="370" height="370">
     <form method="dialog"><button class="button button-secondary" autofocus>關閉</button></form>
   `;
+  topbar.classList.add("topbar-with-qr");
   topbar.append(trigger);
   document.body.append(dialog);
   trigger.addEventListener("click", () => dialog.showModal());

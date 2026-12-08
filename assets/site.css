@@ -122,19 +122,48 @@ textarea.prompt-result { display:block; box-sizing:border-box; width:100%; max-w
 
 /* The shortcut stays in the sticky header without covering lesson controls. */
 .topbar .breadcrumb { min-width: 0; line-height: 1.35; }
+.topbar-with-qr {
+  height: auto;
+  min-height: 78px;
+  padding-block: 6px;
+  background: var(--white);
+}
 .workshop-qr-trigger {
+  display: block;
   flex: none;
   margin-left: auto;
-  padding: 7px 11px;
+  padding: 1px;
   border: 1px solid var(--green);
-  border-radius: 10px;
-  background: var(--white);
+  border-radius: 8px;
+  background: #fff;
+  cursor: zoom-in;
   color: var(--green-deep);
-  font-size: .8rem;
-  font-weight: 700;
-  cursor: pointer;
+  font-size: .65rem;
+  line-height: 1.25;
+  white-space: nowrap;
 }
-.workshop-qr-trigger:hover { background: var(--mint); }
+.workshop-qr-trigger span {
+  display: block;
+  padding: 0 3px 3px;
+}
+.workshop-qr-trigger img {
+  display: block;
+  margin-inline: auto;
+  width: 112px;
+  height: auto;
+}
+.workshop-qr-trigger:focus-visible {
+  outline: 2px solid var(--green-deep);
+  outline-offset: 2px;
+}
+@media (max-width: 820px) {
+  .topbar-with-qr { min-height: 68px; }
+  .topbar-with-qr .menu-toggle { flex: none; }
+  .workshop-qr-trigger img { width: 64px; }
+}
+@media (max-height: 520px) and (min-width: 821px) {
+  .workshop-qr-trigger img { width: 80px; }
+}
 .workshop-qr-dialog {
   width: min(620px, calc(100% - 32px));
   max-height: calc(100% - 32px);
