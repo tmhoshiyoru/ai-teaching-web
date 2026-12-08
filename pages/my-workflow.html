@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="我的 AI 協作開發經驗｜AI 教學網頁"><title>我的 AI 協作開發經驗｜AI 教學網頁</title>
-<link rel="stylesheet" href="../assets/site.css"><script src="../assets/site.js" defer></script>
+<link rel="stylesheet" href="../assets/site.css?v=qr-fixed-2"><script src="../assets/site.js?v=qr-fixed-2" defer></script>
 <link rel="stylesheet" href="../assets/workflow.css"><script src="../assets/workflow.js" defer></script>
 
 <link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
@@ -39,7 +39,7 @@
 <div class="sidebar-footer">教師研習教材<br><span>設計、製作、發布</span></div>
 </aside>
 <main class="main-area" id="main-content">
-<header class="topbar"><button class="menu-toggle" id="menu-toggle" type="button" aria-label="收合或展開課程導覽" aria-expanded="true"><span></span><span></span><span></span></button><div class="breadcrumb"><span>經驗分享與延伸</span><b>/</b><strong>我的 AI 協作開發經驗</strong></div></header>
+<header class="topbar topbar-with-qr"><button class="menu-toggle" id="menu-toggle" type="button" aria-label="收合或展開課程導覽" aria-expanded="true"><span></span><span></span><span></span></button><div class="breadcrumb"><span>經驗分享與延伸</span><b>/</b><strong>我的 AI 協作開發經驗</strong></div><a class="workshop-qr-trigger" href="../assets/workshop-qr.svg" target="_blank" rel="noopener" aria-label="放大研習首頁 QR Code"><img src="../assets/workshop-qr.svg" width="370" height="370" alt=""><span>研習網站 QR Code</span></a></header>
 <div class="page-wrap">
 <header class="page-intro"><h1><span class="heading-phrase">我的 AI</span> <span class="heading-phrase">協作開發經驗</span></h1><p>我會先看要做一份教材，還是要長期維護整個網站。遇到需要多方分工或獨立審查的任務，再調整協作方式。</p></header>
 
@@ -82,23 +82,23 @@
   </section>
 
   <section class="workflow-panel" id="workflow-team" role="tabpanel" aria-labelledby="workflow-tab-team" tabindex="0" hidden>
-    <p class="workflow-lead">做這個研習網站時，曾讓不同 AI 同時製作教材、開發網站和審查成果。後來把這個做法延伸到其他開發工作，加上共用看板，讓每次交接都知道要接哪一版、還有哪些問題。</p>
+    <p class="workflow-lead">一開始，常得在幾個對話之間轉貼進度。工作一多，就容易搞不清楚哪一版可以接手、誰在等誰。後來把任務和驗收條件放到共用看板，讓每個 AI 接手前都能看到前一棒留下的成果和疑點。</p>
     <div class="workflow-team" aria-label="教師與 AI 工具的分工及回饋流程">
-      <div class="workflow-node workflow-role"><img class="workflow-icon" src="../assets/nav-icons/design.svg" width="24" height="24" alt=""><strong>教師｜教學決策</strong><span>定義教學需求與網站方向，親自試用並決定是否採用。</span></div>
+      <div class="workflow-node workflow-role"><img class="workflow-icon" src="../assets/nav-icons/design.svg" width="24" height="24" alt=""><strong>教師｜教學決策</strong><span>先說清楚想解決的問題、哪些地方可以改，以及做到什麼程度才算完成。</span></div>
       <div class="workflow-connector"><span aria-hidden="true">↕</span> 討論需求與確認方向</div>
-      <div class="workflow-node workflow-role"><img class="workflow-icon" src="../assets/nav-icons/my-workflow.svg" width="24" height="24" alt=""><strong>ChatGPT｜專案管理</strong><span>整理需求、安排優先順序，訂出驗收條件並協調交接。</span></div>
+      <div class="workflow-node workflow-role"><img class="workflow-icon" src="../assets/nav-icons/my-workflow.svg" width="24" height="24" alt=""><strong>ChatGPT｜專案管理</strong><span>把需求拆成可並行的任務，訂出驗收條件。有人卡住時，重排工作或交給更合適的工具。</span></div>
       <div class="workflow-fork"><span>共用看板｜任務、進度與交接</span></div>
       <div class="workflow-branches">
-        <div class="workflow-node workflow-role"><img class="workflow-icon" src="../assets/nav-icons/prompting.svg" width="24" height="24" alt=""><strong>Codex｜實作與整合</strong><span>實作功能、測試與整理資料，將驗收通過的成果整合發布。</span></div>
-        <div class="workflow-node workflow-role"><img class="workflow-icon" src="../assets/nav-icons/web-basics.svg" width="24" height="24" alt=""><strong>Claude Code｜專項與審查</strong><span>承接專項開發，也獨立複驗其他工具交付的成果。</span></div>
-        <div class="workflow-node workflow-role"><img class="workflow-icon" src="../assets/nav-icons/extensions.svg" width="24" height="24" alt=""><strong>Gemini｜研究與查證</strong><span>找原始資料、比對來源，整理證據與仍待確認的疑點。</span></div>
-        <div class="workflow-node workflow-role"><img class="workflow-icon" src="../assets/nav-icons/design.svg" width="24" height="24" alt=""><strong>Dot｜進度追蹤與初審</strong><span>追蹤任務和交接，依規格初審候選成果，記下需要補正的地方。</span></div>
+        <div class="workflow-node workflow-role"><img class="workflow-icon" src="../assets/nav-icons/prompting.svg" width="24" height="24" alt=""><strong>Codex｜實作與整合</strong><span>實作功能、跑測試，交付可以試用的版本。成果通過驗收後，再整合到正式版。</span></div>
+        <div class="workflow-node workflow-role"><img class="workflow-icon" src="../assets/nav-icons/web-basics.svg" width="24" height="24" alt=""><strong>Claude Code｜專項與審查</strong><span>承接專項開發，也能從原始資料和實際畫面出發，複驗別人交付的成果。</span></div>
+        <div class="workflow-node workflow-role"><img class="workflow-icon" src="../assets/nav-icons/extensions.svg" width="24" height="24" alt=""><strong>Gemini｜研究與查證</strong><span>遇到需要查證的細節，找原始資料、比對不同來源，指出哪裡有證據、哪裡還不能下結論。</span></div>
+        <div class="workflow-node workflow-role"><img class="workflow-icon" src="../assets/nav-icons/design.svg" width="24" height="24" alt=""><strong>Dot｜進度追蹤與初審</strong><span>追蹤一批批工作的進度，依規格初審候選成果。發現落差就列出要修的地方，並在看板交接下一步。</span></div>
       </div>
-      <div class="workflow-join"><span>交付成果與驗收證據</span></div>
-      <div class="workflow-node workflow-validation"><strong>教師試用與驗收</strong><span>按教學情境操作，確認修正後的結果。</span></div>
-      <div class="workflow-feedback"><span aria-hidden="true">↺</span> 把回饋帶回需求討論，重新驗收後再發布。</div>
+      <div class="workflow-join"><span>交付版本、證據與待解問題</span></div>
+      <div class="workflow-node workflow-validation"><strong>教師試用與驗收</strong><span>親自試用，判斷成果能不能解決原來的問題，再決定是否採用。</span></div>
+      <div class="workflow-feedback"><span aria-hidden="true">↺</span> 審查發現問題就退回修改，補上證據再複驗。</div>
     </div>
-    <p class="workflow-lead">交接時，在看板留下成果版本、測試結果與待解問題。需要獨立複驗時，交由另一個工具重新檢查，再由教師親自試用、決定是否採用。分工會隨任務需求與可用額度調整。只做一份小教材時，通常一種工具就夠用。</p>
+    <p class="workflow-lead">例如有人查到兩個來源說法不同，就先把差異和依據留在看板。製作者據此修正，另一個 AI 再從來源和成品各自核對。遇到需要取捨的地方，由我判斷。只做一份小教材時，通常一種工具就夠用，分工會隨任務和額度調整。</p>
   </section>
 </section>
 

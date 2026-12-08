@@ -139,6 +139,8 @@ textarea.prompt-result { display:block; box-sizing:border-box; width:100%; max-w
   cursor: zoom-in;
   color: var(--green-deep);
   font-size: .65rem;
+  text-align: center;
+  text-decoration: none;
   line-height: 1.25;
   white-space: nowrap;
 }
@@ -149,7 +151,7 @@ textarea.prompt-result { display:block; box-sizing:border-box; width:100%; max-w
 .workshop-qr-trigger img {
   display: block;
   margin-inline: auto;
-  width: 112px;
+  width: clamp(120px, 12vw, 156px);
   height: auto;
 }
 .workshop-qr-trigger:focus-visible {

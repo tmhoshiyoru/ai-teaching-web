@@ -312,36 +312,24 @@ document.querySelectorAll("[data-copy-target]").forEach(button => {
   });
 });
 
-const topbar = document.querySelector(".topbar");
-if (nav && topbar) {
-  const trigger = document.createElement("button");
-  trigger.type = "button";
-  trigger.className = "workshop-qr-trigger";
-  const qrSource = `${pagePrefix}assets/workshop-qr.svg`;
-  const qrImage = document.createElement("img");
-  qrImage.src = qrSource;
-  qrImage.alt = "";
-  qrImage.width = 370;
-  qrImage.height = 370;
-  const qrLabel = document.createElement("span");
-  qrLabel.textContent = "研習網站 QR Code";
-  trigger.append(qrImage, qrLabel);
-  trigger.setAttribute("aria-label", "放大研習首頁 QR Code");
-  trigger.setAttribute("aria-haspopup", "dialog");
-
+const qrTrigger = document.querySelector(".topbar .workshop-qr-trigger");
+if (qrTrigger && typeof HTMLDialogElement !== "undefined" && HTMLDialogElement.prototype.showModal) {
   const dialog = document.createElement("dialog");
   dialog.id = "workshop-qr";
   dialog.className = "workshop-qr-dialog";
   dialog.setAttribute("aria-labelledby", "workshop-qr-title");
-  trigger.setAttribute("aria-controls", dialog.id);
+  qrTrigger.setAttribute("aria-controls", dialog.id);
+  qrTrigger.setAttribute("aria-haspopup", "dialog");
   dialog.innerHTML = `
     <h2 id="workshop-qr-title">掃描以開啟研習首頁</h2>
-    <img src="${qrSource}" alt="研習首頁 QR Code" width="370" height="370">
+    <img src="${qrTrigger.href}" alt="研習首頁 QR Code" width="370" height="370">
     <form method="dialog"><button class="button button-secondary" autofocus>關閉</button></form>
   `;
-  topbar.classList.add("topbar-with-qr");
-  topbar.append(trigger);
   document.body.append(dialog);
-  trigger.addEventListener("click", () => dialog.showModal());
-  dialog.addEventListener("close", () => trigger.focus());
+  qrTrigger.addEventListener("click", event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    dialog.showModal();
+  });
+  dialog.addEventListener("close", () => qrTrigger.focus());
 }
