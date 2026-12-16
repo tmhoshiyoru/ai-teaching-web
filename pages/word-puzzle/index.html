@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Puzzle Studio｜單字解謎工坊</title>
+<meta name="description" content="同一課的單字，玩縱橫填字或字母尋寶。從三篇英文短文選題，也可以輸入自己的單字，製作可列印的學習單。">
+<link rel="icon" href="../../favicon.ico">
+<link rel="stylesheet" href="studio.css">
+<script src="lessons.js" defer></script>
+<script src="engine.js" defer></script>
+<script src="studio.js" defer></script>
+</head>
+<body>
+<script>if(window.self!==window.top) document.body.classList.add("embedded")</script>
+<a class="qr" href="../../assets/workshop-qr.svg" target="_blank" rel="noopener" aria-label="放大研習網站 QR Code"><img src="../../assets/workshop-qr.svg" width="120" height="120" alt="">研習網站 QR Code</a>
+<main>
+<header>
+  <div class="brand"><span class="logo" aria-hidden="true"><b>W</b><b>P</b></span><div><h1 lang="en">Word Puzzle <em>Studio</em></h1><div class="sub">單字解謎工坊</div></div></div>
+  <div class="tools"><button id="edit"><span aria-hidden="true">＋</span> 自訂單字</button><button id="save" title="下載這份題盤，離線使用"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>下載教材</button><button id="print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 17H2V9h20v8h-4M6 14h12v7H6zM18 11.5h1"/></svg> 列印</button></div>
+</header>
+<p id="saved" role="status" hidden></p>
+<div class="toolbar">
+  <div class="course"><select id="lesson" aria-label="選擇課文"></select><button id="read">讀課文</button></div>
+  <div class="switch" aria-label="玩法" role="group"><button id="cross" aria-pressed="true">縱橫填字</button><button id="search" aria-pressed="false">字母尋寶</button></div>
+</div>
+<section id="reading" hidden><h2 lang="en" id="title"></h2><p lang="en" id="text"></p><button id="highlight" aria-pressed="false">標示本課單字</button></section>
+<div class="work">
+  <div class="left">
+    <div id="board">
+      <div class="boardhead"><strong id="game" lang="en">Crossword</strong><button id="shuffle" title="重新排題"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3c2 0 3-2 4-3.5M14 9c1-2 2-3 4-3h3m-3-3 3 3-3 3"/></svg>重新排題</button></div>
+      <div id="grid" role="group" aria-label="單字題盤" lang="en"></div>
+      <div class="progress"><div><i id="bar"></i></div><span id="count"></span></div>
+    </div>
+    <p id="omitted" hidden></p>
+    <p id="how"></p>
+  </div>
+  <div class="right">
+    <div class="switch level" role="group" aria-label="線索類型"><button data-level="zh" aria-pressed="true">中文提示</button><button data-level="en" aria-pressed="false">英文釋義</button><button data-level="gap" aria-pressed="false">課文挖空</button></div>
+    <section id="current">
+      <div class="line"><strong id="number"></strong><button id="hint">提示一格</button></div>
+      <div id="clue"></div>
+      <form id="solve" autocomplete="off"><input id="answer" type="text" aria-label="輸入英文單字" lang="en" inputmode="text" autocapitalize="characters" spellcheck="false" autocorrect="off" enterkeyhint="go"><button class="primary">核對</button></form>
+      <div id="notice" role="status"></div>
+    </section>
+    <div class="line listhead"><h2 id="listTitle">全部線索</h2><button id="bank" aria-pressed="false">顯示單字庫</button></div>
+    <div id="wordbank" hidden></div>
+    <div id="list"></div>
+    <div class="bottom"><button id="reset">清空作答</button><button id="key" aria-pressed="false">查看解答</button></div>
+  </div>
+</div>
+<footer>Word Puzzle Studio <span>·</span> 單字解謎工坊</footer>
+</main>
+<dialog id="editor" aria-labelledby="editTitle">
+<form id="custom">
+  <div class="line"><h2 id="editTitle">用自己的單字出題</h2><button type="button" id="cancel">關閉</button></div>
+  <p>每行一個單字，輸入 3～12 個不同的英文單字，每字 2～12 個字母。可用直線「|」分隔中文、英文釋義與挖空句。只貼單字也能玩。</p>
+  <textarea id="words" aria-label="自訂單字清單" rows="7" spellcheck="false" placeholder="river | 河流 | A large natural stream of water | We crossed the ___ by boat.&#10;boat | 小船&#10;travel | 旅行"></textarea>
+  <small>資料只留在這個分頁，重新整理會清除。若有無法交叉的單字，可改玩字母尋寶。</small>
+  <p id="warning" role="alert"></p>
+  <div class="line"><button type="button" id="sample">帶入本課範例</button><button class="primary">產生題盤</button></div>
+</form>
+</dialog>
+<dialog id="confirm" aria-labelledby="ask"><h2 id="ask">要重新排題嗎？</h2><p>這個題盤的作答紀錄會清除。</p><form method="dialog" class="line"><button value="cancel" autofocus>取消</button><button value="go" class="primary">繼續</button></form></dialog>
+</body>
+</html>

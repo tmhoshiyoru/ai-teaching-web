@@ -2,9 +2,9 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="跨科互動教材示範：數學畢氏定理、公民行政法與地球科學行星風系"><title>示範作品區｜AI 教學網頁</title>
+<meta name="description" content="跨科互動教材示範：數學畢氏定理、公民行政法、地球科學行星風系與英文單字解謎工坊"><title>示範作品區｜AI 教學網頁</title>
 <link rel="stylesheet" href="../assets/site.css?v=qr-fixed-2"><script src="../assets/site.js?v=qr-fixed-2" defer></script>
-<script src="../assets/showcase-tabs.js?v=math-explorer" defer></script>
+<script src="../assets/showcase-tabs.js?v=word-puzzle-1" defer></script>
 
 <link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="16x16" href="../assets/brand/favicon-16.png">
@@ -16,7 +16,7 @@
 <meta property="og:locale" content="zh_TW">
 <meta property="og:site_name" content="0 基礎架網頁：AI 程式設計的教與學">
 <meta property="og:title" content="示範作品區｜AI 教學網頁">
-<meta property="og:description" content="跨科互動教材示範：數學畢氏定理、公民行政法與地球科學行星風系">
+<meta property="og:description" content="跨科互動教材示範：數學畢氏定理、公民行政法、地球科學行星風系與英文單字解謎工坊">
 <meta property="og:url" content="https://tmhoshiyoru.github.io/ai-teaching-web/pages/showcase.html">
 <meta property="og:image" content="https://tmhoshiyoru.github.io/ai-teaching-web/assets/brand/workshop-share.png">
 <meta property="og:image:type" content="image/png">
@@ -25,10 +25,34 @@
 <meta property="og:image:alt" content="HK 水墨星芒標誌與研習主題：0 基礎架網頁：AI 程式設計的教與學">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="示範作品區｜AI 教學網頁">
-<meta name="twitter:description" content="跨科互動教材示範：數學畢氏定理、公民行政法與地球科學行星風系">
+<meta name="twitter:description" content="跨科互動教材示範：數學畢氏定理、公民行政法、地球科學行星風系與英文單字解謎工坊">
 <meta name="twitter:image" content="https://tmhoshiyoru.github.io/ai-teaching-web/assets/brand/workshop-share.png">
 <meta name="twitter:image:alt" content="HK 水墨星芒標誌與研習主題：0 基礎架網頁：AI 程式設計的教與學">
 
+<style>
+.showcase-browser { container-type: inline-size; }
+.showcase-tab-strip { grid-template-columns: repeat(4,minmax(0,1fr)); align-items: stretch; }
+.showcase-tab-thumbnail { margin-top: auto; }
+.showcase-tab-title { flex: 1; }
+.showcase-tab-title strong { text-wrap: balance; }
+.showcase-tab:focus-visible { outline: 3px solid var(--green-deep); outline-offset: -3px; }
+@container (max-width: 780px) {
+  .showcase-tab-strip { padding: 8px 8px 0; }
+  .showcase-tab { padding: 8px; gap: 6px; }
+  .showcase-tab-title { gap: 7px; }
+  .showcase-tab-title strong { font-size: .86rem; }
+}
+@container (max-width: 625px) {
+  .showcase-tab-strip { grid-template-columns: repeat(2,minmax(0,1fr)); padding: 8px; }
+  .showcase-tab { border: 1px solid #cbd5c9; border-radius: 14px; }
+  .showcase-tab[aria-selected=true] { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
+  .showcase-tab[aria-selected=true]::after { content: none; }
+}
+@container (max-width: 330px) {
+  .showcase-tab-title .tab-led { display: none; }
+  .showcase-tab-title strong { font-size: .82rem; }
+}
+</style>
 </head>
 <body data-page="showcase">
 <a class="skip-link" href="#main-content">跳到主要內容</a>
@@ -42,12 +66,13 @@
 <main class="main-area" id="main-content">
 <header class="topbar topbar-with-qr"><button class="menu-toggle" id="menu-toggle" type="button" aria-label="收合或展開課程導覽" aria-expanded="true"><span></span><span></span><span></span></button><div class="breadcrumb"><span>打開想像</span><b>/</b><strong>示範作品區</strong></div><a class="workshop-qr-trigger" href="../assets/workshop-qr.svg" target="_blank" rel="noopener" aria-label="放大研習首頁 QR Code"><img src="../assets/workshop-qr.svg" width="370" height="370" alt=""><span>研習網站 QR Code</span></a></header>
 <div class="page-wrap">
-<header class="page-intro"><p class="eyebrow"><span></span>作品與教學設計</p><h1><span class="heading-phrase">看看</span><span class="heading-phrase">不同科目的</span><span class="heading-phrase">教材，</span><span class="heading-phrase">怎麼讓學生</span><span class="heading-phrase">動手探索。</span></h1><p>選擇作品頁籤，先看縮圖；頁籤內容上方是互動教材，下方整理觀察重點與教學設計。</p></header>
+<header class="page-intro"><p class="eyebrow"><span></span>作品與教學設計</p><h1><span class="heading-phrase">看看</span><span class="heading-phrase">不同科目的</span><span class="heading-phrase">教材，</span><span class="heading-phrase">怎麼讓學生</span><span class="heading-phrase">動手探索。</span></h1><p>選一個科目，先試玩教材，再看看下方的教學設計。</p></header>
 <section class="showcase-browser" aria-label="示範作品">
 <div class="showcase-tab-strip" role="tablist" aria-label="科目作品">
 <button class="showcase-tab" id="tab-pythagorean" type="button" role="tab" aria-selected="true" aria-controls="panel-pythagorean"><span class="showcase-tab-title"><span class="tab-led"></span><span><b>數學</b><strong>畢氏定理</strong></span></span><img class="showcase-tab-thumbnail" src="../assets/pythagorean-preview.png" alt="水閘打開後，水從兩股上的小正方形流入斜邊上的大正方形"></button>
-<button class="showcase-tab" id="tab-civics" type="button" role="tab" aria-selected="false" aria-controls="panel-civics"><span class="showcase-tab-title"><span class="tab-led"></span><span><b>公民</b><strong>行政法與原則正義</strong></span></span><img class="showcase-tab-thumbnail" src="../assets/civics-seventh-dossier-preview.png" alt="第七份公文原作首頁的調查卷宗"></button>
+<button class="showcase-tab" id="tab-civics" type="button" role="tab" aria-selected="false" aria-controls="panel-civics"><span class="showcase-tab-title"><span class="tab-led"></span><span><b>公民</b><strong><span class="text-phrase">行政法與</span><span class="text-phrase">原則正義</span></strong></span></span><img class="showcase-tab-thumbnail" src="../assets/civics-seventh-dossier-preview.png" alt="第七份公文原作首頁的調查卷宗"></button>
 <button class="showcase-tab" id="tab-earth-winds" type="button" role="tab" aria-selected="false" aria-controls="panel-earth-winds"><span class="showcase-tab-title"><span class="tab-led"></span><span><b>地球科學</b><strong>行星風系</strong></span></span><img class="showcase-tab-thumbnail" src="../assets/planetary-winds-preview.png" alt="地球日夜交界、太陽直射點與風帶"></button>
+<button class="showcase-tab" id="tab-english" type="button" role="tab" aria-selected="false" aria-controls="panel-english"><span class="showcase-tab-title"><span class="tab-led"></span><span><b>英文</b><strong>單字解謎工坊</strong></span></span><img class="showcase-tab-thumbnail" src="../assets/word-puzzle-preview.png" alt="英文單字交錯排列的縱橫填字題盤"></button>
 </div>
 <div class="showcase-tab-panel" id="panel-pythagorean" role="tabpanel" aria-labelledby="tab-pythagorean">
 <section class="content-section" aria-label="畢氏定理探索館">
@@ -81,6 +106,18 @@
 <div class="process-item"><strong>比較夏至與冬至</strong><span>觀察直射點移向哪個半球，兩極的日照有何不同。</span></div>
 <div class="process-item"><strong>調整地軸傾角</strong><span>把公轉停在夏至，比較傾角 0°、23.5° 與 45° 的日照差異。</span></div>
 <div class="process-item"><strong>切換環流模式</strong><span>對照三胞環流與假想不自轉的單一環流，看看南北剖面的差異。</span></div>
+</div></section>
+</div>
+<div class="showcase-tab-panel" id="panel-english" role="tabpanel" aria-labelledby="tab-english" hidden>
+<section class="content-section" aria-label="單字解謎工坊">
+<p>從三篇短文中選一篇，試著看線索完成縱橫填字。切換到「字母尋寶」，看看能不能在方陣裡找出同一組單字。</p>
+<p><a href="word-puzzle/index.html" target="_blank" rel="noopener noreferrer">在新分頁開啟單字解謎工坊 <span lang="en">Word Puzzle Studio</span><span class="outbound-icon" aria-hidden="true"> ↗</span></a></p>
+<iframe id="word-puzzle-frame" data-src="word-puzzle/index.html" title="單字解謎工坊" style="display:block;width:100%;height:850px;border:0;border-radius:16px"></iframe>
+</section>
+<section class="content-section tab-learning-notes"><h2>同一組單字，換個方式練習</h2><div class="process-strip">
+<div class="process-item"><strong>認出字形</strong><span>兩人一組，一人念出單字，另一人在方陣中找出它，再交換角色。</span></div>
+<div class="process-item"><strong>看懂線索</strong><span>選〈第一次校園廣播〉，切換中文提示、英文釋義和課文挖空。看到 <span lang="en">umbrella</span>，你會想到哪一種 <span lang="en">report</span>？</span></div>
+<div class="process-item"><strong>換學生出題</strong><span>從下一課挑幾個單字，寫下自己的提示，讓工坊自動排成題盤，再請同學試解。</span></div>
 </div></section>
 </div>
 </section>
