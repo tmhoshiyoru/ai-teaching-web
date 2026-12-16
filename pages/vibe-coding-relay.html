@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>台日文化祭｜Vibe Coding Relay</title>
+<meta name="theme-color" content="#fffaf0">
+<meta name="description" content="Taipei × Urawa · Vibe Coding Relay. 台日文化祭網頁接力・日台文化祭ウェブ制作リレー。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%232943ab'/%3E%3Cpath d='M4 15 36 6 24 34 16 23 30 11 13 20z' fill='white'/%3E%3C/svg%3E">
+<style>
+:root{--blue:#2644ac;--red:#dc492d;--ink:#17294e;--paper:#fffcf3;--edge:#c5ccdc;--yellow:#ffcf53;--sky:#daeefd;--shadow:0 4px 0 #182b4b;--radius:22px}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(#28397c13 .9px,transparent 1px) 0 0/18px 18px,#f9f6ed;color:var(--ink);font:17px/1.65 system-ui,"Noto Sans TC","Noto Sans JP",sans-serif}
+button,input,textarea,select,a{font:inherit;color:inherit}
+button,a,select{touch-action:manipulation;cursor:pointer}
+button,a{text-decoration:none;font-weight:700}
+button{border:0;background:none;padding:0}
+button:disabled{opacity:.45;cursor:default}
+button:hover:not(:disabled),a:hover{filter:brightness(.94)}
+button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #ed6b36;outline-offset:4px}
+[hidden]{display:none!important}
+h1,h2,h3,p,ol{margin:0}h1,h2,h3{line-height:1.3;word-break:normal;line-break:strict;text-wrap:balance}
+p{text-wrap:pretty;overflow-wrap:anywhere}
+main,header,.wrap{width:min(1180px,92%);margin:auto}
+header,nav,.row,.tools,.identity,.langs,.cta,.btn,.bottom,.pill,.heroMeta,.count,.group,.minibar{display:flex;align-items:center;gap:12px}
+header,.between,.bottom,.minibar{justify-content:space-between}
+header{padding:20px 0}
+.identity{text-align:left;font:bold 21px/1.08 system-ui;letter-spacing:-.045em;gap:10px}
+.identity small{display:block;font:700 10px/1.6 monospace;letter-spacing:.18em;color:var(--blue);margin-top:3px}
+.identity svg{width:46px;height:46px;flex:none}
+.langs{border:1.5px solid #aebad2;border-radius:30px;padding:4px;gap:2px;background:white}
+.langs button{border-radius:24px;padding:6px 15px;white-space:nowrap;font-size:14px}
+.langs [aria-pressed=true]{background:var(--blue);color:white}
+.btn{justify-content:center;background:white;padding:9px 15px;border:1.5px solid var(--ink);border-radius:13px;line-height:1.35;min-height:43px;font-size:15px;gap:7px}
+.btn svg,.smallIcon{width:20px;height:20px;flex:none}
+.primary{background:var(--blue);color:white;box-shadow:var(--shadow);padding:13px 23px;font-size:17px}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.cta{flex-wrap:wrap;gap:16px}
+.hero{position:relative;isolation:isolate;background:#dcedfc;overflow:hidden;border:2px solid var(--ink);border-radius:30px;box-shadow:var(--shadow);display:flex;align-items:center;min-height:390px}
+.heroCopy{width:55%;padding:clamp(27px,4vw,56px);z-index:1}
+.heroMeta{font-size:13px;font-weight:800;letter-spacing:.08em;color:#203677}
+.badge{background:var(--yellow);border:1.5px solid var(--ink);border-radius:8px;padding:2px 9px;transform:rotate(-3deg);font:bold 17px/1.4 monospace;letter-spacing:.035em}
+h1{font-size:clamp(48px,5vw,78px);line-height:1.12;letter-spacing:-.045em;font-weight:950;margin:22px 0 16px}
+h1 span{display:block;color:var(--blue)}
+.heroCopy p{max-width:27em;line-height:1.65;margin-bottom:24px}
+html:lang(ja) h1{font-size:clamp(38px,4.25vw,67px)}
+html:lang(en) h1{font-size:clamp(38px,4.7vw,66px);line-height:1.03}
+.scene{width:54%;position:absolute;right:-1px;bottom:-1px;max-height:100%;height:auto;z-index:0}
+#home .group{margin:30px 0 8px;align-items:flex-start;gap:24px}
+#home .group>div{flex:1}
+.group h2{font-size:23px}.group p{margin-top:7px;font-size:16px}
+.count{flex:none;background:white;border:1.5px solid var(--ink);border-radius:16px;padding:10px 14px;font-weight:700}
+select{padding:7px;border:1px solid var(--edge);border-radius:10px;background:#f7f8ff;max-width:100%;font-weight:700}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:6px 0 20px}
+nav button{height:100%;padding:12px 15px;background:#fffdf7;border:1.5px solid #b1bcd0;border-radius:15px;display:flex;flex-direction:column;align-items:start;text-align:left;gap:5px;line-height:1.3;font-size:16px}
+nav button:hover{border-color:var(--blue)}
+nav button[aria-current=step]{border-color:var(--ink);background:var(--ink);color:white}
+nav .n{font:700 13px/1.4 monospace;letter-spacing:.05em}
+nav .row{justify-content:space-between;width:100%;opacity:.85;font-size:13px;font-weight:600}
+#home nav{margin-top:18px}
+.tips{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;margin-top:18px;padding:14px 0;font-size:15px;border-top:1px solid #bbc6d8}
+.link{color:var(--blue);text-decoration:underline;text-underline-offset:4px;font-weight:700}
+.minibar{background:var(--paper);border:1.5px solid var(--ink);border-radius:19px;padding:16px 22px;margin-bottom:22px;flex-wrap:wrap}
+.minibar h2{font-size:clamp(22px,2.4vw,33px);letter-spacing:-.02em}
+.columns{display:grid;grid-template-columns:minmax(0,.93fr) minmax(0,1.07fr);gap:22px}
+.box{padding:clamp(19px,2.3vw,30px);background:#fffefa;border:1.5px solid #abb8d0;border-radius:var(--radius);min-width:0}
+.box h2{font-size:clamp(24px,2.5vw,34px);margin-bottom:14px}
+.box h3{font-size:20px;margin-bottom:8px}
+.box p+p,.box p+.row,.box .cta{margin-top:14px}
+.box p{font-size:16px}
+.ice{background:#e3f1ff;border-color:#98b7dc}.cream{background:#fff1c4;border-color:#d8b75f}
+.kicker{font:bold 13px/1.4 monospace;letter-spacing:.1em;color:var(--blue);margin-bottom:12px}
+.steps{list-style:none;counter-reset:s;padding:0}
+.steps li{counter-increment:s;padding-left:42px;position:relative;font-size:16px}
+.steps li+li{margin-top:16px}
+.steps li:before{content:counter(s);background:var(--blue);color:white;width:29px;height:29px;border-radius:50%;position:absolute;top:0;left:0;text-align:center;font-weight:bold;line-height:29px}
+.steps b{display:block;font-size:17px;margin-bottom:3px}
+.example{position:relative;display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;min-height:110px;border:1.8px solid var(--ink);background:#ffda72;border-radius:13px;padding:15px 18px;margin:20px 0 12px;box-shadow:0 3px var(--ink);overflow:hidden}
+.example b{display:block;font-size:24px;line-height:1.15}
+.example small{font:700 12px monospace;letter-spacing:.1em}
+.example span:last-child{padding:8px 0 8px 16px;border-left:2px dashed #18284988;font-size:15px;max-width:45%}
+.example[aria-pressed=true] span:last-child{transform:rotate(-9deg);border:3px double #a53022;border-radius:9px;color:#982e22;padding:8px;text-align:center}
+.example[aria-pressed=true]{background:#ffefbc}
+label{font-size:16px;font-weight:750;display:block}
+textarea{display:block;margin:9px 0 13px;width:100%;border:1.4px solid #9eadca;border-radius:13px;padding:13px;background:white;font:inherit;font-size:16px;line-height:1.55;resize:vertical;color:#16284e;min-height:84px}
+.prompt{margin:12px 0 17px;border-left:4px solid #ef835f;background:#faf5e9;padding:14px 16px;border-radius:0 12px 12px 0;font-size:16px;line-height:1.65;overflow-wrap:anywhere;white-space:pre-wrap}
+.caption,.box .caption{font-size:14px;line-height:1.6;color:#455677}
+#copied{color:#165741;font-size:14px;font-weight:700}
+.bottom{margin-top:24px;padding:16px 0 20px;border-top:1px solid #a7b3cc;flex-wrap:wrap}
+.bottom .link{font-size:15px}
+.legs{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 16px}
+.legs button{display:grid;place-items:center;border-radius:100%;width:38px;height:38px;border:1px solid #9cabca;background:white}
+.legs button[aria-current=step]{background:var(--yellow);border:2px solid var(--ink)}
+.legs button.past{background:var(--ink);color:white}
+.legs span{font-size:14px;font-weight:bold;margin-right:8px}
+.ask{background:#ffffffbe;padding:12px 15px;border-radius:14px;margin:16px 0}
+.ask b{display:block;font-size:14px;color:var(--blue)}
+.ask span{font-weight:700;display:block;margin-top:4px;font-size:17px}
+details{margin-top:16px;font-size:15px}
+summary{font-weight:700;cursor:pointer;color:var(--blue)}
+details p{margin:12px 0}
+summary::marker{color:var(--red)}
+footer{text-align:center;font:600 12px/1.7 monospace;letter-spacing:.13em;padding:20px 0 28px;color:#596582}
+dialog{width:min(92%,460px);padding:24px;border:2px solid var(--ink);border-radius:22px;box-shadow:var(--shadow);background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:#122d5cb0}
+dialog svg{display:block;width:min(100%,320px);margin:14px auto}
+dialog p{font-size:15px;margin:14px 0}
+dialog .row{justify-content:space-between}
+#qrLink{overflow-wrap:anywhere;display:block;font-size:14px}
+#qrOpen span{font-size:14px}
+@media(max-width:970px){
+ .heroCopy{width:58%;padding:30px}.scene{width:49%}
+ .heroCopy p{font-size:16px}.hero{min-height:350px}
+ .columns{gap:14px}nav button{padding:12px 10px;font-size:15px}
+}
+@media(max-width:790px){
+ .heroCopy{width:100%;padding:28px 24px 0}.hero{display:block}.scene{position:relative;display:block;margin:-28px 0 0 auto;width:78%;max-height:300px}
+ .heroCopy p{max-width:100%;margin-bottom:18px}h1{font-size:52px;margin:18px 0 14px}
+ .heroCopy h1 span{display:inline}.heroCopy h1 span:before{content:" "}
+ html:not(:lang(en)) .heroCopy h1 span:before{content:""}
+ .columns{grid-template-columns:minmax(0,1fr)}
+ .identity{font-size:17px}.identity small{font-size:9px}.identity svg{width:36px;height:36px}
+ header{gap:10px;flex-wrap:wrap;padding:14px 0}.langs button{font-size:13px;padding:7px 10px}
+ .tools{gap:6px}#qrOpen span{display:none}#qrOpen{padding:8px}
+ #home .group{flex-wrap:wrap;gap:12px}.group>div{min-width:100%}.count{font-size:15px}
+ .minibar{gap:12px;padding:14px}.minibar h2{font-size:22px}
+ nav{gap:5px}nav button{font-size:13px;padding:9px 7px;gap:3px}nav .row{font-size:11px;flex-wrap:wrap;gap:0 4px}
+ .box{padding:20px}.bottom .primary{padding:12px;font-size:16px}
+}
+@media(max-width:570px){
+ .heroCopy h1 span{display:block}.heroCopy h1 span:before{content:none}
+ .heroCopy{padding:23px 20px 0}.scene{width:100%;margin:-8px auto 0}
+ .heroMeta{font-size:11px;gap:8px}.badge{font-size:14px}
+ h1{font-size:clamp(37px,11vw,50px)}html:lang(en) h1{font-size:clamp(32px,9.5vw,46px)}html:lang(ja) h1{font-size:clamp(30px,9vw,43px)}
+ header{display:grid;grid-template-columns:1fr auto}.tools{display:contents}
+ .langs{grid-column:1/3;grid-row:2}.langs button{flex:1}
+ #qrOpen span{display:inline}.identity small{letter-spacing:.08em}
+ nav{grid-template-columns:1fr}nav button{flex-direction:row;align-items:center;font-size:15px;justify-content:space-between}
+ nav .row{width:32%;font-size:13px}
+ #stage nav{display:flex;align-items:stretch;justify-content:space-between}#stage nav button{flex:1;justify-content:center;min-height:44px}
+ #stage nav .row{width:auto}#stage nav button>span:last-child{display:none}
+ .bottom{gap:16px}.btn{padding:10px 13px}.bottom .primary{margin-left:auto}
+ .cta{gap:12px}.primary{font-size:16px}
+ .box p,.steps li{font-size:15px}.hero{border-radius:22px}
+}
+@media(prefers-reduced-motion:no-preference){button,a{transition:background .16s,transform .16s}#stage .columns{animation:enter .25s ease-out}@keyframes enter{from{opacity:.8;transform:translateY(4px)}}}
+html:not(:lang(en)) h1{letter-spacing:0}
+@media(max-width:570px){.legs>span{flex-basis:100%}.legs{gap:6px}.legs button{width:34px;height:34px;min-width:0}}
+</style>
+</head>
+<body>
+<header>
+ <button class="identity" id="homeBtn"><svg aria-hidden="true" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="14" fill="#2644ac"/><path d="M6 19 41 9 28 40 21 28 36 14 17 25Z" fill="#fffcf3"/><path d="m17 25 3 9 1-6 15-14Z" fill="#ffcf53"/></svg><span>Vibe Coding Relay<small>TAIPEI × URAWA</small></span></button>
+ <div class="tools"><div class="langs" role="group" id="langs"><button data-lang="0" lang="zh-Hant">中文</button><button data-lang="1" lang="ja">日本語</button><button data-lang="2" lang="en">English</button></div>
+ <button class="btn" id="qrOpen"><svg aria-hidden="true" viewBox="0 0 18 18" fill="currentColor"><path fill-rule="evenodd" d="M0 0h8v8H0zm2 2v4h4V2zm1 1h2v2H3zm7-3h8v8h-8zm2 2v4h4V2zm1 1h2v2h-2zM0 10h8v8H0zm2 2v4h4v-4zm1 1h2v2H3zm7-3h3v3h-3zm5 0h3v5h-3zm-5 5h5v3h-5zm6 1h2v2h-2z"/></svg><span>QR Code</span></button></div>
+</header>
+<main id="app"></main>
+<footer>TAIPEI　✳　URAWA</footer>
+<dialog id="qr" aria-labelledby="qrTitle"><div class="row"><h2 id="qrTitle"></h2><button class="btn" id="qrClose"></button></div>
+<svg aria-hidden="true" viewBox="0 0 45 45" shape-rendering="crispEdges"><rect width="45" height="45" fill="white"/><path d="M4 4h7v1H4ZM17 4h3v1H17ZM25 4h1v1H25ZM27 4h1v1H27ZM29 4h1v1H29ZM32 4h1v1H32ZM34 4h7v1H34ZM4 5h1v1H4ZM10 5h1v1H10ZM13 5h1v1H13ZM15 5h3v1H15ZM19 5h1v1H19ZM24 5h3v1H24ZM28 5h1v1H28ZM31 5h2v1H31ZM34 5h1v1H34ZM40 5h1v1H40ZM4 6h1v1H4ZM6 6h3v1H6ZM10 6h1v1H10ZM12 6h3v1H12ZM17 6h2v1H17ZM20 6h1v1H20ZM22 6h1v1H22ZM25 6h2v1H25ZM30 6h1v1H30ZM34 6h1v1H34ZM36 6h3v1H36ZM40 6h1v1H40ZM4 7h1v1H4ZM6 7h3v1H6ZM10 7h1v1H10ZM12 7h2v1H12ZM17 7h1v1H17ZM21 7h1v1H21ZM24 7h1v1H24ZM26 7h2v1H26ZM29 7h4v1H29ZM34 7h1v1H34ZM36 7h3v1H36ZM40 7h1v1H40ZM4 8h1v1H4ZM6 8h3v1H6ZM10 8h1v1H10ZM12 8h3v1H12ZM21 8h5v1H21ZM27 8h1v1H27ZM29 8h1v1H29ZM32 8h1v1H32ZM34 8h1v1H34ZM36 8h3v1H36ZM40 8h1v1H40ZM4 9h1v1H4ZM10 9h1v1H10ZM12 9h2v1H12ZM19 9h1v1H19ZM21 9h1v1H21ZM24 9h2v1H24ZM28 9h5v1H28ZM34 9h1v1H34ZM40 9h1v1H40ZM4 10h7v1H4ZM12 10h1v1H12ZM14 10h1v1H14ZM16 10h1v1H16ZM18 10h1v1H18ZM20 10h1v1H20ZM22 10h1v1H22ZM24 10h1v1H24ZM26 10h1v1H26ZM28 10h1v1H28ZM30 10h1v1H30ZM32 10h1v1H32ZM34 10h7v1H34ZM12 11h7v1H12ZM21 11h2v1H21ZM24 11h3v1H24ZM28 11h1v1H28ZM30 11h2v1H30ZM4 12h1v1H4ZM6 12h5v1H6ZM13 12h1v1H13ZM15 12h6v1H15ZM23 12h1v1H23ZM26 12h5v1H26ZM34 12h5v1H34ZM4 13h2v1H4ZM12 13h1v1H12ZM15 13h1v1H15ZM19 13h1v1H19ZM22 13h1v1H22ZM24 13h4v1H24ZM29 13h1v1H29ZM32 13h1v1H32ZM37 13h1v1H37ZM39 13h1v1H39ZM5 14h1v1H5ZM7 14h1v1H7ZM9 14h6v1H9ZM18 14h3v1H18ZM23 14h1v1H23ZM29 14h12v1H29ZM6 15h2v1H6ZM11 15h1v1H11ZM13 15h1v1H13ZM17 15h1v1H17ZM19 15h1v1H19ZM23 15h3v1H23ZM30 15h3v1H30ZM34 15h1v1H34ZM37 15h1v1H37ZM40 15h1v1H40ZM9 16h3v1H9ZM14 16h1v1H14ZM19 16h1v1H19ZM21 16h1v1H21ZM23 16h1v1H23ZM28 16h3v1H28ZM33 16h8v1H33ZM6 17h4v1H6ZM12 17h2v1H12ZM15 17h1v1H15ZM17 17h2v1H17ZM22 17h2v1H22ZM27 17h1v1H27ZM30 17h1v1H30ZM32 17h1v1H32ZM35 17h1v1H35ZM5 18h2v1H5ZM8 18h3v1H8ZM12 18h1v1H12ZM14 18h1v1H14ZM16 18h5v1H16ZM22 18h1v1H22ZM24 18h2v1H24ZM28 18h1v1H28ZM30 18h2v1H30ZM33 18h1v1H33ZM35 18h3v1H35ZM39 18h2v1H39ZM8 19h1v1H8ZM13 19h1v1H13ZM15 19h2v1H15ZM18 19h1v1H18ZM20 19h1v1H20ZM25 19h2v1H25ZM31 19h1v1H31ZM33 19h1v1H33ZM35 19h2v1H35ZM39 19h2v1H39ZM4 20h1v1H4ZM7 20h1v1H7ZM10 20h1v1H10ZM12 20h1v1H12ZM15 20h3v1H15ZM19 20h1v1H19ZM22 20h2v1H22ZM28 20h3v1H28ZM33 20h4v1H33ZM38 20h3v1H38ZM5 21h1v1H5ZM12 21h3v1H12ZM16 21h5v1H16ZM27 21h1v1H27ZM33 21h1v1H33ZM35 21h1v1H35ZM38 21h2v1H38ZM5 22h1v1H5ZM8 22h1v1H8ZM10 22h2v1H10ZM15 22h4v1H15ZM22 22h1v1H22ZM26 22h1v1H26ZM28 22h2v1H28ZM31 22h3v1H31ZM35 22h1v1H35ZM38 22h3v1H38ZM6 23h1v1H6ZM8 23h1v1H8ZM12 23h1v1H12ZM15 23h3v1H15ZM20 23h1v1H20ZM24 23h2v1H24ZM27 23h2v1H27ZM31 23h5v1H31ZM40 23h1v1H40ZM4 24h8v1H4ZM15 24h2v1H15ZM21 24h1v1H21ZM23 24h1v1H23ZM26 24h1v1H26ZM29 24h3v1H29ZM33 24h2v1H33ZM36 24h1v1H36ZM38 24h1v1H38ZM4 25h1v1H4ZM6 25h2v1H6ZM12 25h1v1H12ZM15 25h1v1H15ZM18 25h1v1H18ZM20 25h5v1H20ZM27 25h1v1H27ZM29 25h2v1H29ZM32 25h1v1H32ZM37 25h1v1H37ZM5 26h2v1H5ZM8 26h4v1H8ZM14 26h2v1H14ZM19 26h1v1H19ZM21 26h1v1H21ZM24 26h1v1H24ZM26 26h1v1H26ZM31 26h7v1H31ZM39 26h2v1H39ZM4 27h2v1H4ZM7 27h3v1H7ZM13 27h1v1H13ZM16 27h1v1H16ZM18 27h1v1H18ZM20 27h3v1H20ZM25 27h1v1H25ZM28 27h1v1H28ZM30 27h1v1H30ZM35 27h2v1H35ZM39 27h1v1H39ZM6 28h1v1H6ZM8 28h1v1H8ZM10 28h2v1H10ZM13 28h4v1H13ZM20 28h1v1H20ZM26 28h2v1H26ZM29 28h3v1H29ZM33 28h2v1H33ZM36 28h1v1H36ZM38 28h3v1H38ZM4 29h1v1H4ZM6 29h1v1H6ZM8 29h2v1H8ZM11 29h2v1H11ZM15 29h2v1H15ZM19 29h1v1H19ZM22 29h3v1H22ZM27 29h1v1H27ZM32 29h1v1H32ZM35 29h1v1H35ZM37 29h1v1H37ZM4 30h1v1H4ZM6 30h3v1H6ZM10 30h2v1H10ZM13 30h1v1H13ZM15 30h2v1H15ZM19 30h4v1H19ZM24 30h2v1H24ZM30 30h2v1H30ZM35 30h3v1H35ZM39 30h2v1H39ZM4 31h1v1H4ZM6 31h4v1H6ZM13 31h1v1H13ZM15 31h3v1H15ZM19 31h1v1H19ZM24 31h3v1H24ZM30 31h1v1H30ZM34 31h2v1H34ZM4 32h1v1H4ZM6 32h3v1H6ZM10 32h1v1H10ZM12 32h1v1H12ZM15 32h1v1H15ZM18 32h2v1H18ZM21 32h1v1H21ZM23 32h1v1H23ZM26 32h4v1H26ZM31 32h8v1H31ZM12 33h2v1H12ZM17 33h2v1H17ZM20 33h1v1H20ZM22 33h3v1H22ZM27 33h1v1H27ZM29 33h1v1H29ZM32 33h1v1H32ZM36 33h2v1H36ZM39 33h1v1H39ZM4 34h7v1H4ZM15 34h2v1H15ZM19 34h2v1H19ZM22 34h1v1H22ZM24 34h2v1H24ZM29 34h2v1H29ZM32 34h1v1H32ZM34 34h1v1H34ZM36 34h1v1H36ZM38 34h3v1H38ZM4 35h1v1H4ZM10 35h1v1H10ZM12 35h1v1H12ZM15 35h1v1H15ZM18 35h2v1H18ZM23 35h3v1H23ZM27 35h1v1H27ZM32 35h1v1H32ZM36 35h2v1H36ZM39 35h2v1H39ZM4 36h1v1H4ZM6 36h3v1H6ZM10 36h1v1H10ZM12 36h1v1H12ZM16 36h1v1H16ZM22 36h2v1H22ZM26 36h1v1H26ZM28 36h9v1H28ZM38 36h2v1H38ZM4 37h1v1H4ZM6 37h3v1H6ZM10 37h1v1H10ZM12 37h1v1H12ZM16 37h2v1H16ZM19 37h3v1H19ZM23 37h2v1H23ZM26 37h4v1H26ZM32 37h3v1H32ZM36 37h2v1H36ZM40 37h1v1H40ZM4 38h1v1H4ZM6 38h3v1H6ZM10 38h1v1H10ZM12 38h1v1H12ZM14 38h3v1H14ZM18 38h1v1H18ZM22 38h1v1H22ZM26 38h1v1H26ZM29 38h2v1H29ZM32 38h1v1H32ZM39 38h2v1H39ZM4 39h1v1H4ZM10 39h1v1H10ZM13 39h1v1H13ZM16 39h1v1H16ZM20 39h1v1H20ZM22 39h1v1H22ZM24 39h4v1H24ZM31 39h2v1H31ZM36 39h1v1H36ZM40 39h1v1H40ZM4 40h7v1H4ZM12 40h1v1H12ZM17 40h1v1H17ZM21 40h1v1H21ZM28 40h3v1H28ZM33 40h2v1H33ZM36 40h5v1H36Z"/></svg>
+<a id="qrLink" href="https://tmhoshiyoru.github.io/ai-teaching-web/pages/vibe-coding-relay.html">https://tmhoshiyoru.github.io/ai-teaching-web/pages/vibe-coding-relay.html</a></dialog>
+<dialog id="resetBox" aria-labelledby="resetTitle"><h2 id="resetTitle"></h2><p id="resetText"></p><form method="dialog" class="row"><button value="no" id="no" class="btn" autofocus></button><button value="yes" id="yes" class="btn primary"></button></form></dialog>
+<template id="scene">
+<svg class="scene" viewBox="0 0 640 446" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+ <g id="star"><path d="M0-16 Q3-3 15 0 Q3 3 0 16 Q-3 3-15 0 Q-3-3 0-16" fill="#ffca38" stroke="#1c3059" stroke-width="2.5"/></g>
+ <g id="cloud" fill="#fffdf5"><path d="M0 38q0-16 19-17Q29-13 60 8q17-7 24 13 23-2 25 17Z"/></g>
+ <g id="tree" stroke="#17294e" stroke-width="2.7" stroke-linejoin="round"><path fill="#4bb895" d="M1 64q-29-7-17-32-5-23 15-23 20 0 17 23 15 24-15 32Z"/><path d="M0 27v59m0-39-8-9m8 18 10-11" fill="none"/></g>
+ <g id="level" stroke="#19395b" stroke-width="2.2" stroke-linejoin="round"><path d="M-16 0h32l-3 20h-26Z" fill="#41baac"/><path d="M-16 0H0v20h-13Z" fill="#137979" stroke="none"/><path d="M-17 0h34M4 5h8m-8 5h7" fill="none"/></g>
+ <g id="lantern" stroke="#17294e" stroke-width="2.5"><path d="M-6-8H6V25H-6z" fill="#233960"/><rect x="-11" y="-5" width="22" height="26" rx="8" fill="#ff7053"/><path d="M-10 3h20m-20 7h20" fill="none"/></g>
+ <g id="window"><path fill="#254379" d="M0 0h18v30H0Z"/><path stroke="#dcedfc" stroke-width="2" d="M9 0v30M0 12h18"/></g>
+ <g id="stall" stroke="#17294e" stroke-width="3" stroke-linejoin="round">
+ <path d="M-86 16H86v118H-86z" fill="#ffe1ae"/><path d="M-73 31H73v68H-73z" fill="#314779"/>
+ <path d="M-91 94H91v39H-91z" fill="#ffd260"/><path d="M-95 89H95v10H-95z" fill="#fff1c6"/>
+ <path d="M-75-16H75l25 40h-200Z" fill="#fff9eb"/>
+ <path d="M-75-16H-54L-71 24H-100ZM-32-16h21l-3 40h-29ZM11-16h21l11 40H14ZM54-16h21l25 40H71Z" fill="currentColor" stroke="none"/>
+ <path d="M-75-16H75l25 40h-200Z" fill="none"/>
+ <path d="M-100 24v6q14 22 29 0 14 22 28 0 14 22 29 0 14 22 28 0 14 22 29 0 14 22 28 0 15 22 29 0v-6Z" fill="#fff9eb"/>
+ <path fill="currentColor" d="M-100 24v6q14 22 29 0v-6ZM-43 24v6q14 22 29 0v-6ZM14 24v6q14 22 29 0v-6ZM71 24v6q15 22 29 0v-6Z"/>
+ </g>
+</defs>
+<use href="#cloud" transform="translate(44 120) scale(1.1)"/><use href="#cloud" transform="translate(490 102) scale(1.65)"/><use href="#cloud" transform="translate(217 207) scale(.9)"/>
+<circle cx="492" cy="225" r="61" fill="#ffb64a"/>
+<path d="M37 270q74-65 145-18 80-54 146 3 107-55 179-1 66-40 135-9v202H37Z" fill="#a6d0ed"/>
+<path d="M15 390V292h40v-33h31v18h32v-30h25v23h33v-55h29v47h40v46h33v-30h45v-22h39v55h32v-37h32v-23h65v35h44v-25h55v-33h52v170" fill="#749ed0"/>
+<g transform="translate(130 140)">
+<path d="M0 1v52" stroke="#17294e" stroke-width="3"/><path d="M-7 34H7v27H-7ZM-13 49H13v14H-13Z" fill="#fffae7" stroke="#17294e" stroke-width="2.5"/>
+<use href="#level" y="59"/><use href="#level" y="78"/><use href="#level" y="97"/><use href="#level" y="116"/><use href="#level" y="135"/><use href="#level" y="154"/><use href="#level" y="173"/>
+</g>
+<path d="M20 203C120 193 128 51 211 87C278 117 217 195 183 156C152 119 206 104 261 152L314 185" fill="none" stroke="#23449a" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="9 11"/>
+<g stroke="#17294e" stroke-width="4" stroke-linejoin="round" transform="rotate(-7 372 115)">
+<path d="M242 88 502 43 376 216 351 139Z" fill="#fffef3"/>
+<path d="m351 139 151-96-190 79 2 71Z" fill="#ff7655"/><path d="m351 139-37 54 47-26Z" fill="#de412a"/><path d="m242 88 70 34 190-79Z" fill="#fff7d7"/>
+<path d="M390 179 477 68" fill="none" stroke-width="2.5"/><circle cx="391" cy="141" r="12" fill="#f85b48" stroke="none"/>
+</g>
+<use href="#star" x="240" y="40"/><use href="#star" x="541" y="80"/><use href="#star" x="290" y="224"/>
+<g fill="none" stroke-width="7"><path d="m110 69 8 15m308 117-12 14m146-89 15-10" stroke="#f76645"/><path d="M196 208l14-13M530 33l8-17" stroke="#ffbf37"/><path d="m587 58 16 5m-271 7-8-18" stroke="#3562c7"/></g>
+<g transform="translate(512 201)" stroke="#17294e" stroke-width="3" stroke-linejoin="round">
+<path fill="#fff5cc" d="M-110 80H107v88h-217Z"/><path d="M-116 80l14-20H92l19 20Z" fill="#254791"/>
+<path d="M-34 36h68v122h-68Z" fill="#ffb085"/><path d="M-43 38 0 0 43 38Z" fill="#354ba0"/><circle cy="68" r="20" fill="#fffdf5"/><path d="M0 55v13l10 4" fill="none"/>
+<path d="M0 1v-30" stroke-width="3"/><path d="M0-29 33-20 0-12Z" fill="#fa6141"/>
+<use href="#window" x="-95" y="91"/><use href="#window" x="-65" y="91"/><use href="#window" x="48" y="91"/><use href="#window" x="77" y="91"/>
+</g>
+<g stroke="#17294e" stroke-width="3" stroke-linejoin="round">
+<path fill="#f6b885" d="M194 345V243h109v106Z"/><path fill="#304795" d="M180 245l17-18h103l17 18Z"/>
+<use href="#window" x="205" y="258"/><use href="#window" x="238" y="258"/><use href="#window" x="271" y="258"/>
+<path d="M0 447Q40 354 129 370Q223 310 346 363Q412 328 488 359Q573 326 652 310V461" fill="#74c49c"/>
+</g>
+<use href="#tree" transform="translate(60 298) scale(1.2)"/><use href="#tree" transform="translate(341 278) scale(1.44)"/><use href="#tree" transform="translate(602 268) scale(1.4)"/>
+<path d="M50 249Q350 393 653 190" fill="none" stroke="#17294e" stroke-width="3"/>
+<g stroke="#17294e" stroke-width="2.3" stroke-linejoin="round"><path d="M65 256 95 269 69 292Z" fill="#ff7053"/><path d="m126 280 31 9-24 24Z" fill="#ffcf53"/><path d="m188 296 33 6-22 26Z" fill="#ff7859"/><path d="m253 306 34 1-17 29Z" fill="#fff8dc"/><path d="m320 307 32-3-12 30Z" fill="#ffcf53"/><path d="m383 300 32-6-11 32Z" fill="#ff7655"/><path d="m443 287 31-10-5 33Z" fill="#fff8dc"/><path d="m503 266 30-13-1 33Z" fill="#ffcf53"/><path d="m561 239 28-15 1 33Z" fill="#ff7053"/></g>
+<use href="#stall" transform="translate(179 341)" color="#ff684d"/><use href="#stall" transform="translate(473 338)" color="#597ce5"/>
+<g stroke="#17294e" stroke-width="3" stroke-linejoin="round">
+<g transform="translate(148 397)"><path d="M0 0h24l-3 33H4Z" fill="#f0b25d"/><path d="M12 0l4-11"/><path d="M-2 0h28" stroke-width="5"/><path d="M4 20h17l-1 10H5Z" fill="#3f2534"/></g>
+<path d="M196 428v-31m16 31v-31m16 31v-31" fill="none"/><g fill="#f8835a"><circle cx="196" cy="404" r="7"/><circle cx="212" cy="404" r="7"/><circle cx="228" cy="404" r="7"/></g>
+<use href="#lantern" x="425" y="389"/><use href="#lantern" x="522" y="389"/>
+<path fill="#fff3c6" d="M447 409h53l-7 17h-39Z"/><path d="M454 406q0-13 12-8 8-10 16 0 11-6 11 8Z" fill="#cb744b"/>
+<path d="M271 446l18-65h64l20 65Z" fill="#ffcc5c"/><path fill="#fffaf0" d="M296 389h49l9 50h-69Z"/><path d="M304 416h30m-10-11 11 11-11 10" fill="none" stroke="#d74429" stroke-width="6"/>
+</g>
+<use href="#tree" transform="translate(610 347) scale(1.7)"/><use href="#tree" transform="translate(50 361) scale(1.4)"/>
+</svg>
+</template>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const tr=(...a)=>a[lang];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const langs=['zh-Hant','ja','en'];
+const key='taipei-urawa.relay.1';
+const defaults=()=>({page:-1,count:6,leg:0,ideas:{},warm:0,stamp:false,lang:0});
+let state=defaults();
+try{const data=JSON.parse(sessionStorage.getItem(key));if(data && [0,1,2].includes(data.lang) && data.count>=4 && data.count<=8) state=data;}catch{}
+const requested=new URLSearchParams(location.search).get('lang');
+let lang=requested && ['zh','ja','en'].includes(requested)?['zh','ja','en'].indexOf(requested):state.lang;
+const save=()=>{state.lang=lang;try{sessionStorage.setItem(key,JSON.stringify(state))}catch{}};
+const stages=()=>[
+ tr('組隊出發','チームを組む','Team up'),
+ tr('Canvas 暖身','Canvas に挑戦','Try Canvas'),
+ tr('創作接力','制作リレー','Build in turns'),
+ tr('交換試玩','遊びに行く','Swap & play'),
+ tr('分享與保存','発表と保存','Share & save')
+];
+const turns=()=>({
+ 4:['theme','tw','jp','game'],
+ 5:['theme','look','tw','jp','game'],
+ 6:['theme','look','tw','jp','game','surprise'],
+ 7:['theme','look','tw','jp','game','talk','surprise'],
+ 8:['theme','look','tw','jp','game','talk','map','surprise']
+})[state.count];
+const tasks=()=>({
+ theme:[
+ tr('替文化祭取個名字','文化祭に名前をつけよう','Name your festival'),
+ tr('從剛才的入場券出發。保留蓋章功能，把它變成一個文化祭首頁，加上活動名稱和一句邀請。','さっきの入場券とスタンプを残して、文化祭のトップページにしてね。お祭りの名前と招待の一言を入れて。','Turn the ticket into a festival homepage. Keep the stamp button and add a name and a short invitation.'),
+ tr('兩校一起辦的文化祭，會叫什麼名字？','二校で開く文化祭、どんな名前にする？','What would we call a festival hosted by both schools?'),
+ tr('「放學後的平行世界」，邀請大家穿過校門，交換一天的生活。','「放課後のパラレルワールド」。校門をくぐって、１日だけ学校生活を交換しよう。','“After-School Portal” — walk through the school gate and trade lives for a day.'),
+ tr('看得到活動名稱嗎？入場券還能蓋章嗎？','文化祭の名前は見える？　まだスタンプを押せる？','Is the festival name visible? Does the ticket still work?')],
+ look:[
+ tr('設計文化祭的氣氛','お祭りの雰囲気をつくろう','Set the mood'),
+ tr('調整頁面的顏色、字體和裝飾，讓人一眼看出文化祭的氣氛。文字要容易閱讀。','文化祭の雰囲気が伝わるように、色、文字、飾りを変えて。文字は読みやすくしてね。','Change the colors, type and decorations to set the mood. Keep all text easy to read.'),
+ tr('如果文化祭有兩種代表色，你會選哪兩種？','テーマカラーを２色選ぶなら何色？','Which two colors would you pick for our festival?'),
+ tr('深藍色的夜空、橘色的燈籠，標題像手寫海報。','紺色の夜空にオレンジ色の提灯。タイトルは手描きポスター風に。','A midnight-blue sky, orange lanterns and a hand-lettered title.'),
+ tr('站遠一點，三種語言的標題都看得清楚嗎？','少し離れても、３言語のタイトルが読める？','Take a step back. Can you read the title in all three languages?')],
+ tw:[
+ tr('開一攤台北限定','台北の屋台を出そう','Open a Taipei stall'),
+ tr('加一個台北攤位。點招牌後，顯示我們推薦的東西和推薦理由。','台北の屋台を追加して。看板を押すと、おすすめのものとその理由が出るようにして。','Add a Taipei stall. Tapping the sign should reveal our recommendation and why we like it.'),
+ tr('如果朋友第一次來台北，放學後你想帶她去哪裡？','台北が初めての友達を、放課後どこに連れていきたい？','Where would you take a friend after school on her first visit to Taipei?'),
+ tr('巷口的豆花店，可以自己選花生或珍珠。','路地裏の豆花屋さん。ピーナッツかタピオカを選べるよ。','A tofu pudding shop where you choose peanuts or tapioca pearls.'),
+ tr('請隊友點招牌，看得到推薦理由嗎？','仲間に看板を押してもらおう。おすすめの理由は出た？','Ask a teammate to tap the sign. Does the reason appear?')],
+ jp:[
+ tr('把浦和的日常帶進來','浦和の日常を紹介しよう','Bring Urawa to the fair'),
+ tr('依照浦和同學的分享，加一個介紹日常生活的攤位。點一下翻開小卡，顯示她的推薦。','浦和の仲間に聞いた話をもとに、日常を紹介する屋台を追加して。カードを押すと裏におすすめが出るようにして。','Add a stall about daily life based on what our teammate from Urawa shares. Tap a card to reveal her recommendation.'),
+ tr('先問來自浦和的同學，放學後最期待什麼？讓她決定小卡內容。','浦和の仲間に「放課後、一番楽しみなことは？」と聞いて、カードの内容を決めてもらおう。','Ask your teammate from Urawa what she looks forward to after school. Let her choose the card content.'),
+ tr('放學後和朋友一起挑點心。請用剛剛聽到的故事改寫。','放課後、友達とおやつを選ぶこと。今聞いた話に置き換えてね。','Picking a snack with friends. Replace this example with the story you just heard.'),
+ tr('翻開卡片，請說故事的同學確認意思。','カードをめくって、話してくれた人に内容を確かめてもらおう。','Flip the card and ask the storyteller if it captures what she meant.')],
+ game:[
+ tr('讓攤位變成遊戲','屋台で遊べるようにしよう','Make it playable'),
+ tr('用目前兩個攤位的內容，做一個簡單的小遊戲。說明怎麼玩，完成後可以再玩一次。','２つの屋台を使い、気軽に遊べるミニゲームを作って。遊び方を表示して、もう一度遊べるようにして。','Make a simple game using both stalls. Add short instructions and a replay button.'),
+ tr('要讓來賓收集、猜答案，還是做選擇？','集めるゲーム、クイズ、選択ゲーム、どれにする？','Should visitors collect something, solve a quiz or make a choice?'),
+ tr('逛完兩攤各得一枚不同的印章，集滿就跳出紀念票。重複點同一攤不算。','各屋台で違うスタンプを１つずつ集めると記念チケットが出る。同じ屋台は１回だけ。','Earn one unique stamp at each stall. Collect both to unlock a souvenir ticket. No duplicates.'),
+ tr('從頭玩一次。完成後能重新開始嗎？','最初から遊んでみよう。終わったらやり直せる？','Play from the start. Can you restart after finishing?')],
+ surprise:[
+ tr('藏一個只有你們懂的彩蛋','みんなの秘密を仕込もう','Hide a team surprise'),
+ tr('加入一個跟我們這組有關的隱藏驚喜，給來賓一點提示，讓他們自己發現。','チームにちなんだ隠し要素を追加して。来場者が自分で見つけられるように、ヒントを１つ出して。','Add a hidden surprise inspired by our team. Give visitors one clue to discover it.'),
+ tr('今天剛學會的哪句話，最想讓另一組也聽見？','今日覚えた言葉の中で、ほかのチームにも伝えたいのはどれ？','What phrase did you learn today that another team should hear?'),
+ tr('連點標題三下，出現「また会おう！下次見！See you again!」的紙花卡。','タイトルを３回押すと、紙吹雪と「また会おう！下次見！See you again!」のカードが出る。','Tap the title three times to reveal confetti and a “また会おう！下次見！See you again!” card.'),
+ tr('讓隊友找彩蛋，並確認前面的遊戲還能玩。','仲間に探してもらい、前のゲームも遊べるか確かめよう。','Let a teammate find the surprise and check that the game still works.')],
+ talk:[
+ tr('教朋友一句話','友達に一言教えよう','Teach a phrase'),
+ tr('加一張三語會話卡，讓來賓先猜意思，再按一下看翻譯。','３言語の会話カードを追加して。意味を予想してから、押すと訳が出るようにして。','Add a trilingual phrase card. Let visitors guess the meaning before they reveal the translation.'),
+ tr('在攤位買東西會說什麼？','屋台で注文するとき、何て言う？','How would you order at a stall?'),
+ '我要一個！／一つください！／One, please!',
+ tr('請兩地同學一起念一次，確認用法自然。','一緒に声に出して、自然な言い方か確かめよう。','Read it together. Does it sound natural?')],
+ map:[
+ tr('畫一張逛攤地圖','会場マップをつくろう','Map the fair'),
+ tr('用簡單圖形做一張小地圖，點地圖上的兩個攤位就跳到對應內容。','図形で会場マップを作り、２つの屋台を押すとそれぞれの紹介に移動できるようにして。','Draw a small map with simple shapes. Make both stalls link to their sections.'),
+ tr('兩個攤位中間可以放什麼地標？','２つの屋台の間に何を置こう？','What landmark should go between the stalls?'),
+ tr('兩個攤位用紙飛機航線相連。','２つの屋台を紙飛行機のルートで結ぶ。','Connect the stalls with a paper plane route.'),
+ tr('兩個連結都能到對的攤位嗎？','両方のリンクから正しい屋台に行ける？','Do both links go to the right stalls?')]
+});
+const basic=()=>tr('請用 Gemini Canvas 製作一張「台北 × 浦和文化祭」互動入場券。畫面上有一張票和「入場」按鈕，按下後出現一枚印章，再按「重設」可以重來。','Gemini Canvas で「台北 × 浦和文化祭」の入場券を作って。チケットと「入場」ボタンを表示し、押すとスタンプが１つ付くようにして。「リセット」で元に戻せるようにして。','In Gemini Canvas, create an interactive ticket for the Taipei × Urawa School Festival. Show a ticket and an Enter button that adds one stamp. Add a Reset button to try again.');
+const rules=()=>tr('網頁要能切換繁體中文、日文、英文。請把 HTML、CSS 和 JavaScript 放在同一份完整的 HTML 裡，不用外部資源、AI 服務或登入，下載後能直接用瀏覽器操作。','繁体字中国語・日本語・英語を切り替えられるようにして。HTML・CSS・JavaScript を１つの完全な HTML ファイルにまとめ、外部素材、AI サービス、ログインなしで、ダウンロード後にブラウザで使えるようにして。','Include a Traditional Chinese, Japanese and English language switcher. Put all HTML, CSS and JavaScript in one complete HTML file that runs in a browser after download, without external resources, AI services or sign-in.');
+const again=()=>tr('請直接修改目前的 Canvas 網頁，保留先前的設計和功能。','今の Canvas のページを直接編集して、これまでのデザインと機能を残してね。','Edit the current Canvas page. Keep the existing design and features.');
+const id=()=>turns()[state.leg];
+const prompt=()=>{
+ if(state.page===1)return state.warm===0?basic()+' '+rules():again()+' '+tr('把入場印章改成一架紅色的紙飛機，蓋章時顯示一句三語歡迎詞。','入場スタンプを赤い紙飛行機の形に変えて、押したときに３言語で歓迎の言葉を表示して。','Change the stamp to a red paper plane and show a welcome message in all three languages when it appears.');
+ const extra=state.ideas[id()]?.trim();
+ return [again(),tasks()[id()][1],extra?tr('我們的點子：','私たちのアイデアは「','Our idea is ')+extra+(lang===1?'」。':''):'',rules()].filter(Boolean).join('\n');
+};
+const helpPrompt=()=>tr('請檢查目前的網頁，把上一版能用的功能補回來。只修正這次出錯的地方，保留其他內容。請直接更新完整的單檔 HTML，讓我能預覽。','今のページを確認して、前の版で動いていた機能を元に戻して。今回の不具合だけ直し、それ以外はそのままにして。プレビューできるように、１つの完全な HTML ファイルを更新して。','Please restore the features that worked in the previous version. Fix only the latest issue. Keep everything else and update the complete single HTML file so I can preview it.');
+const button=(action,text,cls='btn')=>'<button class="'+cls+'" data-do="'+action+'">'+text+'</button>';
+const link=(href,text,cls='link')=>'<a href="'+href+'" target="_blank" rel="noopener noreferrer" class="'+cls+'">'+text+' <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 14 14 2M3 2h11v11"/></svg></a>' ;
+const gemini=()=>link('https://gemini.google.com/app',tr('開啟 Gemini','Gemini を開く','Open Gemini'),'btn');
+const steps=items=>'<ol class="steps">'+items.map(([a,b])=>'<li><b>'+a+'</b>'+b+'</li>').join('')+'</ol>';
+const note=(label,text)=>'<div class="ask"><b>'+label+'</b><span>'+text+'</span></div>';
+const label=(s)=>'<div class="kicker">'+s+'</div>';
+const copyText=()=>tr('複製指令','指示をコピー','Copy prompt');
+const homeLabel=()=>tr('活動首頁','ホーム','Home');
+const footer=()=>'<div class="tips">'+button('home',homeLabel(),'link')+button('restart',tr('從頭開始','最初からやり直す','Start over'),'link')+link('https://support.google.com/gemini/answer/16047321?hl='+['zh-Hant','ja','en'][lang],tr('Canvas 使用說明','Canvas ヘルプ','Canvas help'))+'</div>';
+const names=()=>tr('每組人數','チームの人数','Team size');
+const group=()=>'<label class="count">'+names()+'<select id="count">'+[4,5,6,7,8].map(n=>'<option value="'+n+'" '+(n===state.count?'selected':'')+'>'+n+tr(' 人',' 人',' people')+'</option>').join('')+'</select></label>';
+const nextArrow='　→';
+const guide=()=>'<nav aria-label="'+tr('活動流程','活動の流れ','Activity plan')+'">'+stages().map((name,i)=>'<button data-do="step'+i+'" '+(state.page===i?'aria-current="step"':'')+' aria-label="'+(i+1)+' '+name+'"><span class="row"><span class="n">0'+(i+1)+'</span></span><span>'+name+'</span></button>').join('')+'</nav>';
+function go(page,leg=state.leg){
+ if(page===state.page && (page!==2 || leg===state.leg))return;
+ state.page=page;if(page===2)state.leg=leg;render();
+ window.scrollTo(0,0);
+ $('sectionTitle')?.focus({preventScroll:true});
+}
+function home(){
+ return '<div id="home"><section class="hero"><div class="heroCopy"><div class="heroMeta"><b class="badge">CLUB</b> TAIPEI × URAWA</div><h1>'+
+ tr('一起來辦<span>台日文化祭</span>','一緒につくろう<span>日台文化祭</span>','Let’s build a<span>school festival!</span>')+'</h1><p>'+
+ tr('從一張入場券開始，每人用自己的語言加一個點子。最後，邀請隔壁組來逛你們的文化祭！','入場券１枚から始めて、一人ずつ、自分の言葉でアイデアを足そう。最後に、隣のチームを文化祭に招待しよう！','Start with one ticket. Each person adds an idea in their own language. Then invite the next team to visit your festival!')+
+ '</p><div class="cta">'+button('step0',tr('開始組隊','チームをつくる','Get started')+nextArrow,'btn primary')+button('step1',tr('第一次用 Canvas？','Canvas は初めて？','New to Canvas?'),'link')+'</div></div>'+$('scene').innerHTML+'</section>'+
+ '<section class="group"><div><h2>'+tr('一組一台電腦，接力完成一個網站','１チーム１台で、１つのサイトをつくろう','One team, one computer, one website')+'</h2><p>'+
+ tr('用日常語言告訴 AI 想做什麼，試玩後再用一句話修改。這就是今天要體驗的 Vibe Coding。','作りたいものを普段の言葉で AI に伝え、試してからまた言葉で直す。これが今日のバイブコーディングです。','Describe your idea to AI, try the result and tell it what to change. That’s the kind of vibe coding we’ll try today.')+'</p></div>'+group()+'</section>'+guide()+
+ '<div class="tips">'+tr('點任一步驟即可進入。請保持本頁開啟，另開分頁使用 Gemini。','好きなステップから始められます。このページは開いたまま、別のタブで Gemini を使います。','Choose any step. Keep this guide open and work in Gemini in a second tab.')+gemini()+'</div></div>';
+}
+function intro(){
+ return '<div class="columns"><section class="box">'+label('01 / TEAM UP')+'<h2>'+tr('如果兩校合辦文化祭……','もし２校で文化祭を開くなら…','Imagine our schools hosting a festival together…')+'</h2>'+
+ steps([
+ [tr('先互相打個招呼','まずはあいさつ','Say hello'),tr('每人分享一個放學後喜歡做的事。可以用中文、日文、英文，也可以比手畫腳。','放課後に好きなことを一人ずつ紹介しよう。中国語、日本語、英語、ジェスチャー、どれでも大丈夫。','Take turns sharing something you like doing after school. Use Chinese, Japanese, English or gestures.')],
+ [tr('排好順序','順番を決めよう','Choose the order'),tr('按座位輪流操作。每人一棒，先問隊友的想法，再自己決定要加什麼。','席順に一人１回ずつ。仲間に意見を聞いてから、自分で追加したいことを決めよう。','Go in seating order. Each person gets one turn. Ask a teammate first, then decide what to add.')],
+ [tr('準備兩個分頁','タブを２つ用意','Set up two tabs'),tr('這裡看任務、複製指令。另一個分頁開 Gemini。每組用同一份 Canvas，不要每一棒開新對話。','ここでお題を読み、指示をコピー。別のタブで Gemini を開こう。全員が同じチャットと Canvas を使います。','Use this page for tasks and prompts. Open Gemini in a second tab. Keep the same chat and Canvas for the whole relay.')]
+ ])+'<div class="cta">'+gemini()+'</div></section><section class="box ice">'+label('TAIPEI × URAWA')+group()+
+ note(tr('每人一棒','一人１回','One turn each'),tr('共 '+state.count+' 棒。','全部で '+state.count+' 回。',state.count+' turns. ')+tr('每一棒結束後，指給下一位看你改了哪裡。','交代する前に、変えたところを次の人に見せよう。','Show the next person what you changed before passing the keyboard.'))+
+ '<p>'+tr('人數包含兩校所有組員，選好後就能看到對應的接力任務。','両校のメンバーを合わせた人数を選ぶと、人数に合わせてお題が決まります。','Count everyone from both schools. The relay tasks will adapt to your group size.')+'</p>'+
+ '<p>'+tr('只用老師允許的帳號，由帳號持有人登入並留在操作現場。不要分享密碼，也不要在提示詞輸入真名、照片或聯絡方式。','先生が許可したアカウントで、本人がログインし、その場で一緒に操作します。パスワードを共有したり、本名・写真・連絡先を入力したりしないでください。','Use a teacher-approved account. The account holder signs in and stays with the group. Never share passwords or enter real names, photos or contact details.')+'</p></section></div>';
+}
+function promptPanel(){
+ return '<div class="prompt" id="prompt" tabindex="0">'+esc(prompt())+'</div><div class="cta">'+button('copy',copyText(),'btn primary')+(state.page===1 && !state.warm?gemini():'')+'<span role="status" id="copied"></span></div>';
+}
+const ticket=()=>'<button class="example" aria-pressed="'+state.stamp+'" data-do="stamp"><span><small>ADMIT ONE</small><b>'+tr('文化祭入場券','文化祭の入場券','Festival pass')+'</b></span><span>'+ (state.stamp?tr('已入場 ✓','入場済 ✓','Admitted ✓'):tr('點我入場','押して入場','Tap to enter'))+'</span></button>';
+function warm(){
+ const first=state.warm===0;
+ return '<div class="columns"><section class="box">'+label('02 / GEMINI CANVAS')+'<h2>'+tr('先做一張會蓋章的票','まずはスタンプを押せる入場券','First, make a ticket you can stamp')+'</h2>'+
+ ticket()+'<p class="caption">'+tr('上方是示意票，點一下蓋章，再點一次重設。接著換你在 Gemini 做一張。','上の見本を押すとスタンプが付き、もう一度押すと元に戻ります。次は Gemini で作ろう。','Tap the example above to stamp it. Tap again to reset. Now make your own in Gemini.')+'</p><br>'+
+ steps([
+ [tr('開啟 Gemini 並登入','Gemini を開いてログイン','Open Gemini and sign in'),tr('使用電腦瀏覽器。第一次在這組操作時，開一個新對話。','パソコンのブラウザを使います。最初に１回だけ、新しいチャットを開こう。','Use a computer browser. Start a new chat just once for your team.')],
+ [tr('選擇 Canvas','Canvas を選ぶ','Select Canvas'),tr('在輸入框旁找「＋」或「工具」，必要時再選「更多工具」→「Canvas」。確認輸入框附近出現 Canvas。','入力欄の「＋」か「ツール」から、必要なら「その他のツール」を開き、Canvas を選びます。入力欄の近くに Canvas と出れば準備完了。','Look for + or Tools near the message box. Open More tools if needed, then choose Canvas. Check that Canvas appears near the box.')],
+ [tr('貼上第一句並送出','最初の指示を貼り付けて送信','Paste and send the first prompt'),tr('點「複製指令」。回 Gemini 貼上，按送出箭頭。等待生成完成，選「預覽」，按入場和重設試試。','「指示をコピー」を押し、Gemini に貼り付け、送信の矢印を押します。完成したら「プレビュー」で入場とリセットを試そう。','Click Copy prompt. Paste it in Gemini and press the send arrow. When it finishes, select Preview. Try Enter and Reset.')],
+ [tr('在同一個對話修改','同じチャットで修正','Revise in the same chat'),tr('切到本頁的「再改一次」，複製第二句送出。檢查印章有沒有變成紅色紙飛機。','このページの「もう一度修正」に切り替え、２つ目の指示をコピーして送信。スタンプが赤い紙飛行機に変わったかな？','Choose Revise it here. Copy and send the second prompt. Did the stamp turn into a red paper plane?')]
+ ])+'</section><section class="box ice"><div class="row">'+['1 · '+tr('做第一版','作ってみる','Create it'),'2 · '+tr('再改一次','もう一度修正','Revise it')].map((s,i)=>button('warm'+i,s,'btn'+(state.warm===i?' primary':''))).join('')+'</div><br><h3>'+
+ (first?tr('跟 AI 說想要的畫面和動作','画面と動きを言葉で伝えよう','Describe what to show and what it does'):tr('保留原本的票，只改印章','チケットを残してスタンプだけ変更','Keep the ticket, change the stamp'))+'</h3>'+promptPanel()+
+ '<details><summary>'+tr('找不到 Canvas 或無法登入？','Canvas がない、ログインできないとき','Can’t find Canvas or sign in?')+'</summary><p>'+
+ tr('按鈕名稱會因帳號或版本而不同。先請老師確認使用權限。仍無法使用，就和鄰組共用展示畫面，或把每棒的點子畫在紙上，一樣可以接力。','表示はアカウントやバージョンで異なります。先生に利用できるか確認しましょう。難しければ隣のチームと画面を見たり、紙にアイデアを描いたりして続けられます。','Labels vary by account and version. Ask your teacher to check access. If it is unavailable, watch another team’s screen or sketch each turn on paper.')+'</p></details>'+
+ '<details><summary>'+tr('怎麼貼上？','貼り付け方は？','How do I paste?')+'</summary><p>'+tr('點一下 Gemini 的輸入框，Windows 按 Ctrl + V，Mac 按 ⌘ + V。','Gemini の入力欄をクリックし、Windows は Ctrl + V、Mac は ⌘ + V。','Click the Gemini message box. Press Ctrl + V on Windows or ⌘ + V on Mac.')+'</p></details></section></div>';
+}
+const legName=n=>tr('第 '+n+' 棒','第 '+n+' 走者','Turn '+n);
+function relay(){
+ const [title,goal,ask,example,test]=tasks()[id()];
+ return '<div class="legs"><span>'+tr('傳給下一位','バトンを渡そう','Pass the baton')+'</span>'+turns().map((k,i)=>'<button aria-label="'+legName(i+1)+'" data-do="leg'+i+'" class="'+(i<state.leg?'past':'')+'" '+(state.leg===i?'aria-current="step"':'')+'>'+(i+1)+'</button>').join('')+'</div>'+
+ '<div class="columns"><section class="box ice">'+label('RELAY　/　'+(state.leg+1)+' OF '+state.count)+'<h2>'+title+'</h2><p>'+goal+'</p>'+
+ note(tr('先問問隊友','まず仲間に聞こう','Ask your team first'),ask)+
+ '<label for="idea">'+tr('你想加什麼？用習慣的語言寫一句。','何を足したい？　好きな言葉で一言書こう。','What would you add? Use any language.')+'</label>'+
+ '<textarea rows="3" maxlength="350" id="idea" placeholder="'+esc(example)+'">'+esc(state.ideas[id()]||'')+'</textarea>'+
+ '<button class="link" data-do="example">'+tr('先用範例，再改成自己的點子','例を入れて書き換える','Fill in the example and adapt it')+'</button>'+
+ '<p class="caption">'+tr('切換語言不會翻譯或清除你寫的句子。','言語を切り替えても、入力した文はそのまま残ります。','Switching languages keeps your own words exactly as typed.')+'</p></section>'+
+ '<section class="box">'+label('CANVAS　/　'+String(state.leg+1).padStart(2,'0'))+'<h3>'+tr('複製後，貼回原本的對話','コピーして、同じチャットに貼ろう','Copy into the same Gemini chat')+'</h3>'+promptPanel()+
+ '<div class="ask" style="background:#f1f5e6"><b>'+tr('交棒前，打開「預覽」','交代する前に「プレビュー」','Preview before passing the keyboard')+'</b><span>'+test+'</span></div>'+
+ '<p>'+tr('指給下一位看你改的地方，再把鍵盤交給她。','自分が変えたところを見せて、次の人にキーボードを渡そう。','Show the next person what you changed, then pass the keyboard.')+'</p>'+
+ '<details><summary>'+tr('上一棒做的東西不見了？','前の人が作ったものが消えた？','Did an earlier feature disappear?')+'</summary><p>'+helpPrompt()+'</p>'+button('fix',tr('複製修復指令','修正の指示をコピー','Copy repair prompt'))+'<p class="caption" role="status" id="fixed"></p></details></section></div>';
+}
+function swap(){
+ return '<div class="columns"><section class="box">'+label('04 / PLAYTEST')+'<h2>'+tr('邀請隔壁組來逛逛','隣のチームを招待しよう','Invite another team over')+'</h2>'+
+ steps([
+ [tr('一組當來賓，一組當主人','招く側と遊びに行く側に分かれよう','One team hosts, the other visits'),tr('只展示「預覽」畫面。先讓來賓自己找入口，作者先忍住不要提示。','プレビュー画面だけを見せます。作った人はヒントを出さずに、来場者が入口を探す様子を見守ろう。','Show only the preview. Let visitors find the entrance before you give them any hints.')],
+ [tr('找兩校的痕跡','２校らしさを見つけよう','Spot both schools'),tr('選一種語言逛攤，換另一種語言玩小遊戲。哪個地方最能代表台北或浦和？','ある言語で屋台を見たら、別の言語に切り替えてゲームをしよう。どこが台北らしい？　浦和らしい？','Visit a stall in one language, then play in another. Which detail feels like Taipei or Urawa?')],
+ [tr('交換角色','役割を交代しよう','Switch roles'),tr('回到自己的電腦，換另一組來試玩。帳號和對話內容留給原本的組員操作。','今度はもう一方のチームが来場者に。アカウントとチャットの操作は元のチームが担当します。','Now switch hosts and visitors. The original team keeps control of its account and chat.')]
+ ])+'</section><section class="box cream">'+label('FEEDBACK')+'<h2>'+tr('帶走一句回饋','感想を一言ずつ','Leave a comment')+'</h2>'+
+ note('中文','最讓我驚喜的是＿＿。如果可以再加一個功能，我想要＿＿。')+
+ note('日本語','いちばん驚いたのは＿＿です。もう一つ機能を足せるなら、＿＿がほしいです。')+
+ note('English','I was surprised by ___. If I could add one feature, it would be ___.')+'</section></div>';
+}
+function finish(){
+ return '<div class="columns"><section class="box cream">'+label('05 / SHOW & TELL')+'<h2>'+tr('從一張票，變成一場文化祭','１枚のチケットが文化祭に','From one ticket to a festival')+'</h2><p>'+
+ tr('每組選兩位同學，一位操作，一位說明。挑出最讓你們驚喜的一次改動，示範給大家看。','チームで２人を選び、操作役と説明役に分かれよう。一番驚いた変化をみんなに見せてね。','Choose two teammates. One operates the site and the other explains. Show everyone the change that surprised your team the most.')+'</p>'+
+ note(tr('展示一個瞬間','一場面を見せよう','Show one moment'),tr('原本只有＿＿。有一棒說了＿＿，結果就變成了＿＿。','初めは＿＿だけでした。「＿＿」と指示したら、＿＿になりました。','We started with ___. Someone asked for ___, and it turned into ___.'))+
+ note(tr('跟隊友說聲謝謝','仲間にありがとうを伝えよう','Thank a teammate'),tr('今天從你身上學到＿＿。','今日、あなたから＿＿を教わりました。','Today I learned ___ from you.'))+'</section>'+
+ '<section class="box">'+label('SAVE / HTML')+'<h2>'+tr('把作品帶回家','作品を持ち帰ろう','Keep your festival')+'</h2>'+
+ steps([
+ [tr('最後試一次','最後にもう一度','Try it one last time'),tr('在 Gemini Canvas 的「預覽」確認入場券、兩個攤位和遊戲都能操作。','Gemini Canvas の「プレビュー」で入場券、２つの屋台、ゲームが動くか確認。','In the Gemini Canvas preview, check the ticket, both stalls and the game.')],
+ [tr('保存你們做的網頁','作ったページを保存','Save the page you built'),tr('在 Canvas 切到「程式碼」，從「匯出」或「分享及匯出」找「下載程式碼」。如果只有複製功能，把完整程式碼貼進純文字編輯器，存成 festival.html，確認結尾不是 .txt。','Canvas の「コード」に切り替え、「エクスポート」または「共有とエクスポート」からコードをダウンロード。コピーしかできない場合は全文をプレーンテキストのエディタに貼り、festival.html として保存します。末尾の .txt に注意。','Choose Code in Canvas. Look for Download code under Export or Share & export. If you only see Copy, paste the full code into a plain text editor and save as festival.html. Check that it does not end in .txt.')],
+ [tr('用瀏覽器打開檔案','ブラウザで開く','Open it in a browser'),tr('試按入場，確認可以操作。依老師指定的方式繳交。共用電腦用完要登出。','入場ボタンを試し、先生の指示に従って提出します。共有端末では最後にログアウトしましょう。','Test the entrance button. Follow your teacher’s submission instructions and sign out of shared computers.')]
+ ])+'</section></div>';
+}
+function render(){
+ document.documentElement.lang=langs[lang];
+ document.title=tr('台日文化祭','日台文化祭','Taipei × Urawa')+' | Vibe Coding Relay';
+ $('homeBtn').setAttribute('aria-label',homeLabel());
+ $('langs').setAttribute('aria-label',tr('語言','言語','Language'));
+ document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.lang===lang)));
+ $('qrTitle').textContent=tr('掃描開啟接力活動','リレーのページを開く','Scan to join the relay');
+ $('qrClose').textContent=tr('關閉','閉じる','Close');
+ $('qrOpen').setAttribute('aria-label',$('qrTitle').textContent+' QR Code');
+ $('resetTitle').textContent=tr('要重新開始嗎？','最初からやり直す？','Start over?');
+ $('resetText').textContent=tr('會清除這個分頁的點子與活動進度。Gemini 裡的作品不會變動。','このタブのアイデアと進行状況を消去します。Gemini の作品はそのままです。','This clears ideas and progress in this tab. Your work in Gemini is unaffected.');
+ $('no').textContent=tr('取消','キャンセル','Cancel');$('yes').textContent=tr('重新開始','やり直す','Start over');
+ const page=state.page;
+ if(page===-1)$('app').innerHTML=home();
+ else{
+  const title=stages()[page]+(page===2?' ・ '+legName(state.leg+1):'');
+  const last=page===2 && state.leg===state.count-1;
+  const next=page===1&&!state.warm ? tr('再改一次','もう一度修正','Revise it') : page===2&&!last ? tr('交給下一棒','次の人に渡す','Pass the baton') : page===4 ? tr('完成接力','リレー完走','Finish relay') : stages()[page+1];
+  $('app').innerHTML='<div id="stage">'+guide()+
+   '<div class="minibar"><h2 id="sectionTitle" tabindex="-1">'+title+'</h2></div>'+
+   [intro,warm,relay,swap,finish][page]()+
+   '<div class="bottom">'+button('back','← '+tr('上一步','戻る','Back'),'btn')+button('next',next+nextArrow,'btn primary')+'</div>'+footer()+'</div>';
+ }
+ save();
+}
+function setLang(n){
+ const before=window.scrollY;
+ lang=n;
+ if(requested && location.protocol!=='file:'){const u=new URL(location.href);u.searchParams.set('lang',['zh','ja','en'][n]);history.replaceState(null,'',u);}
+ render();window.scrollTo(0,before);
+}
+async function copy(fix){
+ const text=fix?helpPrompt():prompt();
+ const status=$(fix?'fixed':'copied');
+ const message=tr('已複製，請切回原本的 Gemini 分頁貼上。','コピーしました。元の Gemini のタブに戻って貼り付けよう。','Copied. Paste it in your original Gemini tab.');
+ try {await navigator.clipboard.writeText(text);status.textContent=message;}
+ catch{
+  const target=fix?status.parentElement.querySelector('p'):$('prompt');
+  const range=document.createRange();range.selectNodeContents(target);
+  const selection=getSelection();selection.removeAllRanges();selection.addRange(range);
+  let ok=false;try{ok=document.execCommand('copy');}catch{}
+  status.textContent=ok?message:tr('已選取文字，請按 Ctrl + C 或 ⌘ + C。','選択した文を Ctrl + C または ⌘ + C でコピー。','Text selected. Press Ctrl + C or ⌘ + C.');
+ }
+}
+$('homeBtn').onclick=()=>go(-1);
+$('qrOpen').onclick=()=>$('qr').showModal();
+$('qrClose').onclick=()=>$('qr').close();
+$('langs').onclick=e=>{const b=e.target.closest('[data-lang]');if(b)setLang(+b.dataset.lang);};
+$('app').oninput=e=>{
+ if(e.target.id==='idea'){
+  state.ideas[id()]=e.target.value;
+  $('prompt').textContent=prompt();
+  $('copied').textContent='';save();
+ }
+};
+$('app').onchange=e=>{
+ if(e.target.id==='count'){
+  state.count=Number(e.target.value);state.leg=0;render();$('count').focus({preventScroll:true});
+ }
+};
+$('resetBox').onclose=()=>{
+ if($('resetBox').returnValue!=='yes')return;
+ state=defaults();render();window.scrollTo(0,0);
+};
+$('app').onclick=e=>{
+ const b=e.target.closest('[data-do]');if(!b)return;
+ const act=b.dataset.do;
+ if(act.startsWith('step')){const n=Number(act.slice(4));go(n,n===2?state.leg:0);return;}
+ if(act.startsWith('leg')){go(2,Number(act.slice(3)));return;}
+ if(act.startsWith('warm')){state.warm=Number(act.slice(4));render();return;}
+ switch(act){
+  case 'home':go(-1);break;
+  case 'next':
+   if(state.page===1 && !state.warm){state.warm=1;render();$('prompt').focus();$('prompt').scrollIntoView({block:'center'});break;}
+   if(state.page===2 && state.leg<state.count-1)go(2,state.leg+1);
+   else go(state.page===4?-1:state.page+1);
+   break;
+  case 'back':
+   if(state.page===1 && state.warm){state.warm=0;render();$('prompt').focus();$('prompt').scrollIntoView({block:'center'});break;}
+   if(state.page===2 && state.leg>0)go(2,state.leg-1);
+   else go(state.page-1,state.page===3?state.count-1:0);
+   break;
+  case 'stamp':state.stamp=!state.stamp;b.outerHTML=ticket();save();break;
+  case 'copy':case 'fix':copy(act==='fix');break;
+  case 'example':$('idea').value=tasks()[id()][3];$('idea').dispatchEvent(new Event('input',{bubbles:true}));$('idea').focus();break;
+  case 'restart':$('resetBox').returnValue='';$('resetBox').showModal();break;
+ }
+};
+render();
+})();
+</script>
+</body>
+</html>
