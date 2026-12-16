@@ -46,7 +46,7 @@ h1 span{display:block;color:var(--blue)}
 html:lang(ja) h1{font-size:clamp(38px,4.25vw,67px)}
 html:lang(en) h1{font-size:clamp(38px,4.7vw,66px);line-height:1.03}
 .scene{width:54%;position:absolute;right:-1px;bottom:-1px;max-height:100%;height:auto;z-index:0}
-#home .group{margin:30px 0 8px;align-items:flex-start;gap:24px}
+#home .group{margin:30px 0 8px;align-items:center;gap:24px}
 #home .group>div{flex:1}
 .group h2{font-size:23px}.group p{margin-top:7px;font-size:16px}
 .count{flex:none;background:white;border:1.5px solid var(--ink);border-radius:16px;padding:10px 14px;font-weight:700}
@@ -211,6 +211,41 @@ html:not(:lang(en)) h1{letter-spacing:0}
 @media(max-width:760px){
  .fest .sky{width:100%;left:0;mask-image:linear-gradient(black 16%,transparent 27%)}
  html:lang(ja) #festivalTitle{font-size:clamp(23px,6vw,36px)}
+}
+
+/* One idea, shown before the group activity. */
+.vibeIntro{margin:7px auto 26px}
+.vibeIntro h2{font-size:clamp(27px,2.65vw,36px);letter-spacing:-.02em;line-height:1.28}
+.vibeIntro h2 span{position:relative;display:inline-block;isolation:isolate;color:var(--blue);white-space:nowrap}
+.vibeIntro h2 span:after{position:absolute;content:"";left:0;right:0;bottom:5%;height:22%;background:#ffda6c;transform:rotate(-1deg);z-index:-1;border-radius:50% 12%}
+.vibeIntro>p{margin:10px 0 16px;font-size:clamp(16px,1.35vw,18px);line-height:1.65}
+.vibeStrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;list-style:none;padding:0}
+.vibeStrip li{position:relative;display:flex;align-items:center;padding:15px 16px 15px 9px;gap:10px;border:1.5px solid #8596b9;border-radius:18px;background:#fffefa;box-shadow:0 3px #dce0ed}
+.vibeStrip .sketch{width:35%;max-width:139px;flex:none;display:block}
+.vibeStrip h3{font-size:clamp(17px,1.45vw,20px);letter-spacing:-.02em;color:var(--blue);line-height:1.3}
+.vibeStrip p{font-size:16px;line-height:1.48;margin:5px 0 0;text-wrap:pretty}
+.vibeStrip p span{display:inline-block}
+.vibeStrip .across{position:absolute;width:34px;height:28px;right:-31px;top:calc(50% - 14px);z-index:1}
+@media(min-width:761px) and (max-width:1010px){
+ .vibeStrip{gap:20px}.vibeStrip li{flex-direction:column;text-align:center;gap:5px;padding:10px 12px 15px}
+ .vibeStrip .sketch{width:110px}.vibeStrip .across{right:-26px}
+}
+@media(max-width:760px){
+ .vibeIntro{margin:4px auto 22px}.vibeStrip{grid-template-columns:100%;gap:13px}
+ .vibeStrip li{padding:8px 12px 8px 6px;gap:7px;border-radius:14px}
+ .vibeStrip .sketch{width:29%;max-width:105px}
+ .vibeStrip p{font-size:15px;margin-top:3px}
+ .vibeStrip .across{top:auto;bottom:-17px;left:calc(50% - 12px);width:24px;height:20px;transform:rotate(90deg)}
+ .vibeIntro>p{margin:8px 0 12px}
+}
+@media(min-width:791px) and (max-height:800px){
+ header{padding-block:12px}
+ .vibeIntro{margin:3px auto 19px}
+ .vibeIntro>p{margin:5px 0 12px}
+ .vibeStrip li{padding-block:10px}
+ #home .heroCopy{padding-block:24px}
+ #home .hero h1{margin:14px 0 10px;font-size:clamp(38px,4.25vw,55px)}
+ #home .heroCopy p{margin-bottom:15px}
 }
 </style>
 </head>
@@ -487,13 +522,52 @@ function operateFair(act){
  }
 }
 
+function vibeIntro(){
+ const heading=tr('什麼是 <span>Vibe Coding</span>？','<span>Vibe Coding</span> とは？','What is <span>vibe coding</span>?');
+ const description=tr(
+  '用自己的話描述想做的網頁，讓 AI 幫你寫程式。動手試一試，再告訴它想改哪裡。',
+  '作りたいものを自分の言葉で伝えると、AI がコードを書いてくれます。実際に試して、変えたいところを伝えよう。',
+  'Describe your idea in your own words. AI writes the code. Try the page and tell AI what you’d like to change.');
+ const captions=[
+  [tr('說出想法','アイデアを伝える','Describe your idea'),
+   tr('「幫我做一張入場券，<span>點一下就能蓋章。」</span>','「押すとスタンプがつく<span>入場券を作って！」</span>','“Make a ticket that gets stamped when I tap it.”')],
+  [tr('試玩第一版','試してみる','Try it out'),
+   tr('點了入場券，<span>出現一顆星星！</span>','チケットを押すと、<span>星がついた！</span>','One tap puts a star on the ticket.')],
+  [tr('再改一次','もう一度伝える','Ask for a change'),
+   tr('「把星星換成<span>紅色的紙飛機！」</span>','「星を赤い紙飛行機に<span>変えて！」</span>','“Change the star to a red paper plane!”')]
+ ];
+ const arrow='<svg class="across" aria-hidden="true" viewBox="0 0 36 28"><path d="M3 10h16V3l14 11-14 11v-7H3Z" fill="#ffcf53" stroke="#17294e" stroke-linejoin="round" stroke-width="2.2"/></svg>';
+ const chat=`<path d="M16 21Q16 12 26 12H82Q92 12 92 23V44Q92 54 82 54H53L35 67 36 54H26Q16 54 16 44Z" fill="#3a5bce"/>
+   <g fill="#fff" stroke="none"><circle cx="37" cy="33" r="4"/><circle cx="54" cy="33" r="4"/><circle cx="71" cy="33" r="4"/></g>
+   <path d="M96 53V37"/><circle cx="96" cy="34" r="5" fill="#ffcf53"/>
+   <rect x="60" y="65" width="72" height="15" rx="6" fill="#ff9161"/>
+   <rect x="66" y="51" width="60" height="43" rx="15" fill="#fffbee"/>
+   <rect x="73" y="60" width="46" height="25" rx="10" fill="#1a2d57"/>
+   <path d="M84 68v6m24-6v6m-17 1q5 6 10 0" fill="none" stroke="#fff9e0" stroke-width="3.4"/>
+   <path d="M120 15q0 10 10 11-10 1-10 11-1-10-11-11 10-1 11-11Z" fill="#ffcf53" stroke-width="1.7"/>`;
+ const stub=`<path d="M13 26h110v19a9 9 0 0 0 0 18v18H13V63a9 9 0 0 0 0-18Z" fill="#ffda70"/>
+   <path d="M89 27v53" stroke-dasharray="4 5" stroke-width="2"/>
+   <path d="M98 41v26m5-26v26m6-26v26" stroke-width="2.3"/>`;
+ const first=`<g transform="rotate(-6 67 55)">`+stub+`
+   <circle cx="53" cy="54" r="21" fill="#fff6d9" stroke="#2b4ca7"/>
+   <path d="m53 38 5 10 11 2-8 8 2 11-10-6-10 6 2-11-8-8 11-2Z" fill="#345aca" stroke="none"/></g>
+   <path d="m77 61 32 14-13 4 8 13-8 4-7-13-9 10Z" fill="#fff"/>
+   <path d="M72 54 66 47m15 6 2-9M69 62l-7-1" fill="none" stroke="#162851" stroke-width="2.8"/>`;
+ const revision=`<g transform="rotate(4 69 53)">`+stub+`
+   <circle cx="53" cy="54" r="22" stroke="#bb3628" fill="#fff7df"/>
+   <path d="M36 50 70 39 57 70 51 57 64 45 46 55ZM47 56 48 65 52 59 50 56 62 47Z" fill="#d43d2d" stroke="none"/></g>
+   <path d="M104 6q0 12 12 13-12 0-12 13-1-12-13-13 12-1 13-13Z" fill="#ffb932" stroke-width="2"/>
+   <path d="M124 13l5-5M129 20l6-1M21 73v20M11 83h20" stroke="#2644ac" stroke-width="3"/>`;
+ const drawings=[chat,first,revision];
+ const panels=captions.map(([title,line],i)=>`<li><svg aria-hidden="true" class="sketch" viewBox="0 0 140 104" stroke="#17294e" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"><circle cx="69" cy="52" r="47" fill="${['#dfedff','#ffefd6','#dbf3ec'][i]}" stroke="none"/>${drawings[i]}</svg><div><h3>${title}</h3><p>${line}</p></div>${i<2?arrow:''}</li>`).join('');
+ return `<section class="vibeIntro" aria-labelledby="vibe-question"><h2 id="vibe-question">${heading}</h2><p>${description}</p><ol class="vibeStrip">${panels}</ol></section>`;
+}
 function home(){
- return '<div id="home"><section class="hero"><div class="heroCopy"><div class="heroMeta"><b class="badge">CLUB</b> TFG × UGUSS</div><h1>'+
+ return '<div id="home">'+vibeIntro()+'<section class="hero"><div class="heroCopy"><div class="heroMeta"><b class="badge">CLUB</b> TFG × UGUSS</div><h1>'+
  tr('一起來辦<span>台日文化祭</span>','一緒につくろう<span>日台文化祭</span>','Let’s build a<span>school festival!</span>')+'</h1><p>'+
- tr('從一張入場券開始，每人用自己的語言加一個點子。最後，邀請隔壁組來逛你們的文化祭！','入場券１枚から始めて、一人ずつ、自分の言葉でアイデアを足そう。最後に、隣のチームを文化祭に招待しよう！','Start with one ticket. Each person adds an idea in their own language. Then invite the next team to visit your festival!')+
+ tr('從一張入場券開始，每人用自己的語言加一個點子。最後，邀請隔壁組來逛<span style="white-space:nowrap">你們的文化祭！</span>','入場券１枚から始めて、一人ずつ、自分の言葉でアイデアを足そう。最後に、隣のチームを文化祭に招待しよう！','Start with one ticket. Each person adds an idea in their own language. Then invite the next team to visit your festival!')+
  '</p><div class="cta">'+button('step0',tr('開始組隊','チームをつくる','Get started')+nextArrow,'btn primary')+button('demo',demoLink(),'btn tryFest')+'</div><div style="margin-top:17px">'+button('step1',tr('第一次用 Canvas？','Canvas は初めて？','New to Canvas?'),'link')+'</div></div>'+$('scene').innerHTML+'</section>'+
- '<section class="group"><div><h2>'+tr('一組一台電腦，接力完成一個網站','１チーム１台で、１つのサイトをつくろう','One team, one computer, one website')+'</h2><p>'+
- tr('用日常語言告訴 AI 想做什麼，試玩後再用一句話修改。這就是今天要體驗的 Vibe Coding。','作りたいものを普段の言葉で AI に伝え、試してからまた言葉で直す。これが今日のバイブコーディングです。','Describe your idea to AI, try the result and tell it what to change. That’s the kind of vibe coding we’ll try today.')+'</p></div>'+group()+'</section>'+guide()+
+ '<section class="group"><div><h2>'+tr('一組一台電腦，接力完成一個網站','１チーム１台で、１つのサイトをつくろう','One team, one computer, one website')+'</h2></div>'+group()+'</section>'+guide()+
  '<div class="tips">'+tr('點任一步驟即可進入。請保持本頁開啟，另開分頁使用 Gemini。','好きなステップから始められます。このページは開いたまま、別のタブで Gemini を使います。','Choose any step. Keep this guide open and work in Gemini in a second tab.')+gemini()+'</div></div>';
 }
 function intro(){
