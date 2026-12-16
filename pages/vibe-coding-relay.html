@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>台日文化祭｜Vibe Coding Relay</title>
 <meta name="theme-color" content="#fffaf0">
-<meta name="description" content="Taipei × Urawa · Vibe Coding Relay. 台日文化祭網頁接力・日台文化祭ウェブ制作リレー。">
+<meta name="description" content="TFG × UGUSS · Vibe Coding Relay. 台日文化祭網頁接力・日台文化祭ウェブ制作リレー。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%232943ab'/%3E%3Cpath d='M4 15 36 6 24 34 16 23 30 11 13 20z' fill='white'/%3E%3C/svg%3E">
 <style>
 :root{--blue:#2644ac;--red:#dc492d;--ink:#17294e;--paper:#fffcf3;--edge:#c5ccdc;--yellow:#ffcf53;--sky:#daeefd;--shadow:0 4px 0 #182b4b;--radius:22px}
@@ -146,16 +146,82 @@ dialog .row{justify-content:space-between}
 @media(prefers-reduced-motion:no-preference){button,a{transition:background .16s,transform .16s}#stage .columns{animation:enter .25s ease-out}@keyframes enter{from{opacity:.8;transform:translateY(4px)}}}
 html:not(:lang(en)) h1{letter-spacing:0}
 @media(max-width:570px){.legs>span{flex-basis:100%}.legs{gap:6px}.legs button{width:34px;height:34px;min-width:0}}
+/* The completed relay example lives inside the guide. */
+.tryFest{background:#ffcf53;color:var(--ink);box-shadow:var(--shadow);padding:13px 18px;font-size:17px}
+.schoolNames{display:block;letter-spacing:.02em;font:500 13px/1.6 system-ui;margin-top:5px}
+.fTop,.fBase,.collect,.fActions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.fTop{margin-bottom:14px;font-size:15px}.fTop span{font-weight:750;color:var(--blue)}
+.fest{background:#172344;position:relative;isolation:isolate;border:2px solid var(--ink);border-radius:26px;padding:30px 4% 24px;overflow:hidden;color:#fff5da;text-align:center;box-shadow:0 5px var(--ink)}
+.fest:before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse 85% 65% at 50% 85%,#c25269 0%,#574488 44%,transparent 90%),linear-gradient(#0e1a41,#263a7e 60%,#151b40)}
+.fest .sky{position:absolute;top:0;left:0;width:100%;z-index:-1;pointer-events:none}
+.fest .route,.shop small,.pass small{display:block;font:800 13px/1.4 monospace;letter-spacing:.16em}
+.fest .route{color:#ffd582}
+#festivalTitle{margin:5px 0 6px;font-size:clamp(33px,4.5vw,62px);letter-spacing:0;color:#fff7db;line-height:1.18;text-shadow:0 4px #9d3858}
+#festivalTitle button{padding:0;background:transparent;color:inherit;text-shadow:inherit;font:inherit;user-select:none;touch-action:manipulation}
+.invite{font-size:17px;line-height:1.5;color:#ffe8cb;font-weight:550}
+.fest button:focus-visible{outline:3px solid #ffda42}
+.collect{margin:20px auto 22px;background:#fff4d7;border-radius:14px;max-width:810px;padding:12px 16px;color:var(--ink);text-align:left;border:2px solid #172344;box-shadow:0 4px #141c43}
+.collect>div:first-child{flex:1;min-width:140px}.collect strong{display:block;line-height:1.3;font-size:18px}.collect p{margin-top:3px;font-size:14px;line-height:1.5}
+.collect .enter{background:#b83535;color:white;box-shadow:0 3px #631a29;min-height:44px}
+.collect .seals{border-left:2px dashed #c8a669;padding-left:16px;display:flex;gap:10px;align-items:center}
+.seal{height:54px;width:54px;border-radius:50%;border:2px dashed #a18862;display:inline-grid;place-items:center;color:#866f54;font:bold 13px monospace;background:#f5e8c9}
+.seal.inked{border:4px double currentColor;transform:rotate(-12deg);color:#b13535;background:transparent}.seal.inked:nth-child(2){color:#067865;transform:rotate(8deg)}.seal.inked:nth-child(3){color:#4247b3}.seal svg{width:70%}
+.bazaar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,3vw,36px);max-width:880px;margin:auto}
+.shop{--stripe:#e8624a;--accent:#962d29;--wall:#ffe3ad;background:var(--wall);display:flex;flex-direction:column;color:var(--ink);box-shadow:0 6px #131932;border-radius:18px;border:3px solid #131932;position:relative;isolation:isolate;padding:0 0 16px;min-width:0}
+.shop.jp{--stripe:#6278d6;--accent:#303a98;--wall:#dee7ff}
+.shop:before{content:"";position:absolute;inset:0;border-radius:14px;z-index:-1;background:repeating-linear-gradient(90deg,#fff2 0 3px,transparent 3px 14px)}
+.awning{width:100%;height:42px;display:block;margin:-4px 0 2px;color:var(--stripe);filter:drop-shadow(0 3px 0 #101a3a33)}
+.shop small{color:var(--accent);margin:6px 0 2px}
+.shop h2{font-size:clamp(22px,2vw,27px);line-height:1.25}
+.dish{width:100%;height:clamp(105px,10vw,135px);margin:auto;display:block}
+.shop .pick{background:var(--accent);color:white;font-weight:800;border-radius:10px;padding:10px 12px;line-height:1.4;font-size:16px;box-shadow:0 3px #172344;min-height:44px;margin:0 18px}
+.shop .pick:disabled{background:#fff9e9;color:#62566a;box-shadow:none;border:1px dashed currentColor}
+.shop .pick:enabled:hover,.collect .enter:hover{filter:brightness(1.14)}
+.shop .flavors{background:#fffaf0;border-radius:10px;margin:12px 14px 0;padding:13px}
+.shop .flavors p{font-size:15px;line-height:1.5;text-align:left}
+.flavors .fActions{justify-content:center;gap:8px;margin-top:10px}
+.flavors button{background:white;border:1.5px solid var(--accent);color:var(--accent);font-size:15px;padding:8px 10px;border-radius:10px;flex:1;min-height:44px;line-height:1.3}
+.flavors button[aria-pressed=true]{background:var(--accent);color:white}
+.fBase{margin:24px auto 0;max-width:880px;font-size:14px;color:#f7eeff}
+.fBase button{color:#fff6c4;text-decoration:underline;text-underline-offset:4px;padding:8px}
+.fExit{margin:26px 0;justify-content:center}
+.pass{background:#ffebac;position:relative;text-align:left;color:var(--ink);max-width:740px;margin:24px auto 0;padding:20px 24px;border:3px solid #151c3c;border-radius:18px;box-shadow:0 5px #121932;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.pass .tear{border-left:2px dashed #97764d;align-self:stretch;display:grid;align-content:center;padding-left:22px}
+.pass .tear svg{width:84px;display:block}
+.pass h2{font-size:24px;margin:4px 0}
+.pass p{font-size:15px;line-height:1.45}
+.pass small{color:#933432}
+#surprise{position:relative;background:#fff4d4;color:#982f33;border-radius:10px;margin:10px auto 0;padding:10px;width:fit-content;font-size:18px;font-weight:800}
+@media(min-width:761px){.fest .invite{max-width:64%;margin:auto}}
+@media(max-width:760px){
+ .fest{padding:32px 14px 16px;border-radius:20px}.fest .sky{width:124%;left:-12%}.fest .route{font-size:11px}
+ .fTop{gap:6px}.fTop span{font-size:13px}
+ .bazaar{grid-template-columns:1fr;max-width:425px;gap:24px}.collect{max-width:425px;justify-content:center;align-items:center;padding:14px;margin:15px auto 20px}
+ .collect>div:first-child{flex-basis:100%;text-align:center}.collect .seals{border:none;padding-left:0}.seal{width:46px;height:46px;font-size:12px}
+ .shop .dish{height:122px}.invite{font-size:15px}.fBase{justify-content:center;gap:5px}
+ .pass{flex-direction:column;text-align:center;gap:10px;padding:16px}
+ .pass .tear{padding:8px 0 0;border-left:none;border-top:2px dashed #97764d;justify-content:center}.pass .tear svg{width:60px}
+ #festivalTitle{font-size:clamp(26px,7vw,39px)}.shop .flavors{margin:12px 8px 0}.flavors .fActions{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:no-preference){.seal.inked,.pass,#surprise{animation:stampIn .24s ease-out}@keyframes stampIn{from{opacity:0;scale:1.12}to{opacity:1;scale:1}}}
+@media(min-width:761px){
+ html:lang(ja) #festivalTitle{font-size:min(3.15vw,42px)}
+ .fest .sky{mask-image:linear-gradient(#000 76%,transparent 100%)}
+}
+@media(max-width:760px){
+ .fest .sky{width:100%;left:0;mask-image:linear-gradient(black 16%,transparent 27%)}
+ html:lang(ja) #festivalTitle{font-size:clamp(23px,6vw,36px)}
+}
 </style>
 </head>
 <body>
 <header>
- <button class="identity" id="homeBtn"><svg aria-hidden="true" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="14" fill="#2644ac"/><path d="M6 19 41 9 28 40 21 28 36 14 17 25Z" fill="#fffcf3"/><path d="m17 25 3 9 1-6 15-14Z" fill="#ffcf53"/></svg><span>Vibe Coding Relay<small>TAIPEI × URAWA</small></span></button>
+ <button class="identity" id="homeBtn"><svg aria-hidden="true" viewBox="0 0 48 48"><rect x="1" y="1" width="46" height="46" rx="14" fill="#2644ac"/><path d="M6 19 41 9 28 40 21 28 36 14 17 25Z" fill="#fffcf3"/><path d="m17 25 3 9 1-6 15-14Z" fill="#ffcf53"/></svg><span>Vibe Coding Relay<small>TFG × UGUSS</small></span></button>
  <div class="tools"><div class="langs" role="group" id="langs"><button data-lang="0" lang="zh-Hant">中文</button><button data-lang="1" lang="ja">日本語</button><button data-lang="2" lang="en">English</button></div>
  <button class="btn" id="qrOpen"><svg aria-hidden="true" viewBox="0 0 18 18" fill="currentColor"><path fill-rule="evenodd" d="M0 0h8v8H0zm2 2v4h4V2zm1 1h2v2H3zm7-3h8v8h-8zm2 2v4h4V2zm1 1h2v2h-2zM0 10h8v8H0zm2 2v4h4v-4zm1 1h2v2H3zm7-3h3v3h-3zm5 0h3v5h-3zm-5 5h5v3h-5zm6 1h2v2h-2z"/></svg><span>QR Code</span></button></div>
 </header>
 <main id="app"></main>
-<footer>TAIPEI　✳　URAWA</footer>
+<footer>TFG　✳　UGUSS<span id="schools" class="schoolNames"></span></footer>
 <dialog id="qr" aria-labelledby="qrTitle"><div class="row"><h2 id="qrTitle"></h2><button class="btn" id="qrClose"></button></div>
 <svg aria-hidden="true" viewBox="0 0 45 45" shape-rendering="crispEdges"><rect width="45" height="45" fill="white"/><path d="M4 4h7v1H4ZM17 4h3v1H17ZM25 4h1v1H25ZM27 4h1v1H27ZM29 4h1v1H29ZM32 4h1v1H32ZM34 4h7v1H34ZM4 5h1v1H4ZM10 5h1v1H10ZM13 5h1v1H13ZM15 5h3v1H15ZM19 5h1v1H19ZM24 5h3v1H24ZM28 5h1v1H28ZM31 5h2v1H31ZM34 5h1v1H34ZM40 5h1v1H40ZM4 6h1v1H4ZM6 6h3v1H6ZM10 6h1v1H10ZM12 6h3v1H12ZM17 6h2v1H17ZM20 6h1v1H20ZM22 6h1v1H22ZM25 6h2v1H25ZM30 6h1v1H30ZM34 6h1v1H34ZM36 6h3v1H36ZM40 6h1v1H40ZM4 7h1v1H4ZM6 7h3v1H6ZM10 7h1v1H10ZM12 7h2v1H12ZM17 7h1v1H17ZM21 7h1v1H21ZM24 7h1v1H24ZM26 7h2v1H26ZM29 7h4v1H29ZM34 7h1v1H34ZM36 7h3v1H36ZM40 7h1v1H40ZM4 8h1v1H4ZM6 8h3v1H6ZM10 8h1v1H10ZM12 8h3v1H12ZM21 8h5v1H21ZM27 8h1v1H27ZM29 8h1v1H29ZM32 8h1v1H32ZM34 8h1v1H34ZM36 8h3v1H36ZM40 8h1v1H40ZM4 9h1v1H4ZM10 9h1v1H10ZM12 9h2v1H12ZM19 9h1v1H19ZM21 9h1v1H21ZM24 9h2v1H24ZM28 9h5v1H28ZM34 9h1v1H34ZM40 9h1v1H40ZM4 10h7v1H4ZM12 10h1v1H12ZM14 10h1v1H14ZM16 10h1v1H16ZM18 10h1v1H18ZM20 10h1v1H20ZM22 10h1v1H22ZM24 10h1v1H24ZM26 10h1v1H26ZM28 10h1v1H28ZM30 10h1v1H30ZM32 10h1v1H32ZM34 10h7v1H34ZM12 11h7v1H12ZM21 11h2v1H21ZM24 11h3v1H24ZM28 11h1v1H28ZM30 11h2v1H30ZM4 12h1v1H4ZM6 12h5v1H6ZM13 12h1v1H13ZM15 12h6v1H15ZM23 12h1v1H23ZM26 12h5v1H26ZM34 12h5v1H34ZM4 13h2v1H4ZM12 13h1v1H12ZM15 13h1v1H15ZM19 13h1v1H19ZM22 13h1v1H22ZM24 13h4v1H24ZM29 13h1v1H29ZM32 13h1v1H32ZM37 13h1v1H37ZM39 13h1v1H39ZM5 14h1v1H5ZM7 14h1v1H7ZM9 14h6v1H9ZM18 14h3v1H18ZM23 14h1v1H23ZM29 14h12v1H29ZM6 15h2v1H6ZM11 15h1v1H11ZM13 15h1v1H13ZM17 15h1v1H17ZM19 15h1v1H19ZM23 15h3v1H23ZM30 15h3v1H30ZM34 15h1v1H34ZM37 15h1v1H37ZM40 15h1v1H40ZM9 16h3v1H9ZM14 16h1v1H14ZM19 16h1v1H19ZM21 16h1v1H21ZM23 16h1v1H23ZM28 16h3v1H28ZM33 16h8v1H33ZM6 17h4v1H6ZM12 17h2v1H12ZM15 17h1v1H15ZM17 17h2v1H17ZM22 17h2v1H22ZM27 17h1v1H27ZM30 17h1v1H30ZM32 17h1v1H32ZM35 17h1v1H35ZM5 18h2v1H5ZM8 18h3v1H8ZM12 18h1v1H12ZM14 18h1v1H14ZM16 18h5v1H16ZM22 18h1v1H22ZM24 18h2v1H24ZM28 18h1v1H28ZM30 18h2v1H30ZM33 18h1v1H33ZM35 18h3v1H35ZM39 18h2v1H39ZM8 19h1v1H8ZM13 19h1v1H13ZM15 19h2v1H15ZM18 19h1v1H18ZM20 19h1v1H20ZM25 19h2v1H25ZM31 19h1v1H31ZM33 19h1v1H33ZM35 19h2v1H35ZM39 19h2v1H39ZM4 20h1v1H4ZM7 20h1v1H7ZM10 20h1v1H10ZM12 20h1v1H12ZM15 20h3v1H15ZM19 20h1v1H19ZM22 20h2v1H22ZM28 20h3v1H28ZM33 20h4v1H33ZM38 20h3v1H38ZM5 21h1v1H5ZM12 21h3v1H12ZM16 21h5v1H16ZM27 21h1v1H27ZM33 21h1v1H33ZM35 21h1v1H35ZM38 21h2v1H38ZM5 22h1v1H5ZM8 22h1v1H8ZM10 22h2v1H10ZM15 22h4v1H15ZM22 22h1v1H22ZM26 22h1v1H26ZM28 22h2v1H28ZM31 22h3v1H31ZM35 22h1v1H35ZM38 22h3v1H38ZM6 23h1v1H6ZM8 23h1v1H8ZM12 23h1v1H12ZM15 23h3v1H15ZM20 23h1v1H20ZM24 23h2v1H24ZM27 23h2v1H27ZM31 23h5v1H31ZM40 23h1v1H40ZM4 24h8v1H4ZM15 24h2v1H15ZM21 24h1v1H21ZM23 24h1v1H23ZM26 24h1v1H26ZM29 24h3v1H29ZM33 24h2v1H33ZM36 24h1v1H36ZM38 24h1v1H38ZM4 25h1v1H4ZM6 25h2v1H6ZM12 25h1v1H12ZM15 25h1v1H15ZM18 25h1v1H18ZM20 25h5v1H20ZM27 25h1v1H27ZM29 25h2v1H29ZM32 25h1v1H32ZM37 25h1v1H37ZM5 26h2v1H5ZM8 26h4v1H8ZM14 26h2v1H14ZM19 26h1v1H19ZM21 26h1v1H21ZM24 26h1v1H24ZM26 26h1v1H26ZM31 26h7v1H31ZM39 26h2v1H39ZM4 27h2v1H4ZM7 27h3v1H7ZM13 27h1v1H13ZM16 27h1v1H16ZM18 27h1v1H18ZM20 27h3v1H20ZM25 27h1v1H25ZM28 27h1v1H28ZM30 27h1v1H30ZM35 27h2v1H35ZM39 27h1v1H39ZM6 28h1v1H6ZM8 28h1v1H8ZM10 28h2v1H10ZM13 28h4v1H13ZM20 28h1v1H20ZM26 28h2v1H26ZM29 28h3v1H29ZM33 28h2v1H33ZM36 28h1v1H36ZM38 28h3v1H38ZM4 29h1v1H4ZM6 29h1v1H6ZM8 29h2v1H8ZM11 29h2v1H11ZM15 29h2v1H15ZM19 29h1v1H19ZM22 29h3v1H22ZM27 29h1v1H27ZM32 29h1v1H32ZM35 29h1v1H35ZM37 29h1v1H37ZM4 30h1v1H4ZM6 30h3v1H6ZM10 30h2v1H10ZM13 30h1v1H13ZM15 30h2v1H15ZM19 30h4v1H19ZM24 30h2v1H24ZM30 30h2v1H30ZM35 30h3v1H35ZM39 30h2v1H39ZM4 31h1v1H4ZM6 31h4v1H6ZM13 31h1v1H13ZM15 31h3v1H15ZM19 31h1v1H19ZM24 31h3v1H24ZM30 31h1v1H30ZM34 31h2v1H34ZM4 32h1v1H4ZM6 32h3v1H6ZM10 32h1v1H10ZM12 32h1v1H12ZM15 32h1v1H15ZM18 32h2v1H18ZM21 32h1v1H21ZM23 32h1v1H23ZM26 32h4v1H26ZM31 32h8v1H31ZM12 33h2v1H12ZM17 33h2v1H17ZM20 33h1v1H20ZM22 33h3v1H22ZM27 33h1v1H27ZM29 33h1v1H29ZM32 33h1v1H32ZM36 33h2v1H36ZM39 33h1v1H39ZM4 34h7v1H4ZM15 34h2v1H15ZM19 34h2v1H19ZM22 34h1v1H22ZM24 34h2v1H24ZM29 34h2v1H29ZM32 34h1v1H32ZM34 34h1v1H34ZM36 34h1v1H36ZM38 34h3v1H38ZM4 35h1v1H4ZM10 35h1v1H10ZM12 35h1v1H12ZM15 35h1v1H15ZM18 35h2v1H18ZM23 35h3v1H23ZM27 35h1v1H27ZM32 35h1v1H32ZM36 35h2v1H36ZM39 35h2v1H39ZM4 36h1v1H4ZM6 36h3v1H6ZM10 36h1v1H10ZM12 36h1v1H12ZM16 36h1v1H16ZM22 36h2v1H22ZM26 36h1v1H26ZM28 36h9v1H28ZM38 36h2v1H38ZM4 37h1v1H4ZM6 37h3v1H6ZM10 37h1v1H10ZM12 37h1v1H12ZM16 37h2v1H16ZM19 37h3v1H19ZM23 37h2v1H23ZM26 37h4v1H26ZM32 37h3v1H32ZM36 37h2v1H36ZM40 37h1v1H40ZM4 38h1v1H4ZM6 38h3v1H6ZM10 38h1v1H10ZM12 38h1v1H12ZM14 38h3v1H14ZM18 38h1v1H18ZM22 38h1v1H22ZM26 38h1v1H26ZM29 38h2v1H29ZM32 38h1v1H32ZM39 38h2v1H39ZM4 39h1v1H4ZM10 39h1v1H10ZM13 39h1v1H13ZM16 39h1v1H16ZM20 39h1v1H20ZM22 39h1v1H22ZM24 39h4v1H24ZM31 39h2v1H31ZM36 39h1v1H36ZM40 39h1v1H40ZM4 40h7v1H4ZM12 40h1v1H12ZM17 40h1v1H17ZM21 40h1v1H21ZM28 40h3v1H28ZM33 40h2v1H33ZM36 40h5v1H36Z"/></svg>
 <a id="qrLink" href="https://tmhoshiyoru.github.io/ai-teaching-web/pages/vibe-coding-relay.html">https://tmhoshiyoru.github.io/ai-teaching-web/pages/vibe-coding-relay.html</a></dialog>
@@ -262,9 +328,9 @@ const tasks=()=>({
  tr('深藍色的夜空、橘色的燈籠，標題像手寫海報。','紺色の夜空にオレンジ色の提灯。タイトルは手描きポスター風に。','A midnight-blue sky, orange lanterns and a hand-lettered title.'),
  tr('站遠一點，三種語言的標題都看得清楚嗎？','少し離れても、３言語のタイトルが読める？','Take a step back. Can you read the title in all three languages?')],
  tw:[
- tr('開一攤台北限定','台北の屋台を出そう','Open a Taipei stall'),
- tr('加一個台北攤位。點招牌後，顯示我們推薦的東西和推薦理由。','台北の屋台を追加して。看板を押すと、おすすめのものとその理由が出るようにして。','Add a Taipei stall. Tapping the sign should reveal our recommendation and why we like it.'),
- tr('如果朋友第一次來台北，放學後你想帶她去哪裡？','台北が初めての友達を、放課後どこに連れていきたい？','Where would you take a friend after school on her first visit to Taipei?'),
+ tr('開一攤北一女限定','北一女の屋台を出そう','Open a TFG stall'),
+ tr('加一個北一女的攤位。點招牌後，顯示我們推薦的東西和推薦理由。','北一女の屋台を追加して。看板を押すと、おすすめのものとその理由が出るようにして。','Add a TFG stall. Tapping the sign should reveal our recommendation and why we like it.'),
+ tr('如果朋友第一次來北一女，放學後你想帶她去哪裡？','北一女に初めて来た友達を、放課後どこに連れていきたい？','Where would you take a friend after school on her first visit to TFG?'),
  tr('巷口的豆花店，可以自己選花生或珍珠。','路地裏の豆花屋さん。ピーナッツかタピオカを選べるよ。','A tofu pudding shop where you choose peanuts or tapioca pearls.'),
  tr('請隊友點招牌，看得到推薦理由嗎？','仲間に看板を押してもらおう。おすすめの理由は出た？','Ask a teammate to tap the sign. Does the reason appear?')],
  jp:[
@@ -298,7 +364,7 @@ const tasks=()=>({
  tr('兩個攤位用紙飛機航線相連。','２つの屋台を紙飛行機のルートで結ぶ。','Connect the stalls with a paper plane route.'),
  tr('兩個連結都能到對的攤位嗎？','両方のリンクから正しい屋台に行ける？','Do both links go to the right stalls?')]
 });
-const basic=()=>tr('請用 Gemini Canvas 製作一張「台北 × 浦和文化祭」互動入場券。畫面上有一張票和「入場」按鈕，按下後出現一枚印章，再按「重設」可以重來。','Gemini Canvas で「台北 × 浦和文化祭」の入場券を作って。チケットと「入場」ボタンを表示し、押すとスタンプが１つ付くようにして。「リセット」で元に戻せるようにして。','In Gemini Canvas, create an interactive ticket for the Taipei × Urawa School Festival. Show a ticket and an Enter button that adds one stamp. Add a Reset button to try again.');
+const basic=()=>tr('請用 Gemini Canvas 製作一張「TFG × UGUSS文化祭」互動入場券。畫面上有一張票和「入場」按鈕，按下後出現一枚印章，再按「重設」可以重來。','Gemini Canvas で「TFG × UGUSS文化祭」の入場券を作って。チケットと「入場」ボタンを表示し、押すとスタンプが１つ付くようにして。「リセット」で元に戻せるようにして。','In Gemini Canvas, create an interactive ticket for the TFG × UGUSS School Festival. Show a ticket and an Enter button that adds one stamp. Add a Reset button to try again.');
 const rules=()=>tr('網頁要能切換繁體中文、日文、英文。請把 HTML、CSS 和 JavaScript 放在同一份完整的 HTML 裡，不用外部資源、AI 服務或登入，下載後能直接用瀏覽器操作。','繁体字中国語・日本語・英語を切り替えられるようにして。HTML・CSS・JavaScript を１つの完全な HTML ファイルにまとめ、外部素材、AI サービス、ログインなしで、ダウンロード後にブラウザで使えるようにして。','Include a Traditional Chinese, Japanese and English language switcher. Put all HTML, CSS and JavaScript in one complete HTML file that runs in a browser after download, without external resources, AI services or sign-in.');
 const again=()=>tr('請直接修改目前的 Canvas 網頁，保留先前的設計和功能。','今の Canvas のページを直接編集して、これまでのデザインと機能を残してね。','Edit the current Canvas page. Keep the existing design and features.');
 const id=()=>turns()[state.leg];
@@ -316,7 +382,7 @@ const note=(label,text)=>'<div class="ask"><b>'+label+'</b><span>'+text+'</span>
 const label=(s)=>'<div class="kicker">'+s+'</div>';
 const copyText=()=>tr('複製指令','指示をコピー','Copy prompt');
 const homeLabel=()=>tr('活動首頁','ホーム','Home');
-const footer=()=>'<div class="tips">'+button('home',homeLabel(),'link')+button('restart',tr('從頭開始','最初からやり直す','Start over'),'link')+link('https://support.google.com/gemini/answer/16047321?hl='+['zh-Hant','ja','en'][lang],tr('Canvas 使用說明','Canvas ヘルプ','Canvas help'))+'</div>';
+const footer=()=>'<div class="tips">'+button('home',homeLabel(),'link')+button('demo',demoLink(),'link')+button('restart',tr('從頭開始','最初からやり直す','Start over'),'link')+link('https://support.google.com/gemini/answer/16047321?hl='+['zh-Hant','ja','en'][lang],tr('Canvas 使用說明','Canvas ヘルプ','Canvas help'))+'</div>';
 const names=()=>tr('每組人數','チームの人数','Team size');
 const group=()=>'<label class="count">'+names()+'<select id="count">'+[4,5,6,7,8].map(n=>'<option value="'+n+'" '+(n===state.count?'selected':'')+'>'+n+tr(' 人',' 人',' people')+'</option>').join('')+'</select></label>';
 const nextArrow='　→';
@@ -327,11 +393,105 @@ function go(page,leg=state.leg){
  window.scrollTo(0,0);
  $('sectionTitle')?.focus({preventScroll:true});
 }
+// The festival is a playable example. Its state never replaces the group's drafts.
+const demoLink=()=>tr('試玩文化祭成品','完成例で遊ぶ','Play the example');
+const showDemo=()=>location.hash==='#festival';
+const newVisit=()=>({entered:false,open:[false,false],choices:[-1,-1],taps:0});
+let visit=newVisit();
+const fairTitle=()=>tr('放學後的平行世界','放課後のパラレルワールド','After-School Portal');
+const plane='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M2 18 46 6 29 43 21 28 40 12 15 25ZM16 26 18 37 22 30 20 27 35 15Z"/></svg>';
+function night(){
+ const lamps=[[48,63,0],[119,78,1],[192,77,0],[260,55,1],[312,25,0]];
+ const garland='<path d="M-8 1Q172 101 349 -5" stroke="#0b102e" stroke-width="4" fill="none"/>'+
+ lamps.map(([x,y,i],j)=>'<g transform="translate('+x+' '+y+') rotate('+(j%2?9:-7)+')"><path d="M0 -31V39" stroke="#101936" stroke-width="3"/><circle r="62" fill="url(#glow)"/><rect x="-10" y="-29" width="20" height="58" rx="4" fill="#162045"/><rect x="-19" y="-22" width="38" height="46" rx="15" fill="'+(i?'#ffdc70':'#fc7251')+'" stroke="#281834" stroke-width="2"/><path d="M-17-11H17M-19 0H19M-17 11H17" stroke="#b33e33" stroke-opacity=".45" stroke-width="2"/><path d="M-10-12v18" stroke="#fff4bd" stroke-linecap="round" stroke-width="4"/><path d="M0 29v9" stroke="#ff9b4f" stroke-width="4"/></g>').join('');
+ return '<svg aria-hidden="true" class="sky" viewBox="0 0 1180 640"><defs><radialGradient id="glow"><stop stop-color="#ffbd38" stop-opacity=".48"/><stop offset="1" stop-color="#ff8542" stop-opacity="0"/></radialGradient></defs>'+
+ Array.from({length:80},(_,i)=>'<circle cx="'+((i*293)%1175)+'" cy="'+(i*i*23%533)+'" r="'+(i%3*.7+.7)+'" fill="#ffdf96" opacity=".7"/>').join('')+
+ '<g transform="translate(-20 -4)">'+garland+'</g><g transform="translate(1200 -4) scale(-1 1)">'+garland+'</g>'+
+ '<g fill="#ffe8a0" stroke="#fff5ba"><path d="M90 168q4 18 17 19-14 2-17 18-3-16-17-18 14-3 17-19M1090 243q4 18 17 19-14 2-17 18-3-16-17-18 14-3 17-19"/><path d="M1052 139a38 38 0 1 0 47 48 43 43 0 0 1-47-48Z"/></g>'+
+ '<path d="M0 412h40v-79h25v-29h11v-44h3v44h13v29h20v115h58v-73h99v70h690v-40h74v-61h40v-45h53v86h31v-26h23v281H0Z" fill="#182044" opacity=".7"/>'+
+ '<path d="M52 357h47m-47 18h47m-47 18h47m-47 18h47m981-84h36m-36 18h36m-36 18h36m-36 18h36" stroke="#ffbc72" stroke-width="7" stroke-dasharray="8 7"/></svg>';
+}
+const awning='<svg aria-hidden="true" class="awning" viewBox="0 0 400 44" preserveAspectRatio="none">'+Array.from({length:9},(_,i)=>'<path d="M'+(15+41*i)+' 1h41l'+(-12+3*i)+' 23q0 18-22 18t-22-18Z" fill="'+(i%2?'#fff7e0':'currentColor')+'" stroke="#151c3c" stroke-width="2.2" stroke-linejoin="round"/>').join('')+'</svg>';
+function snack(i){
+ const boba=[[111,56],[123,49],[132,57],[115,66],[139,45],[148,54],[98,62],[127,68]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="6.6" fill="#553036" stroke="#281e32" stroke-width="1.6"/><circle cx="'+(x-2)+'" cy="'+(y-2)+'" r="1.5" fill="#fff5d3"/>').join('');
+ const food=i?
+ '<ellipse cx="146" cy="107" rx="101" ry="20" fill="#97a9dd"/><ellipse cx="146" cy="100" rx="104" ry="21" fill="#fff8df"/><path d="M68 100q79-19 154-2-86 29-154 2" fill="#79b391"/><path d="m81 100 118-1" stroke="#3d846a" stroke-width="1.7"/>'+
+ '<g transform="rotate(-17 148 66)"><path d="M43 68H240" stroke-linecap="round" stroke-width="9"/><path d="M43 68H240" stroke="#e4a263" stroke-linecap="round" stroke-width="4"/>'+
+ ['#89c186','#fffae3','#ff98a8'].map((col,j)=>'<g transform="translate('+(103+j*50)+' 67)"><circle r="28" fill="'+col+'"/><path d="M-23 8Q0 30 24 6Q2 44-23 8Z" fill="#803550" opacity=".17" stroke="none"/><path d="M-16-9q3-7 11-8" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M-10 1v3M10 1v3M-4 6q4 5 8 0" fill="none" stroke-width="2.7" stroke-linecap="round"/></g>').join('')+'</g>':
+ '<path d="M176 58 238 14q6-4 11 2t-4 12l-67 40" fill="#d87d4d"/><path d="M69 59q10 54 55 59l4 8h42l4-8q45-7 55-59Z" fill="#f67861"/><path d="M83 86q65 32 132 0l-8 12q-52 27-114 0Z" fill="#fff6d7" stroke-width="1.8"/><ellipse cx="149" cy="57" rx="80" ry="30" fill="#fffbdf"/><ellipse cx="149" cy="59" rx="72" ry="23" fill="#f4a442" stroke-width="1.8"/><path d="M138 60q14-34 52-24l21 14-5 11q-30 13-66 3Z" fill="#fff9d8" stroke-width="2"/><path d="M144 67q24-24 51-3l-2 9-33 6Z" fill="#fff9d8" stroke-width="2"/>'+boba+
+ '<path d="M61 39q-18-9-5-21M83 27Q70 17 81 8" fill="none" stroke="#fff8e4" stroke-width="5" stroke-linecap="round"/>';
+ return '<svg viewBox="0 0 300 140" class="dish" aria-hidden="true"><ellipse cx="148" cy="122" rx="83" ry="10" fill="#513452" opacity=".16"/><g stroke="#232041" stroke-width="3" stroke-linejoin="round">'+food+'<path d="M32 62q10 0 10-12 0 12 10 12-10 0-10 12Q42 62 32 62M252 78q13 0 13-16 0 16 13 16-13 0-13 15 0-15-13-15Z" stroke-width="1.8" fill="#ffcf45"/></g></svg>';
+}
+const treats=()=>[
+ [tr('巷口的豆花店','路地裏の豆花屋さん','Tofu Pudding Stop'),
+ tr('放學後，我們常常點一碗豆花，再加一份對方最愛的配料。今天換你選！','放課後はよく、友達の好きなトッピングをのせた豆花を注文するよ。今日はあなたが選んでね！','After school we often top our tofu pudding with a friend’s favorite treat. Today you get to choose!'),
+ [tr('花生','ピーナッツ','Peanuts'),tr('珍珠','タピオカ','Boba')]],
+ [tr('放學路上的糰子','帰り道のおだんご','Dango on the Way Home'),
+ tr('社團結束後，和朋友邊散步邊挑點心。有人愛鹹甜的醬油蜜，有人只選黃豆粉。你呢？','部活帰りに友達とおやつ選び。甘じょっぱいみたらし派も、きなこ派もいるよ。あなたはどっち？','After club we choose a snack on our walk home. Some of us love sweet soy glaze, others go for roasted soybean flour. Which would you pick?'),
+ [tr('醬油蜜','みたらし','Sweet soy glaze'),tr('黃豆粉','きなこ','Soybean flour')]]
+];
+function stall(i){
+ const [name,story,options]=treats()[i],chosen=visit.choices[i],open=visit.open[i];
+ const call=chosen>=0?'✓ '+options[chosen]+' · '+tr('已集章','獲得済み','Stamped'):!visit.entered?tr('入場後開放','入場してから遊ぼう','Enter to visit'):open?tr('收起攤位','閉じる','Close stall'):tr('逛逛這一攤','のぞいてみよう','Visit this stall')+' →';
+ return '<section class="shop '+(i?'jp':'tw')+'">'+awning+'<small>'+(i?'UGUSS ・ '+tr('浦和一女','浦和一女','STALL 02'):'TFG ・ '+tr('北一女中','北一女','STALL 01'))+'</small><h2>'+name+'</h2>'+snack(i)+
+ '<button class="pick" data-do="shop'+i+'" aria-controls="flavors'+i+'" aria-expanded="'+open+'" '+(!visit.entered?'disabled':'')+'>'+call+'</button>'+
+ '<div class="flavors" id="flavors'+i+'" '+(open?'':'hidden')+'><p>'+story+'</p><div class="fActions">'+options.map((f,j)=>'<button data-do="taste'+i+j+'" aria-pressed="'+(j===chosen)+'">'+f+'</button>').join('')+'</div></div></section>';
+}
+function festival(){
+ const n=visit.choices.filter(j=>j>=0).length,done=n===2;
+ const tip=!visit.entered?tr('先蓋入場章，再到兩個攤位各選一樣點心。','入場スタンプを押したら、２つの屋台でおやつを選んでね。','Stamp your pass, then choose a treat at each stall.'):
+ done?tr('兩攤都逛完了！紀念票上有你選的兩種口味。','２つ集まったよ！記念チケットで選んだ味を見てね。','You got both! Your choices are printed on your souvenir ticket.'):
+ n?tr('再逛另一攤，就能拿到紀念票。','もう１軒で記念チケットがもらえるよ。','One more stall to unlock your souvenir ticket.'):tr('歡迎！ようこそ！Welcome!　點開攤位，選口味集章。','歡迎！ようこそ！Welcome!　屋台で好きな味を選んでね。','歡迎！ようこそ！Welcome! Choose a flavor at each stall.');
+ const seal=(v,t)=>'<span class="seal '+(v?'inked':'')+'">'+t+'</span>';
+ const receipt=done?'<section class="pass" tabindex="-1" id="receipt"><div><small>TFG × UGUSS　/　02 OF 02</small><h2>'+tr('放學後的雙校紀念票','放課後の記念チケット','Your after-school souvenir')+'</h2><p>'+tr('你的點心組合','あなたのおやつセット','Your festival picks')+'</p><b>'+tr('豆花','豆花','Tofu pudding')+' ('+treats()[0][2][visit.choices[0]]+')　＋　'+tr('糰子','おだんご','Dango')+' ('+treats()[1][2][visit.choices[1]]+')</b></div><div class="tear" style="color:#bf3937">'+plane+'</div></section>':'';
+ return '<div class="fTop">'+button('exitFair','← '+tr('回接力活動','リレーに戻る','Back to the relay'),'link')+'<span>'+tr('成品範例・你們可以做出完全不同的文化祭！','完成例です。みんなの文化祭は自由に作ってね！','One possible result. Make your own festival unique!')+'</span></div>'+
+ '<section class="fest" aria-labelledby="festivalTitle">'+night()+'<div class="route">TFG × UGUSS</div><h1 id="festivalTitle">'+button('secret',fairTitle(),'titleTap')+'</h1>'+
+ '<p class="invite">'+tr('穿過校門，和另一所學校的朋友交換放學後的日常。','校門の向こうで、もう一つの学校の放課後を体験しよう。','Step through the school gate and trade after-school adventures.')+'</p>'+
+ (visit.taps===3?'<div id="surprise" role="status">✦　また会おう！　下次見！　See you again!　✦</div>':'')+
+ '<div class="collect"><div role="status"><strong>'+(!visit.entered?tr('文化祭入場券','文化祭の入場券','Festival pass'):tr('攤位集章','スタンプラリー','Stall stamps')+'　'+n+' / 2')+'</strong><p>'+tip+'</p></div>'+
+ (visit.entered?'<div class="seals" aria-hidden="true">'+seal(true,plane)+seal(visit.choices[0]>=0,'TFG')+seal(visit.choices[1]>=0,'UGUSS')+'</div>':button('enterFair',tr('蓋章入場','スタンプを押して入場','Stamp & enter')+' →','btn enter'))+'</div>'+
+ '<div class="bazaar">'+stall(0)+stall(1)+'</div>'+receipt+
+ '<div class="fBase"><span>'+tr('彩蛋提示：試著點三下文化祭標題。','ヒント：文化祭のタイトルを３回押してみよう。','Secret hint: tap the festival title three times.')+'</span>'+button('replay',tr('重新試玩','もう一度遊ぶ','Play again'),'')+'</div></section>'+
+ '<div class="fActions fExit">'+button('exitFair',tr('回到接力活動','リレーに戻る','Return to the relay')+nextArrow,'btn primary')+'</div>';
+}
+let oldScroll=0;
+function exitDemo(){
+ history.replaceState(null,'',location.href.split('#')[0]);
+ render();window.scrollTo(0,oldScroll);
+ document.querySelector('[data-do="demo"]')?.focus({preventScroll:true});
+}
+window.addEventListener('hashchange',()=>{render();window.scrollTo(0,showDemo()?0:oldScroll)});
+function operateFair(act){
+ let focus=null;
+ if(act==='exitFair'){exitDemo();return;}
+ if(act==='secret'){
+  visit.taps=Math.min(3,visit.taps+1);
+  if(visit.taps<3)return;
+  focus='.titleTap';
+ }else if(act==='enterFair'){
+  visit.entered=true;focus='.pick';
+ }else if(act==='replay'){
+  visit=newVisit();window.scrollTo(0,0);focus='.enter';
+ }else if(act.startsWith('shop')){
+  const i=+act[4];visit.open[i]=!visit.open[i];focus='[data-do="'+act+'"]';
+ }else if(act.startsWith('taste')){
+  const i=+act[5];visit.choices[i]=+act[6];visit.open[i]=false;
+  focus=visit.choices.includes(-1)?'[data-do="shop'+(1-i)+'"]':'#receipt';
+ }
+ render();
+ const el=document.querySelector(focus);
+ el?.focus({preventScroll:true});
+ if(el && act!=='replay'){
+  const target=act.startsWith('shop')?el.closest('.shop'):el;
+  target.scrollIntoView({block:'nearest'});
+ }
+}
+
 function home(){
- return '<div id="home"><section class="hero"><div class="heroCopy"><div class="heroMeta"><b class="badge">CLUB</b> TAIPEI × URAWA</div><h1>'+
+ return '<div id="home"><section class="hero"><div class="heroCopy"><div class="heroMeta"><b class="badge">CLUB</b> TFG × UGUSS</div><h1>'+
  tr('一起來辦<span>台日文化祭</span>','一緒につくろう<span>日台文化祭</span>','Let’s build a<span>school festival!</span>')+'</h1><p>'+
  tr('從一張入場券開始，每人用自己的語言加一個點子。最後，邀請隔壁組來逛你們的文化祭！','入場券１枚から始めて、一人ずつ、自分の言葉でアイデアを足そう。最後に、隣のチームを文化祭に招待しよう！','Start with one ticket. Each person adds an idea in their own language. Then invite the next team to visit your festival!')+
- '</p><div class="cta">'+button('step0',tr('開始組隊','チームをつくる','Get started')+nextArrow,'btn primary')+button('step1',tr('第一次用 Canvas？','Canvas は初めて？','New to Canvas?'),'link')+'</div></div>'+$('scene').innerHTML+'</section>'+
+ '</p><div class="cta">'+button('step0',tr('開始組隊','チームをつくる','Get started')+nextArrow,'btn primary')+button('demo',demoLink(),'btn tryFest')+'</div><div style="margin-top:17px">'+button('step1',tr('第一次用 Canvas？','Canvas は初めて？','New to Canvas?'),'link')+'</div></div>'+$('scene').innerHTML+'</section>'+
  '<section class="group"><div><h2>'+tr('一組一台電腦，接力完成一個網站','１チーム１台で、１つのサイトをつくろう','One team, one computer, one website')+'</h2><p>'+
  tr('用日常語言告訴 AI 想做什麼，試玩後再用一句話修改。這就是今天要體驗的 Vibe Coding。','作りたいものを普段の言葉で AI に伝え、試してからまた言葉で直す。これが今日のバイブコーディングです。','Describe your idea to AI, try the result and tell it what to change. That’s the kind of vibe coding we’ll try today.')+'</p></div>'+group()+'</section>'+guide()+
  '<div class="tips">'+tr('點任一步驟即可進入。請保持本頁開啟，另開分頁使用 Gemini。','好きなステップから始められます。このページは開いたまま、別のタブで Gemini を使います。','Choose any step. Keep this guide open and work in Gemini in a second tab.')+gemini()+'</div></div>';
@@ -342,7 +502,7 @@ function intro(){
  [tr('先互相打個招呼','まずはあいさつ','Say hello'),tr('每人分享一個放學後喜歡做的事。可以用中文、日文、英文，也可以比手畫腳。','放課後に好きなことを一人ずつ紹介しよう。中国語、日本語、英語、ジェスチャー、どれでも大丈夫。','Take turns sharing something you like doing after school. Use Chinese, Japanese, English or gestures.')],
  [tr('排好順序','順番を決めよう','Choose the order'),tr('按座位輪流操作。每人一棒，先問隊友的想法，再自己決定要加什麼。','席順に一人１回ずつ。仲間に意見を聞いてから、自分で追加したいことを決めよう。','Go in seating order. Each person gets one turn. Ask a teammate first, then decide what to add.')],
  [tr('準備兩個分頁','タブを２つ用意','Set up two tabs'),tr('這裡看任務、複製指令。另一個分頁開 Gemini。每組用同一份 Canvas，不要每一棒開新對話。','ここでお題を読み、指示をコピー。別のタブで Gemini を開こう。全員が同じチャットと Canvas を使います。','Use this page for tasks and prompts. Open Gemini in a second tab. Keep the same chat and Canvas for the whole relay.')]
- ])+'<div class="cta">'+gemini()+'</div></section><section class="box ice">'+label('TAIPEI × URAWA')+group()+
+ ])+'<div class="cta">'+gemini()+'</div></section><section class="box ice">'+label('TFG × UGUSS')+group()+
  note(tr('每人一棒','一人１回','One turn each'),tr('共 '+state.count+' 棒。','全部で '+state.count+' 回。',state.count+' turns. ')+tr('每一棒結束後，指給下一位看你改了哪裡。','交代する前に、変えたところを次の人に見せよう。','Show the next person what you changed before passing the keyboard.'))+
  '<p>'+tr('人數包含兩校所有組員，選好後就能看到對應的接力任務。','両校のメンバーを合わせた人数を選ぶと、人数に合わせてお題が決まります。','Count everyone from both schools. The relay tasks will adapt to your group size.')+'</p>'+
  '<p>'+tr('只用老師允許的帳號，由帳號持有人登入並留在操作現場。不要分享密碼，也不要在提示詞輸入真名、照片或聯絡方式。','先生が許可したアカウントで、本人がログインし、その場で一緒に操作します。パスワードを共有したり、本名・写真・連絡先を入力したりしないでください。','Use a teacher-approved account. The account holder signs in and stays with the group. Never share passwords or enter real names, photos or contact details.')+'</p></section></div>';
@@ -385,7 +545,7 @@ function swap(){
  return '<div class="columns"><section class="box">'+label('04 / PLAYTEST')+'<h2>'+tr('邀請隔壁組來逛逛','隣のチームを招待しよう','Invite another team over')+'</h2>'+
  steps([
  [tr('一組當來賓，一組當主人','招く側と遊びに行く側に分かれよう','One team hosts, the other visits'),tr('只展示「預覽」畫面。先讓來賓自己找入口，作者先忍住不要提示。','プレビュー画面だけを見せます。作った人はヒントを出さずに、来場者が入口を探す様子を見守ろう。','Show only the preview. Let visitors find the entrance before you give them any hints.')],
- [tr('找兩校的痕跡','２校らしさを見つけよう','Spot both schools'),tr('選一種語言逛攤，換另一種語言玩小遊戲。哪個地方最能代表台北或浦和？','ある言語で屋台を見たら、別の言語に切り替えてゲームをしよう。どこが台北らしい？　浦和らしい？','Visit a stall in one language, then play in another. Which detail feels like Taipei or Urawa?')],
+ [tr('找兩校的痕跡','２校らしさを見つけよう','Spot both schools'),tr('選一種語言逛攤，換另一種語言玩小遊戲。哪個地方最能代表北一女或浦和一女？','ある言語で屋台を見たら、別の言語に切り替えてゲームをしよう。どこが北一女らしい？　浦和一女らしい？','Visit a stall in one language, then play in another. Which detail reminds you of TFG or UGUSS?')],
  [tr('交換角色','役割を交代しよう','Switch roles'),tr('回到自己的電腦，換另一組來試玩。帳號和對話內容留給原本的組員操作。','今度はもう一方のチームが来場者に。アカウントとチャットの操作は元のチームが担当します。','Now switch hosts and visitors. The original team keeps control of its account and chat.')]
  ])+'</section><section class="box cream">'+label('FEEDBACK')+'<h2>'+tr('帶走一句回饋','感想を一言ずつ','Leave a comment')+'</h2>'+
  note('中文','最讓我驚喜的是＿＿。如果可以再加一個功能，我想要＿＿。')+
@@ -406,7 +566,7 @@ function finish(){
 }
 function render(){
  document.documentElement.lang=langs[lang];
- document.title=tr('台日文化祭','日台文化祭','Taipei × Urawa')+' | Vibe Coding Relay';
+ document.title=tr('台日文化祭','日台文化祭','TFG × UGUSS')+' | Vibe Coding Relay';
  $('homeBtn').setAttribute('aria-label',homeLabel());
  $('langs').setAttribute('aria-label',tr('語言','言語','Language'));
  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.lang===lang)));
@@ -417,7 +577,9 @@ function render(){
  $('resetText').textContent=tr('會清除這個分頁的點子與活動進度。Gemini 裡的作品不會變動。','このタブのアイデアと進行状況を消去します。Gemini の作品はそのままです。','This clears ideas and progress in this tab. Your work in Gemini is unaffected.');
  $('no').textContent=tr('取消','キャンセル','Cancel');$('yes').textContent=tr('重新開始','やり直す','Start over');
  const page=state.page;
- if(page===-1)$('app').innerHTML=home();
+ $('schools').textContent=tr('臺北市立第一女子高級中學 × 埼玉縣立浦和第一女子高等學校','台北市立第一女子高級中学 × 埼玉県立浦和第一女子高等学校',"Taipei First Girls High School × Urawa Girls’ Upper Secondary School");
+ if(showDemo()){document.title=fairTitle()+' | TFG × UGUSS';$('app').innerHTML=festival();}
+ else if(page===-1)$('app').innerHTML=home();
  else{
   const title=stages()[page]+(page===2?' ・ '+legName(state.leg+1):'');
   const last=page===2 && state.leg===state.count-1;
@@ -448,7 +610,7 @@ async function copy(fix){
   status.textContent=ok?message:tr('已選取文字，請按 Ctrl + C 或 ⌘ + C。','選択した文を Ctrl + C または ⌘ + C でコピー。','Text selected. Press Ctrl + C or ⌘ + C.');
  }
 }
-$('homeBtn').onclick=()=>go(-1);
+$('homeBtn').onclick=()=>{if(showDemo())exitDemo();go(-1);window.scrollTo(0,0);};
 $('qrOpen').onclick=()=>$('qr').showModal();
 $('qrClose').onclick=()=>$('qr').close();
 $('langs').onclick=e=>{const b=e.target.closest('[data-lang]');if(b)setLang(+b.dataset.lang);};
@@ -466,11 +628,13 @@ $('app').onchange=e=>{
 };
 $('resetBox').onclose=()=>{
  if($('resetBox').returnValue!=='yes')return;
- state=defaults();render();window.scrollTo(0,0);
+ state=defaults();visit=newVisit();render();window.scrollTo(0,0);
 };
 $('app').onclick=e=>{
  const b=e.target.closest('[data-do]');if(!b)return;
  const act=b.dataset.do;
+ if(showDemo()){operateFair(act);return;}
+ if(act==='demo'){oldScroll=window.scrollY;visit=newVisit();location.hash='festival';return;}
  if(act.startsWith('step')){const n=Number(act.slice(4));go(n,n===2?state.leg:0);return;}
  if(act.startsWith('leg')){go(2,Number(act.slice(3)));return;}
  if(act.startsWith('warm')){state.warm=Number(act.slice(4));render();return;}
