@@ -50,6 +50,17 @@
     });
   });
 
+  // Keep the active demo accessible when a projector or tablet changes width.
+  const narrow = window.matchMedia('(max-width: 820px)');
+  function closeDrawer() {
+    const toggle = document.getElementById('menu-toggle');
+    if (narrow.matches && toggle?.getAttribute('aria-expanded') === 'true') toggle.click();
+  }
+  narrow.addEventListener('change', closeDrawer);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeDrawer();
+  });
+
   function openEnglishLink() {
     if (location.hash !== '#english') return;
     const panel = activate(document.getElementById('tab-english'));
