@@ -218,31 +218,49 @@ html:not(:lang(en)) h1{letter-spacing:0}
 .vibeIntro h2{font-size:clamp(27px,2.65vw,36px);letter-spacing:-.02em;line-height:1.28}
 .vibeIntro h2 span{position:relative;display:inline-block;isolation:isolate;color:var(--blue);white-space:nowrap}
 .vibeIntro h2 span:after{position:absolute;content:"";left:0;right:0;bottom:5%;height:22%;background:#ffda6c;transform:rotate(-1deg);z-index:-1;border-radius:50% 12%}
-.vibeIntro>p{margin:10px 0 16px;font-size:clamp(16px,1.35vw,18px);line-height:1.65}
-.vibeStrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;list-style:none;padding:0}
-.vibeStrip li{position:relative;display:flex;align-items:center;padding:15px 16px 15px 9px;gap:10px;border:1.5px solid #8596b9;border-radius:18px;background:#fffefa;box-shadow:0 3px #dce0ed}
-.vibeStrip .sketch{width:35%;max-width:139px;flex:none;display:block}
-.vibeStrip h3{font-size:clamp(17px,1.45vw,20px);letter-spacing:-.02em;color:var(--blue);line-height:1.3}
-.vibeStrip p{font-size:16px;line-height:1.48;margin:5px 0 0;text-wrap:pretty}
-.vibeStrip p span{display:inline-block}
-.vibeStrip .across{position:absolute;width:34px;height:28px;right:-31px;top:calc(50% - 14px);z-index:1}
-@media(min-width:761px) and (max-width:1010px){
- .vibeStrip{gap:20px}.vibeStrip li{flex-direction:column;text-align:center;gap:5px;padding:10px 12px 15px}
- .vibeStrip .sketch{width:110px}.vibeStrip .across{right:-26px}
-}
-@media(max-width:760px){
- .vibeIntro{margin:4px auto 22px}.vibeStrip{grid-template-columns:100%;gap:13px}
- .vibeStrip li{padding:8px 12px 8px 6px;gap:7px;border-radius:14px}
- .vibeStrip .sketch{width:29%;max-width:105px}
- .vibeStrip p{font-size:15px;margin-top:3px}
- .vibeStrip .across{top:auto;bottom:-17px;left:calc(50% - 12px);width:24px;height:20px;transform:rotate(90deg)}
- .vibeIntro>p{margin:8px 0 12px}
+.vibeIntro{display:grid;grid-template-columns:1fr 1.04fr;align-items:center;gap:clamp(22px,4vw,56px);margin:12px auto 34px}
+.vibeIntro>*{min-width:0}
+.explain p{margin-top:14px;line-height:1.72;font-size:clamp(16px,1.38vw,18px)}
+.explain strong{color:var(--blue)}
+.vibeStrip{display:flex;list-style:none;padding:0;gap:28px;margin:18px 0 0}
+.vibeStrip li{position:relative;flex:1;min-width:0;text-align:center;font-size:16px;line-height:1.35;font-weight:750}
+.vibeStrip .sketch{width:min(100%,110px);display:block;margin:0 auto 6px}
+.vibeStrip .across{position:absolute;width:30px;right:-29px;top:30%}
+.sampler{border:2px solid var(--ink);background:#fffefa;box-shadow:0 4px var(--ink);border-radius:22px;overflow:hidden}
+.tryBar{display:flex;justify-content:space-between;align-items:center;gap:6px 12px;flex-wrap:wrap;padding:11px 22px;border-bottom:1px solid #b3c6e4;background:#dfedff;color:#213e90}
+.tryBar b{font-size:16px}.tryBar span{font-size:14px}
+#tryArea{padding:clamp(18px,2vw,28px);scroll-margin-block:16px}
+#tryTitle{font-size:clamp(22px,2vw,26px);outline:none}
+.tryHint{margin-top:10px;font-size:16px;line-height:1.65}
+.tryLabel{display:block;color:#425573;font-weight:700;font-size:14px;margin:17px 0 6px}
+.inputDemo{background:white;border:1.5px solid #7389b0;border-radius:16px;padding:12px 15px}
+.inputDemo textarea{display:block;resize:none;width:100%;line-height:1.55;field-sizing:content;min-height:3.3em;border:none;background:none;padding:0;cursor:text;font-size:17px}
+.inputDemo>div{display:flex;justify-content:end;margin:9px 0 4px}
+.inputDemo .primary{padding:10px 19px;min-height:44px}
+.tryHelp{margin:14px 0 0;color:#41536e;font-size:15px;line-height:1.55}
+.tryTicket{background:#ffdb75;width:100%;display:flex;align-items:center;text-align:left;justify-content:space-between;gap:10px;border:2px solid var(--ink);border-radius:13px;box-shadow:0 3px var(--ink);padding:16px 20px;position:relative}
+.tryTicket small{font:bold 13px/1.4 monospace;letter-spacing:.08em}
+.tryTicket b{display:block;line-height:1.3;font-size:clamp(20px,1.85vw,26px)}
+.imprint{display:grid;place-items:center;flex:none;width:72px;height:72px;border:4px double currentColor;border-radius:50%;background:#fff9e2;transform:rotate(-10deg)}
+.imprint.empty{border:2px dashed;color:#2644ac;transform:none;font-weight:800}.imprint.star{color:#2644ac}.imprint.heart{color:#dc4080}.imprint.plane{color:#c03726}
+.imprint svg{width:76%}
+.trySr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.tryPicks{display:grid;gap:10px;margin-top:18px}
+.tryPicks button{background:#f1f6ff;color:#233d8b;border-color:#5576c5;justify-content:space-between;text-align:left;font-size:16px}
+.tryPicks svg{flex:none}
+.tryResult{font-size:18px;color:#226746;font-weight:800;margin-top:16px}
+.tryReset{margin-top:15px;padding:6px 0;font-size:15px}
+@media(prefers-reduced-motion:no-preference){.imprint:not(.empty){animation:stampIn .23s ease-out}}
+@media(max-width:820px){.vibeIntro{grid-template-columns:1fr;gap:22px}.vibeStrip .sketch{width:min(90%,105px)}.explain p{margin-top:10px}}
+@media(max-width:490px){
+ .vibeIntro{margin:4px auto 24px}.vibeStrip{gap:19px;margin-top:12px}.vibeStrip .across{width:21px;right:-20px}
+ .vibeStrip li{font-size:14px}.tryBar{padding:10px 14px}.tryBar span{font-size:13px}
+ #tryArea{padding:15px}.tryTicket{padding:12px;gap:5px}.imprint{width:56px;height:56px}.tryTicket small{font-size:11px}
+ .tryTicket b{font-size:18px}.tryHelp{font-size:14px}.inputDemo textarea{font-size:16px}
 }
 @media(min-width:791px) and (max-height:800px){
  header{padding-block:12px}
  .vibeIntro{margin:3px auto 19px}
- .vibeIntro>p{margin:5px 0 12px}
- .vibeStrip li{padding-block:10px}
  #home .heroCopy{padding-block:24px}
  #home .hero h1{margin:14px 0 10px;font-size:clamp(38px,4.25vw,55px)}
  #home .heroCopy p{margin-bottom:15px}
@@ -522,20 +540,23 @@ function operateFair(act){
  }
 }
 
+// The practice uses preset examples only. Keep it separate from the real Canvas work.
+let practiceStep=0,practiceArt='plane';
 function vibeIntro(){
  const heading=tr('什麼是 <span>Vibe Coding</span>？','<span>Vibe Coding</span> とは？','What is <span>vibe coding</span>?');
- const description=tr(
-  '用自己的話描述想做的網頁，讓 AI 幫你寫程式。動手試一試，再告訴它想改哪裡。',
-  '作りたいものを自分の言葉で伝えると、AI がコードを書いてくれます。実際に試して、変えたいところを伝えよう。',
-  'Describe your idea in your own words. AI writes the code. Try the page and tell AI what you’d like to change.');
- const captions=[
-  [tr('說出想法','アイデアを伝える','Describe your idea'),
-   tr('「幫我做一張入場券，<span>點一下就能蓋章。」</span>','「押すとスタンプがつく<span>入場券を作って！」</span>','“Make a ticket that gets stamped when I tap it.”')],
-  [tr('試玩第一版','試してみる','Try it out'),
-   tr('點了入場券，<span>出現一顆星星！</span>','チケットを押すと、<span>星がついた！</span>','One tap puts a star on the ticket.')],
-  [tr('再改一次','もう一度伝える','Ask for a change'),
-   tr('「把星星換成<span>紅色的紙飛機！」</span>','「星を赤い紙飛行機に<span>変えて！」</span>','“Change the star to a red paper plane!”')]
- ];
+ const question=tr(
+  '想像你在做文化祭的電子入場券。你希望大家點一下票，票上就多一枚印章。電腦怎麼知道該做什麼呢？',
+  '文化祭のデジタル入場券を作るとしよう。チケットを押すとスタンプがつく。コンピューターは、どうしてスタンプを押すタイミングがわかるのかな？',
+  'Imagine making a ticket for our school festival. You want a stamp to appear when someone taps the ticket. How does the computer know what to do?');
+ const explain=tr(
+  '要讓電腦照著做，得把「點了票，就蓋章」這個規則寫成電腦能執行的指令。這就是<strong>寫程式</strong>。',
+  '「チケットを押したら、スタンプをつける」というルールを、コンピューターが実行できる形で書いておくからです。これが<strong>プログラミング</strong>です。',
+  'Someone has to write the rule “when the ticket is tapped, add a stamp” as instructions the computer can follow. Writing those instructions is called <strong>coding</strong>.');
+ const method=tr(
+  '今天就算沒學過程式，也能做出這張票。像傳訊息給朋友一樣，<strong>用自己的話告訴 AI 你想做什麼</strong>，讓它幫忙寫程式。你來試玩，看看結果跟想像中哪裡不一樣，再請它修改。這就是今天要體驗的 Vibe Coding。',
+  '今日はコードが書けなくても大丈夫。友達にメッセージを送るように、<strong>作りたいものを自分の言葉で AI に伝えます</strong>。AI がコードを書いたら、自分で試して、イメージと違うところを直してもらおう。これが今日体験する Vibe Coding です。',
+  'You can make the ticket even if you’ve never coded. <strong>Tell AI what you want in your own words</strong>, like texting a friend. AI writes the code. You try the result, notice what’s different from your idea and ask for changes. That’s the kind of vibe coding we’ll try today.');
+ const titles=[tr('說出想法','伝える','Describe it'),tr('試玩看看','試す','Try it'),tr('請 AI 修改','直してもらう','Ask for changes')];
  const arrow='<svg class="across" aria-hidden="true" viewBox="0 0 36 28"><path d="M3 10h16V3l14 11-14 11v-7H3Z" fill="#ffcf53" stroke="#17294e" stroke-linejoin="round" stroke-width="2.2"/></svg>';
  const chat=`<path d="M16 21Q16 12 26 12H82Q92 12 92 23V44Q92 54 82 54H53L35 67 36 54H26Q16 54 16 44Z" fill="#3a5bce"/>
    <g fill="#fff" stroke="none"><circle cx="37" cy="33" r="4"/><circle cx="54" cy="33" r="4"/><circle cx="71" cy="33" r="4"/></g>
@@ -559,8 +580,63 @@ function vibeIntro(){
    <path d="M104 6q0 12 12 13-12 0-12 13-1-12-13-13 12-1 13-13Z" fill="#ffb932" stroke-width="2"/>
    <path d="M124 13l5-5M129 20l6-1M21 73v20M11 83h20" stroke="#2644ac" stroke-width="3"/>`;
  const drawings=[chat,first,revision];
- const panels=captions.map(([title,line],i)=>`<li><svg aria-hidden="true" class="sketch" viewBox="0 0 140 104" stroke="#17294e" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"><circle cx="69" cy="52" r="47" fill="${['#dfedff','#ffefd6','#dbf3ec'][i]}" stroke="none"/>${drawings[i]}</svg><div><h3>${title}</h3><p>${line}</p></div>${i<2?arrow:''}</li>`).join('');
- return `<section class="vibeIntro" aria-labelledby="vibe-question"><h2 id="vibe-question">${heading}</h2><p>${description}</p><ol class="vibeStrip">${panels}</ol></section>`;
+ const panels=titles.map((title,i)=>`<li><svg aria-hidden="true" class="sketch" viewBox="0 0 140 104" stroke="#17294e" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"><circle cx="69" cy="52" r="47" fill="${['#dfedff','#ffefd6','#dbf3ec'][i]}" stroke="none"/>${drawings[i]}</svg><span>${title}</span>${i<2?arrow:''}</li>`).join('');
+ return `<section class="vibeIntro" aria-labelledby="vibe-question">
+   <div class="explain"><h2 id="vibe-question">${heading}</h2><p>${question}</p><p>${explain}</p><p>${method}</p><ol class="vibeStrip">${panels}</ol></div>
+   <section class="sampler" aria-labelledby="tryTitle">
+    <div class="tryBar"><b>${tr('模擬練習','練習用デモ','Simulation')}</b><span>${tr('不會傳送給 AI','AI には送信されません','Nothing is sent to AI')}</span></div>
+    <div id="tryArea">${tryArea()}</div>
+   </section></section>`;
+}
+function tryArea(){
+ const s=practiceStep;
+ const heading=[
+  tr('先送出一句話','まずはひと言送ってみよう','Send your first message'),
+  tr('AI 做出了一張票，試試看！','入場券ができた！ 試してみよう','You have a ticket. Try it!'),
+  tr('蓋到星星了！想換成什麼？','星がついた！ 何に変えたい？','A star! What would you change it to?'),
+  tr('改好了嗎？再點一次票','変わったかな？ もう一度押そう','Did it work? Try the ticket again'),
+  tr('你剛剛改變了網頁的功能！','自分の言葉で動きを変えられたね！','You changed how the page works!')
+ ][s];
+ const first=tr('幫我做一張文化祭入場券。點一下票，就蓋上一顆星星。','文化祭の入場券を作って。チケットを押すと、星のスタンプがつくようにして。','Make a festival ticket. When I tap the ticket, stamp it with a star.');
+ const changes=[tr('把星星換成紅色紙飛機。','星を赤い紙飛行機に変えて。','Change the star to a red paper plane.'),tr('把星星換成粉紅愛心。','星をピンクのハートに変えて。','Change the star to a pink heart.')];
+ const heart=practiceArt==='heart';
+ const hint=[
+  tr('你想請 AI 做的事，可以打在「輸入框」裡。這句話叫做<strong>提示詞</strong>。下面已經幫你寫好了。','AI にお願いしたいことを「入力欄」に書きます。このお願いを<strong>プロンプト</strong>と呼びます。下の例文をそのまま使ってみよう。','Type what you want AI to do in the message box. Your message is called a <strong>prompt</strong>. We’ve filled in an example for you.'),
+  tr('AI 把剛才那句話寫成了程式。「預覽」就是先打開做好的網頁，看看它能不能用。點一下下面的黃色入場券。','AI がさっきのお願いをコードにしました。「プレビュー」は作ったページを試せる画面です。下の黄色いチケットを押してね。','AI turned the message into code. A <strong>preview</strong> lets you try the page it made. Tap the yellow ticket below.'),
+  tr('想改一個地方，直接在同一段對話裡接著說就好。點選下面其中一句，把它送出去。','同じチャットで、変えたいところだけを伝えよう。下のどちらかを押すと、その文が送られます。','Stay in the same chat and tell AI just what to change. Tap one of the messages below to send it.'),
+  tr('你剛剛說的是「'+changes[+heart]+'」再點一下黃色入場券，看看這次蓋出什麼。','「'+changes[+heart]+'」とお願いしたね。黄色いチケットを押して、どんなスタンプがつくか確かめよう。','You asked, “'+changes[+heart]+'” Tap the yellow ticket to check the new stamp.'),
+  tr('你決定要蓋什麼章，AI 修改程式，再由你確認結果。等一下換你們用 Gemini 做自己的入場券，還可以加上音效或一句歡迎詞。','スタンプを決めたのはあなた。AI がコードを直し、最後に自分で確かめました。次は Gemini で自分たちの入場券を作ろう。音や歓迎の言葉を加えてもいいね。','You chose the stamp, AI changed the code, and you checked the result. Next, make your own ticket in Gemini. You could add a sound or a welcome message.')
+ ][s];
+ const title='<h3 id="tryTitle" tabindex="-1">'+heading+'</h3>';
+ const sendIcon='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4l18 8-18 8 3-8zM6 12h14"/></svg>';
+ let panel='';
+ if(s===0){
+  panel='<label class="tryLabel" for="firstPrompt">'+tr('輸入框・範例已填好','入力欄・例文入り','Message box · Example')+'</label><div class="inputDemo"><textarea id="firstPrompt" readonly rows="3">'+first+'</textarea><div>'+button('trySend',tr('送出','送信','Send')+sendIcon,'btn primary')+'</div></div><p class="tryHelp">'+tr('把滑鼠箭頭移到藍色的「送出」，按一下左鍵。用手機就用手指點一下。','青い「送信」にマウスの矢印を合わせて、左ボタンを１回押そう。スマホなら指でタップ。','Move the pointer over the blue Send button and click the left mouse button once. On a phone, tap Send with your finger.')+'</p>';
+ }else{
+  const star='<svg aria-hidden="true" viewBox="0 0 48 48"><path fill="currentColor" d="m24 2 6.8 13.8L46 18 35 28.7 37.6 44 24 36.8 10.4 44 13 28.7 2 18l15.2-2.2Z"/></svg>';
+  const love='<svg aria-hidden="true" viewBox="0 0 48 48"><path fill="currentColor" d="M24 43C17 37 3 27 3 15 3 3 17 1 24 11 31 1 45 3 45 15 45 27 31 37 24 43Z"/></svg>';
+  const blank=s===1||s===3;
+  const seal=blank?tr('點我','押す','Tap'):s===2?star:heart?love:plane;
+  const meaning=blank?tr('點一下蓋章','押してスタンプをつける','Tap to stamp'):s===2?tr('星星','星','Star'):heart?tr('粉紅愛心','ピンクのハート','Pink heart'):tr('紅色紙飛機','赤い紙飛行機','Red paper plane');
+  const tag=blank?'button':'div';
+  panel='<div class="tryLabel">'+tr('預覽','プレビュー','Preview')+'　/　'+(s<3?tr('第一版','最初の作品','First version'):tr('修改後','修正後','Revised version'))+'</div>'+
+   '<'+tag+(blank?' data-do="tryStamp"':'')+' class="tryTicket"><span><small>TFG × UGUSS</small><b>'+tr('文化祭入場券','文化祭の入場券','Festival pass')+'</b></span><span class="imprint '+(blank?'empty':s===2?'star':heart?'heart':'plane')+'" aria-hidden="true">'+seal+'</span><span class="trySr">'+meaning+'</span></'+tag+'>';
+  if(s===2)panel+='<div class="tryPicks">'+changes.map((m,i)=>button(i?'tryHeart':'tryPlane',m+sendIcon,'btn')).join('')+'</div>';
+  if(s===4)panel+='<p class="tryResult">'+tr('星星 → ','星 → ','Star → ')+meaning+' ✓</p><p class="tryHelp">'+tr('往下看「一起來辦台日文化祭」，點「開始組隊」。','下の「一緒につくろう 日台文化祭」で「チームをつくる」を押そう。','Scroll down to the school festival and select Get started.')+'</p>';
+  panel+=button('tryReset',tr('重新練習','もう一度やってみる','Try again'),'link tryReset');
+ }
+ return title+'<p class="tryHint">'+hint+'</p>'+panel;
+}
+function tryAction(act){
+ if(act==='tryReset')practiceStep=0;
+ else if(act==='trySend' && !practiceStep)practiceStep=1;
+ else if(act==='tryStamp' && (practiceStep===1||practiceStep===3))practiceStep++;
+ else if(practiceStep===2 && (act==='tryPlane'||act==='tryHeart')){practiceArt=act==='tryPlane'?'plane':'heart';practiceStep=3;}
+ else return;
+ $('tryArea').innerHTML=tryArea();
+ $('tryTitle').focus({preventScroll:true});
+ const rect=$('tryArea').getBoundingClientRect();
+ if(rect.bottom>innerHeight||rect.top<0)$('tryArea').scrollIntoView({block:rect.height>innerHeight?'start':'nearest'});
 }
 function home(){
  return '<div id="home">'+vibeIntro()+'<section class="hero"><div class="heroCopy"><div class="heroMeta"><b class="badge">CLUB</b> TFG × UGUSS</div><h1>'+
@@ -575,7 +651,7 @@ function intro(){
  steps([
  [tr('先互相打個招呼','まずはあいさつ','Say hello'),tr('每人分享一個放學後喜歡做的事。可以用中文、日文、英文，也可以比手畫腳。','放課後に好きなことを一人ずつ紹介しよう。中国語、日本語、英語、ジェスチャー、どれでも大丈夫。','Take turns sharing something you like doing after school. Use Chinese, Japanese, English or gestures.')],
  [tr('排好順序','順番を決めよう','Choose the order'),tr('按座位輪流操作。每人一棒，先問隊友的想法，再自己決定要加什麼。','席順に一人１回ずつ。仲間に意見を聞いてから、自分で追加したいことを決めよう。','Go in seating order. Each person gets one turn. Ask a teammate first, then decide what to add.')],
- [tr('準備兩個分頁','タブを２つ用意','Set up two tabs'),tr('這裡看任務、複製指令。另一個分頁開 Gemini。每組用同一份 Canvas，不要每一棒開新對話。','ここでお題を読み、指示をコピー。別のタブで Gemini を開こう。全員が同じチャットと Canvas を使います。','Use this page for tasks and prompts. Open Gemini in a second tab. Keep the same chat and Canvas for the whole relay.')]
+ [tr('練習切換分頁','タブを切り替えてみよう','Switch between tabs'),tr('點下方「開啟 Gemini」。電腦畫面上方會多出一個標著 Gemini 的小標籤，叫做「分頁」。點原本的「台日文化祭」回來看步驟，再點 Gemini 回去做網頁。全組都用同一段對話。','下の「Gemini を開く」を押すと、パソコンの画面上部に「Gemini」と書かれたタブが増えます。「日台文化祭」のタブで手順を読み、Gemini のタブで作業します。チーム全員が同じチャットを使おう。','Click Open Gemini below. A new tab labeled Gemini will appear at the top of your browser. Click the TFG × UGUSS tab to see these steps again. Click the Gemini tab to work on your page. Use the same chat for every turn.')]
  ])+'<div class="cta">'+gemini()+'</div></section><section class="box ice">'+label('TFG × UGUSS')+group()+
  note(tr('每人一棒','一人１回','One turn each'),tr('共 '+state.count+' 棒。','全部で '+state.count+' 回。',state.count+' turns. ')+tr('每一棒結束後，指給下一位看你改了哪裡。','交代する前に、変えたところを次の人に見せよう。','Show the next person what you changed before passing the keyboard.'))+
  '<p>'+tr('人數包含兩校所有組員，選好後就能看到對應的接力任務。','両校のメンバーを合わせた人数を選ぶと、人数に合わせてお題が決まります。','Count everyone from both schools. The relay tasks will adapt to your group size.')+'</p>'+
@@ -590,9 +666,11 @@ function warm(){
  return '<div class="columns"><section class="box">'+label('02 / GEMINI CANVAS')+'<h2>'+tr('先做一張會蓋章的票','まずはスタンプを押せる入場券','First, make a ticket you can stamp')+'</h2>'+
  ticket()+'<p class="caption">'+tr('上方是示意票，點一下蓋章，再點一次重設。接著換你在 Gemini 做一張。','上の見本を押すとスタンプが付き、もう一度押すと元に戻ります。次は Gemini で作ろう。','Tap the example above to stamp it. Tap again to reset. Now make your own in Gemini.')+'</p><br>'+
  steps([
- [tr('開啟 Gemini 並登入','Gemini を開いてログイン','Open Gemini and sign in'),tr('使用電腦瀏覽器。第一次在這組操作時，開一個新對話。','パソコンのブラウザを使います。最初に１回だけ、新しいチャットを開こう。','Use a computer browser. Start a new chat just once for your team.')],
- [tr('選擇 Canvas','Canvas を選ぶ','Select Canvas'),tr('在輸入框旁找「＋」或「工具」，必要時再選「更多工具」→「Canvas」。確認輸入框附近出現 Canvas。','入力欄の「＋」か「ツール」から、必要なら「その他のツール」を開き、Canvas を選びます。入力欄の近くに Canvas と出れば準備完了。','Look for + or Tools near the message box. Open More tools if needed, then choose Canvas. Check that Canvas appears near the box.')],
- [tr('貼上第一句並送出','最初の指示を貼り付けて送信','Paste and send the first prompt'),tr('點「複製指令」。回 Gemini 貼上，按送出箭頭。等待生成完成，選「預覽」，按入場和重設試試。','「指示をコピー」を押し、Gemini に貼り付け、送信の矢印を押します。完成したら「プレビュー」で入場とリセットを試そう。','Click Copy prompt. Paste it in Gemini and press the send arrow. When it finishes, select Preview. Try Enter and Reset.')],
+ [tr('開啟 Gemini 並登入','Gemini を開いてログイン','Open Gemini and sign in'),tr('Gemini 是今天要用的 AI。點畫面上方的 Gemini 分頁，還沒開就點本頁的「開啟 Gemini」。登入後，請一位組員開一個新對話。','今日使う AI は Gemini です。上の Gemini タブを選ぼう。まだなければ「Gemini を開く」を押します。ログインして、チームで新しいチャットを１つだけ開こう。','Gemini is the AI we’ll use. Click the Gemini tab at the top. If it isn’t there, click Open Gemini on this page. Sign in and start one new chat for the group.')],
+ [tr('選擇 Canvas','Canvas を選ぶ','Select Canvas'),tr('Canvas 是邊做網頁、邊試玩的地方。在輸入框旁找「＋」或「工具」，必要時再選「更多工具」→「Canvas」。確認輸入框附近出現 Canvas。','Canvas はページを作って試せる場所です。入力欄の「＋」か「ツール」から、必要なら「その他のツール」を開き、Canvas を選びます。入力欄の近くに Canvas と出れば準備完了。','Canvas is where you can build and try out your page. Look for + or Tools near the message box. Open More tools if needed, then choose Canvas. Check that Canvas appears near the box.')],
+ [tr('複製這一頁的文字','このページの文をコピー','Copy the prompt on this page'),tr('回到這一頁，找到「做第一版」，按「複製指令」。電腦會暫時記住框裡的整段文字，你不用自己打字。','このページの「作ってみる」で「指示をコピー」を押します。パソコンが文を一時的に覚えるので、打ち直さなくて大丈夫。','Come back to this page. Under Create it, click Copy prompt. Your computer remembers the whole message so you don’t have to type it.')],
+ [tr('貼到 Gemini，按送出','Gemini に貼り付けて送信','Paste it into Gemini and send'),tr('切回 Gemini，點一下可以打字的空白框。按住 Ctrl 再按 V（Mac 用 ⌘ 和 V）。看到文字出現後，點送出箭頭。','Gemini のタブに戻り、文字を入力する欄をクリック。Ctrl キーを押しながら V キーを押します。Mac では ⌘ と V です。文が出たら送信の矢印を押そう。','Go back to Gemini. Click inside the empty message box. Hold Ctrl and press V (on Mac, hold ⌘ and press V). When your message appears, click the send arrow.')],
+ [tr('看看做出來的票','できたチケットを試す','Try your ticket'),tr('等 Gemini 寫完程式，選「預覽」。按「入場」看有沒有蓋章，再按「重設」看能不能重來。印章的樣子可能和練習不同。','Gemini が書き終えたら「プレビュー」を選びます。「入場」でスタンプがつくか、「リセット」で元に戻るか試そう。デモと違うスタンプでも大丈夫。','When Gemini finishes, choose Preview. Try Enter to get a stamp, then Reset to clear it. Your stamp may look different from the example.')],
  [tr('在同一個對話修改','同じチャットで修正','Revise in the same chat'),tr('切到本頁的「再改一次」，複製第二句送出。檢查印章有沒有變成紅色紙飛機。','このページの「もう一度修正」に切り替え、２つ目の指示をコピーして送信。スタンプが赤い紙飛行機に変わったかな？','Choose Revise it here. Copy and send the second prompt. Did the stamp turn into a red paper plane?')]
  ])+'</section><section class="box ice"><div class="row">'+['1 · '+tr('做第一版','作ってみる','Create it'),'2 · '+tr('再改一次','もう一度修正','Revise it')].map((s,i)=>button('warm'+i,s,'btn'+(state.warm===i?' primary':''))).join('')+'</div><br><h3>'+
  (first?tr('跟 AI 說想要的畫面和動作','画面と動きを言葉で伝えよう','Describe what to show and what it does'):tr('保留原本的票，只改印章','チケットを残してスタンプだけ変更','Keep the ticket, change the stamp'))+'</h3>'+promptPanel()+
@@ -702,11 +780,12 @@ $('app').onchange=e=>{
 };
 $('resetBox').onclose=()=>{
  if($('resetBox').returnValue!=='yes')return;
- state=defaults();visit=newVisit();render();window.scrollTo(0,0);
+ state=defaults();visit=newVisit();practiceStep=0;render();window.scrollTo(0,0);
 };
 $('app').onclick=e=>{
  const b=e.target.closest('[data-do]');if(!b)return;
  const act=b.dataset.do;
+ if(act.startsWith('try')){tryAction(act);return;}
  if(showDemo()){operateFair(act);return;}
  if(act==='demo'){oldScroll=window.scrollY;visit=newVisit();location.hash='festival';return;}
  if(act.startsWith('step')){const n=Number(act.slice(4));go(n,n===2?state.leg:0);return;}
